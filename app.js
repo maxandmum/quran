@@ -36,6 +36,7 @@ const TRL = o => S.lang === "tr" && o && typeof o === "object" && (o.tr || o.ru)
 // чистая транскрипция для чтения (Коран, зикры, дуа): без точек под/над буквами и макронов — таджвид остаётся только в арабском тексте
 const TLC = o => { let x = TRL(o); if (!x) return ""; if (S.lang !== "tr") x = x.replace(/h/g, "х").replace(/H/g, "Х");
   return x.normalize("NFD").replace(S.lang === "tr" ? /[\u0307\u0323\u0331]/g : /[\u0304\u0307\u0323\u0331]/g, "").replace(/[ʿʾ]/g, "").normalize("NFC"); };
+const capFirst = x => x ? x.replace(/^(\P{L}*)(\p{L})/u, (m, a, b) => a + b.toLocaleUpperCase()) : x;
 const LX = (r, k, t) => S.lang === "ru" ? r : S.lang === "tr" ? t : k;
 const L = o => o == null ? "" : (typeof o === "string" ? o : (o[S.lang] ?? (S.lang === "tr" ? o.ru : undefined) ?? o.kk ?? ""));
 const applyArz = () => document.documentElement.style.setProperty("--arz", String(S.arz || 1));
@@ -127,7 +128,7 @@ const UI = {
   welcomeBack: ["Қош келдіңіз!", "С возвращением!", "Tekrar hoş geldiniz!"],
   tl: ["Аударма", "Перевод", "Meal"], tlBy: ["Мағына аудармасы: Халифа Алтай", "Перевод смыслов: Эльмир Кулиев", "Meal: Diyanet İşleri Başkanlığı"],
   tlErr: ["Аударма жүктелмеді. Интернетті тексеріңіз.", "Перевод не загрузился. Проверьте интернет.", "Meal yüklenemedi. İnterneti kontrol edin."],
-  search: ["Іздеу: атауы не нөмірі", "Поиск: название или номер", "Ara: ad veya numara"],
+  search: ["Іздеу", "Поиск", "Ara"],
   all: ["Барлығы", "Все", "Hepsi"], juz30: ["30-жүз", "Джуз 30", "30. cüz"], started: ["Басталғандар", "Начатые", "Başlananlar"],
   mecca: ["Мекке", "Мекка", "Mekke"], medina: ["Медине", "Медина", "Medine"], nothing: ["Ештеңе табылмады", "Ничего не найдено", "Bulunamadı"],
   contRead: ["Оқуды жалғастыру", "Продолжить чтение", "Okumaya devam"], quranLead: ["114 сүре: тәжуид түстері, оқылуы, мағына аудармасы және әр аяттың аудиосы.", "114 сур: цвета таджвида, транскрипция, перевод смыслов и аудио каждого аята.", "114 sure: tecvid renkleri, okunuş, meal ve her ayetin sesi."],
@@ -786,9 +787,26 @@ async function route() {
 function notFound(v) { v.append(h("div", { class: "loading" }, h("div", { class: "stack", style: "justify-items:center" }, h("h2", {}, T("notFound")), h("a", { class: "btn", href: "#/" }, T("toHome"))))); }
 
 /* ═════════════ главная ═════════════ */
-// аят дня: короткие известные аяты, один на каждый день
-const AYAH_DAY = [[1, 2], [2, 152], [2, 153], [2, 186], [2, 201], [3, 8], [3, 139], [3, 173], [9, 51], [13, 28], [14, 7], [17, 24], [20, 25], [20, 114],
-  [25, 74], [29, 69], [39, 53], [40, 60], [49, 13], [55, 13], [57, 4], [64, 11], [65, 3], [93, 5], [94, 5], [94, 6], [108, 1], [112, 1]];
+// аят дня: 100 аятов — известные и менее известные, короткие и сильные.
+// У каждого свой порядок (личное зерно), в течение дня аят один; повтор — только после всех ста.
+const AYAH_DAY = [[1, 2], [1, 5], [2, 152], [2, 153], [2, 155], [2, 156], [2, 186], [2, 201], [2, 216], [2, 245], [3, 8], [3, 31], [3, 92], [3, 102],
+  [3, 134], [3, 139], [3, 173], [3, 185], [3, 190], [3, 200], [4, 28], [6, 162], [7, 23], [7, 55], [7, 56], [7, 199], [8, 46], [9, 51],
+  [9, 129], [10, 62], [11, 115], [12, 87], [13, 28], [14, 7], [14, 41], [15, 9], [15, 49], [16, 18], [16, 97], [16, 128], [17, 24], [17, 80],
+  [17, 82], [18, 10], [18, 46], [20, 14], [20, 25], [20, 26], [20, 46], [20, 114], [21, 35], [21, 83], [21, 87], [21, 107], [23, 118], [25, 63],
+  [25, 74], [28, 24], [29, 2], [29, 69], [30, 21], [31, 17], [33, 41], [33, 56], [39, 53], [40, 60], [41, 34], [47, 7], [49, 10], [49, 13],
+  [50, 16], [51, 56], [53, 39], [55, 13], [55, 26], [55, 27], [55, 60], [59, 18], [64, 11], [65, 3], [67, 2], [87, 14], [89, 27], [89, 28],
+  [93, 3], [93, 5], [93, 7], [94, 5], [94, 6], [94, 8], [96, 1], [99, 7], [99, 8], [103, 2], [108, 1], [110, 3], [112, 1], [112, 4],
+  [113, 1], [114, 1]];
+const AOD_DAY = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+function ayahDayRef(day = AOD_DAY()) {
+  if (!S.aodSeed) { S.aodSeed = 1 + Math.floor(Math.random() * 2147483646); save(); }
+  const N = AYAH_DAY.length, round = Math.floor(day / N);
+  let x = (Math.imul(S.aodSeed, 2654435761) ^ Math.imul(round + 1, 2246822519)) >>> 0 || 1;
+  const rnd = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+  const idx = Array.from({ length: N }, (_, i) => i);
+  for (let i = N - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return AYAH_DAY[idx[day % N]];
+}
 function nextLessonN() {
   for (const l of COURSE.lessons) if (l.n >= (S.placeFrom || 1) && l.ready && !(S.lessons[l.n] && S.lessons[l.n].done)) return l.n;
   return 1;
@@ -797,8 +815,7 @@ const firstAr = o => { const m = String(L(o)).match(AR_RUN); return m ? m[0] : "
 const heroGlyph = les => { const g = firstAr(les.title); return g && g.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\s]/g, "").length <= 3 ? g : "ا"; };
 function ayahOfDay() {
   const ru = S.lang === "ru";
-  const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
-  const [as, aa] = AYAH_DAY[day % AYAH_DAY.length];
+  const [as, aa] = ayahDayRef();
   const su = suraBy(as);
   const box = h("section", { class: "aod", "aria-label": LX("Аят дня", "Күн аяты", "Günün ayeti") });
   const play = h("button", { class: "aod-play", type: "button", "aria-label": T("play"), html: icon("play") });
@@ -845,39 +862,104 @@ function menuFold(ic, title, text, body, open = false) {
     h("summary", {}, h("span", { class: "menu-fold-icon", "aria-hidden": "true", html: icon(ic) }), h("span", {}, h("b", {}, title), text ? h("small", {}, text) : null), h("span", { class: "menu-fold-arrow", "aria-hidden": "true", html: icon("chev") })),
     h("div", { class: "menu-fold-body" }, body));
 }
-async function pageHome(v) {
-  const d = homeLearningState(), lesson = COURSE.lessons[d.n - 1], due = rvDue().length, mistakes = mistakeEntries(S).length;
-  v.append(h("header", { class: "atelier-intro" }, h("span", { class: "atelier-kicker" }, "IQRA · " + LX("учиться каждый день", "күн сайын үйрену", "her gün öğren")),
-    h("div", { class: "home-heading" }, h("h1", {}, LX("Учимся читать Коран", "Құран оқуды үйренеміз", "Kur'an okumayı öğreniyoruz")),
-      ramadanShortcut()), h("p", {}, LX("От первой буквы — к уверенному чтению. В своём темпе.", "Алғашқы әріптен сенімді оқуға. Өз қарқыныңмен.", "İlk harften güvenle okumaya. Kendi hızında."))));
-  const lessonCard = h("a", { class: "atelier-lesson", href: d.allDone ? "#/practice" : `#/lesson/${d.n}` },
-    h("div", { class: "atelier-lesson-copy" }, h("span", { class: "atelier-eyebrow" }, d.allDone ? LX("Курс пройден", "Курс аяқталды", "Kurs tamamlandı") : d.started ? LX("Продолжим с этого места", "Осы жерден жалғастырайық", "Buradan devam edelim") : LX("Твой первый шаг", "Алғашқы қадамың", "İlk adımın")),
-      h("h2", {}, d.allDone ? LX("Сохраним навык чтения", "Оқу дағдысын сақтайық", "Okuma becerini koru") : L(lesson.title)),
-      h("p", {}, d.allDone ? LX("Вернись к знакомым буквам, словам и правилам.", "Таныс әріптерді, сөздер мен ережелерді қайтала.", "Bildiğin harfleri, kelimeleri ve kuralları tekrarla.") : LX("Посмотри объяснение. Послушай. Попробуй сам.", "Түсіндірмені қара. Тыңда. Өзің орында.", "Açıklamaya bak. Dinle. Kendin dene.")),
-      h("span", { class: "atelier-start", html: icon("play") + esc(d.allDone ? LX("Повторить", "Қайталау", "Tekrar et") : d.started ? LX("Продолжить урок", "Сабақты жалғастыру", "Derse devam et") : LX("Начать учиться", "Үйренуді бастау", "Öğrenmeye başla")) }),
-      h("small", { class: "atelier-lesson-number" }, LX(`Урок ${d.n} из ${d.total}`, `${d.total} сабақтың ${d.n}-і`, `${d.total} dersten ${d.n}. ders`))),
-    h("div", { class: "letter-arch", "aria-hidden": "true" }, h("span", { class: "letter-arch-orbit" }), h("span", { class: "letter-arch-glyph" + (heroGlyph(lesson).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\s]/g, "").length > 1 ? " multi-letter" : ""), lang: "ar" }, heroGlyph(lesson)), h("span", { class: "letter-arch-caption" }, "اقرأ")));
-  const progress = h("aside", { class: "atelier-progress" }, h("div", { class: "atelier-progress-head" }, h("h2", {}, LX("Мой путь", "Менің жолым", "Yolculuğum")), h("a", { href: "#/me", "aria-label": LX("Открыть мой прогресс", "Прогресімді ашу", "İlerlememi aç"), html: icon("arrow") })),
-    h("div", { class: "atelier-progress-number" }, h("b", { class: "num" }, d.completed), h("span", {}, LX(`из ${d.total} уроков`, `${d.total} сабақтан`, `${d.total} dersten`))),
-    h("progress", { class: "study-meter", max: d.total, value: d.completed, "aria-label": LX("Пройдено уроков", "Аяқталған сабақтар", "Tamamlanan dersler") }),
-    h("p", {}, d.started ? LX("Каждый пройденный урок — ещё один шаг вперёд.", "Әр аяқталған сабақ — алға жасалған қадам.", "Bitirdiğin her ders ileriye bir adım.") : LX("Большой путь начинается с одной буквы.", "Үлкен жол бір әріптен басталады.", "Büyük yolculuk bir harfle başlar.")),
-    h("a", { class: "atelier-today", href: "#/me" }, h("span", { html: icon("flame"), "aria-hidden": "true" }), h("span", {}, LX("Сегодня", "Бүгін", "Bugün")), h("b", { class: "num" }, `${d.points} / ${d.goal}`), h("small", {}, LX("очков", "ұпай", "puan"))));
-  v.append(h("div", { class: "atelier-top" }, lessonCard, progress));
-  if (S.lang === "tr" && !d.allDone) v.append(h("p", { class: "muted small" }, "Ders içeriği Rusça ve Kazakça sunulmaktadır."));
-  const modules = h("ol", { class: "learning-rail", "aria-label": LX("Путь обучения", "Оқу жолы", "Öğrenme yolu") }, COURSE.modules.map((m, i) => h("li", {},
-    h("a", { class: d.module?.id === m.id ? "current" : "", href: `#/course#m${m.id}` }, h("span", { class: "rail-number" }, String(i + 1).padStart(2, "0")), h("span", {}, h("b", {}, L(m.title)), h("small", {}, LX(`Уроки ${m.from}–${m.to}`, `${m.from}–${m.to}-сабақтар`, `Dersler ${m.from}–${m.to}`))), h("i", { "aria-hidden": "true", html: icon("chev") })))));
-  v.append(modules);
-  const portal = (href, cls, art, title, sub, note) => h("a", { class: "home-portal " + cls, href },
-    h("div", { class: "portal-art", "aria-hidden": "true" }, art), h("div", { class: "portal-copy" }, h("h2", {}, title), h("p", {}, sub)),
-    h("div", { class: "portal-foot" }, h("span", {}, note), h("i", { html: icon("arrow"), "aria-hidden": "true" })));
-  v.append(h("div", { class: "home-portals" },
-    portal("#/practice", "portal-practice", h("span", { lang: "ar" }, "أ ب"), LX("Попробуй сам", "Өзің орында", "Kendin dene"), LX("Буквы, слова и маленькие открытия.", "Әріптер, сөздер және шағын жаңалықтар.", "Harfler, kelimeler ve küçük keşifler."), mistakes ? LX(`Повторить задания: ${mistakes}`, `Қайталау тапсырмалары: ${mistakes}`, `Tekrar edilecek: ${mistakes}`) : due ? LX(`Карточек на сегодня: ${due}`, `Бүгінгі карточкалар: ${due}`, `Bugünkü kartlar: ${due}`) : LX("Открыть практику", "Жаттығуды ашу", "Alıştırmaları aç")),
-    portal("#/suras", "portal-quran", h("span", { lang: "ar" }, "القرآن"), LX("Читай и слушай", "Оқы және тыңда", "Oku ve dinle"), LX("Коран рядом. Найди свою суру и продолжи.", "Құран жаныңда. Сүреңді тауып, жалғастыр.", "Kur'an yanında. Sureni bul ve devam et."), LX("Открыть Коран", "Құранды ашу", "Kur'an'ı aç")),
-    portal("#/namaz", "portal-namaz", h("span", { class: "portal-mat", html: icon("mat") }), LX("Время для намаза", "Намаз уақыты", "Namaz vakti"), LX("Движения, слова и дуа. Шаг за шагом.", "Қимылдар, сөздер және дұға. Қадам-қадаммен.", "Hareketler, sözler ve dualar. Adım adım."), LX("Как совершать намаз?", "Намаз қалай оқылады?", "Namaz nasıl kılınır?"))));
-  v.append(h("section", { class: "home-daily" }, h("div", { class: "atelier-section-head" }, h("h2", {}, LX("Остановись на одном аяте", "Бір аятқа назар аудар", "Bir ayet üzerinde dur")), h("span", {}, LX("Почитай. Послушай. Повтори.", "Оқы. Тыңда. Қайтала.", "Oku. Dinle. Tekrar et."))), ayahOfDay()));
-
+// буквы-рисунки из шрифта: рамка урока не зависит от того, как браузер ставит арабский текст
+let GLYPHS = null, GLYPH_D = null;
+const loadGlyphs = () => GLYPHS || (GLYPHS = fetchJSON("data/glyphs.json").then(g => (GLYPH_D = g)).catch(e => { GLYPHS = null; throw e; }));
+// один размер шрифта для всех букв; широкие и длинные ужимаются, совсем мелкие (ء ه د) чуть крупнее
+function glyphSVG(g, fill = .68, boost = 1.2) {
+  const [x0, y0, x1, y1, d] = g, side = Math.max(Math.max(x1 - x0, y1 - y0) / fill, 1130 / fill / boost);
+  const cx = (x0 + x1) / 2, cy = -(y0 + y1) / 2;
+  return `<svg viewBox="${Math.round(cx - side / 2)} ${Math.round(cy - side / 2)} ${Math.round(side)} ${Math.round(side)}" aria-hidden="true" focusable="false"><path transform="scale(1,-1)" fill="currentColor" d="${d}"/></svg>`;
 }
-
+const glyphInline = g => { const [x0, y0, x1, y1, d] = g, p = 40; return `<svg class="glyph-inline" viewBox="${x0 - p} ${-y1 - p} ${x1 - x0 + 2 * p} ${y1 - y0 + 2 * p}" aria-hidden="true" focusable="false"><path transform="scale(1,-1)" fill="currentColor" d="${d}"/></svg>`; };
+// заполнить элемент буквой: сразу текстом, затем — рисунком, когда контуры загружены
+function paintGlyph(el, ch, inline) {
+  const put = G => { const g = G && G[ch]; if (g) { el.innerHTML = inline ? glyphInline(g) : glyphSVG(g); el.classList.add("is-svg"); } };
+  if (GLYPH_D) return put(GLYPH_D);
+  el.textContent = ch; loadGlyphs().then(put).catch(() => {});
+}
+// заголовок урока: арабская буква после слова — рисунком в размер строки
+function lessonTitleEl(tag, text) {
+  const el = h(tag, {}), m = String(text).match(new RegExp(AR_RUN.source, "u"));
+  if (!m || m[0].replace(/[ً-ٰٟۖ-ۭ\s]/g, "").length !== 1) { el.textContent = text; return el; }
+  const at = m.index, ar = h("span", { class: "title-glyph", lang: "ar", role: "img", "aria-label": m[0] });
+  el.append(text.slice(0, at), ar, text.slice(at + m[0].length));
+  paintGlyph(ar, m[0].trim(), true);
+  return el;
+}
+// плитка Рамадана: рядом со следующим намазом, той же высоты
+function ramadanInfo() {
+  const R = ramadanDays(); if (!R.length) return "";
+  const t = new Date(); t.setHours(12, 0, 0, 0);
+  const i = R.findIndex(([d]) => ymd(d) === ymd(t));
+  if (i >= 0) return LX(`день ${i + 1}`, `${i + 1}-күн`, `${i + 1}. gün`);
+  const n = Math.round((R[0][0] - t) / 864e5);
+  return LX(`через ${n} ${plRu(n, "день", "дня", "дней")}`, `${n} күннен кейін`, `${n} gün sonra`);
+}
+function ramadanTile() {
+  const sub = ramadanInfo();
+  return h("a", { class: "ram-tile", href: "#/namaz/ramadan", "aria-label": LX("Календарь Рамадана", "Рамазан күнтізбесі", "Ramazan imsakiyesi") + (sub ? " · " + sub : "") },
+    h("span", { class: "ram-ic", "aria-hidden": "true", html: icon("moon") }), h("b", {}, LX("Рамадан", "Рамазан", "Ramazan")), sub ? h("small", {}, sub) : null);
+}
+const prayerRow = () => h("div", { class: "np-row" }, nextPrayerCard("np-narrow"), ramadanTile());
+// «Повторить сегодня»: карточки повторения и ошибки
+function reviewInfo() {
+  const due = rvDue().length, miss = mistakeEntries(S).length;
+  if (miss) return { href: "#/mistakes", n: miss, text: LX(`${miss} ${plRu(miss, "задание", "задания", "заданий")} с ошибками`, `Қатемен ${miss} тапсырма`, `${miss} hatalı alıştırma`) };
+  if (due) return { href: "#/review", n: due, text: LX(`${due} ${plRu(due, "карточка", "карточки", "карточек")} · ${Math.max(1, Math.round(due / 2))} мин`, `${due} карточка · ${Math.max(1, Math.round(due / 2))} мин`, `${due} kart · ${Math.max(1, Math.round(due / 2))} dk`) };
+  return null;
+}
+function reviewCard(r) {
+  return h("a", { class: "home-review", href: r.href }, h("span", { class: "hr-ic", "aria-hidden": "true", html: icon("check") }),
+    h("span", { class: "hr-t" }, h("b", {}, LX("Повторить сегодня", "Бүгін қайталау", "Bugün tekrar et")), h("small", {}, r.text)), h("span", { class: "hr-go", "aria-hidden": "true", html: icon("chev") }));
+}
+function homeQuick() {
+  const ls = S.last && suraBy(S.last.s);
+  const zt = S.tsb && S.tsb.day === today() ? Object.values(S.tsb.d || {}).reduce((a, b) => a + (+b || 0), 0) : 0;
+  const due = rvDue().length + mistakeEntries(S).length;
+  const tile = (href, ic, t, sub, cls = "") => h("a", { class: "hq " + cls, href }, h("span", { class: "hq-ic", "aria-hidden": "true", html: icon(ic) }), h("span", { class: "hq-t" }, h("b", {}, t), h("small", {}, sub)));
+  const nz = tile("#/namaz", "mat", T("namaz"), LX("Как совершать", "Қалай оқылады", "Nasıl kılınır"), "hq-namaz");
+  if (S.city) nextPrayer(S.city).then(n => { nz.querySelector("small").textContent = `${ptName(n.k)} ${n.at}`; }).catch(() => {});
+  return h("nav", { class: "home-quick", "aria-label": T("menu") },
+    tile("#/suras", "stand", LX("Коран", "Құран", "Kur'an"), ls ? `${L(ls.name)}, ${S.last.a}` : LX("114 сур", "114 сүре", "114 sure")),
+    nz,
+    tile("#/zikr", "beads", LX("Зикр", "Зікір", "Zikir"), zt ? LX(`Сегодня ${fmtN(zt)}`, `Бүгін ${fmtN(zt)}`, `Bugün ${fmtN(zt)}`) : LX("52 зикра", "52 зікір", "52 zikir")),
+    tile("#/practice", "target", LX("Практика", "Жаттығу", "Alıştırma"), due ? LX(`Повторить: ${due}`, `Қайталау: ${due}`, `Tekrar: ${due}`) : LX("9 тренажёров", "9 жаттығу", "9 alıştırma")));
+}
+function homePath(d) {
+  const mods = COURSE.modules.map(m => {
+    const tot = m.to - m.from + 1, done = COURSE.lessons.filter(l => l.n >= m.from && l.n <= m.to && S.lessons[l.n]?.done).length;
+    return h("a", { class: "hp-m" + (d.module?.id === m.id ? " current" : ""), href: `#/course#m${m.id}` }, h("b", {}, L(m.title)),
+      h("span", { class: "hp-bar", "aria-hidden": "true" }, h("i", { style: `width:${Math.round(done / tot * 100)}%` })), h("small", { class: "num" }, `${done}/${tot}`));
+  });
+  return h("section", { class: "home-path", "aria-label": LX("Мой путь", "Менің жолым", "Yolculuğum") },
+    h("div", { class: "hp-head" }, h("h2", {}, LX("Мой путь", "Менің жолым", "Yolculuğum")), h("a", { href: "#/course" }, LX("Карта курса", "Курс картасы", "Kurs haritası"))),
+    h("progress", { class: "study-meter", max: d.total, value: d.completed, "aria-label": LX("Пройдено уроков", "Аяқталған сабақтар", "Tamamlanan dersler") }),
+    h("p", { class: "hp-sum" }, h("span", {}, LX(`${d.completed} из ${d.total} уроков`, `${d.total} сабақтан ${d.completed}`, `${d.total} dersten ${d.completed}`)),
+      h("a", { href: "#/me", class: "hp-today", html: icon("flame") + `<span>${esc(LX("Сегодня", "Бүгін", "Bugün"))}</span><b class="num">${d.points} / ${d.goal}</b>` })),
+    h("div", { class: "hp-mods" }, mods));
+}
+async function pageHome(v) {
+  const d = homeLearningState(), lesson = COURSE.lessons[d.n - 1], rev = reviewInfo();
+  v.append(h("header", { class: "home-head" }, h("span", { class: "atelier-kicker" }, "IQRA · " + LX("учиться каждый день", "күн сайын үйрену", "her gün öğren")),
+    h("h1", {}, LX("Ассаляму алейкум", "Ассаламу ғалейкум", "Esselâmü aleyküm"))));
+  const glyph = h("span", { class: "lesson-glyph", lang: "ar", "aria-hidden": "true" });
+  paintGlyph(glyph, heroGlyph(lesson));
+  const start = h("a", { class: "hh-start", href: d.allDone ? "#/practice" : `#/lesson/${d.n}`, html: icon("play") + esc(d.allDone ? LX("Повторить", "Қайталау", "Tekrar et") : d.started ? LX("Продолжить", "Жалғастыру", "Devam et") : LX("Начать учиться", "Үйренуді бастау", "Öğrenmeye başla")) });
+  const hero = h("section", { class: "home-hero" },
+    h("div", { class: "hh-copy" },
+      h("span", { class: "hh-eyebrow" }, d.allDone ? LX("Курс пройден", "Курс аяқталды", "Kurs tamamlandı") : (d.started ? LX("Продолжить", "Жалғастыру", "Devam") : LX("Первый шаг", "Алғашқы қадам", "İlk adım")) + " · " + LX(`урок ${d.n} из ${d.total}`, `${d.n}/${d.total} сабақ`, `ders ${d.n} / ${d.total}`)),
+      d.allDone ? h("h2", {}, LX("Сохраним навык чтения", "Оқу дағдысын сақтайық", "Okuma becerini koru")) : lessonTitleEl("h2", L(lesson.title)),
+      h("p", {}, d.allDone ? LX("Вернись к знакомым буквам, словам и правилам.", "Таныс әріптерді, сөздер мен ережелерді қайтала.", "Bildiğin harfleri, kelimeleri ve kuralları tekrarla.") : LX("Посмотри объяснение. Послушай. Попробуй сам.", "Түсіндірмені қара. Тыңда. Өзің орында.", "Açıklamaya bak. Dinle. Kendin dene.")),
+      h("span", { class: "hero-bar", "aria-hidden": "true" }, h("i", { style: `width:${Math.max(2, d.percent)}%` })),
+      h("div", { class: "hero-actions" }, start, rev ? h("a", { class: "hero-rev", href: rev.href, html: icon("check") + esc(LX(`Повторить · ${rev.n}`, `Қайталау · ${rev.n}`, `Tekrar · ${rev.n}`)) }) : null)),
+    glyph);
+  if (S.lang === "tr" && !d.allDone) hero.querySelector(".hh-copy").append(h("small", { class: "hero-note" }, "Ders içeriği Rusça ve Kazakça sunulmaktadır."));
+  // слева — учёба, справа — «сегодня»; на телефоне колонки раскрываются в один поток
+  v.append(h("div", { class: "home-grid" + (rev ? "" : " no-review") },
+    h("div", { class: "hg-l" }, h("div", { class: "hg-hero" }, hero), rev ? h("div", { class: "hg-rev" }, reviewCard(rev)) : null, h("div", { class: "hg-quick" }, homeQuick())),
+    h("div", { class: "hg-r" }, h("div", { class: "hg-np" }, prayerRow()), h("div", { class: "hg-ayah" }, ayahOfDay()), h("div", { class: "hg-path" }, homePath(d)))));
+}
 
 /* ═════════════ карта курса ═════════════ */
 function lessonLanguageNotice() {
@@ -1601,6 +1683,11 @@ function titleForMistakeProgress() { return LX("Прогресс трениро�
 
 /* ───── упражнения ───── */
 let exCounter = 0;
+// кнопка подсказки — внутри рамки с буквой, справа сверху (если рамка есть)
+function hintIntoPrompt(el) {
+  const hb = el.querySelector(".q .hint-b"), pr = el.querySelector(".prompt");
+  if (hb && pr) { pr.classList.add("has-hint"); pr.append(hb); }
+}
 function exEl(b, key, ctx, opts = {}) {
   const restored = !!(ctx && S.ex["e" + key]);
   const el = h("div", { class: "ex" + (restored ? " solved" : "") });
@@ -1844,7 +1931,8 @@ function suraSearch(onChange) {
     return b;
   }));
   inp.oninput = () => onChange(inp.value, mode);
-  return h("div", { class: "sfind" }, h("label", { class: "sbox", html: icon("search") }, inp), seg);
+  const box = h("label", { class: "sbox sbox-end" }, inp); box.insertAdjacentHTML("beforeend", icon("search"));
+  return h("div", { class: "sfind" }, box, seg);
 }
 function pageSuras(v, mode) {
   if (mode === "hifz") return pageHifz(v);
@@ -1862,7 +1950,7 @@ function ayahBlock(s, a, color = true) {
   el.append(ayahLine(sura, ay));
   const pb = h("button", { class: "pa", html: icon("play"), title: T("play") });
   pb.onclick = () => playURL(ayahURL(s, a), el);
-  el.append(h("div", { class: "meta" }, h("span", { class: "tr" }, TRL(ay.tr)), h("span", { class: "row" }, h("span", { class: "pill" }, `${L(sura.name)} ${s}:${a}`), pb)));
+  el.append(h("div", { class: "meta" }, h("span", { class: "tr" }, capFirst(TRL(ay.tr))), h("span", { class: "row" }, h("span", { class: "pill" }, `${L(sura.name)} ${s}:${a}`), pb)));
   return el;
 }
 function suraEmbed(n) {
@@ -2077,7 +2165,7 @@ async function pageSura(v, n, hifz, goto) {
         right.append(bb);
       }
       right.append(pb);
-      const meta = h("div", { class: "meta" }, h("span", { class: "tr" }, TLC(a.tr)), right);
+      const meta = h("div", { class: "meta" }, h("span", { class: "tr" }, capFirst(TLC(a.tr))), right);
       // правила таджвида в аяте — отдельные метки; по нажатию — напоминание о правиле
       if (!hifz && a.r.length) card.append(h("div", { class: "rl" }, [...new Set(a.r)].map(r => h("button", { type: "button", class: "rl-b", style: `--rc:${RC(r)}`, onclick: e => ruleTip(r, e.currentTarget) }, L(CORE.rules[r].name)))));
       card.append(meta);
@@ -2226,7 +2314,7 @@ function duaCard(t, opts = {}) {
   card.append(head);
   if (t.quran) {
     const su = suraBy(t.quran.s), ay = SURA_D[t.quran.s] && SURA_D[t.quran.s].ayat[t.quran.a - 1];
-    if (ay) { const at = ayahLine(su, ay); at.classList.add("dua-ar"); card.append(at, h("p", { class: "dua-tr" }, TLC(t.tl || ay.tr))); }
+    if (ay) { const at = ayahLine(su, ay); at.classList.add("dua-ar"); card.append(at, h("p", { class: "dua-tr" }, t.tl ? TLC(t.tl) : capFirst(TLC(ay.tr)))); }
     const m = h("p", { class: "dua-m" }, "…"); card.append(m);
     loadTl(t.quran.s).then(a => { m.textContent = a[t.quran.a - 1]; }).catch(() => { m.textContent = T("tlErr"); });
   } else {
@@ -2276,20 +2364,23 @@ async function pageNamaz(v, sub) {
   if (sub === "duas") return nzDuas(v);
   if (sub === "ramadan") return nzRamadan(v);
   if (sub) return notFound(v);
-  v.append(namazHeading(T("namaz"), LX("Ханафитский мазхаб · шаг за шагом", "Ханафи мазһабы · қадам-қадаммен", "Hanefi mezhebi · adım adım")), nextPrayerCard());
+  v.append(namazHeading(T("namaz"), LX("Ханафитский мазхаб · шаг за шагом", "Ханафи мазһабы · қадам-қадаммен", "Hanefi mezhebi · adım adım")));
+  const main = h("div", { class: "nz-main" }), aside = h("aside", { class: "nz-aside" });
+  v.append(h("div", { class: "nz-grid" }, main, aside));
+  nzAside(aside, d);
   const poses = h("span", { class: "nz-poses" });
   const drawP = () => { poses.innerHTML = ["qiyam", "ruku", "sujud", "julus"].map(k => `<span class="nz-pose"><span class="pz">${poseSVG(k)}</span><small>${esc(L({ kk: POSE_NAMES[k][0], ru: POSE_NAMES[k][1], tr: POSE_NAMES[k][2] }))}</small></span>`).join(""); };
   drawP();
-  v.append(h("div", { class: "nz-hero" },
+  main.append(h("div", { class: "nz-hero" },
     h("a", { class: "nz-hero-h", href: "#/namaz/how", html: `<span><b>${esc(LX("Как совершать намаз?", "Намаз қалай оқылады?", "Namaz nasıl kılınır?"))}</b><small>${d.steps.length} ${esc(LX("шагов: что читать и когда", "қадам: не және қашан оқылады", "adım: ne ve ne zaman okunur"))}</small></span><span class="go">${icon("chev")}</span>` }),
     genderSeg(drawP), h("a", { class: "nz-poses-a", href: "#/namaz/how", "aria-label": LX("Пошаговая инструкция", "Қадамдық нұсқаулық", "Adım adım anlatım") }, poses)));
 
   const fardOf = p => (p.r.find(([k]) => k === "f") || [0, 0])[1];
-  v.append(shelf(LX("Пять намазов", "Бес уақыт намаз", "Beş vakit namaz"), LX("ракааты фарда", "парыз рәкағаттары", "farz rekâtları")),
+  main.append(shelf(LX("Пять намазов", "Бес уақыт намаз", "Beş vakit namaz"), LX("ракааты фарда", "парыз рәкағаттары", "farz rekâtları")),
     h("div", { class: "nz-five" }, d.prayers.map(p => h("a", { href: "#/namaz/prayers", html: `<b class="num">${fardOf(p)}</b><small>${esc(prayerName(p))}</small>` }))));
 
   const firstW = s => String(s).split(/\s+/)[0];
-  v.append(shelf(LX("Что читать в намазе?", "Намазда не оқылады?", "Namazda ne okunur?"), LX("все тексты →", "барлық мәтін →", "tüm metinler →"), "#/namaz/read"),
+  main.append(shelf(LX("Что читать в намазе?", "Намазда не оқылады?", "Namazda ne okunur?"), LX("все тексты →", "барлық мәтін →", "tüm metinler →"), "#/namaz/read"),
     h("div", { class: "nz-rlist" }, [[L(d.texts.sana.t), firstW(d.texts.sana.ar)], [LX("Аль-Фатиха", "Әл-Фатиха", "Fâtiha"), "ٱلْحَمْدُ"], [L(d.texts.tashahhud.t), firstW(d.texts.tashahhud.ar)]].map(([t, ar], i) =>
       h("a", { href: "#/namaz/read", html: `<i>${i + 1}</i><b>${esc(t)}</b><span class="ar" lang="ar">${esc(ar)}</span>` }))));
 
@@ -2303,6 +2394,37 @@ async function pageNamaz(v, sub) {
       h("a", { class: "glass", href: "#/zikr", html: `<span class="t-ic solid">${icon("beads")}</span><span><b>${esc(LX("Зикр", "Зікір", "Zikir"))}</b><small class="num">${esc(tsbTotal() ? fmtN(tsbTotal()) : LX("тасбих и азкары", "тәсбих пен зікірлер", "tesbih ve ezkâr"))}</small></span>` }),
       h("a", { class: "glass", href: "#/namaz/duas", html: `<span class="t-ic solid">${icon("learn")}</span><span><b>${esc(LX("Дуа на каждый день", "Күнделікті дұғалар", "Her gün için dualar"))}</b><small>${esc(LX("Сон, дом, еда, мечеть", "Ұйқы, үй, тамақ, мешіт", "Uyku, ev, yemek, cami"))}</small></span>` })),
     h("div", { class: "box tip nz-note" }, mdEl(d.intro)));
+}
+// компас киблы — только там, где есть датчик направления (телефон, планшет)
+const hasCompass = () => !!(globalThis.matchMedia && matchMedia("(pointer: coarse)").matches && "DeviceOrientationEvent" in globalThis);
+const isPhoneLayout = () => !!(globalThis.matchMedia && matchMedia("(max-width: 599px), (max-height: 500px)").matches);
+const QB_SIDES = [["Север", "Солтүстік", "Kuzey"], ["Северо-восток", "Солтүстік-шығыс", "Kuzeydoğu"], ["Восток", "Шығыс", "Doğu"], ["Юго-восток", "Оңтүстік-шығыс", "Güneydoğu"], ["Юг", "Оңтүстік", "Güney"], ["Юго-запад", "Оңтүстік-батыс", "Güneybatı"], ["Запад", "Батыс", "Batı"], ["Северо-запад", "Солтүстік-батыс", "Kuzeybatı"]];
+function qiblaMini() {
+  const c = S.city, ok = c && hasCityCoords(c), q = ok ? qiblaDeg(+c.lat, +c.lng) : 0, side = QB_SIDES[Math.round(q / 45) % 8];
+  return h("a", { class: "qb-mini", href: "#/namaz/times" }, h("span", { class: "qb-mini-ic", "aria-hidden": "true", html: icon("compass") }),
+    h("span", {}, h("b", {}, LX("Кибла", "Құбыла", "Kıble") + (ok ? ` · ${Math.round(q)}°` : "")),
+      h("small", {}, ok ? LX(`${side[0]}. Откройте компас`, `${side[1]}. Компасты ашыңыз`, `${side[2]}. Pusulayı açın`) : LX("Выберите город", "Қаланы таңдаңыз", "Şehir seçin"))));
+}
+// время на сегодня с ракаатами фарда; ближайший намаз выделен
+function nzToday(d) {
+  const box = h("section", { class: "nz-today" });
+  const head = h("div", { class: "nzt-h" }, h("b", {}, LX("Сегодня", "Бүгін", "Bugün") + (S.city ? " · " + S.city.title : "")), h("a", { href: "#/namaz/times" }, S.city ? LX("Подробнее", "Толығырақ", "Ayrıntılar") : LX("Выбрать город", "Қаланы таңдау", "Şehir seç")));
+  box.append(head);
+  const keys = ["fajr", "dhuhr", "asr", "maghrib", "isha"], fard = d.prayers.map(p => (p.r.find(([k]) => k === "f") || [0, 0])[1]);
+  const rows = h("div", { class: "nzt-rows" }, keys.map((k, i) => h("a", { class: "nzt-r", href: "#/namaz/prayers", "data-k": k },
+    h("b", {}, ptName(k)), h("span", { class: "num nzt-t" }, "—"), h("small", {}, LX(`${fard[i]} ${plRu(fard[i], "ракаат", "ракаата", "ракаатов")} фард`, `${fard[i]} рәкағат парыз`, `${fard[i]} rekât farz`)))));
+  box.append(rows);
+  if (S.city) {
+    const now = cityNow(S.city);
+    timesFor(S.city, now).then(t => { rows.querySelectorAll(".nzt-r").forEach(r => { r.querySelector(".nzt-t").textContent = t[r.dataset.k] || "—"; }); return nextPrayer(S.city); })
+      .then(n => { if (n && n.today) rows.querySelector(`[data-k="${n.k}"]`)?.classList.add("on"); }).catch(() => {});
+  }
+  return box;
+}
+function nzAside(aside, d) {
+  if (isPhoneLayout()) { aside.append(prayerRow()); aside.classList.add("nz-aside-phone"); return; }
+  if (hasCompass()) aside.append(nzToday(d), h("div", { class: "qb-row" }, qiblaMini(), ramadanTile()));
+  else aside.append(prayerRow(), nzToday(d));
 }
 function nzHow(v, d) {
   const ru = S.lang === "ru";
@@ -2457,6 +2579,7 @@ function zikrExitHref() {
   return exit;
 }
 function hadithQuote(text) { return String(text || "").replace(/[«»„“”]/g, ""); }
+let ZK_SCROLL = 0, ZK_RESTORE = false;
 async function pageZikr(v, sub, id) {
   if (sub === "c") return zkCounter(v, id);
   const tab = ZK_TABS.some(([k]) => k === (sub || "")) ? (sub || "") : "";
@@ -2473,7 +2596,7 @@ async function pageZikr(v, sub, id) {
   const box = h("div", { class: "zk-list" });
   list.forEach(x => {
     const key = zkKey(tab, x.id), n = st.d[key] || 0, g = zkGoal(d, tab, x), ok = n >= g;
-    const a = h("a", { class: "zk-item" + (ok ? " done" : ""), href: `#/zikr/c/${x.id}${tab ? "?" + tab : ""}` },
+    const a = h("a", { class: "zk-item" + (ok ? " done" : ""), href: `#/zikr/c/${x.id}${tab ? "?" + tab : ""}`, onclick: () => { ZK_SCROLL = globalThis.scrollY || 0; } },
       h("span", { class: "zk-h" }, h("b", {}, L(x.t)), favBtn(x.id, true)),
       h("span", { class: "zk-tl" }, L(x.tl)),
       h("small", { class: "zk-n num", html: `${ok ? icon("check") : ""}${n} / ${g} <span>(${fmtN(st.t[key] || 0)})</span>` }),
@@ -2482,6 +2605,7 @@ async function pageZikr(v, sub, id) {
   });
   if (!list.length) box.append(h("div", { class: "zk-empty", html: `<span>${icon("star")}</span><b>${esc(LX("Здесь пока пусто", "Әзірге бос", "Henüz boş"))}</b><p>${esc(LX("Нажмите звёздочку у зикра — он появится здесь.", "Зікірдегі жұлдызшаны басыңыз — ол осында шығады.", "Bir zikrin yıldızına dokunun — burada görünecek."))}</p>` }));
   v.append(box);
+  if (ZK_RESTORE) { ZK_RESTORE = false; globalThis.scrollTo?.(0, ZK_SCROLL); }
 }
 
 async function zkCounter(v, id) {
@@ -2497,7 +2621,25 @@ async function zkCounter(v, id) {
   drawVib();
   const fav = h("span", { class: "zk-favslot" });
   const ctxName = (ZK_TABS.find(([x]) => x === ctx) || ZK_TABS[0])[1];
-  v.append(backHead("#/zikr" + (ctx ? "/" + ctx : ""), L({ kk: ctxName[0], ru: ctxName[1], tr: ctxName[2] }), null, h("span", { class: "row", style: "gap:8px;flex-wrap:nowrap" }, fav, vibBtn)));
+  const listHref = "#/zikr" + (ctx ? "/" + ctx : "");
+  // на компьютере зикр открывается окном поверх списка; на телефоне и планшете — отдельным экраном
+  const modal = !!(globalThis.matchMedia && matchMedia("(min-width: 1100px) and (min-height: 600px)").matches);
+  if (modal) {
+    await pageZikr(v, ctx, null);
+    if (!v.isConnected) return;
+    globalThis.scrollTo?.(0, ZK_SCROLL);
+    v.querySelector(`.zk-item[href^="#/zikr/c/${id}"]`)?.classList.add("on");
+    const close = () => { ZK_RESTORE = true; replaceRouteHash(listHref); route(); };
+    const x = h("button", { class: "zk-modal-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("close"), onclick: close });
+    const box = h("div", { class: "zk-modal", role: "dialog", "aria-modal": "true", "aria-label": L({ kk: ctxName[0], ru: ctxName[1], tr: ctxName[2] }) },
+      h("div", { class: "zk-modal-h" }, h("span", { class: "row", style: "gap:8px;flex-wrap:nowrap" }, fav, vibBtn), x));
+    const bg = h("div", { class: "zk-modal-bg" }, box);
+    bg.addEventListener("click", e => { if (e.target === bg) close(); });
+    const onEsc = e => { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", onEsc); onRouteLeave(() => document.removeEventListener("keydown", onEsc));
+    document.body.classList.add("zk-modal-open"); onRouteLeave(() => document.body.classList.remove("zk-modal-open"));
+    v.append(bg); v = box;
+  } else v.append(backHead(listHref, L({ kk: ctxName[0], ru: ctxName[1], tr: ctxName[2] }), null, h("span", { class: "row", style: "gap:8px;flex-wrap:nowrap" }, fav, vibBtn)));
 
   const prev = h("button", { class: "tn-b", type: "button", "aria-label": LX("Предыдущий зикр", "Алдыңғы зікір", "Önceki zikir"), html: icon("chevl") });
   const next = h("button", { class: "tn-b", type: "button", "aria-label": LX("Следующий зикр", "Келесі зікір", "Sonraki zikir"), html: icon("chev") });
@@ -2523,9 +2665,9 @@ async function zkCounter(v, id) {
     const x = list[k], key = zkKey(ctx, x.id), n = st.d[key] || 0, g = zkGoal(d, ctx, x);
     ttl.innerHTML = `<b>${esc(L(x.t))}</b><small class="num">${k + 1} / ${list.length}</small>`;
     bar.firstChild.style.width = `${(k + 1) / list.length * 100}%`;
-    btn.innerHTML = `<b class="num">${n}</b><small class="num">${n} / ${g} · ${LX("всего", "барлығы", "toplam")} ${fmtN(st.t[key] || 0)}</small>`;
+    btn.innerHTML = `<span class="ts-now"><b class="num">${n}</b><span class="ts-goal-n num">/ ${g}</span></span><small class="ts-total num">${fmtN(st.t[key] || 0)}</small>`;
     btn.classList.toggle("done", n >= g);
-    btn.setAttribute("aria-label", `${LX("Посчитать", "Санау", "Say")}: ${n} / ${g}`);
+    btn.setAttribute("aria-label", `${LX("Посчитать", "Санау", "Say")}: ${n} / ${g} · ${LX("за всё время", "барлығы", "toplam")} ${fmtN(st.t[key] || 0)}`);
     card.setAttribute("aria-label", LX("Нажмите, чтобы перевернуть карточку. Листайте влево и вправо, чтобы сменить зикр.", "Карточканы аудару үшін басыңыз. Зікірді ауыстыру үшін солға-оңға сырғытыңыз.", "Kartı çevirmek için dokunun. Zikri değiştirmek için sağa sola kaydırın."));
   };
   const go = dir => {
@@ -2733,10 +2875,10 @@ const locate = () => new Promise((res, rej) => { if (!navigator.geolocation) ret
 // карточка «следующий намаз» для «Сегодня» и «Намаза»
 function nextPrayerCard(cls = "") {
   const ru = S.lang === "ru";
-  const a = h("a", { class: "np-card " + cls, href: "#/namaz/times" });
-  if (!S.city) { a.innerHTML = `<span class="np-ic">${icon("clock")}</span><span class="np-t"><b>${esc(LX("Время намазов", "Намаз уақыттары", "Namaz vakitleri"))}</b><small>${esc(LX("Выберите город — покажем расписание и киблу", "Қаланы таңдаңыз — кесте мен құбыла бағыты", "Şehir seçin — vakitleri ve kıbleyi gösterelim"))}</small></span>${icon("chev")}`; return a; }
+  const a = h("a", { class: "np-card " + cls, href: "#/namaz/times" }), narrow = cls.includes("np-narrow");
+  if (!S.city) { a.innerHTML = `<span class="np-ic">${icon("clock")}</span><span class="np-t"><b>${esc(LX("Время намазов", "Намаз уақыттары", "Namaz vakitleri"))}</b><small>${esc(narrow ? LX("Выберите город", "Қаланы таңдаңыз", "Şehir seçin") : LX("Выберите город — покажем расписание и киблу", "Қаланы таңдаңыз — кесте мен құбыла бағыты", "Şehir seçin — vakitleri ve kıbleyi gösterelim"))}</small></span>${icon("chev")}`; return a; }
   a.innerHTML = `<span class="np-ic">${icon("clock")}</span><span class="np-t"><small>${esc(S.city.title)}</small><b>…</b></span>${icon("chev")}`;
-  nextPrayer(S.city).then(n => { a.querySelector(".np-t").innerHTML = `<small>${esc(LX("Следующий намаз", "Келесі намаз", "Sonraki namaz"))} · ${esc(S.city.title)}</small><b>${esc(ptName(n.k))} <span class="num">${esc(n.at)}</span></b><small class="np-left">${esc(fmtLeft(n.left))}</small>`; })
+  nextPrayer(S.city).then(n => { a.querySelector(".np-t").innerHTML = `<small>${esc(LX("Следующий намаз", "Келесі намаз", "Sonraki namaz"))}${narrow ? "" : " · " + esc(S.city.title)}</small><b>${esc(ptName(n.k))} <span class="num">${esc(n.at)}</span></b><small class="np-left">${esc(fmtLeft(n.left))}</small>`; })
     .catch(() => { a.querySelector(".np-t b").textContent = LX("Нет связи с расписанием", "Кестеге қосылу мүмкін болмады", "Vakitlere bağlanılamadı"); });
   return a;
 }
@@ -2847,7 +2989,7 @@ function ramadanShortcut() {
   return h("a", { class: "home-ramadan", href: "#/namaz/ramadan", "aria-label": LX("Календарь Рамадана", "Рамазан күнтізбесі", "Ramazan imsakiyesi"), title: LX("Календарь Рамадана", "Рамазан күнтізбесі", "Ramazan imsakiyesi") }, h("span", { "aria-hidden": "true", html: icon("calendar") }), h("small", {}, LX("Рамадан", "Рамазан", "Ramazan")));
 }
 function namazHeading(title, sub) {
-  return h("header", { class: "phead namaz-heading" }, h("div", { class: "home-heading" }, h("h1", {}, title), ramadanShortcut()), sub ? h("p", { class: "muted" }, sub) : null);
+  return h("header", { class: "phead namaz-heading" }, h("div", { class: "home-heading" }, h("h1", {}, title)), sub ? h("p", { class: "muted" }, sub) : null);
 }
 async function nzRamadan(v) {
   v.append(backHead("#/namaz", LX("Календарь Рамадана", "Рамазан күнтізбесі", "Ramazan imsakiyesi"), LX("Время намазов, сухур и ифтар по дням", "Намаз уақыттары, сәресі мен ауызашар", "Gün gün namaz vakitleri, sahur ve iftar")));
@@ -2879,7 +3021,7 @@ async function nzRamadan(v) {
 }
 async function nzTimes(v) {
   const ru = S.lang === "ru";
-  v.append(backHead("#/namaz", LX("Время намазов", "Намаз уақыттары", "Namaz vakitleri"), LX("И направление киблы", "Және құбыла бағыты", "Ve kıble yönü"), ramadanShortcut()));
+  v.append(backHead("#/namaz", LX("Время намазов", "Намаз уақыттары", "Namaz vakitleri"), hasCompass() ? LX("И направление киблы", "Және құбыла бағыты", "Ve kıble yönü") : null, ramadanShortcut()));
   const box = h("div", { class: "pt-wrap" });
   v.append(box);
   const draw = async () => {
@@ -2906,7 +3048,7 @@ async function nzTimes(v) {
         : (LX(`Расчёт по солнцу: фаджр ${c.src === "dumk" ? 15 : 18}°, иша ${c.src === "dumk" ? 15 : 17}°, аср по ханафитскому мазхабу. Уточняйте у местной мечети.`, `Күн бойынша есеп: таң ${c.src === "dumk" ? 15 : 18}°, құптан ${c.src === "dumk" ? 15 : 17}°, екінті ханафи бойынша. Жергілікті мешіттен нақтылаңыз.`, `Güneşe göre hesap: sabah ${c.src === "dumk" ? 15 : 18}°, yatsı ${c.src === "dumk" ? 15 : 17}°, ikindi Hanefi'ye göre. Yerel camiye danışın.`)))
         + (foreignTz ? (LX(" Время указано местное для этого города.", " Уақыт осы қаланың жергілікті уақытымен.", " Saatler bu şehrin yerel saatidir.")) : "")));
     if (t.source === "calc" && c.src !== "calc") card.append(h("p", { class: "box warn" }, LX("Официальное расписание недоступно. Показано расчётное время — уточните его у местной мечети.", "Ресми кесте қолжетімсіз. Есептелген уақыт көрсетілді — жергілікті мешіттен нақтылаңыз.", "Resmî vakitler alınamadı. Hesaplanan saatler gösteriliyor; yerel camiden teyit edin.")));
-    box.append(...[card, hasCityCoords(c) ? qiblaCard(+c.lat, +c.lng) : null].filter(Boolean));
+    box.append(...[card, hasCityCoords(c) && hasCompass() ? qiblaCard(+c.lat, +c.lng) : null].filter(Boolean));
   };
   draw();
 }
@@ -3456,6 +3598,7 @@ function pageTrainer(v, id) {
         bindHintToggle(hb, hbox, () => el.mistakeHint()); el.querySelector(".q").append(hb); el.querySelector(".q").after(hbox);
       }
       if (q.promptHTML) el.querySelector(".q").after(h("div", { class: "prompt", style: "font-size:44px", html: q.promptHTML }));
+      hintIntoPrompt(el);
       if (q.listen) { const lb = h("button", { class: "listen-btn", html: icon("sound"), title: T("play") }); lb.onclick = () => playURL(wordURL(q.listen), lb); el.querySelector(".q").after(lb); routeDelay(() => playURL(wordURL(q.listen), lb), 250); }
       box.append(el);
     };
@@ -3540,6 +3683,7 @@ function pageExam(v, m) {
       el.querySelector(".q").append(hb);
       el.querySelector(".q").after(hbox);
       if (q.promptHTML) el.querySelector(".q").after(h("div", { class: "prompt", style: "font-size:44px", html: q.promptHTML }));
+      hintIntoPrompt(el);
       if (q.listen) { const lb = h("button", { class: "listen-btn", html: icon("sound"), title: T("play") }); lb.onclick = () => playURL(wordURL(q.listen), lb); el.querySelector(".q").after(lb); routeDelay(() => playURL(wordURL(q.listen), lb), 250); }
       box.append(el);
     };
@@ -3990,6 +4134,7 @@ function accountPanel() {
 
 /* ═════════════ запуск ═════════════ */
 async function boot() {
+  loadGlyphs().catch(() => {});
   shell();
   $("#view").append(h("div", { class: "loading" }, "…"));
   try {

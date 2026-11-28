@@ -1963,3 +1963,231 @@ body[data-page="home"] main{padding-bottom:24px}body[data-page="home"] .home-dai
 
 /* v39: keep zikr arrows out of WebKit's transformed/filtered backing layers. */
 .ts-nav .tn-b,.ts-nav .tn-b:active{transform:none;will-change:auto;transition:background-color .2s,border-color .2s,color .2s}
+
+/* ═════════════ v40: раскладки под телефон, планшет и компьютер (в обоих положениях) ═════════════ */
+/* буквы-рисунки: всегда по центру рамки */
+.lesson-glyph{flex:none;width:120px;height:120px;border-radius:24px;background:rgba(255,255,255,.1);color:var(--hero-ink);display:grid;place-items:center;overflow:hidden;font-family:var(--ar);font-size:64px;line-height:1}
+.lesson-glyph.is-svg{font-size:0}
+.lesson-glyph svg{width:100%;height:100%;display:block}
+.title-glyph{display:inline-flex;vertical-align:middle;margin-inline:.18em;font-family:var(--ar);line-height:1}
+.title-glyph .glyph-inline{height:1.15em;width:auto;display:block}
+
+/* главная */
+.home-head{margin:2px 0 16px}
+.home-head .atelier-kicker{margin-bottom:6px}
+.home-head h1{margin:0;font-size:clamp(26px,3.2vw,36px);line-height:1.15;letter-spacing:-.03em}
+.home-grid{display:flex;flex-direction:column;gap:12px}
+.hg-l,.hg-r{display:contents}
+.hg-hero{order:1}.hg-rev{order:2}.hg-np{order:3}.hg-quick{order:4}.hg-ayah{order:5}.hg-path{order:6}
+.home-hero{position:relative;display:flex;align-items:center;gap:16px;padding:18px;border-radius:24px;background:var(--hero);color:var(--hero-ink);overflow:hidden;box-shadow:var(--shadow)}
+.hh-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.hh-eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hero-mut)}
+.home-hero h2{margin:0;font-size:23px;line-height:1.15;color:var(--hero-ink);display:flex;align-items:center;flex-wrap:wrap}
+.home-hero p{margin:0;color:var(--hero-mut);font-size:14px;line-height:1.45}
+.hero-bar{display:block;height:6px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;margin:4px 0}
+.hero-bar i{display:block;height:100%;background:var(--brass);border-radius:inherit}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.hh-start{position:static;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--hero-ink);color:var(--hero);font-weight:700;text-decoration:none}
+.hh-start svg{width:14px;height:14px}
+.hh-start::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.home-hero{isolation:isolate}.hh-start::after{border-radius:24px;z-index:0}
+.hero-rev{position:relative;z-index:1;display:none;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.12);color:var(--hero-ink);font-weight:600;text-decoration:none}
+.hero-rev svg{width:16px;height:16px}
+.hero-note{color:var(--hero-mut);font-size:12px}
+.home-hero .lesson-glyph{width:84px;height:84px;border-radius:20px}
+.home-review{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--surface);color:var(--ink);text-decoration:none;box-shadow:var(--shadow)}
+.hr-ic{width:40px;height:40px;flex:none;border-radius:12px;background:var(--primary-soft);color:var(--accent);display:grid;place-items:center}
+.hr-ic svg{width:20px;height:20px}
+.hr-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.hr-t small{color:var(--muted);font-size:13px}
+.hr-go svg{width:18px;height:18px;color:var(--muted)}
+/* следующий намаз + плитка Рамадана одной высоты */
+.np-row{display:flex;gap:10px;align-items:stretch}
+.np-row .np-card{flex:1;min-width:0;margin:0}
+.np-row .np-card .np-t{min-width:0}
+.np-row .np-card .np-t small:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-row .np-card>svg{display:none}
+.ram-tile{flex:none;width:96px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 6px;border-radius:20px;background:var(--gold-soft);color:var(--ink);text-align:center;text-decoration:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warm-ink) 22%,transparent)}
+.ram-ic{width:30px;height:30px;border-radius:10px;background:var(--surface);color:var(--warm-ink);display:grid;place-items:center}
+.ram-ic svg{width:17px;height:17px}
+.ram-tile b{font-size:13px;line-height:1.2}
+.ram-tile small{font-size:11px;line-height:1.2;font-weight:600;color:var(--warm-ink)}
+.ram-tile:hover,.home-review:hover,.hq:hover{filter:brightness(.98)}
+/* плитки разделов: телефон — четыре в ряд, подписи целиком */
+.home-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hq{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 10px;border-radius:18px;background:var(--surface);color:var(--ink);text-decoration:none;min-width:0;box-shadow:var(--shadow)}
+.hq-ic{width:38px;height:38px;border-radius:12px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;flex:none}
+.hq-ic svg{width:21px;height:21px}
+.hq-t{display:flex;flex-direction:column;min-width:0;align-self:stretch}
+.hq-t b{font-size:13px;line-height:1.25}
+.hq-t small{font-size:11px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+/* мой путь */
+.home-path{padding:16px;border-radius:22px;background:var(--surface);box-shadow:var(--shadow);display:grid;gap:10px}
+.hp-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.hp-head h2{margin:0;font-size:17px}
+.hp-head a{font-size:13px;font-weight:600;text-decoration:none;color:var(--primary)}
+.home-path .study-meter{width:100%;height:6px}
+.hp-sum{margin:0;display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+.hp-today{display:inline-flex;align-items:center;gap:5px;color:var(--warm-ink);text-decoration:none}
+.hp-today svg{width:15px;height:15px}
+.hp-mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.hp-m{display:grid;gap:5px;color:var(--ink);text-decoration:none;min-width:0}
+.hp-m b{font-size:13px;line-height:1.25}
+.hp-m small{font-size:12px;color:var(--muted)}
+.hp-bar{display:block;height:5px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.hp-bar i{display:block;height:100%;background:var(--accent);border-radius:inherit}
+.hp-m.current b{color:var(--primary)}
+/* аят дня: перевод не прижимается к огласовкам */
+.aod .aod-ar[lang="ar"]{padding:.45em 0 .55em;margin-bottom:6px}
+.aod-tl{margin-top:4px}
+
+/* планшет вертикально */
+@media (min-width:600px) and (max-width:899px) and (min-height:501px){
+  .home-head h1{font-size:30px}
+  .home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .hg-hero,.hg-rev,.hg-np,.hg-quick{grid-column:1/-1}
+  .hg-path{order:5;grid-column:1}.hg-ayah{order:6;grid-column:2}
+  .home-hero{padding:26px;gap:20px}.home-hero h2{font-size:30px}.home-hero p{font-size:15px}
+  .home-hero .lesson-glyph{width:120px;height:120px}
+  .ram-tile{width:120px}
+  .home-quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+}
+/* плитки 2×2 крупные: планшет, компьютер, телефон горизонтально */
+@media (min-width:600px){
+  .home-quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .hq{flex-direction:row;align-items:center;gap:12px;padding:16px}
+  .hq-ic{width:44px;height:44px}
+  .hq-t b{font-size:16px}.hq-t small{font-size:12.5px;overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+/* планшет горизонтально и компьютер: слева учёба, справа «сегодня» */
+@media (min-width:900px){
+  .home-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:20px;align-items:start}
+  .hg-l,.hg-r{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .home-hero{padding:26px}.home-hero h2{font-size:30px}.home-hero p{font-size:15px}
+  .home-hero .lesson-glyph{width:120px;height:120px}
+  .ram-tile{width:104px}
+  .hp-mods{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1280px){
+  .home-grid{grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:stretch}
+  .hg-rev{display:none}
+  .hero-rev{display:inline-flex}
+  .hg-quick{flex:1;display:flex}.hg-quick .home-quick{flex:1;grid-auto-rows:1fr}
+  .ram-tile{width:108px}
+}
+
+/* телефон горизонтально: узкая полоса меню слева, две колонки */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
+  body{padding-left:calc(68px + env(safe-area-inset-left,0px))}
+  .top{display:none!important}
+  .tabbar{display:flex!important;flex-direction:column;justify-content:center;gap:6px;top:0;bottom:0;left:0;right:auto!important;width:calc(68px + env(safe-area-inset-left,0px));
+    padding:10px 10px 10px calc(10px + env(safe-area-inset-left,0px))!important;border-top:0!important;border-right:1px solid var(--line);box-shadow:none}
+  .tabbar a,.tabbar a[aria-current="page"]{height:44px;padding:0}
+  .tabbar a span{display:none!important}
+  .tabbar a svg{width:48px;height:36px;padding:7px 13px}
+  main{padding-block:14px 24px}
+  footer.site{padding-bottom:24px}
+  .toasts{bottom:16px}
+  .lp{left:calc(80px + env(safe-area-inset-left,0px));bottom:8px}
+  .home-head{display:none}
+  .home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:start}
+  .hg-hero{grid-column:1;grid-row:1}.hg-rev{grid-column:1;grid-row:2}
+  .hg-quick{grid-column:2;grid-row:1}.hg-np{grid-column:2;grid-row:2}
+  .hg-ayah{grid-column:1;grid-row:3}.hg-path{grid-column:2;grid-row:3}
+  .home-hero{padding:16px}.home-hero h2{font-size:21px}
+  .home-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hq{padding:12px}
+}
+
+/* ───── намаз ───── */
+.nz-grid{display:flex;flex-direction:column;gap:14px}
+.nz-main{display:flex;flex-direction:column;min-width:0}
+.nz-aside{display:flex;flex-direction:column;gap:14px;min-width:0}
+.nz-aside-phone{order:-1}
+.nz-today{display:flex;flex-direction:column;padding:14px;border-radius:22px;background:var(--surface);box-shadow:var(--shadow)}
+.nzt-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 4px 8px}
+.nzt-h b{font-size:17px}.nzt-h a{font-size:13px;font-weight:600;text-decoration:none}
+.nzt-rows{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:2px}
+.nzt-r{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1.2fr);align-items:center;gap:8px;padding:10px 12px;border-radius:14px;color:var(--ink);text-decoration:none}
+.nzt-r b{font-size:15px}.nzt-t{font-weight:700;font-size:17px}.nzt-r small{font-size:12.5px;color:var(--muted);text-align:right}
+.nzt-r.on{background:var(--primary-soft)}.nzt-r.on .nzt-t{color:var(--primary)}
+.qb-row{display:flex;gap:12px;align-items:stretch}
+.qb-mini{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--surface);color:var(--ink);text-decoration:none;box-shadow:var(--shadow)}
+.qb-mini-ic{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid var(--line);color:var(--primary);display:grid;place-items:center}
+.qb-mini-ic svg{width:24px;height:24px}
+.qb-mini b{display:block;font-size:16px}.qb-mini small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
+.qb-row .ram-tile{width:108px}
+@media (min-width:600px) and (min-height:501px){
+  .nz-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:stretch}
+  .nz-main .nz-hero{margin-top:0}
+  .nz-aside{position:relative}
+}
+@media (min-width:1280px){.nz-grid{grid-template-columns:minmax(0,1fr) 380px;gap:28px}}
+/* телефон горизонтально: слева время и пять намазов, справа — как совершать намаз */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
+  .nz-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+  .nz-aside-phone{grid-column:1;grid-row:1}
+  .nz-main{display:contents}
+  .nz-main>.nz-hero{grid-column:2;grid-row:1/4;margin:0}
+  .nz-main>*:not(.nz-hero){grid-column:1}
+}
+
+/* ───── зикр ───── */
+.ts-count{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ts-now{display:flex;align-items:baseline;gap:6px}
+.ts-now .ts-goal-n{font-size:20px;font-weight:600;color:var(--hero-mut)}
+.ts-count small.ts-total{position:absolute;left:0;right:0;bottom:12px;padding:0;border:0;font-size:13px;font-weight:600;color:var(--hero-mut);opacity:.85;text-align:center}
+/* планшет вертикально: карточка во всю ширину, счётчик — островок под ней */
+@media (min-width:600px) and (max-width:1099px) and (min-height:701px){
+  .ts-wrap{max-width:none}
+  .ts-face{min-height:min(46vh,520px)}
+  .ts-ar{font-size:64px}
+  .ts-count{width:360px;max-width:100%;height:170px;justify-self:center}
+  .ts-count b{font-size:72px}
+}
+/* телефон горизонтально: карточка и счётчик рядом, одной высоты */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
+  .ts-wrap{max-width:none;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px 16px}
+  .ts-nav{grid-column:1/-1}
+  .ts-wrap>.zk-bar{grid-column:1/-1}
+  .ts-wrap>.slide-clip{grid-column:1}
+  .ts-count{grid-column:2;height:auto;min-height:100%}
+  .ts-face{min-height:0;height:calc(100vh - 170px);max-height:none}
+  .ts-ar{font-size:40px}
+}
+/* компьютер: выбранный зикр — окном поверх списка */
+.zk-modal-bg{position:fixed;inset:0;z-index:60;background:rgba(22,61,48,.45);display:grid;place-items:center;padding:24px;animation:zkFade .18s ease-out}
+.zk-modal{width:min(680px,100%);max-height:calc(100vh - 48px);overflow:auto;box-sizing:border-box;padding:18px 24px 24px;border-radius:32px;background:var(--bg);box-shadow:0 30px 80px rgba(15,60,45,.35)}
+.zk-modal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.zk-modal-x{width:40px;height:40px;border-radius:999px;border:0;background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.zk-modal-x svg{width:18px;height:18px}
+.zk-modal .ts-wrap{max-width:none}
+.zk-modal .ts-wrap::before,.zk-modal .ts-wrap::after{display:none}
+.zk-modal .ts-count{width:360px;max-width:100%;height:170px;justify-self:center}
+.zk-modal .ts-count b{font-size:72px}
+.zk-item.on{box-shadow:inset 0 0 0 2px var(--primary)}
+body.zk-modal-open{overflow:hidden}
+@keyframes zkFade{from{opacity:0}to{opacity:1}}
+@media (min-width:1100px){.zk-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+@media (prefers-reduced-motion:reduce){.zk-modal-bg{animation:none}}
+
+/* ───── урок: подсказка в рамке с буквой ───── */
+.prompt.has-hint{position:relative;padding-top:44px}
+.prompt.has-hint .hint-b{position:absolute;top:10px;right:10px;margin:0;direction:ltr;font-family:var(--ui);font-size:13px;line-height:1.2;padding:6px 11px}
+.prompt.has-hint .hint-b svg{width:15px;height:15px}
+
+/* ───── поиск: «Поиск» и лупа справа; при наборе лупа прячется ───── */
+.sbox-end{gap:6px}
+.sbox-end svg{order:2}
+.sbox-end:focus-within svg,.sbox-end:has(.search:not(:placeholder-shown)) svg{display:none}
+.sbox-end .search:focus::placeholder{color:transparent}
+.prompt.has-hint{background:var(--surface-2);border-radius:22px;padding:44px 12px 8px}
+@media (min-width:600px){.hq-t{justify-content:center;align-self:center}}
+@media (min-width:600px) and (min-height:501px){.nz-aside>.nz-today{flex:1}.nz-aside{align-self:stretch}}
+/* телефон горизонтально: буква слева, варианты ответа справа */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
+  .ex:has(>.prompt){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;align-items:start}
+  .ex:has(>.prompt)>*{grid-column:1/-1}
+  .ex:has(>.prompt)>.prompt{grid-column:1;grid-row:2;margin:0}
+  .ex:has(>.prompt)>.opts{grid-column:2;grid-row:2;align-self:center}
+}
