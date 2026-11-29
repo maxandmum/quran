@@ -957,8 +957,8 @@ async function pageHome(v) {
   if (S.lang === "tr" && !d.allDone) hero.querySelector(".hh-copy").append(h("small", { class: "hero-note" }, "Ders içeriği Rusça ve Kazakça sunulmaktadır."));
   // слева — учёба, справа — «сегодня»; на телефоне колонки раскрываются в один поток
   v.append(h("div", { class: "home-grid" + (rev ? "" : " no-review") },
-    h("div", { class: "hg-l" }, h("div", { class: "hg-hero" }, hero), rev ? h("div", { class: "hg-rev" }, reviewCard(rev)) : null, h("div", { class: "hg-quick" }, homeQuick())),
-    h("div", { class: "hg-r" }, h("div", { class: "hg-np" }, prayerRow()), h("div", { class: "hg-ayah" }, ayahOfDay()), h("div", { class: "hg-path" }, homePath(d)))));
+    h("div", { class: "hg-l" }, h("div", { class: "hg-hero" }, hero), rev ? h("div", { class: "hg-rev" }, reviewCard(rev)) : null, h("div", { class: "hg-quick" }, homeQuick()), h("div", { class: "hg-path" }, homePath(d))),
+    h("div", { class: "hg-r" }, h("div", { class: "hg-np" }, prayerRow()), h("div", { class: "hg-ayah" }, ayahOfDay()))));
 }
 
 /* ═════════════ карта курса ═════════════ */

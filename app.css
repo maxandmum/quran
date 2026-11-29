@@ -2191,3 +2191,47 @@ body.zk-modal-open{overflow:hidden}
   .ex:has(>.prompt)>.prompt{grid-column:1;grid-row:2;margin:0}
   .ex:has(>.prompt)>.opts{grid-column:2;grid-row:2;align-self:center}
 }
+
+/* v40.1: компьютер — плитки разделов обычной высоты, колонки не растягивают друг друга */
+@media (min-width:1280px){
+  .home-grid{align-items:start}
+  .hg-quick{flex:none;display:block}
+  .hg-quick .home-quick{grid-auto-rows:auto}
+}
+.hh-start{white-space:nowrap}
+/* телефон горизонтально: компактная карточка урока, плитки без обрезанных подписей, без пустых зазоров */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
+  .home-grid{grid-template-rows:auto auto auto}
+  .home-grid.no-review .hg-hero{grid-row:1/3}
+  .home-grid:not(.no-review) .hg-hero{grid-row:1}
+  .home-grid:not(.no-review) .hg-rev{grid-row:2}
+  .hg-quick{grid-row:1}.hg-np{grid-row:2}
+  .hg-ayah,.hg-path{grid-row:auto}
+  .home-hero{padding:14px 16px;gap:12px;align-items:center}
+  .hh-copy{gap:6px}
+  .hh-eyebrow{font-size:10.5px}
+  .home-hero h2{font-size:19px;line-height:1.2}
+  .home-hero p{display:none}
+  .home-hero .lesson-glyph{width:76px;height:76px;border-radius:18px}
+  .hh-start{min-height:40px;padding:0 16px;font-size:14px}
+  .hq{padding:10px 12px;gap:10px}
+  .hq-ic{width:38px;height:38px}
+  .hq-t b{font-size:15px}
+  .hq-t small{white-space:normal;overflow:visible;font-size:12px;line-height:1.3}
+  .np-row .np-card{padding:10px 12px}
+  .np-row .np-card b{font-size:16px}
+  .ram-tile{width:92px}
+}
+/* компьютер и планшет горизонтально: «Мой путь» слева под разделами, аят дня справа занимает высоту колонки */
+@media (min-width:900px) and (min-height:501px){
+  .home-grid{align-items:stretch}
+  .hp-mods{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .hg-ayah{flex:1;display:flex}
+  .hg-ayah .aod{flex:1;align-content:space-between}
+}
+/* время намазов: строки обычной высоты, карточка не растягивается */
+@media (min-width:600px) and (min-height:501px){
+  .nz-grid{align-items:start}
+  .nz-aside>.nz-today{flex:none}
+  .nzt-rows{justify-content:flex-start}
+}
