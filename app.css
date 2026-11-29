@@ -2235,3 +2235,9 @@ body.zk-modal-open{overflow:hidden}
   .nz-aside>.nz-today{flex:none}
   .nzt-rows{justify-content:flex-start}
 }
+/* телефон горизонтально: карточки слева и справа тянутся на общую высоту — без пустот */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
+  .hg-hero,.hg-rev,.hg-quick,.hg-np{align-self:stretch;display:flex;flex-direction:column}
+  .hg-hero>.home-hero,.hg-rev>.home-review,.hg-quick>.home-quick,.hg-np>.np-row{flex:1}
+  .home-quick{grid-auto-rows:1fr}
+}
