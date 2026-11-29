@@ -2249,3 +2249,15 @@ body.zk-modal-open{overflow:hidden}
 .nz-link b{font-size:15px;line-height:1.25}
 .nz-link small{font-size:12.5px;color:var(--muted);line-height:1.35}
 .nz-link:hover{filter:brightness(.98)}
+/* плитки под временем намаза — компактные, низ правой колонки совпадает с низом левой */
+@media (min-width:600px) and (min-height:501px){
+  .nz-grid{align-items:stretch}
+  .nz-links{flex:1;grid-auto-rows:1fr;gap:10px}
+}
+.nz-link{flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border-radius:16px}
+.nz-link-ic{width:36px;height:36px;border-radius:11px;margin:0;flex:none}
+.nz-link-ic svg{width:18px;height:18px}
+.nz-link>b,.nz-link>small{display:none}
+.nz-link-t{display:flex;flex-direction:column;min-width:0}
+.nz-link-t b{font-size:14px;line-height:1.25}
+.nz-link-t small{font-size:12px;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

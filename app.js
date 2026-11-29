@@ -2395,7 +2395,7 @@ async function pageNamaz(v, sub) {
     v.append(shelf(LX("После намаза", "Намаздан кейін", "Namazdan sonra")), h("div", { class: "nz-after" }, glass(nzLinks[0]), glass(nzLinks[1])));
     v.append(shelf(LX("Зикр и дуа", "Зікір мен дұға", "Zikir ve dua")), h("div", { class: "nz-after" }, glass(nzLinks[2]), glass(nzLinks[3])));
   } else aside.append(h("nav", { class: "nz-links", "aria-label": LX("После намаза, зикр и дуа", "Намаздан кейін, зікір мен дұға", "Namazdan sonra, zikir ve dua") },
-    nzLinks.map(([href, ic, t, sub]) => h("a", { class: "nz-link", href }, h("span", { class: "nz-link-ic", "aria-hidden": "true", html: icon(ic) }), h("b", {}, t), h("small", { class: "num" }, sub)))));
+    nzLinks.map(([href, ic, t, sub]) => h("a", { class: "nz-link", href }, h("span", { class: "nz-link-ic", "aria-hidden": "true", html: icon(ic) }), h("span", { class: "nz-link-t" }, h("b", {}, t), h("small", { class: "num" }, sub))))));
   v.append(
     h("div", { class: "box tip nz-note" }, mdEl(d.intro)));
 }
