@@ -54,7 +54,7 @@ const RC_DARK = { izhar: "#f2c14e", qalqala: "#ff9447", madd2: "#b5d35b", madd46
 const RC = k => (isDark() && RC_DARK[k]) || (CORE && CORE.rules[k] ? CORE.rules[k].c : "inherit");
 
 const UI = {
-  brand: ["Iqra", "Iqra", "Iqra"], today: ["Басты", "Главная", "Ana sayfa"], learn: ["Оқу", "Учёба", "Öğrenim"], menu: ["Мәзір", "Меню", "Menü"], surasT: ["Сүрелер", "Суры", "Sureler"],
+  brand: ["Iqra", "Iqra", "Iqra"], today: ["Басты", "Главная", "Ana sayfa"], learn: ["Оқу", "Учёба", "Ders"], menu: ["Мәзір", "Меню", "Menü"], surasT: ["Сүрелер", "Суры", "Sureler"],
   salam: ["Ассаламу ағалейкум", "Ассаляму алейкум", "Esselâmu aleyküm"],
   brandSub: ["Құранды нөлден оқу", "Коран с нуля", "Sıfırdan Kur'an"],
   home: ["Басты", "Главная", "Ana sayfa"], course: ["Курс", "Курс", "Kurs"], ref: ["Анықтама", "Справочник", "Rehber"],
