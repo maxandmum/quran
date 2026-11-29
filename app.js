@@ -2395,7 +2395,7 @@ async function pageNamaz(v, sub) {
     v.append(shelf(LX("После намаза", "Намаздан кейін", "Namazdan sonra")), h("div", { class: "nz-after" }, glass(nzLinks[0]), glass(nzLinks[1])));
     v.append(shelf(LX("Зикр и дуа", "Зікір мен дұға", "Zikir ve dua")), h("div", { class: "nz-after" }, glass(nzLinks[2]), glass(nzLinks[3])));
   } else aside.append(h("nav", { class: "nz-links", "aria-label": LX("После намаза, зикр и дуа", "Намаздан кейін, зікір мен дұға", "Namazdan sonra, zikir ve dua") },
-    nzLinks.map(([href, ic, t, sub]) => h("a", { class: "nz-link", href }, h("span", { class: "nz-link-ic", "aria-hidden": "true", html: icon(ic) }), h("span", { class: "nz-link-t" }, h("b", {}, t), h("small", { class: "num" }, sub))))));
+    nzLinks.map(([href, ic, t, sub]) => h("a", { class: "nz-link", href }, h("span", { class: "nz-link-ic", "aria-hidden": "true", html: icon(ic) }), h("span", { class: "nz-link-t" }, h("b", {}, t))))));
   v.append(
     h("div", { class: "box tip nz-note" }, mdEl(d.intro)));
 }
@@ -3017,8 +3017,8 @@ async function nzRamadan(v) {
   const body = R.map(([d, p], i) => { const t = T0[i], q = p.d === 27;
     return `<tr class="${ymd(d) === td ? "now" : ""}${q ? " qadr" : ""}"><td class="rd"><b class="num">${p.d}</b><small>${esc(dm.format(d))}<br>${esc(wd.format(d))}</small></td>${cols.map(([k, , cl]) => `<td class="num${cl ? " " + cl : ""}">${esc(t[k] || "")}</td>`).join("")}</tr>`; }).join("");
   const year = R[0][1].y;
-  v.append(h("div", { class: "ram-h" }, h("span", { class: "ar", lang: "ar" }, "رَمَضَان"), h("div", {}, h("b", {}, `${LX("Рамадан", "Рамазан", "Ramazan")} ${year}`), h("small", { class: "muted" }, `${c.title}${calc ? " · " + LX("расчёт", "есеп", "hesaplama") : ""}`)), h("button", { class: "pill", type: "button", onclick: chooseCity }, LX("Сменить город", "Қаланы ауыстыру", "Şehri değiştir"))),
-    h("div", { class: "rk-wrap ram-wrap", html: `<table class="ram"><thead><tr><th>${esc(LX("День", "Күн", "Gün"))}</th>${cols.map(([, n, cl]) => `<th class="${cl || ""}">${esc(n)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>` }),
+  v.append(h("div", { class: "ram-box" }, h("div", { class: "ram-h" }, h("span", { class: "ar", lang: "ar" }, "رَمَضَان"), h("div", {}, h("b", {}, `${LX("Рамадан", "Рамазан", "Ramazan")} ${year}`), h("small", { class: "muted" }, `${c.title}${calc ? " · " + LX("расчёт", "есеп", "hesaplama") : ""}`)), h("button", { class: "pill", type: "button", onclick: chooseCity }, LX("Сменить город", "Қаланы ауыстыру", "Şehri değiştir"))),
+    h("div", { class: "rk-wrap ram-wrap", html: `<table class="ram"><thead><tr><th>${esc(LX("День", "Күн", "Gün"))}</th>${cols.map(([, n, cl]) => `<th class="${cl || ""}">${esc(n)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>` })),
     h("p", { class: "muted small", style: "margin-top:10px" }, (calc ? LX("Официальное расписание на эти дни ещё не опубликовано — время рассчитано по координатам и может отличаться на 1–3 минуты. Ближе к Рамадану сверьтесь с мечетью. ", "Бұл күндерге ресми кесте әлі жарияланбаған — уақыт координаттар бойынша есептелді, 1–3 минутқа өзгеше болуы мүмкін. Рамазанға жақын мешітпен тексеріңіз. ", "Bu günlerin resmî takvimi henüz yayımlanmadı — vakitler koordinatlara göre hesaplandı, 1–3 dakika farklı olabilir. Ramazan yaklaşınca camiden teyit edin. ") : "") +
       LX("Сухур заканчивается с началом утреннего намаза (имсак), ифтар — с наступлением магриба. 27-я ночь отмечена: возможно, это Ночь предопределения.", "Сәресі таң намазының уақыты кіргенде аяқталады, ауызашар — ақшам уақытымен. 27-түн белгіленген: Қадір түні болуы мүмкін.", "Sahur imsak vaktinde biter, iftar akşam vaktiyle açılır. 27. gece işaretlendi: Kadir gecesi olabilir.")));
   setTimeout(() => { const n = $(".ram tr.now"); if (n) n.scrollIntoView({ block: "center" }); }, 50);
