@@ -21,7 +21,7 @@ const save = () => { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.str
 if (!S.lang) S.lang = /^ru/i.test(navigator.language || "") ? "ru" : /^tr/i.test(navigator.language || "") ? "tr" : "kk";
 // транскрипция для турецкой версии: из кириллической (русской) — латиницей по правилам турецкого письма
 const CYR_TR = { а: "a", б: "b", в: "v", г: "ğ", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", қ: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f",
-  х: "h", ц: "ts", ч: "ç", ш: "ş", щ: "şç", ъ: "'", ы: "ı", ь: "", э: "e", ю: "yu", я: "ya", h: "h", "ʿ": "'" };
+  х: "h", һ: "h", ғ: "ğ", ә: "e", ө: "ö", ү: "ü", ұ: "u", і: "i", ң: "n", ц: "ts", ч: "ç", ш: "ş", щ: "şç", ъ: "'", ы: "ı", ь: "", э: "e", ю: "yu", я: "ya", h: "h", "ʿ": "'" };
 function cyrTr(str) {
   let out = "";
   for (const ch of String(str).replace(/дж/g, "c").replace(/Дж/g, "C").replace(/й/g, "y").replace(/Й/g, "Y").normalize("NFD")) {
@@ -954,7 +954,6 @@ async function pageHome(v) {
       h("span", { class: "hero-bar", "aria-hidden": "true" }, h("i", { style: `width:${Math.max(2, d.percent)}%` })),
       h("div", { class: "hero-actions" }, start, rev ? h("a", { class: "hero-rev", href: rev.href, html: icon("check") + esc(LX(`Повторить · ${rev.n}`, `Қайталау · ${rev.n}`, `Tekrar · ${rev.n}`)) }) : null)),
     glyph);
-  if (S.lang === "tr" && !d.allDone) hero.querySelector(".hh-copy").append(h("small", { class: "hero-note" }, "Ders içeriği Rusça ve Kazakça sunulmaktadır."));
   // слева — учёба, справа — «сегодня»; на телефоне колонки раскрываются в один поток
   v.append(h("div", { class: "home-grid" + (rev ? "" : " no-review") },
     h("div", { class: "hg-l" }, h("div", { class: "hg-hero" }, hero), rev ? h("div", { class: "hg-rev" }, reviewCard(rev)) : null, h("div", { class: "hg-quick" }, homeQuick()), h("div", { class: "hg-path" }, homePath(d))),
@@ -962,15 +961,8 @@ async function pageHome(v) {
 }
 
 /* ═════════════ карта курса ═════════════ */
-function lessonLanguageNotice() {
-  if (S.lang !== "tr") return null;
-  return h("aside", { class: "box tip lesson-language", role: "note", lang: "tr" },
-    h("b", {}, "Derslerin dili: Rusça ve Kazakça"),
-    h("p", {}, "Derslerin Türkçe çevirisi henüz hazır değil. Aşağıdaki ders metni ve sorular Rusçadır. Türkçe alıştırmalar ve diğer bölümler kullanılabilir."),
-    h("div", { class: "row" },
-      h("button", { class: "btn ghost", onclick: () => setLang("ru") }, "Русский"),
-      h("button", { class: "btn ghost", onclick: () => setLang("kk") }, "Қазақша")));
-}
+// уроки теперь есть на всех трёх языках — предупреждение о языке больше не нужно
+function lessonLanguageNotice() { return null; }
 function pageCourse(v) {
   const languageNote = lessonLanguageNotice(); if (languageNote) v.append(languageNote);
   v.append(h("div", { class: "read" }, pageHead(LX("Учиться читать", "Оқуды үйрену", "Okumayı öğren"), LX("Иди по порядку: один урок за другим.", "Ретімен оқы: бір сабақтан кейін келесісі.", "Sırayla ilerle: bir dersten sonra diğeri."), learnTabs("course"))));
@@ -1175,8 +1167,8 @@ async function pageLesson(v, n, initialStep) {
   let refreshCompletion = () => {};
   const languageNote = lessonLanguageNotice(); if (languageNote) wrap.append(languageNote);
   wrap.append(h("header", { class: "lhead" }, h("div", { class: "crumbs", html: `<a href="#/course#m${M.id}">${esc(T("module"))} ${M.id} · ${esc(L(M.title))}</a><span>·</span><span>${esc(T("lesson"))} ${n} / ${COURSE.lessons.length}</span>` }),
-    h("h1", { lang: S.lang === "tr" ? "ru" : S.lang, html: mdInline(les.title) }),
-    h("p", { class: "goal" }, T("goal") + ": ", h("span", { lang: S.lang === "tr" ? "ru" : S.lang, html: mdInline(les.goal) }))));
+    h("h1", { lang: S.lang, html: mdInline(les.title) }),
+    h("p", { class: "goal" }, T("goal") + ": ", h("span", { lang: S.lang, html: mdInline(les.goal) }))));
   const position = h("span", { class: "lesson-position" }), taskCount = h("span", { class: "lesson-task-count num" });
   const progBar = h("progress", { class: "study-meter", max: total || 1, value: 0, "aria-label": LX("Выполненные задания", "Орындалған тапсырмалар", "Tamamlanan görevler") });
   const stepNav = h("nav", { class: "lesson-step-nav", "aria-label": LX("Шаги урока", "Сабақ қадамдары", "Ders adımları") });
@@ -1205,7 +1197,7 @@ async function pageLesson(v, n, initialStep) {
     const heading = h("h2", { class: "lesson-stage-title", tabindex: "-1" }, labels[step.id]); heads.push(heading);
     const panel = h("section", { class: "lesson-stage", id, "aria-label": labels[step.id] }, heading, h("p", { class: "lesson-stage-hint" }, hints[step.id]));
     if (step.id === "listen") panel.append(lessonListening(samples, wrap));
-    const blocks = h("div", { class: "blocks", lang: S.lang === "tr" ? "ru" : S.lang });
+    const blocks = h("div", { class: "blocks", lang: S.lang });
     for (const { block, index } of step.entries) { const el = renderBlock(block, `${n}.${index}`, ctx); if (el) blocks.append(el); }
     panel.append(blocks);
     panels.push(panel); wrap.append(panel);
@@ -1218,7 +1210,7 @@ async function pageLesson(v, n, initialStep) {
     result.hidden = false; result.innerHTML = "";
     const next = COURSE.lessons[n];
     result.append(h("span", { class: "lesson-result-icon", html: icon("check") }), h("h2", {}, LX("Урок завершён", "Сабақ аяқталды", "Ders tamamlandı")),
-      h("p", { class: "lesson-result-goal", lang: S.lang === "tr" ? "ru" : S.lang, html: mdInline(les.goal) }),
+      h("p", { class: "lesson-result-goal", lang: S.lang, html: mdInline(les.goal) }),
       h("p", { class: "muted small" }, awarded ? LX("Прогресс сохранён · +20 очков за урок", "Прогресс сақталды · сабақ үшін +20 ұпай", "İlerleme kaydedildi · ders için +20 puan") : LX("Результат сохранён. Материал можно повторять.", "Нәтиже сақталды. Материалды қайталауға болады.", "Sonuç kaydedildi. Konuyu tekrar edebilirsiniz.")),
       h("div", { class: "lesson-result-actions" }, next?.ready ? h("a", { class: "btn", href: `#/lesson/${n + 1}`, html: esc(LX("Следующий урок", "Келесі сабақ", "Sonraki ders")) + icon("arrow") }) : h("a", { class: "btn", href: "#/practice" }, LX("Перейти к практике", "Жаттығуға өту", "Alıştırmalara git")),
         h("a", { class: "btn ghost", href: "#/course" }, T("seeCourse"))));
@@ -1376,7 +1368,11 @@ function makhrajSVG(lang, hl) {
   const u = "mk" + (++MK_UID);
   const OX = 34, OY = 4;
   const ru = lang === "ru";
-  const A = ru
+  const A = lang === "tr"
+    ? { nose: "burun boşluğu", conch: "burun kemikçikleri", hard: "sert damak", soft: "yumuşak damak", uvula: "küçük dil", tongue: "dil",
+        alv: "diş eti", teeth: "kesici dişler", lips: "dudaklar", phar: "yutak", epi: "gırtlak kapağı", lar: "gırtlak", folds: "ses telleri",
+        trach: "soluk borusu", eso: "yemek borusu", zoom: "büyütülmüş" }
+    : ru
     ? { nose: "носовая полость", conch: "носовые раковины", hard: "твёрдое нёбо", soft: "мягкое нёбо", uvula: "язычок", tongue: "язык",
         alv: "альвеолы", teeth: "резцы", lips: "губы", phar: "глотка", epi: "надгортанник", lar: "гортань", folds: "голосовые связки",
         trach: "трахея", eso: "пищевод", zoom: "увеличено" }
@@ -1632,7 +1628,6 @@ async function pageMistakes(v, mode, only) {
   const list = h("div", { class: "mistake-list" }); v.append(list);
   const resolved = await Promise.all(entries.map(async ([id, r]) => [await resolveMistake(id), r]));
   if (!v.isConnected) return;
-  if (S.lang === "tr" && resolved.some(([item]) => item?.question)) list.before(h("p", { class: "small muted" }, "Ders içeriği Rusça ve Kazakça sunulmaktadır."));
   let unavailable = 0;
   for (const [item, r] of resolved) {
     if (!item) { unavailable++; continue; }
@@ -1664,7 +1659,6 @@ async function mistakeSession(v, only) {
     box.append(h("div", { class: "tprog" }, h("span", {}, LX(`Задание ${i + 1} из ${items.length}`, `${items.length} тапсырманың ${i + 1}-і`, `${items.length} alıştırmadan ${i + 1}.`)), h("a", { href: "#/mistakes" }, LX("Завершить", "Аяқтау", "Bitir"))),
       h("progress", { class: "study-meter", max: items.length, value: i, "aria-label": titleForMistakeProgress() }),
       h("p", { class: "muted small" }, item.source));
-    if (item.question && S.lang === "tr") box.append(h("p", { class: "small muted" }, "Ders içeriği Rusça ve Kazakça sunulmaktadır."));
     const status = h("p", { class: "small mistake-answer-status", role: "status", "aria-live": "polite" });
     const next = h("button", { class: "btn", type: "button", hidden: "", onclick: () => { if (!answered) return; i++; step(); box.focus({ preventScroll: true }); box.scrollIntoView({ block: "start" }); } }, i + 1 === items.length ? LX("Результат", "Нәтиже", "Sonuç") : LX("Следующее задание", "Келесі тапсырма", "Sonraki alıştırma"));
     const el = exEl(q, "mistake", null, { noTag: true, single: true, mistakeRef: item.id, onDone: good => {
@@ -1860,7 +1854,7 @@ function ayahWordsHTML(sp) {
   }
   return words.filter(w => w.length);
 }
-// пословный перевод (рус/каз) — для «Аль-Фатихи» и сур 93–114
+// пословный перевод (рус/каз/тур) — для «Аль-Фатихи» и сур 93–114
 const WBW_SURAS = new Set([1, ...Array.from({ length: 22 }, (_, i) => 93 + i)]);
 let WBW = null;
 const loadWBW = () => WBW || (WBW = fetchJSON("data/wbw.json").catch(e => { WBW = null; throw e; }));
@@ -1869,7 +1863,7 @@ function showGloss(sp, s, a, i, arText) {
   document.querySelectorAll(".wbw-tip").forEach(x => x.remove());
   const g = WBW_D && WBW_D[s] && WBW_D[s][a - 1] && WBW_D[s][a - 1][i];
   if (!g) return;
-  const tip = h("div", { class: "wbw-tip", role: "status" }, h("span", { class: "ar", lang: "ar" }, arText), h("b", {}, S.lang === "kk" ? g[1] : g[0]), h("small", {}, S.lang === "kk" ? g[0] : g[1]));
+  const tip = h("div", { class: "wbw-tip", role: "status" }, h("span", { class: "ar", lang: "ar" }, arText), h("b", {}, S.lang === "kk" ? g[1] : S.lang === "tr" ? (g[2] || g[0]) : g[0]), S.lang === "tr" ? null : h("small", {}, S.lang === "kk" ? g[0] : g[1]));
   document.body.append(tip);
   const r = sp.getBoundingClientRect(), w = tip.offsetWidth;
   tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
@@ -3286,7 +3280,7 @@ function pageLetter(v, ar) {
   wrap.append(h("div", { class: "crumbs", html: `<a href="#/ref/alphabet">${esc(T("alphabet"))}</a><span>·</span><span>${esc(nameParts(L(Lt.name))[0])}</span>` }),
     letterCard(Lt), sayBtns(Lt, true), h("p", { class: "muted small" }, T("ttsNote")), formsEl(Lt), makhrajEl([Lt.mk]),
     h("div", { class: "box kz" }, h("h4", { html: icon("bridge") + esc(LX("Сравнение", "Салыстыру", "Karşılaştırma")) }), mdEl(Lt.cmp)),
-    h("div", { class: "box warn" }, h("h4", { html: icon("alert") + esc(LX("Частая ошибка", "Жиі қате", "Sık yapılan hata")) }), mdEl({ kk: Lt.err.kk + "\n\n" + Lt.fix.kk, ru: Lt.err.ru + "\n\n" + Lt.fix.ru })),
+    h("div", { class: "box warn" }, h("h4", { html: icon("alert") + esc(LX("Частая ошибка", "Жиі қате", "Sık yapılan hata")) }), mdEl({ kk: Lt.err.kk + "\n\n" + Lt.fix.kk, ru: Lt.err.ru + "\n\n" + Lt.fix.ru, tr: (Lt.err.tr || Lt.err.ru) + "\n\n" + (Lt.fix.tr || Lt.fix.ru) })),
     h("h3", {}, T("examples")), wordsEl(Lt.words), traceEl(Lt.forms[0], "ref" + ar, null));
   if (lesson) wrap.append(h("a", { class: "btn ghost", href: `#/lesson/${lesson[0]}`, html: esc(T("openLesson")) + icon("arrow") }));
   const i = CORE.letters.indexOf(Lt);
