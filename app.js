@@ -2384,15 +2384,19 @@ async function pageNamaz(v, sub) {
     h("div", { class: "nz-rlist" }, [[L(d.texts.sana.t), firstW(d.texts.sana.ar)], [LX("Аль-Фатиха", "Әл-Фатиха", "Fâtiha"), "ٱلْحَمْدُ"], [L(d.texts.tashahhud.t), firstW(d.texts.tashahhud.ar)]].map(([t, ar], i) =>
       h("a", { href: "#/namaz/read", html: `<i>${i + 1}</i><b>${esc(t)}</b><span class="ar" lang="ar">${esc(ar)}</span>` }))));
 
-  // после намаза — Аят аль-Курси и витр; счётчик зикров живёт в одном месте — в разделе «Зикр»
-  v.append(shelf(LX("После намаза", "Намаздан кейін", "Namazdan sonra")),
-    h("div", { class: "nz-after" },
-      h("a", { class: "glass", href: "#/namaz/after", html: `<span class="t-ic solid">${icon("quran")}</span><span><b>${esc(LX("Аят аль-Курси", "Аятул-Күрси", "Âyetü'l-Kürsî"))}</b><small>${esc(LX("истигфар и дуа", "истиғфар мен дұға", "istiğfar ve dua"))}</small></span>` }),
-      h("a", { class: "glass", href: "#/namaz/witr", html: `<span class="t-ic solid">${icon("moon")}</span><span><b>${esc(LX("Витр", "Үтір", "Vitir"))}</b><small>${esc(LX("и дуа «Кунут»", "және «Құнут» дұғасы", "ve Kunut duası"))}</small></span>` })));
-  v.append(shelf(LX("Зикр и дуа", "Зікір мен дұға", "Zikir ve dua")),
-    h("div", { class: "nz-after" },
-      h("a", { class: "glass", href: "#/zikr", html: `<span class="t-ic solid">${icon("beads")}</span><span><b>${esc(LX("Зикр", "Зікір", "Zikir"))}</b><small class="num">${esc(tsbTotal() ? fmtN(tsbTotal()) : LX("тасбих и азкары", "тәсбих пен зікірлер", "tesbih ve ezkâr"))}</small></span>` }),
-      h("a", { class: "glass", href: "#/namaz/duas", html: `<span class="t-ic solid">${icon("learn")}</span><span><b>${esc(LX("Дуа на каждый день", "Күнделікті дұғалар", "Her gün için dualar"))}</b><small>${esc(LX("Сон, дом, еда, мечеть", "Ұйқы, үй, тамақ, мешіт", "Uyku, ev, yemek, cami"))}</small></span>` })),
+  // после намаза, зикр и дуа: на телефоне — разделами внизу, на планшете и компьютере — плитками под временем намаза
+  const nzLinks = [
+    ["#/namaz/after", "quran", LX("Аят аль-Курси", "Аятул-Күрси", "Âyetü'l-Kürsî"), LX("истигфар и дуа", "истиғфар мен дұға", "istiğfar ve dua")],
+    ["#/namaz/witr", "moon", LX("Витр", "Үтір", "Vitir"), LX("и дуа «Кунут»", "және «Құнут» дұғасы", "ve Kunut duası")],
+    ["#/zikr", "beads", LX("Зикр", "Зікір", "Zikir"), tsbTotal() ? fmtN(tsbTotal()) : LX("тасбих и азкары", "тәсбих пен зікірлер", "tesbih ve ezkâr")],
+    ["#/namaz/duas", "learn", LX("Дуа на каждый день", "Күнделікті дұғалар", "Her gün için dualar"), LX("Сон, дом, еда, мечеть", "Ұйқы, үй, тамақ, мешіт", "Uyku, ev, yemek, cami")]];
+  const glass = ([href, ic, t, sub]) => h("a", { class: "glass", href, html: `<span class="t-ic solid">${icon(ic)}</span><span><b>${esc(t)}</b><small class="num">${esc(sub)}</small></span>` });
+  if (aside.classList.contains("nz-aside-phone")) {
+    v.append(shelf(LX("После намаза", "Намаздан кейін", "Namazdan sonra")), h("div", { class: "nz-after" }, glass(nzLinks[0]), glass(nzLinks[1])));
+    v.append(shelf(LX("Зикр и дуа", "Зікір мен дұға", "Zikir ve dua")), h("div", { class: "nz-after" }, glass(nzLinks[2]), glass(nzLinks[3])));
+  } else aside.append(h("nav", { class: "nz-links", "aria-label": LX("После намаза, зикр и дуа", "Намаздан кейін, зікір мен дұға", "Namazdan sonra, zikir ve dua") },
+    nzLinks.map(([href, ic, t, sub]) => h("a", { class: "nz-link", href }, h("span", { class: "nz-link-ic", "aria-hidden": "true", html: icon(ic) }), h("b", {}, t), h("small", { class: "num" }, sub)))));
+  v.append(
     h("div", { class: "box tip nz-note" }, mdEl(d.intro)));
 }
 // компас киблы — только там, где есть датчик направления (телефон, планшет)

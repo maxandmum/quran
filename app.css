@@ -2241,3 +2241,11 @@ body.zk-modal-open{overflow:hidden}
   .hg-hero>.home-hero,.hg-rev>.home-review,.hg-quick>.home-quick,.hg-np>.np-row{flex:1}
   .home-quick{grid-auto-rows:1fr}
 }
+/* намаз: Аят аль-Курси, витр, зикр и дуа — плитками под временем намаза */
+.nz-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nz-link{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:20px;background:var(--surface);color:var(--ink);text-decoration:none;box-shadow:var(--shadow);min-width:0}
+.nz-link-ic{width:42px;height:42px;border-radius:13px;background:var(--hero);color:var(--hero-ink);display:grid;place-items:center;margin-bottom:4px}
+.nz-link-ic svg{width:21px;height:21px}
+.nz-link b{font-size:15px;line-height:1.25}
+.nz-link small{font-size:12.5px;color:var(--muted);line-height:1.35}
+.nz-link:hover{filter:brightness(.98)}
