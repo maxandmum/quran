@@ -212,7 +212,7 @@ const I = {
   mat: '<rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4V2M12 4V2M15 4V2M9 22v-2M12 22v-2M15 22v-2"/><path d="M12 8.5l3 3.5-3 3.5-3-3.5z"/>',
   beads: '<circle cx="12" cy="4.2" r="1.3"/><circle cx="16.5" cy="5.8" r="1.3"/><circle cx="18.2" cy="10" r="1.3"/><circle cx="16.5" cy="14.2" r="1.3"/><circle cx="7.5" cy="14.2" r="1.3"/><circle cx="5.8" cy="10" r="1.3"/><circle cx="7.5" cy="5.8" r="1.3"/><path d="M12 15.5v5M10.3 21.5h3.4"/>',
   flip: '<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5"/>', vib: '<rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/>',
-  chevd: '<path d="M6 9l6 6 6-6"/>', chev: '<path d="M9 6l6 6-6 6"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>', belloff: '<path d="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l1.5 2H8"/><path d="M10 20a2 2 0 0 0 4 0"/><path d="M4 4l16 16"/>', chevd: '<path d="M6 9l6 6 6-6"/>', chev: '<path d="M9 6l6 6-6 6"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
   pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', chevl: '<path d="M15 6l-6 6 6 6"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', bookmark: '<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>', download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   flame: '<path d="M12 22c4 0 7-3 7-7 0-3-2-5.5-3.5-7-.5 2-1.5 3-3 3 .5-3-1-6-3.5-8 0 3-1.5 5-3 6.5C4.5 11 5 13 5 15c0 4 3 7 7 7z"/>',
@@ -2569,6 +2569,20 @@ function haptic(times = 1) {
   for (let j = 1; j < times; j++) setTimeout(() => HAPT.click(), j * 160);
 }
 
+// тихий «динь» на 33 — на iPhone вместо вибрации (сайту вибрация там недоступна); звучит, если телефон не в беззвучном режиме
+let DING = null;
+function ding(twice = false) {
+  try {
+    const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return;
+    const ac = DING || (DING = new AC()); if (ac.state === "suspended") ac.resume();
+    const bell = (t0, f) => [[f, .16], [f * 2.01, .05], [f * 3.02, .02]].forEach(([fr, vol]) => {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = fr;
+      g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .008); g.gain.exponentialRampToValueAtTime(.0001, t0 + .9);
+      o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + .95); });
+    const t = ac.currentTime + .01; bell(t, 880); if (twice) bell(t + .18, 1175);
+  } catch (e) {}
+}
+
 const ZK_TABS = [["", ["Барлық зікір", "Все зикры", "Tüm zikirler"]], ["fav", ["Таңдаулы", "Избранное", "Favoriler"]], ["morning", ["Таңғы зікірлер", "Утренние азкары", "Sabah ezkârı"]], ["evening", ["Кешкі зікірлер", "Вечерние азкары", "Akşam ezkârı"]]];
 function zikrExitHref() {
   const from = routeOrigin(), saved = history.state?.iqraZikrExit;
@@ -2614,9 +2628,9 @@ async function zkCounter(v, id) {
   const st = tsState(); save();
   let list = zkList(d, ctx); if (!list.length || !list.some(x => x.id === id)) list = d.items;
   let k = Math.max(0, list.findIndex(x => x.id === id));
-  const vibBtn = canHaptic() ? h("button", { class: "pill vib", type: "button" }) : null;
-  const drawVib = () => { if (vibBtn) { vibBtn.setAttribute("aria-pressed", String(st.vib !== false)); vibBtn.setAttribute("aria-label", st.vib !== false ? LX("Вибрация включена", "Діріл қосулы", "Titreşim açık") : LX("Вибрация выключена", "Діріл өшірулі", "Titreşim kapalı")); vibBtn.innerHTML = icon("vib"); } };
-  if (vibBtn) vibBtn.onclick = () => { st.vib = st.vib === false; save(); drawVib(); if (st.vib) haptic(); };
+  const vibBtn = h("button", { class: "pill vib", type: "button" });
+  const drawVib = () => { if (vibBtn) { vibBtn.setAttribute("aria-pressed", String(st.vib !== false)); vibBtn.setAttribute("aria-label", st.vib !== false ? LX("Сигнал на 33 включён: звук и вибрация", "33-те белгі қосулы: дыбыс пен діріл", "33'te uyarı açık: ses ve titreşim") : LX("Сигнал на 33 выключен", "33-те белгі өшірулі", "33'te uyarı kapalı")); vibBtn.title = vibBtn.getAttribute("aria-label"); vibBtn.innerHTML = icon(st.vib !== false ? "bell" : "belloff"); } };
+  if (vibBtn) vibBtn.onclick = () => { st.vib = st.vib === false; save(); drawVib(); if (st.vib) { haptic(); ding(); } };
   drawVib();
   const fav = h("span", { class: "zk-favslot" });
   const ctxName = (ZK_TABS.find(([x]) => x === ctx) || ZK_TABS[0])[1];
@@ -2649,10 +2663,8 @@ async function zkCounter(v, id) {
   const card = h("div", { class: "ts-card", role: "button", tabindex: "0" }, h("span", { class: "ts-inner" }, front, back));
   card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.onclick(); } });
   const goalEl = h("div", { class: "ts-goal", role: "status", "aria-live": "polite" });
-  // плашка-отметка: на каждые 33 и при выполнении нормы — видимая замена вибрации (на iPhone сайт вибрировать не может)
-  const popEl = h("div", { class: "ts-pop", role: "status", "aria-live": "polite" });
   const btn = h("button", { class: "ts-count", type: "button" });
-  v.append(h("div", { class: "ts-wrap" }, h("div", { class: "ts-nav" }, prev, ttl, next), bar, h("div", { class: "slide-clip" }, h("div", { class: "ts-stage" }, card, goalEl, popEl)), btn));
+  v.append(h("div", { class: "ts-wrap" }, h("div", { class: "ts-nav" }, prev, ttl, next), bar, h("div", { class: "slide-clip" }, h("div", { class: "ts-stage" }, card, goalEl)), btn));
 
   // стороны карточки рисуются только при смене зикра — переворот идёт плавно
   // один размер карточки для всех зикров; три стандарта шрифта: короткий, средний, длинный.
@@ -2701,7 +2713,7 @@ async function zkCounter(v, id) {
     const x = list[k], key = zkKey(ctx, x.id), n = st.d[key] || 0, g = zkGoal(d, ctx, x);
     ttl.innerHTML = `<b>${esc(L(x.t))}</b><small class="num">${k + 1} / ${list.length}</small>`;
     bar.firstChild.style.width = `${(k + 1) / list.length * 100}%`;
-    btn.innerHTML = `<span class="ts-now"><b class="num">${n}</b><span class="ts-goal-n num">/ ${g}</span></span><small class="ts-total num">${fmtN(st.t[key] || 0)}</small>`;
+    btn.innerHTML = `<span class="ts-now"><b class="num">${n}</b><span class="ts-goal-n num">/ ${g}</span></span><small class="ts-total num">${fmtN(st.t[key] || 0)}</small><span class="ts-chk" aria-hidden="true">${icon("check")}</span>`;
     btn.classList.toggle("done", n >= g);
     btn.setAttribute("aria-label", `${LX("Посчитать", "Санау", "Say")}: ${n} / ${g} · ${LX("за всё время", "барлығы", "toplam")} ${fmtN(st.t[key] || 0)}`);
     card.setAttribute("aria-label", LX("Нажмите, чтобы перевернуть карточку. Листайте влево и вправо, чтобы сменить зикр.", "Карточканы аудару үшін басыңыз. Зікірді ауыстыру үшін солға-оңға сырғытыңыз.", "Kartı çevirmek için dokunun. Zikri değiştirmek için sağa sola kaydırın."));
@@ -2758,25 +2770,19 @@ async function zkCounter(v, id) {
     goalT = routeDelay(() => goalEl.classList.remove("show"), 3500);
   };
   goalEl.onclick = () => goalEl.classList.remove("show");
-  let popT = 0;
-  const showPop = (big, small) => {
-    popEl.innerHTML = `<span class="p-ic">${icon("check")}</span><span class="p-tx"><b>${esc(big)}</b>${small ? `<small>${esc(small)}</small>` : ""}</span>`;
-    popEl.classList.remove("show"); void popEl.offsetWidth; popEl.classList.add("show"); clearTimeout(popT);
-    popT = routeDelay(() => popEl.classList.remove("show"), 1600);
-  };
+
+  let hitT = 0;
   btn.onclick = () => {
     const x = list[k], key = zkKey(ctx, x.id), g = zkGoal(d, ctx, x);
     const n = st.d[key] = (st.d[key] || 0) + 1; st.t[key] = (st.t[key] || 0) + 1;
     const after = !ctx && TS_AFTER.every(y => (st.d[y] || 0) >= 33) && st.goal !== today();
     if (after) st.goal = today();
-    if (st.vib !== false && (n % 33 === 0 || n === g)) haptic(after ? 2 : 1);
+    // отметка на 33, 66, 99… и на норме: кнопка вспыхивает золотом, число сменяется галочкой, тихий «динь» (+ вибрация на Android)
+    const mark = n % 33 === 0 || n === g;
+    if (mark && st.vib !== false) { haptic(after ? 2 : 1); ding(n === g || after); }
     save(); draw();
-    btn.classList.remove("tap"); void btn.offsetWidth; btn.classList.add("tap");
-    if (!after && (n === g || n % 33 === 0)) {
-      if (n === g) showPop(LX("Норма выполнена", "Норма орындалды", "Hedef tamam"), LX(`${g} раз`, `${g} рет`, `${g} kez`));
-      else if (n < g) showPop(`${n} / ${g}`, LX(`ещё ${g - n}`, `тағы ${g - n}`, `${g - n} kaldı`));
-      else showPop(String(n), LX("сверх нормы", "нормадан тыс", "hedefin üzerinde"));
-    }
+    btn.classList.remove("tap", "hit"); void btn.offsetWidth; btn.classList.add(mark ? "hit" : "tap");
+    clearTimeout(hitT); if (mark) hitT = routeDelay(() => btn.classList.remove("hit"), 1300);
     if (after) showGoal(LX("Тасбих после намаза завершён", "Намаздан кейінгі тәсбих аяқталды", "Namaz sonrası tesbih tamam"), LX("По 33 раза «Субханаллах», «Альхамдулиллях» и «Аллаху акбар». Да примет Аллах!", "«Субханаллаһ», «Әлхамдулиллаһ» және «Аллаһу әкбар» — 33 реттен. Аллаһ қабыл етсін!", "33'er kez «Sübhânallah», «Elhamdülillah» ve «Allâhü ekber». Allah kabul etsin!"));
     else if (n === g) {
       const nxt = list[k + 1];
