@@ -727,7 +727,7 @@ test('zikr: every daily, morning and evening card has no playback, and count/car
     for (const id of ids) {
       const st = { d: {}, t: {}, vib: false }, location = { hash: '#/zikr/c/' + id + (tab ? '?' + tab : '') }; let stops = 0;
       const c = load(section('const TS_AFTER =', 'function tsState(') + section('const ZK_TABS =', 'function zikrExitHref(') + section('async function zkCounter(', '/* ───── утренние/вечерние'), {
-        ...ui, h: make, S: { lang: 'ru' }, location, loadZD: async () => d, tsState: () => st, save() {},
+        ...ui, h: make, BASMALA: 'بسم الله', ayahMark: n => `(${n})`, S: { lang: 'ru' }, location, loadZD: async () => d, tsState: () => st, save() {},
         isFav: () => false, canHaptic: () => true, haptic() {}, today: () => '2026-11-12',
         backHead: () => make('header'), favBtn: () => make('button'), hadithQuote: x => x, fmtN: String,
         document: { addEventListener() {}, removeEventListener() {}, body: { dataset: { page: 'zikr' } } },

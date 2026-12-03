@@ -2329,3 +2329,8 @@ body.zk-modal-open{overflow:hidden}
 .ts-card .ts-scroll{padding:18px 20px 12px}
 .ts-card .ts-back .ts-scroll{gap:8px}
 .ts-card .ts-hint{padding:6px 12px 10px}
+/* v56 «золотой стандарт»: одна высота на всех зикрах и обеих сторонах (рассчитывается под экран) */
+.ts-card .ts-front.sz-s,.ts-card .ts-front.sz-m,.ts-card .ts-front.sz-l,.ts-card .ts-back{height:var(--zk-h);min-height:0;max-height:none}
+.ts-card .ts-ar.qr{line-height:2.15;text-align:center}
+.ts-card .ts-ar.qr .an{font:700 .4em/1 var(--ui);width:2.7em;height:2.7em;margin-inline:.3em;vertical-align:-.35em;color:var(--gold)}
+.ts-card .ts-basm{display:block;font-size:.72em;line-height:1.9;color:var(--gold);margin-bottom:.15em}

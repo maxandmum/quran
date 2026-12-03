@@ -1843,6 +1843,7 @@ function testEl(b, key, ctx) {
 }
 
 /* ═════════════ аяты ═════════════ */
+const BASMALA = "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ";
 const spansHTML = sp => sp.map(([t, r]) => r ? `<span class="tj" style="color:${RC(r)}">${esc(t)}</span>` : esc(t)).join("");
 const spansTarget = sp => sp.map(([t, r]) => r ? `<span class="tgt">${esc(t)}</span>` : esc(t)).join("");
 function ayahWordsHTML(sp) {
@@ -2654,16 +2655,44 @@ async function zkCounter(v, id) {
   // стороны карточки рисуются только при смене зикра — переворот идёт плавно
   // один размер карточки для всех зикров; три стандарта шрифта: короткий, средний, длинный.
   // Длинный арабский текст — по фразам (аятам) с новой строки; всё, что не помещается, листается внутри карточки.
+  // «золотой стандарт»: одна высота карточки на всех зикрах и на обеих сторонах — всё место между заголовком и счётчиком.
+  // Пустоту внутри заполняет шрифт: короткий зикр крупнее, длинный мельче и, если не влез, листается.
+  const fitFace = face => {
+    const sc = face.querySelector && face.querySelector(".ts-scroll"), t = sc && sc.querySelector(".ts-ar, .ts-q");
+    if (!t || !sc.clientHeight) return;
+    const sz = face.classList.contains("sz-s") ? "s" : face.classList.contains("sz-m") ? "m" : "l";
+    const [mn, mx] = t.classList.contains("ts-q") ? [15, 23] : { s: [34, 68], m: [25, 44], l: [21, 31] }[sz];
+    const fits = () => sc.scrollHeight <= sc.clientHeight + 1;
+    t.style.fontSize = mx + "px"; if (fits()) return;
+    let lo = mn, hi = mx; for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; t.style.fontSize = mid + "px"; if (fits()) lo = mid; else hi = mid; }
+    t.style.fontSize = Math.floor(lo) + "px";
+  };
+  const fitCard = () => {
+    if (!card.isConnected || !card.getBoundingClientRect) return;
+    if (!modal) {
+      const r = card.getBoundingClientRect(), cnt = btn.getBoundingClientRect(), tb = document.querySelector(".tabbar");
+      const tr = tb && tb.getBoundingClientRect(), bottomBar = tr && tr.width > tr.height && tr.bottom >= innerHeight - 2 ? tr.height : 0;
+      btn.style.height = ""; const ch = btn.getBoundingClientRect().height;
+      const gap = Math.max(0, cnt.top - r.bottom); let avail = innerHeight - bottomBar - (r.top + scrollY) - gap - ch - 14;
+      // на низких экранах сначала уменьшается кнопка счётчика (не меньше 100px), чтобы всё помещалось без прокрутки
+      if (avail < 300) { const nh = Math.max(100, ch - (300 - avail)); btn.style.height = nh + "px"; avail += ch - nh; }
+      card.style.setProperty("--zk-h", Math.round(Math.max(240, Math.min(640, avail))) + "px");
+    }
+    fitFace(front); if (card.classList.contains("flipped")) fitFace(back);
+  };
   const faces = () => {
     const x = list[k], len = x.ar.length, sz = len <= 45 ? "s" : len <= 130 ? "m" : "l";
     const lines = x.arl || (sz === "l" ? x.ar.split(/(?<=[،؛.])\s*/).map(t => t.trim()).filter(Boolean) : null);
-    const ar = (lines && lines.length > 1 ? lines : [x.ar]).map(t => `<span class="ts-ln">${esc(t)}</span>`).join("");
+    // суры — как в мусхафе: басмала сверху и знак с номером в конце каждого аята, текст идёт сплошь
+    const ar = x.sura && x.arl ? (x.sura[0] !== 1 && !x.sura[2] ? `<span class="ts-basm">${esc(BASMALA)}</span>` : "") +
+        (x.sura[2] ? esc(x.arl.join(" ")) + "\u00A0" + ayahMark(x.sura[1]) : x.arl.map((t, i) => esc(t) + "\u00A0" + ayahMark(x.sura[1] + i)).join(" "))
+      : (lines && lines.length > 1 ? lines : [x.ar]).map(t => `<span class="ts-ln">${esc(t)}</span>`).join("");
     front.className = `ts-face ts-front sz-${sz}`;
-    front.innerHTML = `<span class="ts-scroll"><span class="ts-ar" lang="ar">${ar}</span><span class="ts-tl">${esc(L(x.tl))}</span><span class="ts-m">${esc(L(x.m))}</span></span>` +
+    front.innerHTML = `<span class="ts-scroll"><span class="ts-ar${x.sura ? " qr" : ""}" lang="ar">${ar}</span><span class="ts-tl">${esc(L(x.tl))}</span><span class="ts-m">${esc(L(x.m))}</span></span>` +
       (x.h ? `<span class="ts-hint">${icon("flip")}${esc(LX("Нажмите — хадис и источник", "Басыңыз — хадис пен дереккөз", "Dokunun — hadis ve kaynak"))}</span>` : "");
     back.innerHTML = x.h ? `<span class="ts-scroll"><span class="ts-hadith-label">${esc(LX("Хадис", "Хадис", "Hadis"))}</span><span class="ts-d">${esc(L(x.h.by))}</span><span class="ts-q">«${esc(hadithQuote(L(x.h.q)))}»</span><span class="ts-src">${esc(L(x.h.s))}</span></span>` +
       `<span class="ts-hint">${icon("flip")}${esc(LX("Нажмите, чтобы вернуться", "Қайту үшін басыңыз", "Geri dönmek için dokunun"))}</span>` : "";
-    if (front.querySelector) { const sc = front.querySelector(".ts-scroll"); if (sc) sc.scrollTop = 0; }
+    if (front.querySelector) { const sc = front.querySelector(".ts-scroll"); if (sc) sc.scrollTop = 0; fitFace(front); }
     fav.innerHTML = ""; fav.append(favBtn(x.id));
   };
   const draw = () => {
@@ -2710,10 +2739,10 @@ async function zkCounter(v, id) {
     if (swiped) { swiped = false; return; } if (!list[k].h) return;
     const now = Date.now(); if (now < flipLock) return; flipLock = now + 660;
     const on = !card.classList.contains("flipped"), inner = card.firstChild, tok = ++flipTok;
-    if (!inner || !inner.animate) { card.classList.toggle("flipped", on); return; }
+    if (!inner || !inner.animate) { card.classList.toggle("flipped", on); if (on) fitFace(back); return; }
     const P = "perspective(1100px) ";
     const a1 = inner.animate([{ transform: P + "rotateY(0deg)" }, { transform: P + "rotateY(90deg) scale(.97)" }], { duration: 280, easing: "cubic-bezier(.45,0,.9,.6)" });
-    a1.onfinish = () => { if (tok !== flipTok) return; card.classList.toggle("flipped", on);
+    a1.onfinish = () => { if (tok !== flipTok) return; card.classList.toggle("flipped", on); if (on) fitFace(back);
       inner.animate([{ transform: P + "rotateY(-90deg) scale(.97)" }, { transform: P + "rotateY(0deg)" }], { duration: 340, easing: "cubic-bezier(.1,.4,.25,1)" }); };
   };
   const onKey = e => { if (!v.isConnected) return document.removeEventListener("keydown", onKey); if (e.key === "ArrowLeft") go(-1); else if (e.key === "ArrowRight") go(1); };
@@ -2744,6 +2773,11 @@ async function zkCounter(v, id) {
     }
   };
   faces(); draw();
+  if (globalThis.requestAnimationFrame) {
+    requestAnimationFrame(fitCard); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(fitCard));
+    let fitT = 0; const onResize = () => { clearTimeout(fitT); fitT = setTimeout(fitCard, 120); };
+    addEventListener("resize", onResize); onRouteLeave(() => removeEventListener("resize", onResize));
+  }
 }
 
 /* ───── утренние/вечерние азкары и дуа на каждый день («Хиснуль-муслим») ───── */
