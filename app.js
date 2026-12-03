@@ -212,7 +212,7 @@ const I = {
   mat: '<rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4V2M12 4V2M15 4V2M9 22v-2M12 22v-2M15 22v-2"/><path d="M12 8.5l3 3.5-3 3.5-3-3.5z"/>',
   beads: '<circle cx="12" cy="4.2" r="1.3"/><circle cx="16.5" cy="5.8" r="1.3"/><circle cx="18.2" cy="10" r="1.3"/><circle cx="16.5" cy="14.2" r="1.3"/><circle cx="7.5" cy="14.2" r="1.3"/><circle cx="5.8" cy="10" r="1.3"/><circle cx="7.5" cy="5.8" r="1.3"/><path d="M12 15.5v5M10.3 21.5h3.4"/>',
   flip: '<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5"/>', vib: '<rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/>',
-  chev: '<path d="M9 6l6 6-6 6"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  chevd: '<path d="M6 9l6 6 6-6"/>', chev: '<path d="M9 6l6 6-6 6"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
   pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', chevl: '<path d="M15 6l-6 6 6 6"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', bookmark: '<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>', download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   flame: '<path d="M12 22c4 0 7-3 7-7 0-3-2-5.5-3.5-7-.5 2-1.5 3-3 3 .5-3-1-6-3.5-8 0 3-1.5 5-3 6.5C4.5 11 5 13 5 15c0 4 3 7 7 7z"/>',
@@ -2644,19 +2644,30 @@ async function zkCounter(v, id) {
   const ttl = h("div", { class: "tn-t", "aria-live": "polite" });
   const bar = h("div", { class: "zk-bar", "aria-hidden": "true" }, h("i"));
   const front = h("span", { class: "ts-face ts-front" }), back = h("span", { class: "ts-face ts-back" });
-  const card = h("button", { class: "ts-card", type: "button" }, h("span", { class: "ts-inner" }, front, back));
+  // карточка — не <button>: внутри неё длинный зикр должен прокручиваться (на iPhone кнопка не листается)
+  const card = h("div", { class: "ts-card", role: "button", tabindex: "0" }, h("span", { class: "ts-inner" }, front, back));
+  card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.onclick(); } });
   const goalEl = h("div", { class: "ts-goal", role: "status", "aria-live": "polite" });
   const btn = h("button", { class: "ts-count", type: "button" });
   v.append(h("div", { class: "ts-wrap" }, h("div", { class: "ts-nav" }, prev, ttl, next), bar, h("div", { class: "slide-clip" }, h("div", { class: "ts-stage" }, card, goalEl)), btn));
 
   // стороны карточки рисуются только при смене зикра — переворот идёт плавно
+  // один размер карточки для всех зикров; три стандарта шрифта: короткий, средний, длинный.
+  // Длинный арабский текст — по фразам (аятам) с новой строки; всё, что не помещается, листается внутри карточки.
+  const more = `<span class="ts-more" aria-hidden="true">${icon("chevd")}${esc(LX("Листайте вниз", "Төмен қарай сырғытыңыз", "Aşağı kaydırın"))}</span>`;
+  const watchMore = face => { const sc = face.querySelector && face.querySelector(".ts-scroll"); if (!sc || !sc.addEventListener) return;
+    const upd = () => face.classList.toggle("has-more", sc.scrollHeight - sc.clientHeight - sc.scrollTop > 8);
+    sc.addEventListener("scroll", upd, { passive: true }); requestAnimationFrame(upd); };
   const faces = () => {
-    const x = list[k], long = x.ar.length > 60;
-    front.classList.toggle("long", long);
-    front.innerHTML = `<span class="ts-ar${x.ar.length > 30 ? " long" : ""}" lang="ar">${esc(x.ar)}</span><span class="ts-tl">${esc(L(x.tl))}</span><span class="ts-m">${esc(L(x.m))}</span>` +
+    const x = list[k], len = x.ar.length, sz = len <= 45 ? "s" : len <= 130 ? "m" : "l";
+    const lines = x.arl || (sz === "l" ? x.ar.split(/(?<=[،؛.])\s*/).map(t => t.trim()).filter(Boolean) : null);
+    const ar = lines && lines.length > 1 ? lines.map(t => `<span class="ts-ln">${esc(t)}</span>`).join("") : esc(x.ar);
+    front.className = `ts-face ts-front sz-${sz}`;
+    front.innerHTML = `<span class="ts-scroll"><span class="ts-ar" lang="ar">${ar}</span><span class="ts-tl">${esc(L(x.tl))}</span><span class="ts-m">${esc(L(x.m))}</span></span>${more}` +
       (x.h ? `<span class="ts-hint">${icon("flip")}${esc(LX("Нажмите — хадис и источник", "Басыңыз — хадис пен дереккөз", "Dokunun — hadis ve kaynak"))}</span>` : "");
-    back.innerHTML = x.h ? `<span class="ts-hadith-label">${esc(LX("Хадис", "Хадис", "Hadis"))}</span><span class="ts-d">${esc(L(x.h.by))}</span><span class="ts-q">«${esc(hadithQuote(L(x.h.q)))}»</span><span class="ts-src">${esc(L(x.h.s))}</span>` +
+    back.innerHTML = x.h ? `<span class="ts-scroll"><span class="ts-hadith-label">${esc(LX("Хадис", "Хадис", "Hadis"))}</span><span class="ts-d">${esc(L(x.h.by))}</span><span class="ts-q">«${esc(hadithQuote(L(x.h.q)))}»</span><span class="ts-src">${esc(L(x.h.s))}</span></span>${more}` +
       `<span class="ts-hint">${icon("flip")}${esc(LX("Нажмите, чтобы вернуться", "Қайту үшін басыңыз", "Geri dönmek için dokunun"))}</span>` : "";
+    if (front.querySelector) { const sc = front.querySelector(".ts-scroll"); if (sc) sc.scrollTop = 0; watchMore(front); watchMore(back); }
     fav.innerHTML = ""; fav.append(favBtn(x.id));
   };
   const draw = () => {
