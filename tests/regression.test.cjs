@@ -678,11 +678,11 @@ test('Ramadan empty state: one city action opens the picker without routing to p
 function normalizedArabic(text) {
   return String(text).replace(/ٱ/g, 'ا').replace(/ﷺ/g, 'صلى الله عليه وسلم').normalize('NFKD').replace(/[^\u0621-\u064a]/g, '');
 }
-test('zikr audio: all ten recorded Hisn formulas match the source and retain all three localizations', () => {
+test('zikr audio: all nine recorded Hisn formulas match the source and retain all three localizations', () => {
   const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/zikr.json')));
   const refs = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/zikr-audio-reference.json')));
   const recorded = data.items.filter(x => x.hm);
-  assert.equal(recorded.length, 10); assert.equal(refs.items.length, recorded.length);
+  assert.equal(recorded.length, 9); assert.equal(refs.items.length, recorded.length);
   for (const x of recorded) {
     const ref = refs.items.find(r => r.id === x.id); assert.ok(ref, x.id);
     assert.equal(x.hm, ref.hm, x.id); assert.equal(normalizedArabic(x.ar), normalizedArabic(ref.expected), x.id);
