@@ -2680,8 +2680,9 @@ async function zkCounter(v, id) {
     k = (k + dir + list.length) % list.length;
     replaceRouteHash(`#/zikr/c/${list[k].id}${ctx ? "?" + ctx : ""}`);
     // переход к другому зикру сбрасывает переворот мгновенно, без обратного поворота поверх въезда новой карточки
-    card.classList.add("instant"); card.classList.remove("flipped", "flipping", "in-l", "in-r"); void card.offsetWidth;
-    card.classList.remove("instant"); card.classList.add(dir > 0 ? "in-r" : "in-l"); flipLock = 0;
+    flipTok++; const inner = card.firstChild; if (inner && inner.getAnimations) inner.getAnimations().forEach(a => a.cancel());
+    card.classList.remove("flipped", "flipping", "in-l", "in-r"); void card.offsetWidth;
+    card.classList.add(dir > 0 ? "in-r" : "in-l"); flipLock = 0;
     faces(); draw();
   };
   prev.onclick = () => go(-1); next.onclick = () => go(1);
@@ -2690,7 +2691,7 @@ async function zkCounter(v, id) {
   // свайп по карточке — смена зикра, нажатие — плавный переворот
   // один жест — ровно один переход: начало жеста сбрасывается после обработки, повторный конец жеста не засчитывается,
   // а пока карточка въезжает, новый свайп ждёт (на iPhone иначе иногда перескакивало через один зикр)
-  let sx = null, sy = 0, swiped = false, lockUntil = 0, flipLock = 0;
+  let sx = null, sy = 0, swiped = false, lockUntil = 0, flipLock = 0, flipTok = 0;
   const swStart = (x, y) => { sx = x; sy = y; swiped = false; };
   const swEnd = (x, y) => {
     if (sx == null) return;
@@ -2703,7 +2704,18 @@ async function zkCounter(v, id) {
   card.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") swStart(e.clientX, e.clientY); });
   card.addEventListener("pointerup", e => { if (e.pointerType === "mouse") swEnd(e.clientX, e.clientY); });
   // пока карточка переворачивается, новые нажатия не принимаются — иначе частые тапы рвут анимацию
-  card.onclick = () => { if (swiped) { swiped = false; return; } if (!list[k].h) return; const now = Date.now(); if (now < flipLock) return; flipLock = now + 720; card.classList.remove("flipping"); void card.offsetWidth; card.classList.add("flipping"); card.classList.toggle("flipped"); };
+  // переворот в две половины: карточка поворачивается до ребра, в этот момент меняется сторона, и доворачивается обратно.
+  // Видна всегда только одна сторона — нет просвечивания, мерцания и лишних оборотов на iPhone; пока идёт поворот, тапы не принимаются
+  card.onclick = () => {
+    if (swiped) { swiped = false; return; } if (!list[k].h) return;
+    const now = Date.now(); if (now < flipLock) return; flipLock = now + 660;
+    const on = !card.classList.contains("flipped"), inner = card.firstChild, tok = ++flipTok;
+    if (!inner || !inner.animate) { card.classList.toggle("flipped", on); return; }
+    const P = "perspective(1100px) ";
+    const a1 = inner.animate([{ transform: P + "rotateY(0deg)" }, { transform: P + "rotateY(90deg) scale(.97)" }], { duration: 280, easing: "cubic-bezier(.45,0,.9,.6)" });
+    a1.onfinish = () => { if (tok !== flipTok) return; card.classList.toggle("flipped", on);
+      inner.animate([{ transform: P + "rotateY(-90deg) scale(.97)" }, { transform: P + "rotateY(0deg)" }], { duration: 340, easing: "cubic-bezier(.1,.4,.25,1)" }); };
+  };
   const onKey = e => { if (!v.isConnected) return document.removeEventListener("keydown", onKey); if (e.key === "ArrowLeft") go(-1); else if (e.key === "ArrowRight") go(1); };
   document.addEventListener("keydown", onKey);
   onRouteLeave(() => document.removeEventListener("keydown", onKey));

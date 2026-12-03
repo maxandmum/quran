@@ -2315,3 +2315,17 @@ body.zk-modal-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.ts-card .ts-inner{transition:transform .7s cubic-bezier(.65,0,.35,1)}}
 .ts-card.instant .ts-inner,.ts-card.instant .ts-face{transition:none!important;animation:none!important}
 [role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}.ts-card[role=button]{touch-action:pan-y}
+/* v55: переворот — двумя половинами из JS; стороны не крутятся в 3D, видна одна */
+.ts-card .ts-inner,.ts-card.flipped .ts-inner{transform:none;transition:none;animation:none;will-change:auto}
+.ts-card .ts-back{transform:none;display:none;visibility:visible;transition:none}
+.ts-card .ts-front{visibility:visible;transition:none}
+.ts-card.flipped .ts-back{display:flex}
+.ts-card.flipped .ts-front{display:none}
+/* размеры без пустоты: три стандарта по длине зикра, оборот — по содержимому */
+.ts-card .ts-front.sz-s{height:auto;min-height:clamp(220px,30vh,280px)}
+.ts-card .ts-front.sz-m{height:auto;min-height:clamp(260px,36vh,340px);max-height:var(--zk-h)}
+.ts-card .ts-front.sz-l{height:var(--zk-h)}
+.ts-card .ts-back{height:auto;min-height:0;max-height:var(--zk-h)}
+.ts-card .ts-scroll{padding:18px 20px 12px}
+.ts-card .ts-back .ts-scroll{gap:8px}
+.ts-card .ts-hint{padding:6px 12px 10px}
