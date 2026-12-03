@@ -2273,7 +2273,7 @@ body.zk-modal-open{overflow:hidden}
 /* v49 — единый стандарт карточки зикра: одна высота, три размера шрифта, прокрутка внутри */
 :root{--zk-h:clamp(330px,56vh,520px)}
 .ts-card .ts-face{height:var(--zk-h);min-height:0;max-height:none;overflow:hidden;padding:0;display:flex;flex-direction:column;justify-content:flex-start;gap:0}
-.ts-card .ts-scroll{flex:1 1 auto;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 24px 18px;box-sizing:border-box;scrollbar-width:thin}
+.ts-card .ts-scroll{flex:1 1 auto;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 24px 18px;box-sizing:border-box;scrollbar-width:thin}
 .ts-card .ts-scroll>:first-child{margin-top:auto}
 .ts-card .ts-scroll>:last-child{margin-bottom:auto}
 .ts-card .ts-ar{font-size:30px;line-height:1.9;text-align:center;max-width:100%;overflow-wrap:break-word}
@@ -2292,13 +2292,15 @@ body.zk-modal-open{overflow:hidden}
 .zk-modal{--zk-h:min(52vh,480px)}
 .ts-card .ts-scroll>*{flex-shrink:0}
 /* переворот карточки: невидимая сторона полностью скрыта (iOS Safari иначе просвечивает арабский текст сквозь хадис и мигает) */
-.ts-card .ts-face{-webkit-backface-visibility:hidden;backface-visibility:hidden;-webkit-transform-style:flat;transition:visibility 0s linear .3s}
+/* поворот симметричный (ease-in-out): ребром карточка встаёт ровно на середине — в этот момент и меняется видимая сторона, без пустого кадра */
+.ts-card .ts-inner{transition:transform .7s cubic-bezier(.65,0,.35,1)}
+.ts-card.flipping .ts-inner{animation:tsLift .7s cubic-bezier(.65,0,.35,1)}
+.ts-card .ts-face{-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:visibility 0s linear .35s}
 .ts-card .ts-face *{-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .ts-card .ts-back{visibility:hidden}
 .ts-card.flipped .ts-back{visibility:visible}
 .ts-card.flipped .ts-front{visibility:hidden}
 .ts-card .ts-inner{-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
-@media (prefers-reduced-motion:reduce){.ts-card .ts-face{transition:none}}
 /* стрелки зикров: подсветка только от мыши/клавиатуры, не залипает после свайпа на телефоне */
 .ts-nav .tn-b:hover{border-color:var(--line)}
 @media (hover:hover) and (pointer:fine){.ts-nav .tn-b:hover{border-color:var(--primary)}}
@@ -2309,3 +2311,5 @@ body.zk-modal-open{overflow:hidden}
 .ts-card .sz-l .ts-ar{line-height:2.25}
 .ts-card .ts-ln{padding:3px 0}
 .ts-card .ts-ar+.ts-tl{margin-top:6px}
+/* переворот работает и при «уменьшить движение» в системе (иначе на ноутбуке карточка переворачивается рывком) */
+@media (prefers-reduced-motion:reduce){.ts-card .ts-inner{transition:transform .7s cubic-bezier(.65,0,.35,1)}}
