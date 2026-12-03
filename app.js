@@ -2964,6 +2964,8 @@ async function cityByCoords(lat, lng) {
   let tzName = null; try { tzName = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
   return { id: "geo", title: LX("Моё местоположение", "Менің орным", "Konumum"), lat: lat.toFixed(4), lng: lng.toFixed(4), src: "calc", tzName };
 }
+// для киблы — спутниковый GPS (работает без интернета; первая точка на открытом месте может занять до минуты)
+const locateGps = () => new Promise((res, rej) => { if (!navigator.geolocation) return rej(new Error("geo")); navigator.geolocation.getCurrentPosition(p => res(p.coords), rej, { enableHighAccuracy: true, timeout: 60000, maximumAge: 120000 }); });
 const locate = () => new Promise((res, rej) => { if (!navigator.geolocation) return rej(new Error("geo")); navigator.geolocation.getCurrentPosition(p => res(p.coords), rej, { timeout: 15000, maximumAge: 6e5 }); });
 // карточка «следующий намаз» для «Сегодня» и «Намаза»
 function nextPrayerCard(cls = "") {
@@ -3068,7 +3070,7 @@ function cityPicker(onPick) {
       res.append(b); });
   }
   const geoB = h("button", { class: "btn ghost", type: "button", html: icon("pin") + esc(LX("Определить автоматически", "Автоматты анықтау", "Otomatik belirle")) });
-  geoB.onclick = async () => { geoB.disabled = true; try { const c = await locate(); lsSet("iqra.gps", { lat: +c.latitude, lng: +c.longitude, at: Date.now() }); const city = (await namedByCoords(c.latitude, c.longitude)) || await cityByCoords(c.latitude, c.longitude); choose(city);
+  geoB.onclick = async () => { geoB.disabled = true; try { const c = await locate().catch(() => locateGps()); lsSet("iqra.gps", { lat: +c.latitude, lng: +c.longitude, at: Date.now() }); const city = (await namedByCoords(c.latitude, c.longitude)) || await cityByCoords(c.latitude, c.longitude); choose(city);
       toast(LX(`Определено автоматически: ${city.title}`, `Автоматты анықталды: ${city.title}`, `Otomatik belirlendi: ${city.title}`)); }
     catch (e) { toast(LX("Не удалось определить местоположение", "Орынды анықтау мүмкін болмады", "Konum belirlenemedi")); geoB.disabled = false; } };
   const x = h("button", { class: "iconbtn sh-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("x") });
@@ -3153,10 +3155,11 @@ async function nzTimes(v) {
       box.append(h("section", { class: "card stack pt-empty" }, h("h2", {}, LX("Ваш город", "Қалаңыз", "Şehriniz")),
 
         h("button", { class: "btn", type: "button", onclick: () => cityPicker(draw), html: icon("pin") + esc(LX("Выбрать город", "Қаланы таңдау", "Şehir seç")) })));
+      if (hasCompass()) box.append(qiblaCard(null, null)); // кибла работает и без города и без интернета — по GPS
       return;
     }
     const c = S.city, now = cityNow(c);
-    let t; try { t = await timesFor(c, now); } catch (e) { box.append(h("div", { class: "box warn" }, hasCityCoords(c) ? LX("Не удалось загрузить расписание. Проверьте интернет.", "Кестені жүктеу мүмкін болмады.", "Vakitler yüklenemedi. İnterneti kontrol edin.") : LX("Расписание недоступно, координаты города не найдены. Выберите город заново.", "Кесте қолжетімсіз, қала координаттары табылмады. Қаланы қайта таңдаңыз.", "Vakitler alınamadı, şehrin koordinatları bulunamadı. Şehri yeniden seçin.")), h("button", { class: "btn ghost", onclick: () => cityPicker(draw) }, LX("Сменить город", "Қаланы ауыстыру", "Şehri değiştir"))); return; }
+    let t; try { t = await timesFor(c, now); } catch (e) { box.append(h("div", { class: "box warn" }, hasCityCoords(c) ? LX("Не удалось загрузить расписание. Проверьте интернет.", "Кестені жүктеу мүмкін болмады.", "Vakitler yüklenemedi. İnterneti kontrol edin.") : LX("Расписание недоступно, координаты города не найдены. Выберите город заново.", "Кесте қолжетімсіз, қала координаттары табылмады. Қаланы қайта таңдаңыз.", "Vakitler alınamadı, şehrin koordinatları bulunamadı. Şehri yeniden seçin.")), h("button", { class: "btn ghost", onclick: () => cityPicker(draw) }, LX("Сменить город", "Қаланы ауыстыру", "Şehri değiştir"))); if (hasCompass()) box.append(qiblaCard(hasCityCoords(c) ? +c.lat : null, hasCityCoords(c) ? +c.lng : null)); return; }
     const n = await nextPrayer(c).catch(() => null);
     const hijri = hijriStr(now);
     const dateS = new Intl.DateTimeFormat(LX("ru-RU", "kk-KZ", "tr-TR"), { weekday: "long", day: "numeric", month: "long" }).format(now);
@@ -3169,8 +3172,9 @@ async function nzTimes(v) {
         : t.source === "dy" ? (LX("Официальное расписание Diyanet (Турция). Фаджр — время имсака.", "Diyanet ресми кестесі (Түркия). Таң — имсак уақыты.", "Diyanet'in resmî vakitleri. Sabah — imsak vakti."))
         : (LX(`Расчёт по солнцу: фаджр ${c.src === "dumk" ? 15 : 18}°, иша ${c.src === "dumk" ? 15 : 17}°, аср по ханафитскому мазхабу. Уточняйте у местной мечети.`, `Күн бойынша есеп: таң ${c.src === "dumk" ? 15 : 18}°, құптан ${c.src === "dumk" ? 15 : 17}°, екінті ханафи бойынша. Жергілікті мешіттен нақтылаңыз.`, `Güneşe göre hesap: sabah ${c.src === "dumk" ? 15 : 18}°, yatsı ${c.src === "dumk" ? 15 : 17}°, ikindi Hanefi'ye göre. Yerel camiye danışın.`)))
         + (foreignTz ? (LX(" Время указано местное для этого города.", " Уақыт осы қаланың жергілікті уақытымен.", " Saatler bu şehrin yerel saatidir.")) : "")));
-    if (t.source === "calc" && c.src !== "calc") card.append(h("p", { class: "box warn" }, LX("Официальное расписание недоступно. Показано расчётное время — уточните его у местной мечети.", "Ресми кесте қолжетімсіз. Есептелген уақыт көрсетілді — жергілікті мешіттен нақтылаңыз.", "Resmî vakitler alınamadı. Hesaplanan saatler gösteriliyor; yerel camiden teyit edin.")));
-    box.append(...[card, hasCityCoords(c) && hasCompass() ? qiblaCard(+c.lat, +c.lng) : null].filter(Boolean));
+    if (t.source === "calc" && c.src !== "calc" && navigator.onLine === false) card.append(h("p", { class: "box tip" }, LX("Нет интернета — время рассчитано по солнцу прямо на телефоне. Когда появится связь, сайт снова покажет официальное расписание.", "Интернет жоқ — уақыт телефонның өзінде күн бойынша есептелді. Байланыс болғанда сайт қайтадан ресми кестені көрсетеді.", "İnternet yok — vakitler telefonda güneşe göre hesaplandı. Bağlantı gelince site yeniden resmî takvimi gösterecek.")));
+    else if (t.source === "calc" && c.src !== "calc") card.append(h("p", { class: "box warn" }, LX("Официальное расписание недоступно. Показано расчётное время — уточните его у местной мечети.", "Ресми кесте қолжетімсіз. Есептелген уақыт көрсетілді — жергілікті мешіттен нақтылаңыз.", "Resmî vakitler alınamadı. Hesaplanan saatler gösteriliyor; yerel camiden teyit edin.")));
+    box.append(...[card, hasCompass() ? qiblaCard(hasCityCoords(c) ? +c.lat : null, hasCityCoords(c) ? +c.lng : null) : null].filter(Boolean));
   };
   draw();
 }
@@ -3274,7 +3278,7 @@ function compassTracker({ onHeading, onState, target = window, orientation = win
 const gpsRecent = () => { const g = lsGet("iqra.gps"); return g && Date.now() - g.at < 6 * 3600e3 ? g : null; };
 function qiblaCard(lat, lng) {
   const g0 = gpsRecent(); if (g0) { lat = g0.lat; lng = g0.lng; }
-  let q = qiblaDeg(lat, lng), precise = !!g0 || S.city?.id === "geo";
+  let known = lat != null && lng != null, q = known ? qiblaDeg(lat, lng) : 0, precise = !!g0 || S.city?.id === "geo";
   let latestHeading = null, disposed = false, compassState = "idle";
   const dial = h("div", { class: "qb-dial", html:
     `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="2"/>` +
@@ -3284,6 +3288,8 @@ function qiblaCard(lat, lng) {
   const rot = h("div", { class: "qb-rot" }, dial);
   const bearing = h("p", { class: "muted small qb-bearing" });
   const updateBearing = () => {
+    dial.classList.toggle("qb-unknown", !known);
+    if (!known) { bearing.textContent = LX("Определяем ваше место по GPS… Интернет не нужен — на открытом месте это занимает до минуты.", "GPS арқылы орныңызды анықтаудамыз… Интернет қажет емес — ашық жерде бір минутқа дейін.", "GPS ile konumunuz belirleniyor… İnternet gerekmez; açık alanda bir dakikayı bulabilir."); return; }
     bearing.textContent = LX(`Кибла — ${Math.round(q)}° от севера · ${precise ? "по вашему местоположению" : "для выбранного города"}.`, `Құбыла — солтүстіктен ${Math.round(q)}° · ${precise ? "орналасқан жеріңіз бойынша" : "таңдалған қала үшін"}.`, `Kıble — kuzeyden ${Math.round(q)}° · ${precise ? "konumunuza göre" : "seçilen şehir için"}.`);
     dial.querySelector(".qb-needle").setAttribute("transform", `rotate(${q.toFixed(1)} 100 100)`);
   };
@@ -3311,13 +3317,13 @@ function qiblaCard(lat, lng) {
     latestHeading = compassAngle(heading);
     rot.style.transform = `rotate(${-heading}deg)`;
     const flat = (event.beta == null || Math.abs(event.beta) < 40) && (event.gamma == null || Math.abs(event.gamma) < 40);
-    rot.classList.toggle("ok", flat && !(event.webkitCompassAccuracy > 20) && Math.abs(compassDelta(latestHeading, q)) < 5);
+    rot.classList.toggle("ok", known && flat && !(event.webkitCompassAccuracy > 20) && Math.abs(compassDelta(latestHeading, q)) < 5);
   }, onState: state => { if (!disposed && state !== compassState) showState(state); } });
   const useGps = c => { if (disposed) return; lsSet("iqra.gps", { lat: +c.latitude, lng: +c.longitude, at: Date.now() });
-    q = qiblaDeg(+c.latitude, +c.longitude); precise = true; updateBearing(); };
-  const askGps = () => locate().then(useGps).catch(() => {});
+    q = qiblaDeg(+c.latitude, +c.longitude); precise = true; known = true; updateBearing(); };
+  const askGps = () => locateGps().then(useGps).catch(() => { if (!known && !disposed) bearing.textContent = LX("Не удалось получить GPS. Разрешите геолокацию и выйдите на открытое место.", "GPS алынбады. Геолокацияға рұқсат беріп, ашық жерге шығыңыз.", "GPS alınamadı. Konum iznini verin ve açık alana çıkın."); });
   b.onclick = () => { tracker.start(); askGps(); };
-  try { navigator.permissions?.query({ name: "geolocation" }).then(p => { if (p.state === "granted") askGps(); }).catch(() => {}); } catch (e) {}
+  try { if (!known) askGps(); else navigator.permissions?.query({ name: "geolocation" }).then(p => { if (p.state === "granted") askGps(); }).catch(() => {}); } catch (e) {}
   const card = h("section", { class: "card qb" }, h("h2", {}, LX("Кибла", "Құбыла", "Kıble")), rot, bearing, st, b,
     h("p", { class: "muted small" }, LX("Геолокация задаёт точку, компас — поворот телефона. Точность зависит от датчиков и магнитных помех; держите телефон горизонтально вдали от металла.", "Геолокация орынды, компас телефон бұрылысын анықтайды. Дәлдік датчик пен магниттік кедергілерге тәуелді; телефонды металдан алыс, көлденең ұстаңыз.", "Konum yerinizi, pusula telefonun dönüşünü belirler. Doğruluk sensörlere ve manyetik parazite bağlıdır; telefonu yatay ve metalden uzakta tutun.")));
   card.stopCompass = () => { disposed = true; tracker.dispose(); };
