@@ -2304,3 +2304,8 @@ body.zk-modal-open{overflow:hidden}
 @media (hover:hover) and (pointer:fine){.ts-nav .tn-b:hover{border-color:var(--primary)}}
 .ts-nav .tn-b:focus:not(:focus-visible){box-shadow:none;border-color:var(--line)}
 .ts-card:focus,.ts-card:focus-visible{outline:none}
+/* вариант 1 «Спокойный»: один цвет, фразы с новой строки, больше воздуха */
+.ts-card .ts-ar{color:var(--primary)}
+.ts-card .sz-l .ts-ar{line-height:2.25}
+.ts-card .ts-ln{padding:3px 0}
+.ts-card .ts-ar+.ts-tl{margin-top:6px}
