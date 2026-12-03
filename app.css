@@ -2356,3 +2356,29 @@ body.zk-modal-open{overflow:hidden}
 .ts-count.hit .ts-chk{opacity:1;transform:none}
 .ts-count.hit-pop{animation:tsHitPop .5s cubic-bezier(.2,.8,.2,1)}
 @keyframes tsHitPop{0%{transform:scale(1)}35%{transform:scale(1.035)}100%{transform:scale(1)}}
+/* длинные дуа в рамке с прокруткой (как карточка зикра, без счётчика) */
+.dua-body{display:grid;gap:8px;align-content:start;max-height:clamp(300px,48vh,460px);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px;margin:4px 0 2px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:inset 0 -14px 18px -18px rgba(15,90,71,.35);scrollbar-width:thin}
+.dua-body .dua-ar{text-align:center;line-height:2.05}
+.dua-body .dua-tr{padding-top:8px;border-top:1px solid var(--line)}
+/* телефон: разделитель подвала сразу под содержимым страницы, без большого пустого отступа */
+@media (max-width:599px){main{padding-bottom:20px}footer.site{padding-top:28px}}
+.shelf-number.ar{font-family:var(--ar);font-size:24px;line-height:1.1;padding-bottom:4px;direction:rtl}
+/* настройки чтения — круглая кнопка-шестерёнка */
+.reading-adjust{width:46px;height:46px;min-height:0;padding:0;justify-content:center;border-radius:999px;background:var(--surface);border:1px solid var(--line);flex:none;text-decoration:none!important}
+.reading-adjust svg{width:22px;height:22px}
+.reading-adjust[aria-expanded="true"]{background:var(--primary-soft);border-color:var(--primary)}
+/* кнопки-«пилюли»: без системной рамки браузера (на iPhone давала тёмную дугу) */
+button.pill{border:1px solid var(--line);font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.ram-city{padding:8px 14px;font-size:13px;color:var(--primary);background:var(--surface)}
+.ram-city svg{width:16px;height:16px}
+@media (max-width:599px){
+  .ram-h{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;row-gap:8px}
+  .ram-h .ar{grid-row:1/3;font-size:30px}
+  .ram-h>.pill.ram-city{grid-column:2;justify-self:start;margin:0;min-height:36px;padding:6px 12px}
+}
+/* короткие зикры: транскрипция и перевод крупнее, арабский — умеренный */
+.ts-card .sz-s .ts-tl{font-size:17.5px}
+.ts-card .sz-s .ts-m{font-size:17px}
+.ts-card .sz-m .ts-tl,.ts-card .sz-m .ts-m{font-size:16px}
+/* после переворота текст не «съезжает»: слой карточки всегда в той же 3D-трансформации, что и в последнем кадре анимации */
+.ts-card .ts-inner,.ts-card.flipped .ts-inner{transform:perspective(1100px) rotateY(0deg);will-change:transform}

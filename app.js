@@ -213,7 +213,7 @@ const I = {
   beads: '<circle cx="12" cy="4.2" r="1.3"/><circle cx="16.5" cy="5.8" r="1.3"/><circle cx="18.2" cy="10" r="1.3"/><circle cx="16.5" cy="14.2" r="1.3"/><circle cx="7.5" cy="14.2" r="1.3"/><circle cx="5.8" cy="10" r="1.3"/><circle cx="7.5" cy="5.8" r="1.3"/><path d="M12 15.5v5M10.3 21.5h3.4"/>',
   flip: '<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5"/>', vib: '<rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/>',
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>', belloff: '<path d="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l1.5 2H8"/><path d="M10 20a2 2 0 0 0 4 0"/><path d="M4 4l16 16"/>', chevd: '<path d="M6 9l6 6 6-6"/>', chev: '<path d="M9 6l6 6-6 6"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
-  pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', chevl: '<path d="M15 6l-6 6 6 6"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', bookmark: '<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>', download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', chevl: '<path d="M15 6l-6 6 6 6"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', bookmark: '<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>', download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   flame: '<path d="M12 22c4 0 7-3 7-7 0-3-2-5.5-3.5-7-.5 2-1.5 3-3 3 .5-3-1-6-3.5-8 0 3-1.5 5-3 6.5C4.5 11 5 13 5 15c0 4 3 7 7 7z"/>',
   star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
@@ -969,6 +969,9 @@ function pageCourse(v) {
   const cur = nextLessonN();
   const next = COURSE.lessons[cur - 1];
   v.append(menuCard(`#/lesson/${cur}`, "play", LX("Начать урок", "Сабақты бастау", "Derse başla"), L(next.title), LX(`Урок ${cur}`, `${cur}-сабақ`, `Ders ${cur}`)));
+  // «Я уже умею читать» — сразу под кнопкой урока: новичок с опытом видит тест на уровень первым
+  const placement = h("a", { class: "rv-card pl-card", href: "#/placement", html: `<span class="rv-ic">${icon("bulb")}</span><span><b>${esc(LX("Уже немного читаете?", "Аздап оқи аласыз ба?", "Biraz okuyabiliyor musunuz?"))}</b><small>${esc(LX("Входной тест примерно за 6 минут подскажет, с какого модуля начать", "Шамамен 6 минуттық кіріс тест қай модульден бастауды айтады", "Yaklaşık 6 dakikalık test hangi modülden başlayacağınızı söyler"))}</small></span>${icon("chev")}` });
+  v.append(menuFold("bulb", LX("Я уже умею читать", "Мен оқи аламын", "Zaten okuyabiliyorum"), LX("Определить, с какого урока начать", "Қай сабақтан бастау керегін білу", "Hangi dersten başlayacağını bul"), placement));
   for (const M of COURSE.modules) {
     // модуль — раскрывающаяся карточка; открыт только тот, где следующий урок (или куда ведёт ссылка)
     const target0 = location.hash.split("#")[2];
@@ -994,8 +997,6 @@ function pageCourse(v) {
     sec.append(examRow(M));
     v.append(sec);
   }
-  const placement = h("a", { class: "rv-card pl-card", href: "#/placement", html: `<span class="rv-ic">${icon("bulb")}</span><span><b>${esc(LX("Уже немного читаете?", "Аздап оқи аласыз ба?", "Biraz okuyabiliyor musunuz?"))}</b><small>${esc(LX("Входной тест примерно за 6 минут подскажет, с какого модуля начать", "Шамамен 6 минуттық кіріс тест қай модульден бастауды айтады", "Yaklaşık 6 dakikalık test hangi modülden başlayacağınızı söyler"))}</small></span>${icon("chev")}` });
-  v.append(menuFold("bulb", LX("Я уже умею читать", "Мен оқи аламын", "Zaten okuyabiliyorum"), LX("Определить, с какого урока начать", "Қай сабақтан бастау керегін білу", "Hangi dersten başlayacağını bul"), placement));
   const target = location.hash.split("#")[2];
   routeDelay(() => { const el = target ? document.getElementById(target) : null; if (el) el.scrollIntoView({ block: target ? "start" : "center" }); }, 30);
 }
@@ -2072,7 +2073,7 @@ async function pageSura(v, n, hifz, goto) {
   const openAudioSettings = () => { settings.hidden = false; adjust.setAttribute("aria-expanded", "true"); audioFold.open = true; };
   const adjust = h("button", { class: "reading-adjust", type: "button", "aria-controls": "reading-settings", "aria-expanded": "false", onclick: () => {
     settings.hidden = !settings.hidden; adjust.setAttribute("aria-expanded", String(!settings.hidden));
-  }, html: icon("gear") + esc(T("settings")) });
+  }, "aria-label": T("settings"), title: T("settings"), html: icon("gear") });
   const playBar = h("section", { class: "reading-playbar", "aria-label": LX("Прослушивание аятов", "Аяттарды тыңдау", "Ayetleri dinleme") }, h("div", { class: "reading-play-row" }, playBtn, adjust), audioStatus);
   const guideButtons = [], guideNote = h("p", { class: "hifz-guide-note" });
   const setGuide = i => {
@@ -2251,13 +2252,12 @@ function pageReaders(v) {
   }
   const g = h("div", { class: "readers reader-gallery" });
   READERS.forEach(r => {
-    const cur = r.v.some(x => x[0] === S.listen.r);
-    g.append(h("a", { class: "reader" + (cur ? " cur" : ""), href: `#/reader/${r.id}`, html:
+    g.append(h("a", { class: "reader", href: `#/reader/${r.id}`, html:
       `${readerAva(r, "circle")}<div class="rd-t"><b>${esc(L({ kk: r.n[0], ru: r.n[1], tr: r.n[2] }))}</b><small>${esc(L({ kk: r.c[0], ru: r.c[1], tr: r.c[2] }))}</small>
        <span class="rd-st">${r.v.map(([, st]) => `<i>${esc(L({ kk: STYLE[st][0], ru: STYLE[st][1], tr: STYLE[st][2] }).split(" — ")[0])}</i>`).join("")}</span></div><span class="go">${icon("arrow")}</span>` }));
   });
   v.append(g);
-  v.append(h("p", { class: "muted small", style: "margin-top:14px" }, LX("Аудио — mp3quran.net. ", "Аудио — mp3quran.net. ", "Ses — mp3quran.net. "), infoLink("#/sources/photos", LX("Фото: источники и лицензии", "Фото: дереккөздер мен лицензиялар", "Fotoğraf kaynakları ve lisanslar"))));
+  // источник аудио и фото — в подвале сайта («Источники и благодарности», «Фото и лицензии»), не на странице выбора чтеца
 }
 function pageReader(v, id) {
   const r = READERS.find(x => x.id === id);
@@ -2314,6 +2314,12 @@ function duaCard(t, opts = {}) {
     loadTl(t.quran.s).then(a => { m.textContent = a[t.quran.a - 1]; }).catch(() => { m.textContent = T("tlErr"); });
   } else {
     card.append(h("p", { class: "dua-ar", lang: "ar" }, t.ar), h("p", { class: "dua-tr" }, TLC(t.tl || t.tr)), h("p", { class: "dua-m" }, L(t.m)));
+  }
+  // длинные дуа (кунут, Аятуль-Курси…) — в аккуратной рамке фиксированной высоты, текст листается внутри
+  const arLen = t.quran ? ((SURA_D[t.quran.s] && SURA_D[t.quran.s].ayat[t.quran.a - 1] || { sp: [] }).sp.map(x => x[0]).join("").length) : String(t.ar || "").length;
+  if (arLen > 170 && card.querySelectorAll) {
+    const body = h("div", { class: "dua-body" }); [...card.querySelectorAll(":scope > .dua-ar, :scope > .dua-tr, :scope > .dua-m")].forEach(e => body.append(e));
+    card.insertBefore(body, card.children[1] || null); card.classList.add("dua-long");
   }
   if (t.note) card.append(h("p", { class: "dua-note", html: icon("bulb") + esc(L(t.note)) }));
   if (t.src) card.append(h("p", { class: "dua-src" }, L(t.src)));
@@ -2675,7 +2681,7 @@ async function zkCounter(v, id) {
     const sc = face.querySelector && face.querySelector(".ts-scroll"), t = sc && sc.querySelector(".ts-ar, .ts-q");
     if (!t || !sc.clientHeight) return;
     const sz = face.classList.contains("sz-s") ? "s" : face.classList.contains("sz-m") ? "m" : "l";
-    const [mn, mx] = t.classList.contains("ts-q") ? [15, 23] : { s: [34, 68], m: [25, 44], l: [21, 31] }[sz];
+    const [mn, mx] = t.classList.contains("ts-q") ? [15, 23] : { s: [30, 50], m: [24, 40], l: [21, 30] }[sz];
     const fits = () => sc.scrollHeight <= sc.clientHeight + 1;
     t.style.fontSize = mx + "px"; if (fits()) return;
     let lo = mn, hi = mx; for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; t.style.fontSize = mid + "px"; if (fits()) lo = mid; else hi = mid; }
@@ -3007,6 +3013,30 @@ function cityPicker(onPick) {
     }, 300); };
   // Турция: 81 провинция (Diyanet), затем район; координаты для киблы — из Open-Meteo
   const trNorm = x => String(x).toLocaleLowerCase("tr").replace(/[ıi̇]/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  // автоопределение вне Казахстана: название места по координатам; в Турции — сразу район Diyanet с официальным расписанием
+  const namedByCoords = async (lat, lng) => {
+    if (inKZ(lat, lng)) return null;
+    let rg; try { rg = await fetchJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=${S.lang === "tr" ? "tr" : S.lang === "kk" ? "kk" : "ru"}`); } catch (e) { return null; }
+    if (!rg) return null;
+    const tc = w => String(w).toLocaleLowerCase("tr").replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase("tr"));
+    if (rg.countryCode === "TR") {
+      try {
+        const rt = await fetchJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=tr`);
+        let prov = lsGet("iqra.dy.prov"); if (!prov) { prov = (await fetchJSON(`${DY_API}/sehirler/2`)).map(x => [x.SehirID, x.SehirAdi]); lsSet("iqra.dy.prov", prov); }
+        const pName = trNorm(String(rt.principalSubdivision || "").replace(/\s+(ili|province)$/i, ""));
+        const pv = prov.find(([, n]) => trNorm(n) === pName) || prov.find(([, n]) => pName && (pName.includes(trNorm(n)) || trNorm(n).includes(pName)));
+        if (pv) {
+          const ds = await fetchJSON(`${DY_API}/ilceler/${pv[0]}`);
+          const names = [rt.locality, rt.city, ...((rt.localityInfo && rt.localityInfo.administrative) || []).map(x => x.name)].filter(Boolean).map(trNorm);
+          const d = ds.find(x => names.includes(trNorm(x.IlceAdi))) || ds.find(x => trNorm(x.IlceAdi) === trNorm(pv[1])) || ds[0];
+          if (d) return { id: d.IlceID, title: tc(d.IlceAdi), sub: trNorm(d.IlceAdi) === trNorm(pv[1]) ? "" : tc(pv[1]), lat: (+lat).toFixed(4), lng: (+lng).toFixed(4), tz: 3, src: "dy" };
+        }
+      } catch (e) {}
+    }
+    const place = rg.city || rg.locality; if (!place) return null;
+    let tzName = null; try { tzName = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    return { id: "geo", title: place, sub: rg.countryName || "", lat: (+lat).toFixed(4), lng: (+lng).toFixed(4), src: "calc", tzName };
+  };
   const TR_RU = { "стамбул": "istanbul", "истанбул": "istanbul", "анкара": "ankara", "измир": "izmir", "анталья": "antalya", "анталия": "antalya", "бурса": "bursa", "конья": "konya", "адана": "adana", "газиантеп": "gaziantep",
     "кайсери": "kayseri", "трабзон": "trabzon", "самсун": "samsun", "эскишехир": "eskisehir", "мерсин": "mersin", "диярбакыр": "diyarbakir", "коджаэли": "kocaeli", "измит": "kocaeli", "сакарья": "sakarya", "ризе": "rize", "алания": "antalya", "бодрум": "mugla", "мугла": "mugla", "денизли": "denizli", "эрзурум": "erzurum", "шанлыурфа": "sanliurfa", "ван": "van", "мардин": "mardin", "хатай": "hatay", "малатья": "malatya" };
   async function trList(q) {
@@ -3038,7 +3068,8 @@ function cityPicker(onPick) {
       res.append(b); });
   }
   const geoB = h("button", { class: "btn ghost", type: "button", html: icon("pin") + esc(LX("Определить автоматически", "Автоматты анықтау", "Otomatik belirle")) });
-  geoB.onclick = async () => { geoB.disabled = true; try { const c = await locate(); choose(await cityByCoords(c.latitude, c.longitude)); }
+  geoB.onclick = async () => { geoB.disabled = true; try { const c = await locate(); const city = (await namedByCoords(c.latitude, c.longitude)) || await cityByCoords(c.latitude, c.longitude); choose(city);
+      toast(LX(`Определено автоматически: ${city.title}`, `Автоматты анықталды: ${city.title}`, `Otomatik belirlendi: ${city.title}`)); }
     catch (e) { toast(LX("Не удалось определить местоположение", "Орынды анықтау мүмкін болмады", "Konum belirlenemedi")); geoB.disabled = false; } };
   const x = h("button", { class: "iconbtn sh-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("x") });
   const sheet = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": LX("Выбор места", "Орынды таңдау", "Yer seçimi") },
@@ -3104,9 +3135,9 @@ async function nzRamadan(v) {
   const body = R.map(([d, p], i) => { const t = T0[i], q = p.d === 27;
     return `<tr class="${ymd(d) === td ? "now" : ""}${q ? " qadr" : ""}"><td class="rd"><b class="num">${p.d}</b><small>${esc(dm.format(d))}<br>${esc(wd.format(d))}</small></td>${cols.map(([k, , cl]) => `<td class="num${cl ? " " + cl : ""}">${esc(t[k] || "")}</td>`).join("")}</tr>`; }).join("");
   const year = R[0][1].y;
-  v.append(h("div", { class: "ram-box" }, h("div", { class: "ram-h" }, h("span", { class: "ar", lang: "ar" }, "رَمَضَان"), h("div", {}, h("b", {}, `${LX("Рамадан", "Рамазан", "Ramazan")} ${year}`), h("small", { class: "muted" }, `${c.title}${calc ? " · " + LX("расчёт", "есеп", "hesaplama") : ""}`)), h("button", { class: "pill", type: "button", onclick: chooseCity }, LX("Сменить город", "Қаланы ауыстыру", "Şehri değiştir"))),
+  v.append(h("div", { class: "ram-box" }, h("div", { class: "ram-h" }, h("span", { class: "ar", lang: "ar" }, "رَمَضَان"), h("div", {}, h("b", {}, `${LX("Рамадан", "Рамазан", "Ramazan")} ${year}`), h("small", { class: "muted" }, `${c.title}${calc ? " · " + LX("расчёт", "есеп", "hesaplama") : ""}`)), h("button", { class: "pill ram-city", type: "button", onclick: chooseCity, html: icon("pin") + `<span>${esc(LX("Сменить город", "Қаланы ауыстыру", "Şehri değiştir"))}</span>` })),
     h("div", { class: "rk-wrap ram-wrap", html: `<table class="ram"><thead><tr><th>${esc(LX("День", "Күн", "Gün"))}</th>${cols.map(([, n, cl]) => `<th class="${cl || ""}">${esc(n)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>` })),
-    h("p", { class: "muted small", style: "margin-top:10px" }, (calc ? LX("Официальное расписание на эти дни ещё не опубликовано — время рассчитано по координатам и может отличаться на 1–3 минуты. Ближе к Рамадану сверьтесь с мечетью. ", "Бұл күндерге ресми кесте әлі жарияланбаған — уақыт координаттар бойынша есептелді, 1–3 минутқа өзгеше болуы мүмкін. Рамазанға жақын мешітпен тексеріңіз. ", "Bu günlerin resmî takvimi henüz yayımlanmadı — vakitler koordinatlara göre hesaplandı, 1–3 dakika farklı olabilir. Ramazan yaklaşınca camiden teyit edin. ") : "") +
+    h("p", { class: "muted small", style: "margin-top:10px" }, (calc ? LX("Пока это предварительное время. Ближе к Рамадану, как только выйдет официальное расписание, календарь обновится сам — время будет точным. ", "Әзірге бұл алдын ала уақыт. Рамазанға жақын ресми кесте шыққан соң күнтізбе өзі жаңарады — уақыт нақты болады. ", "Şimdilik bunlar ön vakitler. Ramazan yaklaşıp resmî takvim yayımlanınca takvim kendiliğinden güncellenecek ve vakitler kesinleşecek. ") : "") +
       LX("Сухур заканчивается с началом утреннего намаза (имсак), ифтар — с наступлением магриба. 27-я ночь отмечена: возможно, это Ночь предопределения.", "Сәресі таң намазының уақыты кіргенде аяқталады, ауызашар — ақшам уақытымен. 27-түн белгіленген: Қадір түні болуы мүмкін.", "Sahur imsak vaktinde biter, iftar akşam vaktiyle açılır. 27. gece işaretlendi: Kadir gecesi olabilir.")));
   setTimeout(() => { const n = $(".ram tr.now"); if (n) n.scrollIntoView({ block: "center" }); }, 50);
 }
@@ -3461,7 +3492,7 @@ function pagePractice(v) {
     mistakes ? h("a", { href: "#/mistakes/train" }, h("span", { html: icon("target"), "aria-hidden": "true" }), h("b", {}, LX("Попробовать ещё раз", "Тағы бір рет орындау", "Bir daha dene")), h("strong", { class: "num" }, mistakes), h("span", { html: icon("chev"), "aria-hidden": "true" })) : null));
   practiceGroups().forEach((group, i) => {
     const shelf = h("section", { class: "practice-shelf shelf-" + i },
-      h("header", { class: "practice-shelf-head" }, h("span", { class: "shelf-number", "aria-hidden": "true" }, String(i + 1).padStart(2, "0")), h("div", {}, h("h2", {}, group.title), h("p", {}, group.text))));
+      h("header", { class: "practice-shelf-head" }, h("span", { class: "shelf-number ar", lang: "ar", "aria-hidden": "true" }, arNum(i + 1)), h("div", {}, h("h2", {}, group.title), h("p", {}, group.text))));
     shelf.append(h("div", { class: "exercise-gallery count-" + group.ids.length }, group.ids.map(id => {
       const tr = TRAINERS.find(t => t.id === id);
       return h("a", { class: "exercise-tile tile-" + id, href: `#/practice/${id}` },

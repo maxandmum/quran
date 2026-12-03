@@ -552,7 +552,7 @@ test('design: all nine exercise choices stay open and recall only appears when a
   const ids = ['letters', 'lookalike', 'forms', 'harakat', 'listen', 'read', 'build', 'tajweed', 'madd'];
   for (const hasRecall of [false, true]) {
     const c = load(section('function practiceGroups()', 'function pageHifz('), {
-      ...ui, S: {}, TRAINERS: ids.map(id => ({ id, t: [id, id, id], d: ['description', 'description', 'description'] })),
+      ...ui, S: {}, arNum: n => String(n), TRAINERS: ids.map(id => ({ id, t: [id, id, id], d: ['description', 'description', 'description'] })),
       rvDue: () => hasRecall ? ['a', 'b'] : [], mistakeEntries: () => hasRecall ? ['x'] : [],
       pageHead: title => h('h1', {}, title), learnTabs: () => null
     });
