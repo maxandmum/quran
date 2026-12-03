@@ -2677,9 +2677,20 @@ async function zkCounter(v, id) {
   };
   prev.onclick = () => go(-1); next.onclick = () => go(1);
   // свайп по карточке — смена зикра, нажатие — плавный переворот
-  let sx = 0, sy = 0, swiped = false;
-  card.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; swiped = false; });
-  card.addEventListener("pointerup", e => { const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) { swiped = true; go(dx < 0 ? 1 : -1); } });
+  // один жест — ровно один переход: начало жеста сбрасывается после обработки, повторный конец жеста не засчитывается,
+  // а пока карточка въезжает, новый свайп ждёт (на iPhone иначе иногда перескакивало через один зикр)
+  let sx = null, sy = 0, swiped = false, lockUntil = 0;
+  const swStart = (x, y) => { sx = x; sy = y; swiped = false; };
+  const swEnd = (x, y) => {
+    if (sx == null) return;
+    const dx = x - sx, dy = y - sy; sx = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) { swiped = true; const now = Date.now(); if (now < lockUntil) return; lockUntil = now + 380; go(dx < 0 ? 1 : -1); }
+  };
+  card.addEventListener("touchstart", e => { if (e.touches.length === 1) swStart(e.touches[0].clientX, e.touches[0].clientY); else sx = null; }, { passive: true });
+  card.addEventListener("touchend", e => { const t = e.changedTouches[0]; if (t) swEnd(t.clientX, t.clientY); }, { passive: true });
+  card.addEventListener("touchcancel", () => { sx = null; }, { passive: true });
+  card.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") swStart(e.clientX, e.clientY); });
+  card.addEventListener("pointerup", e => { if (e.pointerType === "mouse") swEnd(e.clientX, e.clientY); });
   card.onclick = () => { if (swiped) { swiped = false; return; } if (!list[k].h) return; card.classList.remove("flipping"); void card.offsetWidth; card.classList.add("flipping"); card.classList.toggle("flipped"); };
   const onKey = e => { if (!v.isConnected) return document.removeEventListener("keydown", onKey); if (e.key === "ArrowLeft") go(-1); else if (e.key === "ArrowRight") go(1); };
   document.addEventListener("keydown", onKey);

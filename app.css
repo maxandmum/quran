@@ -2268,3 +2268,5 @@ body.zk-modal-open{overflow:hidden}
 .nz-link{justify-content:center;text-align:center;flex-direction:column;gap:8px;padding:12px}
 .nz-link-t{align-items:center}
 .nz-link-t b{font-size:14.5px;line-height:1.25}
+/* зикр: горизонтальный свайп по карточке обрабатывает сайт, браузер не перехватывает его */
+.ts-card{touch-action:pan-y;-webkit-user-select:none;user-select:none}
