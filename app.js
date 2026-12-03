@@ -1843,6 +1843,74 @@ function testEl(b, key, ctx) {
 }
 
 /* ═════════════ аяты ═════════════ */
+// автоматическая раскраска таджвида для огласованного арабского текста (зикры, дуа)
+const TJ_MARK = /[ً-ٰٟۖ-ۭ]/;
+const tajweedSpans = text => {
+  const cl = []; // [{b, m, sp}] — буква + огласовки; sp=true для пробелов/знаков
+  for (const ch of text) {
+    if (TJ_MARK.test(ch) && cl.length && !cl[cl.length - 1].sp) cl[cl.length - 1].m += ch;
+    else cl.push({ b: ch, m: "", sp: !/[ء-يٱ]/.test(ch), r: null });
+  }
+  const has = (c, re) => c && re.test(c.m), sukun = c => has(c, /[ْۡ]/), shadda = c => has(c, /ّ/);
+  const vowel = c => has(c, /[ً-ِٰ]/);
+  const nextL = (i, skipSilent) => { let j = i + 1, gap = false;
+    for (; j < cl.length; j++) { const c = cl[j]; if (c.sp) { if (/\s/.test(c.b)) { gap = true; continue; } return [-1, gap]; }
+      if (skipSilent && (c.b === "ا" || c.b === "ى") && !c.m) continue; return [j, gap]; } return [-1, gap]; };
+  const wordStart = j => j <= 0 || cl[j - 1].sp;
+  const lastL = (() => { for (let j = cl.length - 1; j >= 0; j--) if (!cl[j].sp) return j; return -1; })();
+  const mark = (j, r) => { if (j >= 0 && !cl[j].r) cl[j].r = r; };
+  const HAMZA = /[ءأإؤئآ]/, IZHAR = /[ءأإهعحغخ]/;
+  for (let i = 0; i < cl.length; i++) {
+    const c = cl[i]; if (c.sp) continue;
+    // гунна: нун/мим с ташдидом
+    if ((c.b === "ن" || c.b === "م") && shadda(c)) { mark(i, "ghunna"); continue; }
+    // нун сакин и танвин
+    const tanwin = has(c, /[ً-ٍ]/);
+    if ((c.b === "ن" && sukun(c)) || tanwin) {
+      const [j, gap] = nextL(i, tanwin); if (j < 0) continue; const n = cl[j].b;
+      let r = null;
+      if (IZHAR.test(n)) r = "izhar";
+      else if (/[ينمو]/.test(n)) r = gap ? "idgham" : null;
+      else if (/[لر]/.test(n)) r = gap ? "idgham_ng" : null;
+      else if (n === "ب") r = "iqlab";
+      else if (/[ء-ي]/.test(n) && n !== "ا" && n !== "ى") r = "ikhfa";
+      if (r) { mark(i, r); if (r !== "izhar") mark(j, r); }
+      continue;
+    }
+    // мим сакин
+    if (c.b === "م" && sukun(c)) { const [j] = nextL(i); if (j >= 0 && cl[j].b === "ب") { mark(i, "ikhfa_sh"); mark(j, "ikhfa_sh"); }
+      else if (j >= 0 && cl[j].b === "م") { mark(i, "idgham_m"); mark(j, "idgham_m"); } continue; }
+    // калькаля: ق ط ب ج د с сукуном или в конце фразы
+    if (/[قطبجد]/.test(c.b) && (sukun(c) || (i === lastL && !shadda(c)))) { mark(i, "qalqala"); continue; }
+  }
+  // мадд
+  const maddType = (i) => { // i — индекс буквы мадда (или буквы с ٰ)
+    const [j, gap] = nextL(i); if (j < 0) return "madd2";
+    const n = cl[j];
+    if (HAMZA.test(n.b)) return "madd46";
+    if (!gap && shadda(n)) return "madd6";
+    return "madd2"; };
+  for (let i = 1; i < cl.length; i++) {
+    const c = cl[i], p = cl[i - 1]; if (c.sp) continue;
+    let isMadd = false;
+    if (has(c, /ٓ/)) { mark(i, "madd46"); if (!p.sp) mark(i - 1, "madd46"); continue; }
+    if (c.b === "آ") { mark(i, "madd46"); continue; }
+    if (has(c, /ٰ/)) { const t = maddType(i); mark(i, t); continue; }
+    if (p.sp || vowel(c) || shadda(c)) continue;
+    if ((c.b === "ا" || c.b === "ى") && has(p, /َ/) && !has(p, /ً/)) isMadd = true;
+    else if (c.b === "و" && has(p, /ُ/)) isMadd = true;
+    else if (c.b === "ي" && has(p, /ِ/)) isMadd = true;
+    if (!isMadd) continue;
+    { const n = cl[i + 1]; if (c.b === "ا" && n && !n.sp && sukun(n)) continue; } // ا перед сукуном — хамзатуль-васль (فَاغْفِرْ)
+    // в конце слова перед «аль-» мадд не тянется
+    const endWord = i + 1 >= cl.length || cl[i + 1].sp;
+    if (endWord) { const [j] = nextL(i); if (j >= 0 && /[اٱ]/.test(cl[j].b) && wordStart(j)) continue; }
+    const t = maddType(i); mark(i - 1, t); mark(i, t);
+  }
+  const out = []; for (const c of cl) { const t = c.b + c.m; const last = out[out.length - 1];
+    if (last && last[1] === c.r) last[0] += t; else out.push([t, c.r]); }
+  return out;
+};
 const spansHTML = sp => sp.map(([t, r]) => r ? `<span class="tj" style="color:${RC(r)}">${esc(t)}</span>` : esc(t)).join("");
 const spansTarget = sp => sp.map(([t, r]) => r ? `<span class="tgt">${esc(t)}</span>` : esc(t)).join("");
 function ayahWordsHTML(sp) {
@@ -2654,20 +2722,16 @@ async function zkCounter(v, id) {
   // стороны карточки рисуются только при смене зикра — переворот идёт плавно
   // один размер карточки для всех зикров; три стандарта шрифта: короткий, средний, длинный.
   // Длинный арабский текст — по фразам (аятам) с новой строки; всё, что не помещается, листается внутри карточки.
-  const more = `<span class="ts-more" aria-hidden="true">${icon("chevd")}${esc(LX("Листайте вниз", "Төмен қарай сырғытыңыз", "Aşağı kaydırın"))}</span>`;
-  const watchMore = face => { const sc = face.querySelector && face.querySelector(".ts-scroll"); if (!sc || !sc.addEventListener) return;
-    const upd = () => face.classList.toggle("has-more", sc.scrollHeight - sc.clientHeight - sc.scrollTop > 8);
-    sc.addEventListener("scroll", upd, { passive: true }); requestAnimationFrame(upd); };
   const faces = () => {
     const x = list[k], len = x.ar.length, sz = len <= 45 ? "s" : len <= 130 ? "m" : "l";
     const lines = x.arl || (sz === "l" ? x.ar.split(/(?<=[،؛.])\s*/).map(t => t.trim()).filter(Boolean) : null);
-    const ar = lines && lines.length > 1 ? lines.map(t => `<span class="ts-ln">${esc(t)}</span>`).join("") : esc(x.ar);
+    const ar = (lines && lines.length > 1 ? lines : [x.ar]).map(t => `<span class="ts-ln">${spansHTML(tajweedSpans(t))}</span>`).join("");
     front.className = `ts-face ts-front sz-${sz}`;
-    front.innerHTML = `<span class="ts-scroll"><span class="ts-ar" lang="ar">${ar}</span><span class="ts-tl">${esc(L(x.tl))}</span><span class="ts-m">${esc(L(x.m))}</span></span>${more}` +
+    front.innerHTML = `<span class="ts-scroll"><span class="ts-ar" lang="ar">${ar}</span><span class="ts-tl">${esc(L(x.tl))}</span><span class="ts-m">${esc(L(x.m))}</span></span>` +
       (x.h ? `<span class="ts-hint">${icon("flip")}${esc(LX("Нажмите — хадис и источник", "Басыңыз — хадис пен дереккөз", "Dokunun — hadis ve kaynak"))}</span>` : "");
-    back.innerHTML = x.h ? `<span class="ts-scroll"><span class="ts-hadith-label">${esc(LX("Хадис", "Хадис", "Hadis"))}</span><span class="ts-d">${esc(L(x.h.by))}</span><span class="ts-q">«${esc(hadithQuote(L(x.h.q)))}»</span><span class="ts-src">${esc(L(x.h.s))}</span></span>${more}` +
+    back.innerHTML = x.h ? `<span class="ts-scroll"><span class="ts-hadith-label">${esc(LX("Хадис", "Хадис", "Hadis"))}</span><span class="ts-d">${esc(L(x.h.by))}</span><span class="ts-q">«${esc(hadithQuote(L(x.h.q)))}»</span><span class="ts-src">${esc(L(x.h.s))}</span></span>` +
       `<span class="ts-hint">${icon("flip")}${esc(LX("Нажмите, чтобы вернуться", "Қайту үшін басыңыз", "Geri dönmek için dokunun"))}</span>` : "";
-    if (front.querySelector) { const sc = front.querySelector(".ts-scroll"); if (sc) sc.scrollTop = 0; watchMore(front); watchMore(back); }
+    if (front.querySelector) { const sc = front.querySelector(".ts-scroll"); if (sc) sc.scrollTop = 0; }
     fav.innerHTML = ""; fav.append(favBtn(x.id));
   };
   const draw = () => {
