@@ -2334,3 +2334,14 @@ body.zk-modal-open{overflow:hidden}
 .ts-card .ts-ar.qr{line-height:2.15;text-align:center}
 .ts-card .ts-ar.qr .an{font:700 .4em/1 var(--ui);width:2.7em;height:2.7em;margin-inline:.3em;vertical-align:-.35em;color:var(--gold)}
 .ts-card .ts-basm{display:block;font-size:.72em;line-height:1.9;color:var(--gold);margin-bottom:.15em}
+/* плашка-отметка на 33 / норме */
+.ts-stage{position:relative}
+.ts-pop{position:absolute;left:50%;top:50%;z-index:4;display:flex;align-items:center;gap:12px;padding:14px 22px 14px 14px;border-radius:999px;background:var(--hero);color:var(--hero-ink);box-shadow:0 14px 40px rgba(10,60,45,.28);pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.8);white-space:nowrap}
+.ts-pop.show{animation:tsPop 1.6s cubic-bezier(.2,.8,.2,1) forwards}
+.ts-pop .p-ic{width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.ts-pop .p-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6}
+.ts-pop .p-tx{display:flex;flex-direction:column;line-height:1.15}
+.ts-pop b{font-size:20px;font-weight:700}
+.ts-pop small{font-size:13px;opacity:.8;margin-top:2px}
+@keyframes tsPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.96)}}
+@media (prefers-reduced-motion:reduce){.ts-pop.show{animation-duration:1.6s}}

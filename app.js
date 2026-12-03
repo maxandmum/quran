@@ -2649,8 +2649,10 @@ async function zkCounter(v, id) {
   const card = h("div", { class: "ts-card", role: "button", tabindex: "0" }, h("span", { class: "ts-inner" }, front, back));
   card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.onclick(); } });
   const goalEl = h("div", { class: "ts-goal", role: "status", "aria-live": "polite" });
+  // плашка-отметка: на каждые 33 и при выполнении нормы — видимая замена вибрации (на iPhone сайт вибрировать не может)
+  const popEl = h("div", { class: "ts-pop", role: "status", "aria-live": "polite" });
   const btn = h("button", { class: "ts-count", type: "button" });
-  v.append(h("div", { class: "ts-wrap" }, h("div", { class: "ts-nav" }, prev, ttl, next), bar, h("div", { class: "slide-clip" }, h("div", { class: "ts-stage" }, card, goalEl)), btn));
+  v.append(h("div", { class: "ts-wrap" }, h("div", { class: "ts-nav" }, prev, ttl, next), bar, h("div", { class: "slide-clip" }, h("div", { class: "ts-stage" }, card, goalEl, popEl)), btn));
 
   // стороны карточки рисуются только при смене зикра — переворот идёт плавно
   // один размер карточки для всех зикров; три стандарта шрифта: короткий, средний, длинный.
@@ -2756,6 +2758,12 @@ async function zkCounter(v, id) {
     goalT = routeDelay(() => goalEl.classList.remove("show"), 3500);
   };
   goalEl.onclick = () => goalEl.classList.remove("show");
+  let popT = 0;
+  const showPop = (big, small) => {
+    popEl.innerHTML = `<span class="p-ic">${icon("check")}</span><span class="p-tx"><b>${esc(big)}</b>${small ? `<small>${esc(small)}</small>` : ""}</span>`;
+    popEl.classList.remove("show"); void popEl.offsetWidth; popEl.classList.add("show"); clearTimeout(popT);
+    popT = routeDelay(() => popEl.classList.remove("show"), 1600);
+  };
   btn.onclick = () => {
     const x = list[k], key = zkKey(ctx, x.id), g = zkGoal(d, ctx, x);
     const n = st.d[key] = (st.d[key] || 0) + 1; st.t[key] = (st.t[key] || 0) + 1;
@@ -2764,6 +2772,11 @@ async function zkCounter(v, id) {
     if (st.vib !== false && (n % 33 === 0 || n === g)) haptic(after ? 2 : 1);
     save(); draw();
     btn.classList.remove("tap"); void btn.offsetWidth; btn.classList.add("tap");
+    if (!after && (n === g || n % 33 === 0)) {
+      if (n === g) showPop(LX("Норма выполнена", "Норма орындалды", "Hedef tamam"), LX(`${g} раз`, `${g} рет`, `${g} kez`));
+      else if (n < g) showPop(`${n} / ${g}`, LX(`ещё ${g - n}`, `тағы ${g - n}`, `${g - n} kaldı`));
+      else showPop(String(n), LX("сверх нормы", "нормадан тыс", "hedefin üzerinde"));
+    }
     if (after) showGoal(LX("Тасбих после намаза завершён", "Намаздан кейінгі тәсбих аяқталды", "Namaz sonrası tesbih tamam"), LX("По 33 раза «Субханаллах», «Альхамдулиллях» и «Аллаху акбар». Да примет Аллах!", "«Субханаллаһ», «Әлхамдулиллаһ» және «Аллаһу әкбар» — 33 реттен. Аллаһ қабыл етсін!", "33'er kez «Sübhânallah», «Elhamdülillah» ve «Allâhü ekber». Allah kabul etsin!"));
     else if (n === g) {
       const nxt = list[k + 1];
