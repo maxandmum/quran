@@ -2313,3 +2313,5 @@ body.zk-modal-open{overflow:hidden}
 .ts-card .ts-ar+.ts-tl{margin-top:6px}
 /* переворот работает и при «уменьшить движение» в системе (иначе на ноутбуке карточка переворачивается рывком) */
 @media (prefers-reduced-motion:reduce){.ts-card .ts-inner{transition:transform .7s cubic-bezier(.65,0,.35,1)}}
+.ts-card.instant .ts-inner,.ts-card.instant .ts-face{transition:none!important;animation:none!important}
+[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}.ts-card[role=button]{touch-action:pan-y}
