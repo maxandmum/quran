@@ -2345,13 +2345,14 @@ body.zk-modal-open{overflow:hidden}
 .ts-pop small{font-size:13px;opacity:.8;margin-top:2px}
 @keyframes tsPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.96)}}
 @media (prefers-reduced-motion:reduce){.ts-pop.show{animation-duration:1.6s}}
-/* отметка на 33: золотая вспышка кнопки, «подпрыгивание» и галочка вместо числа */
-.ts-count{position:relative;overflow:hidden}
-.ts-count .ts-chk{position:absolute;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none}
-.ts-count .ts-chk svg{width:76px;height:76px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.ts-count.hit{animation:tsHit 1.25s cubic-bezier(.2,.8,.2,1)}
-.ts-count.hit .ts-now,.ts-count.hit .ts-total{animation:tsHide 1.25s ease}
-.ts-count.hit .ts-chk{animation:tsChk 1.25s ease}
-@keyframes tsHit{0%{background:var(--hero);transform:scale(1)}12%{background:var(--gold);transform:scale(1.04)}26%{transform:scale(.985)}38%{transform:scale(1.01)}70%{background:var(--gold);transform:scale(1)}100%{background:var(--hero)}}
-@keyframes tsHide{0%,100%{opacity:1}10%,72%{opacity:0}}
-@keyframes tsChk{0%{opacity:0;transform:scale(.6)}14%{opacity:1;transform:scale(1.08)}24%{transform:scale(1)}72%{opacity:1}100%{opacity:0}}
+/* отметка на 33: кнопка светлеет в изумрудный (цвета сайта), мягкое свечение и галочка ~2 секунды */
+.ts-count{position:relative;overflow:hidden;transition:background-color .4s ease,box-shadow .4s ease}
+.ts-count .ts-chk{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.7);pointer-events:none;transition:opacity .3s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.ts-count .ts-chk svg{width:72px;height:72px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ts-count .ts-now,.ts-count .ts-total{transition:opacity .3s ease}
+.ts-count.hit,.ts-count.done.hit{background:#2f8a66;box-shadow:0 0 0 7px var(--primary-soft),0 14px 34px rgba(15,90,71,.28)}
+[data-theme=dark] .ts-count.hit{background:#2b9a70}
+.ts-count.hit .ts-now,.ts-count.hit .ts-total{opacity:0}
+.ts-count.hit .ts-chk{opacity:1;transform:none}
+.ts-count.hit-pop{animation:tsHitPop .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes tsHitPop{0%{transform:scale(1)}35%{transform:scale(1.035)}100%{transform:scale(1)}}

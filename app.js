@@ -2781,8 +2781,9 @@ async function zkCounter(v, id) {
     const mark = n % 33 === 0 || n === g;
     if (mark && st.vib !== false) { haptic(after ? 2 : 1); ding(n === g || after); }
     save(); draw();
-    btn.classList.remove("tap", "hit"); void btn.offsetWidth; btn.classList.add(mark ? "hit" : "tap");
-    clearTimeout(hitT); if (mark) hitT = routeDelay(() => btn.classList.remove("hit"), 1300);
+    // галочка держится 2 секунды, даже если продолжаете тапать (счёт при этом идёт)
+    btn.classList.remove("tap", "hit-pop"); void btn.offsetWidth; btn.classList.add("tap");
+    if (mark) { btn.classList.add("hit", "hit-pop"); clearTimeout(hitT); hitT = routeDelay(() => btn.classList.remove("hit"), 2000); }
     if (after) showGoal(LX("Тасбих после намаза завершён", "Намаздан кейінгі тәсбих аяқталды", "Namaz sonrası tesbih tamam"), LX("По 33 раза «Субханаллах», «Альхамдулиллях» и «Аллаху акбар». Да примет Аллах!", "«Субханаллаһ», «Әлхамдулиллаһ» және «Аллаһу әкбар» — 33 реттен. Аллаһ қабыл етсін!", "33'er kez «Sübhânallah», «Elhamdülillah» ve «Allâhü ekber». Allah kabul etsin!"));
     else if (n === g) {
       const nxt = list[k + 1];
