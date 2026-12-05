@@ -4231,8 +4231,8 @@ async function initAuth() {
   try {
     const [app, auth, fs] = await Promise.all(["app", "auth", "firestore"].map(m => import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-${m}.js`)));
     const fa = app.initializeApp(cfg);
-    // защита от ботов (Firebase App Check + reCAPTCHA v3): включается, когда в data/firebase.json есть appCheckKey
-    if (cfg.appCheckKey) { try { const ac = await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app-check.js`); ac.initializeAppCheck(fa, { provider: new ac.ReCaptchaV3Provider(cfg.appCheckKey), isTokenAutoRefreshEnabled: true }); } catch (e) { console.warn("appcheck", e); } }
+    // защита от ботов (Firebase App Check + Fraud Defense / reCAPTCHA): включается, когда в data/firebase.json есть appCheckKey
+    if (cfg.appCheckKey) { try { const ac = await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app-check.js`); ac.initializeAppCheck(fa, { provider: cfg.appCheckEnterprise ? new ac.ReCaptchaEnterpriseProvider(cfg.appCheckKey) : new ac.ReCaptchaV3Provider(cfg.appCheckKey), isTokenAutoRefreshEnabled: true }); } catch (e) { console.warn("appcheck", e); } }
     const A = auth.getAuth(fa); A.languageCode = LX("ru", "kk", "tr");
     AUTH.fb = { auth, fs, A, db: fs.getFirestore(fa) }; AUTH.off = false;
     auth.getRedirectResult(A).catch(e => toast(T("authErr") + ": " + authMsg(e)));
