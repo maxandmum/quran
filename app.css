@@ -2443,3 +2443,7 @@ button.pill{border:1px solid var(--line);font-family:inherit;cursor:pointer;-web
 }
 .ram-note{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);font-size:13.5px;line-height:1.5;color:var(--muted)}
 .ram-note svg{width:20px;height:20px;color:var(--gold);flex:none;margin-top:1px}
+/* кибла: только градусы и короткая подсказка */
+.qb-status:empty{display:none}
+.qb-bearing{font-size:15px}
+.qb-bearing b{font-size:28px;color:var(--ink);font-weight:700;margin-right:4px}

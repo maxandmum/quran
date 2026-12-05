@@ -3318,7 +3318,7 @@ function qiblaCard(lat, lng) {
   const updateBearing = () => {
     dial.classList.toggle("qb-unknown", !known);
     if (!known) { bearing.textContent = LX("Определяем ваше место по GPS… Интернет не нужен — на открытом месте это занимает до минуты.", "GPS арқылы орныңызды анықтаудамыз… Интернет қажет емес — ашық жерде бір минутқа дейін.", "GPS ile konumunuz belirleniyor… İnternet gerekmez; açık alanda bir dakikayı bulabilir."); return; }
-    bearing.textContent = LX(`Кибла — ${Math.round(q)}° от севера · ${precise ? "по вашему местоположению" : "для выбранного города"}.`, `Құбыла — солтүстіктен ${Math.round(q)}° · ${precise ? "орналасқан жеріңіз бойынша" : "таңдалған қала үшін"}.`, `Kıble — kuzeyden ${Math.round(q)}° · ${precise ? "konumunuza göre" : "seçilen şehir için"}.`);
+    bearing.innerHTML = `<b class="num">${Math.round(q)}°</b> ${esc(LX("от севера", "солтүстіктен", "kuzeyden"))}`;
     dial.querySelector(".qb-needle").setAttribute("transform", `rotate(${q.toFixed(1)} 100 100)`);
   };
   const st = h("p", { class: "muted small qb-status", role: "status", "aria-live": "polite" });
@@ -3326,9 +3326,9 @@ function qiblaCard(lat, lng) {
   const showState = state => {
     compassState = state;
     const messages = {
-      idle: ["Для поворота стрелки разрешите доступ к компасу телефона.", "Тілдің айналуы үшін телефон компасына рұқсат беріңіз.", "Okun dönmesi için telefonun pusulasına izin verin."],
-      waiting: ["Ждём направление от датчика телефона…", "Телефон датчигінің бағытын күтудеміз…", "Telefonun yön sensörü bekleniyor…"],
-      active: ["Поворачивайтесь: стрелка киблы должна смотреть вверх. Держите телефон горизонтально.", "Бұрылыңыз: құбыла тілі жоғары қарасын. Телефонды көлденең ұстаңыз.", "Dönün: kıble oku yukarıyı göstersin. Telefonu yatay tutun."],
+      idle: ["", "", ""],
+      waiting: ["", "", ""],
+      active: ["Повернитесь, чтобы стрелка смотрела вверх", "Тіл жоғары қарайтындай бұрылыңыз", "Ok yukarıyı gösterene kadar dönün"],
       calibrate: ["Низкая точность компаса. Отойдите от металла и проведите телефоном восьмёрку.", "Компас дәлдігі төмен. Металдан алыстап, телефонмен сегіздік сызыңыз.", "Pusula doğruluğu düşük. Metalden uzaklaşıp telefonla sekiz çizin."],
       stale: ["Датчик перестал передавать направление. Поверните телефон или включите компас снова.", "Датчик бағытты жібермей тұр. Телефонды бұрыңыз не компасты қайта қосыңыз.", "Sensörden yön gelmiyor. Telefonu çevirin veya pusulayı yeniden açın."],
       denied: ["Доступ к компасу не разрешён. Разрешите движение и ориентацию в настройках браузера и попробуйте снова.", "Компасқа рұқсат жоқ. Браузерде қозғалыс пен бағдарға рұқсат беріп, қайталаңыз.", "Pusula izni verilmedi. Tarayıcıda hareket ve yön iznini açıp tekrar deneyin."],
@@ -3352,8 +3352,7 @@ function qiblaCard(lat, lng) {
   const askGps = () => locateGps().then(useGps).catch(() => { if (!known && !disposed) bearing.textContent = LX("Не удалось получить GPS. Разрешите геолокацию и выйдите на открытое место.", "GPS алынбады. Геолокацияға рұқсат беріп, ашық жерге шығыңыз.", "GPS alınamadı. Konum iznini verin ve açık alana çıkın."); });
   b.onclick = () => { tracker.start(); askGps(); };
   try { if (!known) askGps(); else navigator.permissions?.query({ name: "geolocation" }).then(p => { if (p.state === "granted") askGps(); }).catch(() => {}); } catch (e) {}
-  const card = h("section", { class: "card qb" }, h("h2", {}, LX("Кибла", "Құбыла", "Kıble")), rot, bearing, st, b,
-    h("p", { class: "muted small" }, LX("Геолокация задаёт точку, компас — поворот телефона. Точность зависит от датчиков и магнитных помех; держите телефон горизонтально вдали от металла.", "Геолокация орынды, компас телефон бұрылысын анықтайды. Дәлдік датчик пен магниттік кедергілерге тәуелді; телефонды металдан алыс, көлденең ұстаңыз.", "Konum yerinizi, pusula telefonun dönüşünü belirler. Doğruluk sensörlere ve manyetik parazite bağlıdır; telefonu yatay ve metalden uzakta tutun.")));
+  const card = h("section", { class: "card qb" }, h("h2", {}, LX("Кибла", "Құбыла", "Kıble")), rot, bearing, st, b);
   card.stopCompass = () => { disposed = true; tracker.dispose(); };
   onRouteLeave(card.stopCompass);
   updateBearing(); showState("idle");
