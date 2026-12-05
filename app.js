@@ -4121,7 +4121,33 @@ function mePassport(u, lv, lo, hi) {
       h("div", { class: "mp-id" }, h("h1", {}, nm), h("p", { html: `${esc(T("level"))} ${lv} · ${S.xp} ${esc(T("xp"))}` })),
       h("div", { class: "mp-menu-wrap" }, more, menu)),
     h("div", { class: "mp-bar" }, h("i", { style: `width:${((S.xp - lo) / (hi - lo) * 100).toFixed(0)}%` })));
-  return [card, flow];
+  return [card, verifyBanner(u), flow].filter(Boolean);
+}
+// напоминание подтвердить почту (только для входа по почте и паролю)
+function verifyBanner(u) {
+  if (!needsVerify(u)) return null;
+  const { auth } = AUTH.fb;
+  const msg = h("p", { class: "small", style: "margin:0", hidden: true });
+  const done = h("button", { class: "btn", type: "button" }, LX("Я подтвердил", "Мен растадым", "Onayladım"));
+  const again = h("button", { class: "btn ghost", type: "button" }, LX("Отправить письмо ещё раз", "Хатты қайта жіберу", "E-postayı tekrar gönder"));
+  done.onclick = async () => {
+    done.disabled = true;
+    try { await u.reload(); } catch (e) {}
+    const cur = AUTH.fb && AUTH.fb.A && AUTH.fb.A.currentUser || u;
+    if (cur.emailVerified) { try { await cur.getIdToken(true); } catch (e) {} AUTH.user = cur; await syncDown(); toast(LX("Почта подтверждена", "Пошта расталды", "E-posta onaylandı")); route(); return; }
+    msg.textContent = LX("Пока не подтверждено. Откройте ссылку из письма (проверьте и «Спам») и нажмите ещё раз.", "Әлі расталмаған. Хаттағы сілтемені ашып (Спам бөлімін де қараңыз), қайта басыңыз.", "Henüz onaylanmadı. E-postadaki bağlantıyı açın (Spam klasörüne de bakın) ve tekrar basın.");
+    msg.hidden = false; done.disabled = false;
+  };
+  again.onclick = async () => {
+    again.disabled = true;
+    try { await auth.sendEmailVerification(u); msg.textContent = LX("Письмо отправлено ещё раз.", "Хат қайта жіберілді.", "E-posta tekrar gönderildi."); }
+    catch (e) { msg.textContent = e && e.code === "auth/too-many-requests" ? LX("Слишком часто. Попробуйте через несколько минут.", "Тым жиі. Бірнеше минуттан кейін көріңіз.", "Çok sık denendi. Birkaç dakika sonra tekrar deneyin.") : T("authErr") + ": " + authMsg(e); }
+    msg.hidden = false; setTimeout(() => { again.disabled = false; }, 30000);
+  };
+  return h("section", { class: "box warn verify-box" },
+    h("b", {}, LX("Подтвердите почту", "Поштаңызды растаңыз", "E-postanızı onaylayın")),
+    h("p", { style: "margin:4px 0 0" }, LX(`Мы отправили письмо на ${u.email}. Откройте ссылку из письма — после этого прогресс начнёт сохраняться в аккаунте и появится на других устройствах.`, `${u.email} мекенжайына хат жібердік. Хаттағы сілтемені ашыңыз — содан кейін прогресс аккаунтта сақталып, басқа құрылғыларда да көрінеді.`, `${u.email} adresine bir e-posta gönderdik. E-postadaki bağlantıyı açın — ardından ilerlemeniz hesapta saklanmaya başlar ve diğer cihazlarda görünür.`)),
+    h("div", { class: "row", style: "gap:8px;flex-wrap:wrap;margin-top:10px" }, done, again), msg);
 }
 function pageMe(v) {
   const ru = S.lang === "ru";
@@ -4205,6 +4231,8 @@ async function initAuth() {
   try {
     const [app, auth, fs] = await Promise.all(["app", "auth", "firestore"].map(m => import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-${m}.js`)));
     const fa = app.initializeApp(cfg);
+    // защита от ботов (Firebase App Check + reCAPTCHA v3): включается, когда в data/firebase.json есть appCheckKey
+    if (cfg.appCheckKey) { try { const ac = await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app-check.js`); ac.initializeAppCheck(fa, { provider: new ac.ReCaptchaV3Provider(cfg.appCheckKey), isTokenAutoRefreshEnabled: true }); } catch (e) { console.warn("appcheck", e); } }
     const A = auth.getAuth(fa); A.languageCode = LX("ru", "kk", "tr");
     AUTH.fb = { auth, fs, A, db: fs.getFirestore(fa) }; AUTH.off = false;
     auth.getRedirectResult(A).catch(e => toast(T("authErr") + ": " + authMsg(e)));
@@ -4231,8 +4259,11 @@ function mergeState(a, b) { // объединяем прогресс двух у
   m.at = Math.max(a.at || 0, b.at || 0);
   return m;
 }
+// почта, указанная при регистрации, должна быть подтверждена — до этого прогресс в облако не пишется (так требуют и правила базы)
+const needsVerify = u => !!u && !u.emailVerified && (u.providerData || []).some(p => p.providerId === "password");
 async function syncDown() {
   const { fs, db } = AUTH.fb, u = AUTH.user;
+  if (needsVerify(u)) return;
   try {
     const snap = await fs.getDoc(fs.doc(db, "users", u.uid));
     if (snap.exists()) {
@@ -4248,7 +4279,7 @@ async function syncDown() {
 let pushT = null;
 const pushSoon = () => { clearTimeout(pushT); pushT = setTimeout(pushNow, 1500); };
 async function pushNow() {
-  if (!AUTH.user || !AUTH.fb) return;
+  if (!AUTH.user || !AUTH.fb || needsVerify(AUTH.user)) return;
   const { fs, db } = AUTH.fb;
   try { await fs.setDoc(fs.doc(db, "users", AUTH.user.uid), { state: JSON.stringify(S), at: Date.now(), name: AUTH.user.displayName || "" }); }
   catch (e) { console.warn("push", e); }
@@ -4353,7 +4384,8 @@ function accountPanel() {
       e.preventDefault(); err.textContent = ""; sub.disabled = true;
       try {
         if (mode === "in") await auth.signInWithEmailAndPassword(A, em.value.trim(), pw.value);
-        else { const c = await auth.createUserWithEmailAndPassword(A, em.value.trim(), pw.value); if (nm && nm.value.trim()) await auth.updateProfile(c.user, { displayName: nm.value.trim() }); }
+        else { const c = await auth.createUserWithEmailAndPassword(A, em.value.trim(), pw.value); if (nm && nm.value.trim()) await auth.updateProfile(c.user, { displayName: nm.value.trim() });
+          try { await auth.sendEmailVerification(c.user); } catch (e2) {} route(); }
       } catch (x) { err.textContent = authMsg(x); }
       sub.disabled = false;
     };

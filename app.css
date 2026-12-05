@@ -2427,3 +2427,4 @@ button.pill{border:1px solid var(--line);font-family:inherit;cursor:pointer;-web
 .week .today i{background:var(--hero);outline:none}
 .week .today i b{background:var(--hero-ink);opacity:.35}
 .week .today{color:var(--ink);font-weight:700}
+.verify-box{margin-bottom:16px}
