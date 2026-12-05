@@ -4108,7 +4108,7 @@ function pageMe(v) {
   const name = (u && (String(u.displayName || "").trim() || String(u.email || "").trim())) || LX("Гость", "Қонақ", "Misafir");
   const ava = u && u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : u ? esc(profileInitial(name)) : icon("user");
   const wrap = h("div", { class: "read" });
-  wrap.append(h("header", { class: "me-h", html: `<span class="me-ava" aria-hidden="true">${ava}</span><div><h1>${esc(T("me"))}</h1><p class="muted small">${esc(name)} · ${esc(T("level"))} ${lv} · ${S.xp} ${esc(T("xp"))}</p><div class="bar"><i style="width:${((S.xp - lo) / (hi - lo) * 100).toFixed(0)}%"></i></div></div>` }));
+  wrap.append(h("header", { class: "me-h", html: `<span class="me-ava" aria-hidden="true">${ava}</span><div><h1>${esc(u ? (String(u.displayName || "").trim() || String(u.email || "").split("@")[0]) : T("me"))}</h1><p class="muted small">${u ? "" : esc(name) + " · "}${esc(T("level"))} ${lv} · ${S.xp} ${esc(T("xp"))}</p><div class="bar"><i style="width:${((S.xp - lo) / (hi - lo) * 100).toFixed(0)}%"></i></div></div>` }));
   if (!AUTH.off) wrap.append(accountPanel());
   const memN = CORE.suras.filter(s => suraMemorized(s.n)).length, st = streak(), dc = doneCount();
   wrap.append(h("div", { class: "me-stats" },
