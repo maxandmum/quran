@@ -2389,3 +2389,8 @@ button.pill{border:1px solid var(--line);font-family:inherit;cursor:pointer;-web
 .btn.ghost.danger-link{color:var(--bad)}
 .acc-del{display:grid;gap:10px}
 .info-list{display:grid;gap:10px;padding-inline-start:20px;margin:8px 0 0;line-height:1.65}
+/* изменить профиль */
+.acc-edit{display:grid;gap:12px;max-width:420px}
+.acc-edit .fld{display:grid;gap:6px}
+.acc-edit input{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+.acc-edit input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}

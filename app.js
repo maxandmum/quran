@@ -4248,6 +4248,30 @@ function accountPanel() {
   if (u) {
     const out = h("button", { class: "btn ghost", html: icon("out") + esc(T("signOut")) });
     out.onclick = async () => { await pushNow(); await auth.signOut(A); };
+    // изменить профиль: имя и фамилия (хранятся в аккаунте Firebase как displayName)
+    const edit = h("button", { class: "btn ghost", type: "button", html: icon("user") + esc(LX("Изменить профиль", "Профильді өзгерту", "Profili düzenle")) });
+    const form = h("form", { class: "acc-edit stack", hidden: true, novalidate: true });
+    edit.onclick = () => {
+      form.hidden = !form.hidden; if (form.hidden) return; form.innerHTML = "";
+      const parts = String(u.displayName || "").trim().split(/\s+/);
+      const fld = (label, val, ac) => { const i = h("input", { type: "text", value: val, maxlength: "40", autocomplete: ac }); return [h("label", { class: "fld" }, h("span", { class: "muted small" }, label), i), i]; };
+      const [l1, fn] = fld(LX("Имя", "Аты", "Ad"), parts[0] || "", "given-name");
+      const [l2, ln] = fld(LX("Фамилия", "Тегі", "Soyad"), parts.slice(1).join(" "), "family-name");
+      const err = h("p", { class: "small", style: "color:var(--bad);margin:0", hidden: true });
+      const save = h("button", { class: "btn", type: "submit" }, LX("Сохранить", "Сақтау", "Kaydet"));
+      const cancel = h("button", { class: "btn ghost", type: "button", onclick: () => { form.hidden = true; } }, LX("Отмена", "Болдырмау", "Vazgeç"));
+      form.append(l1, l2, err, h("div", { class: "row", style: "gap:10px;flex-wrap:wrap" }, save, cancel));
+      fn.oninput = () => { err.hidden = true; };
+      form.onsubmit = async e => {
+        e.preventDefault();
+        const name = [fn.value, ln.value].map(x => x.trim().replace(/\s+/g, " ")).filter(Boolean).join(" ");
+        if (!fn.value.trim()) { err.textContent = LX("Введите имя", "Атыңызды жазыңыз", "Adınızı yazın"); err.hidden = false; fn.focus(); return; }
+        save.disabled = true;
+        try { await auth.updateProfile(u, { displayName: name }); await pushNow(); toast(LX("Профиль сохранён", "Профиль сақталды", "Profil kaydedildi")); route(); }
+        catch (e2) { err.textContent = T("authErr") + ": " + authMsg(e2); err.hidden = false; save.disabled = false; }
+      };
+      requestAnimationFrame(() => fn.focus());
+    };
     // удаление аккаунта: документ в базе + сам аккаунт; прогресс на этом устройстве остаётся
     const del = h("button", { class: "btn ghost danger-link", type: "button", html: icon("trash") + esc(LX("Удалить аккаунт", "Аккаунтты жою", "Hesabı sil")) });
     const ask = h("div", { class: "box warn acc-del", hidden: true });
@@ -4273,7 +4297,7 @@ function accountPanel() {
     };
     box.append(h("div", { class: "row", style: "gap:14px;flex-wrap:nowrap" },
       h("span", { class: "iconbtn avatar on big", html: $("#avatar") ? $("#avatar").innerHTML : icon("user") }),
-      h("div", { style: "min-width:0" }, h("b", {}, `${T("hello")}, ${u.displayName || u.email}`), h("p", { class: "muted small" }, T("synced")))), h("div", { class: "row", style: "gap:8px;flex-wrap:wrap" }, out, del), ask,
+      h("div", { style: "min-width:0" }, h("b", {}, `${T("hello")}, ${u.displayName || u.email}`), h("p", { class: "muted small" }, T("synced")))), h("div", { class: "row", style: "gap:8px;flex-wrap:wrap" }, edit, out, del), form, ask,
       h("p", { class: "muted small" }, h("a", { href: "#/privacy" }, LX("Политика конфиденциальности", "Құпиялылық саясаты", "Gizlilik politikası"))));
     return box;
   }
