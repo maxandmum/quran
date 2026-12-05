@@ -4172,14 +4172,14 @@ function pageMe(v) {
   const themeSeg = h("div", { class: "seg" }, [["light", "light"], ["dark", "dark"], ["system", "system"]].map(([th, k]) => h("button", { "aria-pressed": String((S.theme || "light") === th), onclick: () => { S.theme = th; save(); applyTheme(); shell(); route(); } }, T(k))));
   const langSeg = h("div", { class: "seg" }, [["kk", "Қазақша"], ["ru", "Русский"], ["tr", "Türkçe"]].map(([l, t]) => h("button", { "aria-pressed": String(S.lang === l), onclick: () => setLang(l) }, t)));
   const confirmBox = h("div", { class: "box warn", hidden: true }, h("p", {}, T("resetAsk")),
-    h("div", { class: "row", style: "margin-top:10px" }, h("button", { class: "btn", style: "background:var(--bad);color:#fff", onclick: () => { const keep = { lang: S.lang, theme: S.theme }; S = Object.assign(blank(), keep); save(); toast(T("resetDone")); shell(); route(); } }, T("yesReset")),
+    h("div", { class: "row", style: "margin-top:10px" }, h("button", { class: "btn danger", onclick: () => { const keep = { lang: S.lang, theme: S.theme }; S = Object.assign(blank(), keep); save(); toast(T("resetDone")); shell(); route(); } }, T("yesReset")),
       h("button", { class: "btn ghost", onclick: () => confirmBox.hidden = true }, T("cancel"))));
   wrap.append(fold("gear", T("settings"), [T("language"), T("theme"), LX("размер шрифта", "қаріп өлшемі", "yazı boyutu")].join(" · "), h("section", { class: "card stack bare" },
     h("div", { class: "setrow" }, h("span", {}, T("language")), langSeg),
     h("div", { class: "setrow" }, h("span", {}, T("theme")), themeSeg),
     arzRow(),
     h("p", { class: "muted small" }, AUTH.user ? T("synced") : T("savedHere")),
-    menuFold("alert", LX("Удаление прогресса", "Прогресті өшіру", "İlerlemeyi sil"), LX("Потребуется подтверждение", "Растау қажет", "Onay gerekir"), h("div", {}, h("button", { class: "btn ghost", onclick: () => confirmBox.hidden = false }, T("resetAll")), confirmBox)))));
+    menuFold("alert", LX("Удаление прогресса", "Прогресті өшіру", "İlerlemeyi sil"), LX("Потребуется подтверждение", "Растау қажет", "Onay gerekir"), h("div", {}, h("button", { class: "btn ghost danger-link", type: "button", onclick: () => confirmBox.hidden = false, html: icon("trash") + esc(T("resetAll")) }), confirmBox)))));
   const backup = progressBackupCard(); backup.classList.add("bare");
   wrap.append(fold("download", LX("Сохранить или перенести прогресс", "Прогресті сақтау немесе көшіру", "İlerlemeyi kaydet veya taşı"), LX("Копия для другого устройства", "Басқа құрылғыға көшірме", "Başka cihaz için yedek"), backup));
   v.append(wrap);
