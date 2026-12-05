@@ -2394,3 +2394,31 @@ button.pill{border:1px solid var(--line);font-family:inherit;cursor:pointer;-web
 .acc-edit .fld{display:grid;gap:6px}
 .acc-edit input{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
 .acc-edit input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+/* профиль: карточка-«паспорт» */
+.me-pass{position:relative;display:grid;gap:14px;padding:18px;border-radius:26px;background:var(--hero);color:var(--hero-ink);margin-bottom:16px}
+.mp-top{display:flex;align-items:center;gap:14px;min-width:0}
+.mp-ava{width:60px;height:60px;border-radius:18px;background:rgba(0,0,0,.22);display:grid;place-items:center;font-size:22px;font-weight:700;letter-spacing:.02em;flex:none;overflow:hidden}
+.mp-ava img{width:100%;height:100%;object-fit:cover}
+.mp-id{flex:1;min-width:0}
+.mp-id h1{margin:0;font-size:clamp(20px,5.2vw,28px);line-height:1.15;color:inherit;overflow-wrap:anywhere}
+.mp-id p{margin:4px 0 0;font-size:13px;opacity:.85}
+.mp-sync{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.mp-sync svg{width:15px;height:15px}
+.mp-bar{height:6px;border-radius:9px;background:rgba(0,0,0,.22);overflow:hidden}
+.mp-bar i{display:block;height:100%;border-radius:9px;background:currentColor;opacity:.9}
+.mp-menu-wrap{position:relative;align-self:flex-start}
+.mp-more{width:40px;height:40px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:inherit;display:grid;place-items:center;cursor:pointer}
+.mp-more svg{width:22px;height:22px}
+.mp-menu{position:absolute;right:0;top:46px;z-index:20;min-width:230px;padding:6px;border-radius:18px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 18px 48px rgba(0,0,0,.28);display:grid}
+.mp-menu[hidden]{display:none}
+.mp-it{display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:12px;border:0;background:none;color:inherit;font:inherit;font-size:15px;text-align:start;text-decoration:none;cursor:pointer}
+.mp-it:hover{background:var(--primary-soft)}
+.mp-it svg{width:20px;height:20px;color:var(--primary);flex:none}
+.mp-it.bad,.mp-it.bad svg{color:var(--bad)}
+.acc-flow{display:grid;gap:12px}
+.acc-flow:empty{display:none}
+.acc-flow .acc-edit:not([hidden]),.acc-flow .acc-del:not([hidden]){padding:16px;border-radius:20px;background:var(--surface);border:1px solid var(--line);margin-bottom:12px}
+.me-pass.guest .mp-ava svg{width:28px;height:28px}
+/* кнопка «Войти через Google» — заметная, на всю ширину */
+.gbtn{width:100%;justify-content:center;gap:12px;min-height:54px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:600}
+.gbtn svg{width:22px;height:22px}

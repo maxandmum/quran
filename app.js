@@ -212,7 +212,7 @@ const I = {
   mat: '<rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4V2M12 4V2M15 4V2M9 22v-2M12 22v-2M15 22v-2"/><path d="M12 8.5l3 3.5-3 3.5-3-3.5z"/>',
   beads: '<circle cx="12" cy="4.2" r="1.3"/><circle cx="16.5" cy="5.8" r="1.3"/><circle cx="18.2" cy="10" r="1.3"/><circle cx="16.5" cy="14.2" r="1.3"/><circle cx="7.5" cy="14.2" r="1.3"/><circle cx="5.8" cy="10" r="1.3"/><circle cx="7.5" cy="5.8" r="1.3"/><path d="M12 15.5v5M10.3 21.5h3.4"/>',
   flip: '<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5"/>', vib: '<rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/>',
-  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>', belloff: '<path d="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l1.5 2H8"/><path d="M10 20a2 2 0 0 0 4 0"/><path d="M4 4l16 16"/>', chevd: '<path d="M6 9l6 6 6-6"/>', chev: '<path d="M9 6l6 6-6 6"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>', belloff: '<path d="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l1.5 2H8"/><path d="M10 20a2 2 0 0 0 4 0"/><path d="M4 4l16 16"/>', trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>', dots: '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>', shield: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9.5 12l1.8 1.8L15 10"/>', chevd: '<path d="M6 9l6 6 6-6"/>', chev: '<path d="M9 6l6 6-6 6"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
   pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', chevl: '<path d="M15 6l-6 6 6 6"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', bookmark: '<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>', download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   flame: '<path d="M12 22c4 0 7-3 7-7 0-3-2-5.5-3.5-7-.5 2-1.5 3-3 3 .5-3-1-6-3.5-8 0 3-1.5 5-3 6.5C4.5 11 5 13 5 15c0 4 3 7 7 7z"/>',
@@ -4101,6 +4101,31 @@ function profileInitial(name, locale = S.lang) {
   const first = String(name || "").trim().normalize("NFC").match(/[\p{L}\p{N}]/u);
   return first ? first[0].toLocaleUpperCase(locale) : "?";
 }
+// карточка-«паспорт»: инициалы, имя, уровень, «в облаке» и меню «⋯» с действиями аккаунта
+function mePassport(u, lv, lo, hi) {
+  const nm = String(u.displayName || "").trim() || String(u.email || "").split("@")[0];
+  const ini = nm.split(/\s+/).filter(Boolean).slice(0, 2).map(w => profileInitial(w)).join("") || "?";
+  const ava = u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : esc(ini);
+  const flow = accountPanel();
+  const more = h("button", { class: "mp-more", type: "button", "aria-label": LX("Меню аккаунта", "Аккаунт мәзірі", "Hesap menüsü"), "aria-haspopup": "menu", "aria-expanded": "false", html: icon("dots") });
+  const item = (ic, label, fn, cls = "") => h(fn.href ? "a" : "button", { class: "mp-it " + cls, role: "menuitem", ...(fn.href ? { href: fn.href } : { type: "button" }), html: icon(ic) + `<span>${esc(label)}</span>`, onclick: fn.href ? () => close() : () => { close(); fn(); } });
+  const menu = h("div", { class: "mp-menu", role: "menu", hidden: true },
+    item("user", LX("Изменить имя", "Атты өзгерту", "Adı değiştir"), flow.actions.edit),
+    item("shield", LX("Конфиденциальность", "Құпиялылық", "Gizlilik"), { href: "#/privacy" }),
+    item("out", T("signOut"), flow.actions.out),
+    item("trash", LX("Удалить аккаунт", "Аккаунтты жою", "Hesabı sil"), flow.actions.del, "bad"));
+  const onDoc = e => { if (!menu.contains(e.target) && e.target !== more && !more.contains(e.target)) close(); };
+  const onKey = e => { if (e.key === "Escape") { close(); more.focus(); } };
+  function close() { menu.hidden = true; more.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", onDoc); document.removeEventListener("keydown", onKey); }
+  more.onclick = () => { if (!menu.hidden) return close(); menu.hidden = false; more.setAttribute("aria-expanded", "true"); setTimeout(() => { document.addEventListener("pointerdown", onDoc); document.addEventListener("keydown", onKey); }, 0); };
+  onRouteLeave(close);
+  const card = h("header", { class: "me-pass" },
+    h("div", { class: "mp-top" }, h("span", { class: "mp-ava", "aria-hidden": "true", html: ava }),
+      h("div", { class: "mp-id" }, h("h1", {}, nm), h("p", { html: `${esc(T("level"))} ${lv} · ${S.xp} ${esc(T("xp"))} · <span class="mp-sync">${icon("cloud")}${esc(LX("в облаке", "бұлтта", "bulutta"))}</span>` })),
+      h("div", { class: "mp-menu-wrap" }, more, menu)),
+    h("div", { class: "mp-bar" }, h("i", { style: `width:${((S.xp - lo) / (hi - lo) * 100).toFixed(0)}%` })));
+  return [card, flow];
+}
 function pageMe(v) {
   const ru = S.lang === "ru";
   const lv = levelOf(S.xp), [lo, hi] = levelBounds(lv);
@@ -4108,8 +4133,13 @@ function pageMe(v) {
   const name = (u && (String(u.displayName || "").trim() || String(u.email || "").trim())) || LX("Гость", "Қонақ", "Misafir");
   const ava = u && u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : u ? esc(profileInitial(name)) : icon("user");
   const wrap = h("div", { class: "read" });
+  if (u && !AUTH.off) { wrap.append(...mePassport(u, lv, lo, hi)); }
+  else if (!AUTH.off) wrap.append(h("header", { class: "me-pass guest" }, h("div", { class: "mp-top" }, h("span", { class: "mp-ava", "aria-hidden": "true", html: icon("user") }),
+      h("div", { class: "mp-id" }, h("h1", {}, LX("Гость", "Қонақ", "Misafir")), h("p", {}, `${T("level")} ${lv} · ${S.xp} ${T("xp")} · ${LX("прогресс только на этом устройстве", "прогресс тек осы құрылғыда", "ilerleme yalnızca bu cihazda")}`))),
+    h("div", { class: "mp-bar" }, h("i", { style: `width:${((S.xp - lo) / (hi - lo) * 100).toFixed(0)}%` }))));
+  else
   wrap.append(h("header", { class: "me-h", html: `<span class="me-ava" aria-hidden="true">${ava}</span><div><h1>${esc(u ? (String(u.displayName || "").trim() || String(u.email || "").split("@")[0]) : T("me"))}</h1><p class="muted small">${u ? "" : esc(name) + " · "}${esc(T("level"))} ${lv} · ${S.xp} ${esc(T("xp"))}</p><div class="bar"><i style="width:${((S.xp - lo) / (hi - lo) * 100).toFixed(0)}%"></i></div></div>` }));
-  if (!AUTH.off) wrap.append(accountPanel());
+  if (!AUTH.off && !u) wrap.append(accountPanel());
   const memN = CORE.suras.filter(s => suraMemorized(s.n)).length, st = streak(), dc = doneCount();
   wrap.append(h("div", { class: "me-stats" },
     h("a", { href: "#/course", html: `<b class="num">${dc}</b><small>${esc(LX(plRu(dc, "урок", "урока", "уроков"), "сабақ", "ders"))}</small>` }),
@@ -4295,10 +4325,9 @@ function accountPanel() {
         }
       };
     };
-    box.append(h("div", { class: "row", style: "gap:14px;flex-wrap:nowrap" },
-      h("span", { class: "iconbtn avatar on big", html: $("#avatar") ? $("#avatar").innerHTML : icon("user") }),
-      h("div", { style: "min-width:0" }, h("b", {}, `${T("hello")}, ${u.displayName || u.email}`), h("p", { class: "muted small" }, T("synced")))), h("div", { class: "row", style: "gap:8px;flex-wrap:wrap" }, edit, out, del), form, ask,
-      h("p", { class: "muted small" }, h("a", { href: "#/privacy" }, LX("Политика конфиденциальности", "Құпиялылық саясаты", "Gizlilik politikası"))));
+    // вошёл: имя и действия — в карточке-«паспорте» вверху профиля (pageMe); здесь только форма имени и подтверждение удаления
+    box.className = "acc-flow"; box.append(form, ask);
+    box.actions = { edit: () => edit.onclick(), out: () => out.onclick(), del: () => del.onclick() };
     return box;
   }
   let mode = "in";
