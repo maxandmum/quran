@@ -2384,3 +2384,8 @@ button.pill{border:1px solid var(--line);font-family:inherit;cursor:pointer;-web
 .ts-card .ts-inner,.ts-card.flipped .ts-inner{transform:perspective(1100px) rotateY(0deg);will-change:transform}
 .qb-dial.qb-unknown .qb-needle{opacity:0}
 .nz-hero .nz-poses{max-width:none}
+/* удаление аккаунта и политика */
+.btn.danger{background:var(--bad);color:#fff;border-color:transparent}
+.btn.ghost.danger-link{color:var(--bad)}
+.acc-del{display:grid;gap:10px}
+.info-list{display:grid;gap:10px;padding-inline-start:20px;margin:8px 0 0;line-height:1.65}

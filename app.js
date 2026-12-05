@@ -600,7 +600,7 @@ function siteFooter() {
     h("div", { class: "footer-grid" },
       h("div", { class: "footer-brand" }, brandEl(), h("p", {}, FT(["От первой арабской буквы до чтения Корана с таджвидом. Учитесь в своём темпе, слушайте и повторяйте.", "Алғашқы араб әрпінен Құранды тәжуидпен оқуға дейін. Өз қарқыныңызбен оқып, тыңдап, қайталаңыз.", "İlk Arap harfinden tecvidli Kur'an okumaya. Kendi temponuzda öğrenin, dinleyin ve tekrar edin."]))),
       links(["Обучение", "Оқу", "Öğrenme"], [["#/course", ["Уроки", "Сабақтар", "Dersler"]], ["#/practice", ["Повторить", "Қайталау", "Tekrar et"]], ["#/suras", ["Читать Коран", "Құран оқу", "Kur'an oku"]], ["#/listen", ["Слушать Коран", "Құран тыңдау", "Kur’an dinle"]]]),
-      links(["О проекте", "Жоба туралы", "Proje"], [["#/about", ["Об Iqra", "Iqra туралы", "Iqra hakkında"]], ["#/sources", ["Источники материалов", "Материал дереккөздері", "İçerik kaynakları"]], ["#/sources/photos", ["Фото и лицензии", "Фото және лицензиялар", "Fotoğraflar ve lisanslar"]]]),
+      links(["О проекте", "Жоба туралы", "Proje"], [["#/about", ["Об Iqra", "Iqra туралы", "Iqra hakkında"]], ["#/sources", ["Источники материалов", "Материал дереккөздері", "İçerik kaynakları"]], ["#/sources/photos", ["Фото и лицензии", "Фото және лицензиялар", "Fotoğraflar ve lisanslar"]], ["#/privacy", ["Конфиденциальность", "Құпиялылық", "Gizlilik"]]]),
       links(["Помощь", "Көмек", "Yardım"], [["#/faq", ["Частые вопросы", "Жиі қойылатын сұрақтар", "Sık sorulan sorular"]], ["https://github.com/maxandmum/quran/issues/new", ["Сообщить об ошибке ↗", "Қате туралы хабарлау ↗", "Hata bildir ↗"]], ["https://github.com/maxandmum/quran", ["GitHub проекта ↗", "Жобаның GitHub парағы ↗", "Projenin GitHub sayfası ↗"]]])),
     h("div", { class: "footer-bottom" }, h("small", {}, `© ${new Date().getFullYear()} Iqra`),
       h("p", {}, FT(["Курс помогает учиться читать. Произношение проверяйте с преподавателем.", "Курс оқуды үйренуге көмектеседі. Айтылымды ұстазға тексертіңіз.", "Kurs okumayı öğrenmeye yardımcı olur. Telaffuzunuzu bir hocaya kontrol ettirin."])),
@@ -616,6 +616,33 @@ function pageFAQ(v) {
   wrap.append(faqList(), h("div", { class: "info-callout" }, h("h2", {}, FT(["Не нашли ответ?", "Жауап табылмады ма?", "Cevabınızı bulamadınız mı?"])),
     h("p", {}, FT(["Задайте вопрос в GitHub проекта — так он останется рядом с обсуждением сайта.", "Жобаның GitHub парағында сұрақ қойыңыз — ол сайт талқылауымен бірге сақталады.", "Projenin GitHub sayfasında soru sorun; böylece siteyle ilgili tartışmalarla birlikte kalır."])),
     infoLink("https://github.com/maxandmum/quran/issues/new", FT(["Задать вопрос ↗", "Сұрақ қою ↗", "Soru sor ↗"]), "btn ghost")));
+}
+// политика конфиденциальности (обязательна при аккаунтах; нужна и для App Store / Google Play)
+const PRIVACY_DATE = ["5 декабря 2026 г.", "2026 жылғы 5 желтоқсан", "5 Aralık 2026"];
+function pagePrivacy(v) {
+  const wrap = infoHead(v, ["Политика конфиденциальности", "Құпиялылық саясаты", "Gizlilik politikası"], ["Коротко: мы собираем минимум и ничего не продаём.", "Қысқасы: біз ең азын жинаймыз және ештеңе сатпаймыз.", "Kısaca: en az veriyi topluyoruz ve hiçbir şey satmıyoruz."]);
+  const sec = (title, items) => h("section", { class: "info-section" }, h("h2", {}, FT(title)), h("ul", { class: "info-list" }, items.map(x => h("li", {}, FT(x)))));
+  wrap.append(h("p", { class: "muted small" }, FT(["Действует с ", "Күшіне енген күні: ", "Yürürlük tarihi: "]) + FT(PRIVACY_DATE)),
+    sec(["Без аккаунта", "Аккаунтсыз", "Hesap olmadan"], [
+      ["Сайтом можно пользоваться без регистрации. Прогресс, настройки, закладки и счётчики зикра хранятся только в памяти браузера на вашем устройстве.", "Сайтты тіркелусіз қолдануға болады. Прогресс, баптаулар, бетбелгілер мен зікір санағыштары тек құрылғыңыздағы браузер жадында сақталады.", "Siteyi kayıt olmadan kullanabilirsiniz. İlerleme, ayarlar, yer imleri ve zikir sayaçları yalnızca cihazınızdaki tarayıcı belleğinde saklanır."],
+      ["Мы не используем рекламу, рекламные или следящие куки и сервисы аналитики.", "Біз жарнаманы, жарнамалық не бақылайтын cookie файлдарын және аналитика қызметтерін қолданбаймыз.", "Reklam, reklam ya da izleme çerezleri ve analiz hizmetleri kullanmıyoruz."]]),
+    sec(["С аккаунтом", "Аккаунтпен", "Hesapla"], [
+      ["При входе мы получаем ваш адрес почты и имя (при входе через Google — имя из профиля Google). Пароль хранит Google Firebase, мы его не видим.", "Кіргенде біз пошта мекенжайыңыз бен атыңызды аламыз (Google арқылы кірсеңіз — Google профиліндегі есім). Құпиясөзді Google Firebase сақтайды, біз оны көрмейміз.", "Giriş yaptığınızda e-posta adresinizi ve adınızı alırız (Google ile girişte Google profilinizdeki ad). Şifrenizi Google Firebase saklar, biz göremeyiz."],
+      ["Чтобы прогресс был одинаковым на всех устройствах, его копия хранится в облачной базе Google Firebase (дата-центры в Европе): уроки, повторения, закладки, отметки заучивания, счётчики зикра и время последнего сохранения.", "Прогресс барлық құрылғыда бірдей болуы үшін оның көшірмесі Google Firebase бұлттық базасында (Еуропадағы дата-орталықтар) сақталады: сабақтар, қайталау, бетбелгілер, жаттау белгілері, зікір санағыштары және соңғы сақтау уақыты.", "İlerlemenizin tüm cihazlarda aynı olması için bir kopyası Google Firebase bulut veritabanında (Avrupa'daki veri merkezleri) saklanır: dersler, tekrarlar, yer imleri, ezber işaretleri, zikir sayaçları ve son kayıt zamanı."],
+      ["Доступ к этим данным есть только у вас: правила базы не дают другим пользователям их читать или менять.", "Бұл деректерге тек сіз қол жеткізе аласыз: база ережелері басқа пайдаланушыларға оларды оқуға не өзгертуге жол бермейді.", "Bu verilere yalnızca siz erişebilirsiniz: veritabanı kuralları diğer kullanıcıların okumasına veya değiştirmesine izin vermez."]]),
+    sec(["Местоположение", "Орналасқан жер", "Konum"], [
+      ["Геолокацию сайт запрашивает только по вашему нажатию: чтобы найти город для времени намаза и показать направление киблы. Кибла и время по солнцу считаются прямо на устройстве.", "Сайт геолокацияны тек сіз басқанда сұрайды: намаз уақыты үшін қаланы табу және құбыла бағытын көрсету үшін. Құбыла мен күн бойынша уақыт құрылғының өзінде есептеледі.", "Site konumu yalnızca siz istediğinizde ister: namaz vakti için şehri bulmak ve kıble yönünü göstermek için. Kıble ve güneşe göre vakitler doğrudan cihazda hesaplanır."],
+      ["Чтобы получить официальное расписание или название места, координаты отправляются сервису расписания (ДУМК — muftyat.kz; в Турции — открытое зеркало расписания Diyanet) или сервису названий мест (BigDataCloud). Мы координаты не храним; последнее место хранится только на вашем устройстве до 6 часов.", "Ресми кестені не жер атауын алу үшін координаттар кесте қызметіне (ҚМДБ — muftyat.kz; Түркияда — Diyanet кестесінің ашық айнасы) не жер атауы қызметіне (BigDataCloud) жіберіледі. Біз координаттарды сақтамаймыз; соңғы орын тек құрылғыңызда 6 сағатқа дейін сақталады.", "Resmî takvimi veya yer adını almak için koordinatlar takvim hizmetine (DUMK — muftyat.kz; Türkiye'de Diyanet takviminin açık yansısı) veya yer adı hizmetine (BigDataCloud) gönderilir. Koordinatları saklamıyoruz; son konum yalnızca cihazınızda en fazla 6 saat tutulur."]]),
+    sec(["Сторонние сервисы", "Сыртқы қызметтер", "Üçüncü taraf hizmetler"], [
+      ["Аудио чтецов загружается с mp3quran.net, everyayah.com и quran.com, тексты и переводы — с alquran.cloud, шрифты — с Google Fonts, вход — через Google Firebase. Эти сервисы видят обычные технические данные запроса (например, IP-адрес) по своим правилам.", "Қарилердің аудиосы mp3quran.net, everyayah.com және quran.com сайттарынан, мәтіндер мен аудармалар alquran.cloud сайтынан, қаріптер Google Fonts-тан жүктеледі, кіру Google Firebase арқылы жүреді. Бұл қызметтер сұраудың әдеттегі техникалық деректерін (мысалы, IP мекенжайын) өз ережелері бойынша көреді.", "Kâri sesleri mp3quran.net, everyayah.com ve quran.com'dan, metinler ve mealler alquran.cloud'dan, yazı tipleri Google Fonts'tan yüklenir, giriş Google Firebase ile yapılır. Bu hizmetler isteğin olağan teknik verilerini (örneğin IP adresi) kendi kurallarına göre görür."]]),
+    sec(["Ваши права", "Құқықтарыңыз", "Haklarınız"], [
+      ["Удалить аккаунт и все данные в облаке можно в любой момент: Профиль → «Удалить аккаунт». Удаление сразу и окончательно.", "Аккаунт пен бұлттағы барлық деректі кез келген уақытта жоюға болады: Профиль → «Аккаунтты жою». Жою бірден және біржола орындалады.", "Hesabınızı ve buluttaki tüm verilerinizi istediğiniz zaman silebilirsiniz: Profil → «Hesabı sil». Silme hemen ve kalıcı olarak yapılır."],
+      ["Скачать свой прогресс файлом можно в профиле: «Сохранить прогресс».", "Прогресті файл ретінде профильде жүктеп алуға болады: «Прогресті сақтау».", "İlerlemenizi profilde dosya olarak indirebilirsiniz: «İlerlemeyi kaydet»."],
+      ["Данные на устройстве удаляются вместе с данными браузера или кнопкой «Удалить весь прогресс».", "Құрылғыдағы деректер браузер деректерімен бірге немесе «Барлық прогресті жою» батырмасымен жойылады.", "Cihazdaki veriler tarayıcı verileriyle birlikte veya «Tüm ilerlemeyi sil» düğmesiyle silinir."]]),
+    sec(["Дети", "Балалар", "Çocuklar"], [
+      ["Учиться можно в любом возрасте без аккаунта. Аккаунт детям до 13 лет создают родители.", "Аккаунтсыз кез келген жаста оқуға болады. 13 жасқа толмаған балаларға аккаунтты ата-анасы ашады.", "Hesap olmadan her yaşta öğrenilebilir. 13 yaşından küçük çocuklar için hesabı ebeveynleri açar."]]),
+    sec(["Связь", "Байланыс", "İletişim"], [
+      ["Вопросы о данных можно задать через раздел «Сообщить об ошибке» (GitHub проекта). Об изменениях политики мы сообщим на этой странице.", "Деректер туралы сұрақтарды «Қате туралы хабарлау» бөлімі (жобаның GitHub беті) арқылы қоюға болады. Саясат өзгерсе, осы бетте хабарлаймыз.", "Verilerle ilgili sorularınızı «Hata bildir» bölümünden (projenin GitHub sayfası) sorabilirsiniz. Politika değişirse bu sayfada duyururuz."]]));
 }
 function pageAbout(v) {
   const wrap = infoHead(v, ["Об Iqra", "Iqra туралы", "Iqra hakkında"], ["Чтение Корана начинается с первой буквы.", "Құран оқу алғашқы әріптен басталады.", "Kur'an okumak ilk harfle başlar."]);
@@ -777,6 +804,7 @@ async function route() {
     else if (p0 === "placement") { markNav("learn"); pagePlacement(view); }
     else if (p0 === "practice") { markNav("learn"); p1 ? pageTrainer(view, p1) : pagePractice(view); }
     else if (p0 === "about") { markNav(""); pageAbout(view); }
+    else if (p0 === "privacy") { markNav(""); pagePrivacy(view); }
     else if (p0 === "faq") { markNav(""); pageFAQ(view); }
     else if (p0 === "sources") { markNav(""); pageSources(view, p1); }
     else if (p0 === "me") { markNav("me"); pageMe(view); }
@@ -4220,15 +4248,40 @@ function accountPanel() {
   if (u) {
     const out = h("button", { class: "btn ghost", html: icon("out") + esc(T("signOut")) });
     out.onclick = async () => { await pushNow(); await auth.signOut(A); };
+    // удаление аккаунта: документ в базе + сам аккаунт; прогресс на этом устройстве остаётся
+    const del = h("button", { class: "btn ghost danger-link", type: "button", html: icon("trash") + esc(LX("Удалить аккаунт", "Аккаунтты жою", "Hesabı sil")) });
+    const ask = h("div", { class: "box warn acc-del", hidden: true });
+    del.onclick = () => {
+      ask.hidden = false; ask.innerHTML = "";
+      const yes = h("button", { class: "btn danger", type: "button" }, LX("Да, удалить навсегда", "Иә, біржола жою", "Evet, kalıcı olarak sil"));
+      const no = h("button", { class: "btn ghost", type: "button", onclick: () => { ask.hidden = true; } }, LX("Отмена", "Болдырмау", "Vazgeç"));
+      ask.append(h("p", {}, LX("Аккаунт и копия прогресса в облаке будут удалены без возможности восстановления. Прогресс на этом устройстве останется.", "Аккаунт пен бұлттағы прогресс көшірмесі қалпына келтірусіз жойылады. Осы құрылғыдағы прогресс қалады.", "Hesap ve buluttaki ilerleme kopyası geri getirilemeyecek şekilde silinecek. Bu cihazdaki ilerleme kalır.")), h("div", { class: "row", style: "gap:10px;flex-wrap:wrap" }, yes, no));
+      yes.onclick = async () => {
+        yes.disabled = true; const { fs, db } = AUTH.fb; const saveWas = onSave; onSave = null;
+        const run = async () => { await fs.deleteDoc(fs.doc(db, "users", u.uid)); await auth.deleteUser(u); };
+        try { await run(); toast(LX("Аккаунт удалён", "Аккаунт жойылды", "Hesap silindi")); }
+        catch (e) {
+          if (e && e.code === "auth/requires-recent-login") {
+            try {
+              if ((u.providerData || []).some(p => p.providerId === "google.com")) { await auth.reauthenticateWithPopup(u, new auth.GoogleAuthProvider()); await run(); toast(LX("Аккаунт удалён", "Аккаунт жойылды", "Hesap silindi")); return; }
+              toast(LX("Для удаления войдите заново: выйдите, войдите и сразу нажмите «Удалить аккаунт».", "Жою үшін қайта кіріңіз: шығып, кіріп, бірден «Аккаунтты жою» батырмасын басыңыз.", "Silmek için yeniden giriş yapın: çıkış yapıp giriş yapın ve hemen «Hesabı sil»e basın."));
+            } catch (e2) { toast(T("authErr") + ": " + authMsg(e2)); }
+          } else toast(T("authErr") + ": " + authMsg(e));
+          onSave = saveWas; yes.disabled = false;
+        }
+      };
+    };
     box.append(h("div", { class: "row", style: "gap:14px;flex-wrap:nowrap" },
       h("span", { class: "iconbtn avatar on big", html: $("#avatar") ? $("#avatar").innerHTML : icon("user") }),
-      h("div", { style: "min-width:0" }, h("b", {}, `${T("hello")}, ${u.displayName || u.email}`), h("p", { class: "muted small" }, T("synced")))), h("div", {}, out));
+      h("div", { style: "min-width:0" }, h("b", {}, `${T("hello")}, ${u.displayName || u.email}`), h("p", { class: "muted small" }, T("synced")))), h("div", { class: "row", style: "gap:8px;flex-wrap:wrap" }, out, del), ask,
+      h("p", { class: "muted small" }, h("a", { href: "#/privacy" }, LX("Политика конфиденциальности", "Құпиялылық саясаты", "Gizlilik politikası"))));
     return box;
   }
   let mode = "in";
   const draw = () => {
     box.innerHTML = "";
-    box.append(h("div", {}, h("h3", {}, mode === "in" ? T("signIn") : T("signUp")), h("p", { class: "muted small", style: "margin-top:4px" }, T("accWhy"))));
+    box.append(h("div", {}, h("h3", {}, mode === "in" ? T("signIn") : T("signUp")), h("p", { class: "muted small", style: "margin-top:4px" }, T("accWhy"))),
+      h("p", { class: "muted small" }, LX("Входя, вы соглашаетесь с ", "Кіре отырып, сіз ", "Giriş yaparak ") , h("a", { href: "#/privacy" }, LX("политикой конфиденциальности", "құпиялылық саясатымен келісесіз", "gizlilik politikasını kabul etmiş olursunuz")), LX(".", ".", ".")));
     const g = h("button", { class: "btn ghost gbtn", type: "button", html: GOOGLE_G + esc(T("google")) });
     g.onclick = async () => {
       const p = new auth.GoogleAuthProvider();
