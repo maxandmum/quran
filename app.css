@@ -2422,3 +2422,4 @@ button.pill{border:1px solid var(--line);font-family:inherit;cursor:pointer;-web
 /* кнопка «Войти через Google» — заметная, на всю ширину */
 .gbtn{width:100%;justify-content:center;gap:12px;min-height:54px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:600}
 .gbtn svg{width:22px;height:22px}
+.iconbtn.avatar span{font-size:13px;letter-spacing:.02em}

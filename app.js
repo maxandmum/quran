@@ -4104,8 +4104,7 @@ function profileInitial(name, locale = S.lang) {
 // карточка-«паспорт»: инициалы, имя, уровень, «в облаке» и меню «⋯» с действиями аккаунта
 function mePassport(u, lv, lo, hi) {
   const nm = String(u.displayName || "").trim() || String(u.email || "").split("@")[0];
-  const ini = nm.split(/\s+/).filter(Boolean).slice(0, 2).map(w => profileInitial(w)).join("") || "?";
-  const ava = u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : esc(ini);
+  const ava = esc(userInitials(u));
   const flow = accountPanel();
   const more = h("button", { class: "mp-more", type: "button", "aria-label": LX("Меню аккаунта", "Аккаунт мәзірі", "Hesap menüsü"), "aria-haspopup": "menu", "aria-expanded": "false", html: icon("dots") });
   const item = (ic, label, fn, cls = "") => h(fn.href ? "a" : "button", { class: "mp-it " + cls, role: "menuitem", ...(fn.href ? { href: fn.href } : { type: "button" }), html: icon(ic) + `<span>${esc(label)}</span>`, onclick: fn.href ? () => close() : () => { close(); fn(); } });
@@ -4130,7 +4129,7 @@ function pageMe(v) {
   const lv = levelOf(S.xp), [lo, hi] = levelBounds(lv);
   const u = AUTH.user;
   const name = (u && (String(u.displayName || "").trim() || String(u.email || "").trim())) || LX("Гость", "Қонақ", "Misafir");
-  const ava = u && u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : u ? esc(profileInitial(name)) : icon("user");
+  const ava = u ? esc(userInitials(u)) : icon("user");
   const wrap = h("div", { class: "read" });
   if (u && !AUTH.off) { wrap.append(...mePassport(u, lv, lo, hi)); }
   else if (!AUTH.off) wrap.append(h("header", { class: "me-pass guest" }, h("div", { class: "mp-top" }, h("span", { class: "mp-ava", "aria-hidden": "true", html: icon("user") }),
@@ -4257,12 +4256,16 @@ async function pushNow() {
   try { await fs.setDoc(fs.doc(db, "users", AUTH.user.uid), { state: JSON.stringify(S), at: Date.now(), name: AUTH.user.displayName || "" }); }
   catch (e) { console.warn("push", e); }
 }
+// аватар — всегда инициалы имени и фамилии (без фото из Google); меняются вместе с именем
+function userInitials(u) {
+  const nm = String(u.displayName || "").trim() || String(u.email || "").split("@")[0];
+  return nm.split(/\s+/).filter(Boolean).slice(0, 2).map(w => profileInitial(w)).join("") || "?";
+}
 function renderAvatar() {
   const a = $("#avatar"); if (!a) return;
   const u = AUTH.user;
   a.classList.toggle("on", !!u);
-  if (u && u.photoURL) a.innerHTML = `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`;
-  else if (u) a.innerHTML = `<span>${esc(((u.displayName || u.email || "?").trim()[0] || "?").toUpperCase())}</span>`;
+  if (u) a.innerHTML = `<span>${esc(userInitials(u))}</span>`;
   else a.innerHTML = icon("user");
 }
 function accountPanel() {
@@ -4296,7 +4299,7 @@ function accountPanel() {
         const name = [fn.value, ln.value].map(x => x.trim().replace(/\s+/g, " ")).filter(Boolean).join(" ");
         if (!fn.value.trim()) { err.textContent = LX("Введите имя", "Атыңызды жазыңыз", "Adınızı yazın"); err.hidden = false; fn.focus(); return; }
         save.disabled = true;
-        try { await auth.updateProfile(u, { displayName: name }); await pushNow(); toast(LX("Профиль сохранён", "Профиль сақталды", "Profil kaydedildi")); route(); }
+        try { await auth.updateProfile(u, { displayName: name }); renderAvatar(); await pushNow(); toast(LX("Профиль сохранён", "Профиль сақталды", "Profil kaydedildi")); route(); }
         catch (e2) { err.textContent = T("authErr") + ": " + authMsg(e2); err.hidden = false; save.disabled = false; }
       };
       requestAnimationFrame(() => fn.focus());
