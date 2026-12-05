@@ -2383,3 +2383,4 @@ button.pill{border:1px solid var(--line);font-family:inherit;cursor:pointer;-web
 /* после переворота текст не «съезжает»: слой карточки всегда в той же 3D-трансформации, что и в последнем кадре анимации */
 .ts-card .ts-inner,.ts-card.flipped .ts-inner{transform:perspective(1100px) rotateY(0deg);will-change:transform}
 .qb-dial.qb-unknown .qb-needle{opacity:0}
+.nz-hero .nz-poses{max-width:none}
