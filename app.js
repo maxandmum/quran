@@ -4119,7 +4119,7 @@ function mePassport(u, lv, lo, hi) {
   onRouteLeave(close);
   const card = h("header", { class: "me-pass" },
     h("div", { class: "mp-top" }, h("span", { class: "mp-ava", "aria-hidden": "true", html: ava }),
-      h("div", { class: "mp-id" }, h("h1", {}, nm), h("p", { html: `${esc(T("level"))} ${lv} · ${S.xp} ${esc(T("xp"))} · <span class="mp-sync">${icon("cloud")}${esc(LX("в облаке", "бұлтта", "bulutta"))}</span>` })),
+      h("div", { class: "mp-id" }, h("h1", {}, nm), h("p", { html: `${esc(T("level"))} ${lv} · ${S.xp} ${esc(T("xp"))}` })),
       h("div", { class: "mp-menu-wrap" }, more, menu)),
     h("div", { class: "mp-bar" }, h("i", { style: `width:${((S.xp - lo) / (hi - lo) * 100).toFixed(0)}%` })));
   return [card, flow];
