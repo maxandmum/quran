@@ -2447,3 +2447,4 @@ button.pill{border:1px solid var(--line);font-family:inherit;cursor:pointer;-web
 .qb-status:empty{display:none}
 .qb-bearing{font-size:15px}
 .qb-bearing b{font-size:28px;color:var(--ink);font-weight:700;margin-right:4px}
+.qb-rot,.qb-rot.ok{transition:none!important;will-change:transform}

@@ -3259,8 +3259,10 @@ function compassHeading(event, screenAngle = 0) {
 function compassTracker({ onHeading, onState, target = window, orientation = window.screen?.orientation, Device = window.DeviceOrientationEvent, setTimer = setTimeout, clearTimer = clearTimeout }) {
   let active = false, disposed = false, timer = null, last = null, unwrapped = null;
   const screenAngle = () => Number(orientation?.angle ?? target.orientation) || 0;
+  let sawAbs = false;
   const report = event => {
     if (!active) return;
+    if (event.type === "deviceorientationabsolute") sawAbs = true; else if (sawAbs) return;
     const heading = compassHeading(event, screenAngle());
     if (heading === null) {
       if (event.webkitCompassAccuracy < 0) onState("calibrate");
@@ -3308,6 +3310,15 @@ function qiblaCard(lat, lng) {
   const g0 = gpsRecent(); if (g0) { lat = g0.lat; lng = g0.lng; }
   let known = lat != null && lng != null, q = known ? qiblaDeg(lat, lng) : 0, precise = !!g0 || S.city?.id === "geo";
   let latestHeading = null, disposed = false, compassState = "idle";
+  // стрелка догоняет датчик плавно, 60 кадров/с: без рывков от частых событий и шума магнитометра
+  let targetRot = 0, shownRot = null, raf = 0;
+  const tick = () => {
+    raf = 0; if (disposed || shownRot === null) return;
+    const d = targetRot - shownRot;
+    shownRot = Math.abs(d) < 0.05 ? targetRot : shownRot + d * 0.22;
+    rot.style.transform = `rotate(${shownRot.toFixed(2)}deg)`;
+    if (shownRot !== targetRot) raf = requestAnimationFrame(tick);
+  };
   const dial = h("div", { class: "qb-dial", html:
     `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="2"/>` +
     [0, 90, 180, 270].map((a, i) => `<text x="${100 + 78 * Math.sin(a * Math.PI / 180)}" y="${104 - 78 * Math.cos(a * Math.PI / 180)}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" opacity="${i ? .45 : .9}">${LX(["С", "В", "Ю", "З"], ["С", "Ш", "О", "Б"], ["K", "D", "G", "B"])[i]}</text>`).join("") +
@@ -3343,7 +3354,8 @@ function qiblaCard(lat, lng) {
   const tracker = compassTracker({ onHeading: (heading, event) => {
     if (!rot.isConnected) { tracker.dispose(); return; }
     latestHeading = compassAngle(heading);
-    rot.style.transform = `rotate(${-heading}deg)`;
+    targetRot = -heading; if (shownRot === null) shownRot = targetRot;
+    if (!raf) raf = requestAnimationFrame(tick);
     const flat = (event.beta == null || Math.abs(event.beta) < 40) && (event.gamma == null || Math.abs(event.gamma) < 40);
     rot.classList.toggle("ok", known && flat && !(event.webkitCompassAccuracy > 20) && Math.abs(compassDelta(latestHeading, q)) < 5);
   }, onState: state => { if (!disposed && state !== compassState) showState(state); } });
@@ -3353,7 +3365,7 @@ function qiblaCard(lat, lng) {
   b.onclick = () => { tracker.start(); askGps(); };
   try { if (!known) askGps(); else navigator.permissions?.query({ name: "geolocation" }).then(p => { if (p.state === "granted") askGps(); }).catch(() => {}); } catch (e) {}
   const card = h("section", { class: "card qb" }, h("h2", {}, LX("Кибла", "Құбыла", "Kıble")), rot, bearing, st, b);
-  card.stopCompass = () => { disposed = true; tracker.dispose(); };
+  card.stopCompass = () => { disposed = true; tracker.dispose(); if (raf) cancelAnimationFrame(raf); };
   onRouteLeave(card.stopCompass);
   updateBearing(); showState("idle");
   if (!tracker.needsPermission) routeDelay(() => { if (!disposed && card.isConnected) tracker.start(); }, 0);
