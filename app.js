@@ -4111,7 +4111,6 @@ function mePassport(u, lv, lo, hi) {
   const item = (ic, label, fn, cls = "") => h(fn.href ? "a" : "button", { class: "mp-it " + cls, role: "menuitem", ...(fn.href ? { href: fn.href } : { type: "button" }), html: icon(ic) + `<span>${esc(label)}</span>`, onclick: fn.href ? () => close() : () => { close(); fn(); } });
   const menu = h("div", { class: "mp-menu", role: "menu", hidden: true },
     item("user", LX("Изменить имя", "Атты өзгерту", "Adı değiştir"), flow.actions.edit),
-    item("shield", LX("Конфиденциальность", "Құпиялылық", "Gizlilik"), { href: "#/privacy" }),
     item("out", T("signOut"), flow.actions.out),
     item("trash", LX("Удалить аккаунт", "Аккаунтты жою", "Hesabı sil"), flow.actions.del, "bad"));
   const onDoc = e => { if (!menu.contains(e.target) && e.target !== more && !more.contains(e.target)) close(); };
