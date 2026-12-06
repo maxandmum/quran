@@ -445,7 +445,9 @@ const faceStyle = r => {
   const [x, y, z, ox, oy] = PORTRAIT_FRAME[r.id] || [50, 0, 1, 50, 0];
   return `object-position:${x}% ${y}%;transform:scale(${z});transform-origin:${ox}% ${oy}%`;
 };
-const readerAva = (r, cls = "") => r.img ? `<span class="rava ${cls}" data-reader="${esc(r.id)}" data-i="${esc(initials(S.lang === "tr" ? r.n[2] : r.n[1]))}"><img src="${r.img[0]}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="${faceStyle(r)}" onerror="this.parentNode.classList.add('mono');this.parentNode.textContent=this.parentNode.dataset.i"></span>` : `<span class="rava mono ${cls}">${esc(initials(S.lang === "tr" ? r.n[2] : r.n[1]))}</span>`;
+// фото чтеца не загрузилось — показываем инициалы (обработчик вместо inline onerror, который запрещён политикой безопасности CSP)
+document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains("rava")) { t.parentNode.classList.add('mono');t.parentNode.textContent=t.parentNode.dataset.i } }, true);
+const readerAva = (r, cls = "") => r.img ? `<span class="rava ${cls}" data-reader="${esc(r.id)}" data-i="${esc(initials(S.lang === "tr" ? r.n[2] : r.n[1]))}"><img src="${r.img[0]}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="${faceStyle(r)}"></span>` : `<span class="rava mono ${cls}">${esc(initials(S.lang === "tr" ? r.n[2] : r.n[1]))}</span>`;
 const fmtT = t => { if (!isFinite(t)) return "0:00"; t = Math.floor(t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); };
 let LP = null; // { a: Audio, bar: Element }
 function listenPlay(s, rec) {
