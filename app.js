@@ -4175,13 +4175,17 @@ function pageMe(v) {
   const name = (u && (String(u.displayName || "").trim() || String(u.email || "").trim())) || LX("Гость", "Қонақ", "Misafir");
   const ava = u ? esc(userInitials(u)) : icon("user");
   const wrap = h("div", { class: "read" });
+  const hint = !u && authHint();
   if (u && !AUTH.off) { wrap.append(...mePassport(u, lv, lo, hi)); }
-  else if (!AUTH.off) wrap.append(h("header", { class: "me-pass guest" }, h("div", { class: "mp-top" }, h("span", { class: "mp-ava", "aria-hidden": "true", html: icon("user") }),
+  else if (hint) wrap.append(h("header", { class: "me-pass loading" }, h("div", { class: "mp-top" }, h("span", { class: "mp-ava", "aria-hidden": "true" }, userInitials({ displayName: hint.n })),
+      h("div", { class: "mp-id" }, h("h1", {}, hint.n), h("p", {}, `${T("level")} ${lv} · ${S.xp} ${T("xp")}`)), h("span", { class: "mp-more", "aria-hidden": "true", html: icon("dots") })),
+    h("div", { class: "mp-bar" }, h("i", { style: `width:${((S.xp - lo) / (hi - lo) * 100).toFixed(0)}%` }))));
+  else if (!AUTH.off || AUTH.pending) wrap.append(h("header", { class: "me-pass guest" }, h("div", { class: "mp-top" }, h("span", { class: "mp-ava", "aria-hidden": "true", html: icon("user") }),
       h("div", { class: "mp-id" }, h("h1", {}, LX("Гость", "Қонақ", "Misafir")), h("p", {}, `${T("level")} ${lv} · ${S.xp} ${T("xp")} · ${LX("прогресс только на этом устройстве", "прогресс тек осы құрылғыда", "ilerleme yalnızca bu cihazda")}`))),
     h("div", { class: "mp-bar" }, h("i", { style: `width:${((S.xp - lo) / (hi - lo) * 100).toFixed(0)}%` }))));
   else
   wrap.append(h("header", { class: "me-h", html: `<span class="me-ava" aria-hidden="true">${ava}</span><div><h1>${esc(u ? (String(u.displayName || "").trim() || String(u.email || "").split("@")[0]) : T("me"))}</h1><p class="muted small">${u ? "" : esc(name) + " · "}${esc(T("level"))} ${lv} · ${S.xp} ${esc(T("xp"))}</p><div class="bar"><i style="width:${((S.xp - lo) / (hi - lo) * 100).toFixed(0)}%"></i></div></div>` }));
-  if (!AUTH.off && !u) wrap.append(accountPanel());
+  if (!AUTH.off && !u && !hint) wrap.append(accountPanel());
   const memN = CORE.suras.filter(s => suraMemorized(s.n)).length, st = streak(), dc = doneCount();
   wrap.append(h("div", { class: "me-stats" },
     h("a", { href: "#/course", html: `<b class="num">${dc}</b><small>${esc(LX(plRu(dc, "урок", "урока", "уроков"), "сабақ", "ders"))}</small>` }),
@@ -4229,7 +4233,12 @@ function pageMe(v) {
 
 /* ═════════════ аккаунт и синхронизация (Firebase) ═════════════ */
 const FB_V = "10.12.5";
-const AUTH = { off: true, user: null, fb: null };
+const AUTH = { off: true, user: null, fb: null, pending: true };
+// подсказка «был вход»: пока Firebase загружается (1–2 с после запуска), профиль сразу показывает аккаунт, а не форму входа
+const AUTH_HINT = "iqra.authHint";
+// подсказка живёт, пока Firebase не ответил «никто не вошёл» (без интернета профиль тоже показывает аккаунт)
+const authHint = () => { const h0 = lsGet(AUTH_HINT); return (AUTH.pending || AUTH.off) && !AUTH.user && h0 && h0.n ? h0 : null; };
+const authDone = () => { if (!AUTH.pending) return; AUTH.pending = false; renderAvatar(); if (/^#\/me/.test(location.hash)) route(); };
 const AUTH_MSG = {
   "auth/invalid-credential": ["Пошта немесе құпиясөз қате", "Неверная почта или пароль"],
   "auth/wrong-password": ["Пошта немесе құпиясөз қате", "Неверная почта или пароль"],
@@ -4245,8 +4254,8 @@ const AUTH_MSG = {
 const authMsg = e => { const m = AUTH_MSG[e && e.code]; return m ? m[S.lang === "kk" ? 0 : 1] : (e && e.message) || "?"; };
 async function initAuth() {
   let cfg;
-  try { cfg = await fetchJSON("data/firebase.json"); } catch (e) { return; }
-  if (!cfg || !cfg.apiKey) return;
+  try { cfg = await fetchJSON("data/firebase.json"); } catch (e) { authDone(); return; }
+  if (!cfg || !cfg.apiKey) { authDone(); return; }
   try {
     const [app, auth, fs] = await Promise.all(["app", "auth", "firestore"].map(m => import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-${m}.js`)));
     const fa = app.initializeApp(cfg);
@@ -4258,13 +4267,16 @@ async function initAuth() {
     AUTH.fb = { auth, fs, A, db: fs.getFirestore(fa) }; AUTH.off = false;
     auth.getRedirectResult(A).catch(e => toast(T("authErr") + ": " + authMsg(e)));
     auth.onAuthStateChanged(A, async u => {
-      const was = AUTH.user; AUTH.user = u;
-      if (u) { await syncDown(); onSave = pushSoon; } else onSave = null;
+      const was = AUTH.user, wasPending = AUTH.pending; AUTH.user = u;
+      if (u) lsSet(AUTH_HINT, { n: String(u.displayName || "").trim() || String(u.email || "").split("@")[0] });
+      else { try { localStorage.removeItem(AUTH_HINT); } catch (e) {} }
+      AUTH.pending = false;
       renderAvatar();
-      if ((!!was !== !!u) && /^#\/me/.test(location.hash)) route();
+      if ((wasPending || !!was !== !!u) && /^#\/me/.test(location.hash)) route();
+      if (u) { await syncDown(); onSave = pushSoon; if (/^#\/me/.test(location.hash)) route(); } else onSave = null;
     });
     if (/^#\/me/.test(location.hash)) route();
-  } catch (e) { console.warn("auth", e); }
+  } catch (e) { console.warn("auth", e); authDone(); }
 }
 function mergeState(a, b) { // объединяем прогресс двух устройств — ничего не теряем
   const newer = (a.at || 0) >= (b.at || 0) ? a : b, m = Object.assign(blank(), newer);
@@ -4312,7 +4324,7 @@ function userInitials(u) {
 }
 function renderAvatar() {
   const a = $("#avatar"); if (!a) return;
-  const u = AUTH.user;
+  const u = AUTH.user || authHint() && { displayName: authHint().n };
   a.classList.toggle("on", !!u);
   if (u) a.innerHTML = `<span>${esc(userInitials(u))}</span>`;
   else a.innerHTML = icon("user");

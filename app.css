@@ -2455,3 +2455,4 @@ button.pill{border:1px solid var(--line);font-family:inherit;cursor:pointer;-web
   .reading-playbar .reading-adjust{width:38px;height:38px}
   .reading-playbar>:not(.reading-play-row):not([role=alert]){display:none}
 }
+.me-pass.loading .mp-more{opacity:.5}
