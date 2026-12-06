@@ -2417,7 +2417,7 @@ async function pageNamaz(v, sub) {
   if (sub === "duas") return nzDuas(v);
   if (sub === "ramadan") return nzRamadan(v);
   if (sub) return notFound(v);
-  v.append(namazHeading(T("namaz"), LX("Ханафитский мазхаб · шаг за шагом", "Ханафи мазһабы · қадам-қадаммен", "Hanefi mezhebi · adım adım")));
+  v.append(namazHeading(T("namaz")));
   const main = h("div", { class: "nz-main" }), aside = h("aside", { class: "nz-aside" });
   v.append(h("div", { class: "nz-grid" }, main, aside));
   nzAside(aside, d);
@@ -2454,8 +2454,7 @@ async function pageNamaz(v, sub) {
     main.append(h("div", { class: "nz-pair" }, h("div", { class: "nz-pair-a" }, rs, rl), h("div", { class: "nz-pair-b" }, shelf(LX("После намаза", "Намаздан кейін", "Namazdan sonra")), linksNav)));
   }
   else aside.append(linksNav);
-  v.append(
-    h("div", { class: "box tip nz-note" }, mdEl(d.intro)));
+
 }
 // компас киблы — только там, где есть датчик направления (телефон, планшет)
 const hasCompass = () => !!(globalThis.matchMedia && matchMedia("(pointer: coarse)").matches && "DeviceOrientationEvent" in globalThis);
@@ -2915,7 +2914,7 @@ async function nzDuas(v) {
   pane.addEventListener("touchstart", e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
   pane.addEventListener("touchend", e => { const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - st < 800) go(dx < 0 ? 1 : -1); }, { passive: true });
-  v.append(nav, dots, h("div", { class: "slide-clip" }, pane), h("p", { class: "muted small", style: "margin-top:16px" }, L(d.intro)));
+  v.append(nav, dots, h("div", { class: "slide-clip" }, pane));
   draw(0);
 }
 
