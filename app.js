@@ -4139,7 +4139,7 @@ function profileInitial(name, locale = S.lang) {
   return first ? first[0].toLocaleUpperCase(locale) : "?";
 }
 // карточка-«паспорт»: инициалы, имя, уровень, «в облаке» и меню «⋯» с действиями аккаунта
-function mePassport(u, lv, lo, hi) {
+function mePassport(u) {
   const nm = String(u.displayName || "").trim() || String(u.email || "").split("@")[0];
   const ava = esc(userInitials(u));
   const flow = accountPanel();
@@ -4154,12 +4154,7 @@ function mePassport(u, lv, lo, hi) {
   function close() { menu.hidden = true; more.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", onDoc); document.removeEventListener("keydown", onKey); }
   more.onclick = () => { if (!menu.hidden) return close(); menu.hidden = false; more.setAttribute("aria-expanded", "true"); setTimeout(() => { document.addEventListener("pointerdown", onDoc); document.addEventListener("keydown", onKey); }, 0); };
   onRouteLeave(close);
-  const card = h("header", { class: "me-pass" },
-    h("div", { class: "mp-top" }, h("span", { class: "mp-ava", "aria-hidden": "true", html: ava }),
-      h("div", { class: "mp-id" }, h("h1", {}, nm), h("p", { html: `${esc(T("level"))} ${lv} · ${S.xp} ${esc(T("xp"))}` })),
-      h("div", { class: "mp-menu-wrap" }, more, menu)),
-    h("div", { class: "mp-bar" }, h("i", { style: `width:${((S.xp - lo) / (hi - lo) * 100).toFixed(0)}%` })));
-  return [card, verifyBanner(u), flow].filter(Boolean);
+  return { name: nm, menu: h("div", { class: "mp-menu-wrap" }, more, menu), extra: [verifyBanner(u), flow].filter(Boolean) };
 }
 // напоминание подтвердить почту (только для входа по почте и паролю)
 function verifyBanner(u) {
@@ -4188,66 +4183,103 @@ function verifyBanner(u) {
     h("div", { class: "row", style: "gap:8px;flex-wrap:wrap;margin-top:10px" }, done, again), msg);
 }
 function pageMe(v) {
-  const ru = S.lang === "ru";
   const lv = levelOf(S.xp), [lo, hi] = levelBounds(lv);
-  const u = AUTH.user;
-  const name = (u && (String(u.displayName || "").trim() || String(u.email || "").trim())) || LX("Гость", "Қонақ", "Misafir");
-  const ava = u ? esc(userInitials(u)) : icon("user");
-  const wrap = h("div", { class: "read" });
-  const hint = !u && authHint();
-  if (u && !AUTH.off) { wrap.append(...mePassport(u, lv, lo, hi)); }
-  else if (hint) wrap.append(h("header", { class: "me-pass loading" }, h("div", { class: "mp-top" }, h("span", { class: "mp-ava", "aria-hidden": "true" }, userInitials({ displayName: hint.n })),
-      h("div", { class: "mp-id" }, h("h1", {}, hint.n), h("p", {}, `${T("level")} ${lv} · ${S.xp} ${T("xp")}`)), h("span", { class: "mp-more", "aria-hidden": "true", html: icon("dots") })),
-    h("div", { class: "mp-bar" }, h("i", { style: `width:${((S.xp - lo) / (hi - lo) * 100).toFixed(0)}%` }))));
-  else if (!AUTH.off || AUTH.pending) wrap.append(h("header", { class: "me-pass guest" }, h("div", { class: "mp-top" }, h("span", { class: "mp-ava", "aria-hidden": "true", html: icon("user") }),
-      h("div", { class: "mp-id" }, h("h1", {}, LX("Гость", "Қонақ", "Misafir")), h("p", {}, `${T("level")} ${lv} · ${S.xp} ${T("xp")} · ${LX("прогресс только на этом устройстве", "прогресс тек осы құрылғыда", "ilerleme yalnızca bu cihazda")}`))),
-    h("div", { class: "mp-bar" }, h("i", { style: `width:${((S.xp - lo) / (hi - lo) * 100).toFixed(0)}%` }))));
-  else
-  wrap.append(h("header", { class: "me-h", html: `<span class="me-ava" aria-hidden="true">${ava}</span><div><h1>${esc(u ? (String(u.displayName || "").trim() || String(u.email || "").split("@")[0]) : T("me"))}</h1><p class="muted small">${u ? "" : esc(name) + " · "}${esc(T("level"))} ${lv} · ${S.xp} ${esc(T("xp"))}</p><div class="bar"><i style="width:${((S.xp - lo) / (hi - lo) * 100).toFixed(0)}%"></i></div></div>` }));
-  if (!AUTH.off && !u && !hint) wrap.append(accountPanel());
-  const memN = CORE.suras.filter(s => suraMemorized(s.n)).length, st = streak(), dc = doneCount();
-  wrap.append(h("div", { class: "me-stats" },
-    h("a", { href: "#/course", html: `<b class="num">${dc}</b><small>${esc(LX(plRu(dc, "урок", "урока", "уроков"), "сабақ", "ders"))}</small>` }),
-    h("div", { class: "warm", html: `<b class="num">${st}</b><small>${esc(streakLabel(st))}</small>` }),
-    h("a", { href: "#/suras/hifz", html: `<b class="num">${memN}</b><small>${esc(LX(plRu(memN, "сура наизусть", "суры наизусть", "сур наизусть"), "сүре жатқа", "sure ezber"))}</small>` })));
-  wrap.append(profileLearningSummary());
-  // награды
-  const got = BADGES.filter(b => S.badges[b[0]]).length;
-  const aw = h("div", { class: "awards" });
-  BADGES.forEach(([id, , nm, desc]) =>
-    aw.append(h("div", { class: "award" + (S.badges[id] ? " on" : ""), html: `<span class="aw-ic">${S.badges[id] ? badgeIcon(id) : icon("lock")}</span><b>${esc(L({ kk: nm[0], ru: nm[1], tr: nm[2] }))}</b><small>${esc(L({ kk: desc[0], ru: desc[1], tr: desc[2] }))}</small>` })));
-  [...aw.children].forEach((x, i) => { if (i >= 6) x.classList.add("far"); });
-  const awardsSection = h("section", { class: "card" }, h("div", { class: "card-h" }, h("h2", {}, LX("Награды", "Марапаттар", "Ödüller")), h("span", { class: "muted small" }, `${got} ${LX("из", "/", "/")} ${BADGES.length}`)), aw,
-    h("button", { class: "pm-more", onclick: e => { aw.classList.add("all"); e.currentTarget.remove(); } }, LX("Все награды", "Барлық марапаттар", "Tüm ödüller")));
-  // неделя и цель
+  const u = AUTH.user, hint = !u && authHint();
+  const pct = ((S.xp - lo) / (hi - lo) * 100).toFixed(0);
+  const wrap = h("div", { class: "read pf" });
+  // карточка: имя, уровень, справа «Войти» (гость) или «⋯» (аккаунт); под чертой — три цифры
+  let right = null, extra = [], nm = LX("Гость", "Қонақ", "Misafir"), ava = icon("user");
+  if (u && !AUTH.off) { const pp = mePassport(u); nm = pp.name; ava = esc(userInitials(u)); right = pp.menu; extra = pp.extra; }
+  else if (hint) { nm = hint.n; ava = esc(userInitials({ displayName: hint.n })); right = h("span", { class: "mp-more", "aria-hidden": "true", html: icon("dots") }); }
+  else if (!AUTH.off || AUTH.pending) right = h("button", { class: "btn pf-in", type: "button", disabled: AUTH.off, onclick: () => openAuth() }, T("signIn"));
+  const memN = CORE.suras.filter(s => suraMemorized(s.n)).length, dc = doneCount(), got = BADGES.filter(b => S.badges[b[0]]).length;
+  const num = (href, n, label) => h(href ? "a" : "div", href ? { href } : {}, h("b", { class: "num" }, String(n)), h("small", {}, label));
+  const card = h("section", { class: "pf-card" + (hint ? " loading" : "") },
+    h("div", { class: "pf-top" }, h("span", { class: "pf-ava", "aria-hidden": "true", html: ava }),
+      h("div", { class: "pf-id" }, h("h1", {}, nm), h("p", {}, `${T("level")} ${lv} · ${S.xp} ${T("xp")}`), h("div", { class: "pf-bar" }, h("i", { style: `width:${pct}%` }))),
+      right),
+    h("div", { class: "pf-nums" },
+      num("#/course", dc, LX(`${plRu(dc, "урок", "урока", "уроков")} из ${COURSE.lessons.length}`, `сабақ / ${COURSE.lessons.length}`, `ders / ${COURSE.lessons.length}`)),
+      num("#/suras/hifz", memN, LX(plRu(memN, "сура наизусть", "суры наизусть", "сур наизусть"), "сүре жатқа", "sure ezber")),
+      num(null, got, LX(plRu(got, "награда", "награды", "наград"), "марапат", "ödül"))));
+  // сегодня: кольцо цели дня и неделя
+  const todayX = S.days[today()] || 0, left = Math.max(0, S.goal - todayX);
+  const R = 40, C = 2 * Math.PI * R, fr = Math.min(1, todayX / S.goal);
+  const ring = h("div", { class: "pf-ring", role: "img", "aria-label": `${todayX} / ${S.goal}`, html: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" class="tr"/><circle cx="50" cy="50" r="${R}" class="fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - fr)).toFixed(1)}" transform="rotate(-90 50 50)"/></svg><b class="num">${todayX}</b><small>${esc(LX("из", "/", "/"))} ${S.goal}</small>` });
   const days = S.lang === "ru" ? UI.dayNames[1] : S.lang === "tr" ? UI.dayTr : UI.dayNames[0];
-  const wk = h("div", { class: "week" });
-  const d0 = new Date(); const dow = (d0.getDay() + 6) % 7; d0.setDate(d0.getDate() - dow);
+  const wk = h("div", { class: "pf-week" });
+  const d0 = new Date(); d0.setDate(d0.getDate() - (d0.getDay() + 6) % 7);
   for (let i = 0; i < 7; i++) {
     const d = new Date(d0); d.setDate(d0.getDate() + i);
     const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    const x = S.days[k] || 0;
-    wk.append(h("div", { class: k === today() ? "today" : "", html: `<i><b style="height:${Math.min(100, x / S.goal * 100)}%"></b></i>${days[i]}` }));
+    const on = (S.days[k] || 0) > 0;
+    wk.append(h("div", { class: (on ? "on" : "") + (k === today() ? " now" : "") }, h("i", { html: on ? icon("check") : "" }), days[i]));
   }
-  const goalSeg = h("div", { class: "seg" }, [[15, "goals"], [30, "goalm"], [60, "goalh"]].map(([g, k]) => h("button", { "aria-pressed": String(S.goal === g), onclick: () => { S.goal = g; save(); route(); } }, `${T(k)} · ${g}`)));
-  wrap.append(h("section", { class: "card stack" }, h("h2", {}, T("week")), wk, h("h3", {}, T("dailyGoal")), goalSeg), awardsSection);
-  // напоминание и настройки — свёрнутыми пунктами
-  const fold = (ic, title, sub, node) => { const d = h("details", { class: "acc-i me-f" }, h("summary", { html: `<i>${icon(ic)}</i><span><b>${esc(title)}</b><small>${esc(sub)}</small></span>${icon("chev")}` }), node); return d; };
-  const rc = remindCard(); rc.classList.add("bare");
-  wrap.append(fold("bell", LX("Напоминание об уроке", "Сабақ туралы еске салу", "Ders hatırlatıcısı"), LX("Выбрать время напоминания", "Еске салу уақытын таңдау", "Hatırlatma saatini seç"), rc));
-  // настройки
-  const themeSeg = h("div", { class: "seg" }, [["light", "light"], ["dark", "dark"], ["system", "system"]].map(([th, k]) => h("button", { "aria-pressed": String((S.theme || "light") === th), onclick: () => { S.theme = th; save(); applyTheme(); shell(); route(); } }, T(k))));
-  const langSeg = h("div", { class: "seg" }, [["kk", "Қазақша"], ["ru", "Русский"], ["tr", "Türkçe"]].map(([l, t]) => h("button", { "aria-pressed": String(S.lang === l), onclick: () => setLang(l) }, t)));
-  const confirmBox = h("div", { class: "box warn", hidden: true }, h("p", {}, T("resetAsk")),
-    h("div", { class: "row", style: "margin-top:10px" }, h("button", { class: "btn danger", onclick: () => { const keep = { lang: S.lang, theme: S.theme }; S = Object.assign(blank(), keep); save(); toast(T("resetDone")); shell(); route(); } }, T("yesReset")),
-      h("button", { class: "btn ghost", onclick: () => confirmBox.hidden = true }, T("cancel"))));
-  wrap.append(fold("gear", T("settings"), [T("language"), T("theme"), LX("размер шрифта", "қаріп өлшемі", "yazı boyutu")].join(" · "), h("section", { class: "card stack bare" },
-    h("div", { class: "setrow" }, h("span", {}, T("language")), langSeg),
-    h("div", { class: "setrow" }, h("span", {}, T("theme")), themeSeg),
-    arzRow(),
-    h("p", { class: "muted small" }, AUTH.user ? T("synced") : T("savedHere")),
-    menuFold("alert", LX("Удаление прогресса", "Прогресті өшіру", "İlerlemeyi sil"), LX("Потребуется подтверждение", "Растау қажет", "Onay gerekir"), h("div", {}, h("button", { class: "btn ghost danger-link", type: "button", onclick: () => confirmBox.hidden = false, html: icon("trash") + esc(T("resetAll")) }), confirmBox)))));
+  const todayCard = h("section", { class: "pf-today" }, ring, h("div", { class: "pf-td" }, h("h2", {}, LX("Сегодня", "Бүгін", "Bugün")),
+    h("p", {}, left ? LX(`Ещё ${left} ${plRu(left, "очко", "очка", "очков")} до цели`, `Мақсатқа дейін ${left} ұпай`, `Hedefe ${left} puan kaldı`) : LX("Цель дня выполнена", "Күндік мақсат орындалды", "Günlük hedef tamam")), wk));
+  // награды: ряд значков от простого к сложному, «Все» — окно со всеми и условиями
+  const awRow = h("div", { class: "pf-aw" }, BADGES.map(([id, , n3]) => h("div", { class: "b" + (S.badges[id] ? " on" : "") }, h("i", { html: S.badges[id] ? badgeIcon(id) : icon("lock") }), L({ kk: n3[0], ru: n3[1], tr: n3[2] }))));
+  const allAw = () => openSheet(LX("Награды", "Марапаттар", "Ödüller"), h("div", { class: "awards all" }, BADGES.map(([id, , n3, desc]) =>
+    h("div", { class: "award" + (S.badges[id] ? " on" : ""), html: `<span class="aw-ic">${S.badges[id] ? badgeIcon(id) : icon("lock")}</span><b>${esc(L({ kk: n3[0], ru: n3[1], tr: n3[2] }))}</b><small>${esc(L({ kk: desc[0], ru: desc[1], tr: desc[2] }))}</small>` }))));
+  const awCard = h("section", { class: "pf-awc" }, h("div", { class: "pf-h" }, h("h2", {}, LX("Награды", "Марапаттар", "Ödüller")),
+    h("button", { class: "linkbtn", type: "button", onclick: allAw }, `${got} ${LX("из", "/", "/")} ${BADGES.length} · ${LX("Все", "Барлығы", "Tümü")}`)), awRow);
+  // повторить: три плитки-иконки с числом
+  const due = rvDue().length, mis = mistakeEntries(S).length, bm = Object.keys(S.bm || {}).length;
+  const tile = (href, ic, label, n) => h("a", { class: "pf-q", href }, h("span", { class: "pf-qi", html: icon(ic) }, h("em", { class: n ? "on" : "" }, String(n))), label);
+  const rep = h("div", { class: "pf-sec" }, h("h3", { class: "pf-st" }, LX("Повторить", "Қайталау", "Tekrar")), h("div", { class: "pf-qs" },
+    tile(due ? "#/review" : "#/practice", "repeat", LX("Повторение", "Қайталау", "Tekrar"), due),
+    tile("#/mistakes", "alert", LX("Ошибки", "Қателер", "Hatalar"), mis),
+    tile("#/bookmarks", "bookmark", LX("Мои аяты", "Аяттарым", "Ayetlerim"), bm)));
+  // настройки: строки открывают окно с самой настройкой
+  const goalName = { 15: T("goals"), 30: T("goalm"), 60: T("goalh") }[S.goal] || "";
+  const langName = { kk: "Қазақша", ru: "Русский", tr: "Türkçe" }[S.lang];
+  const row = (ic, label, val, fn) => h("button", { class: "pf-row", type: "button", onclick: fn }, h("span", { class: "ic", html: icon(ic) }), h("span", { class: "t" }, h("b", {}, label), h("small", {}, val)), h("span", { class: "ch", html: icon("chev") }));
+  const goalSheet = () => openSheet(T("dailyGoal"), h("div", { class: "stack" }, h("p", { class: "muted small" }, LX("Сколько очков в день вы хотите набирать. Очки дают уроки, тренажёры и повторение.", "Күніне қанша ұпай жинағыңыз келеді. Ұпайды сабақтар, жаттықтырғыштар және қайталау береді.", "Günde kaç puan toplamak istiyorsunuz. Puanlar dersler, alıştırmalar ve tekrarlardan gelir.")),
+    h("div", { class: "seg" }, [[15, "goals"], [30, "goalm"], [60, "goalh"]].map(([g, k]) => h("button", { "aria-pressed": String(S.goal === g), onclick: () => { S.goal = g; save(); route(); } }, `${T(k)} · ${g}`)))));
+  const remSheet = () => { const rc = remindCard(); rc.classList.add("bare"); rc.querySelector("h2")?.remove(); openSheet(LX("Напоминание об уроке", "Сабақ туралы еске салу", "Ders hatırlatması"), rc); };
+  const setSheet = () => {
+    const themeSeg = h("div", { class: "seg" }, [["light", "light"], ["dark", "dark"], ["system", "system"]].map(([th, k]) => h("button", { "aria-pressed": String((S.theme || "light") === th), onclick: () => { S.theme = th; save(); applyTheme(); shell(); route(); } }, T(k))));
+    const langSeg = h("div", { class: "seg" }, [["kk", "Қазақша"], ["ru", "Русский"], ["tr", "Türkçe"]].map(([l, t]) => h("button", { "aria-pressed": String(S.lang === l), onclick: () => setLang(l) }, t)));
+    const confirmBox = h("div", { class: "box warn", hidden: true }, h("p", {}, T("resetAsk")),
+      h("div", { class: "row", style: "margin-top:10px" }, h("button", { class: "btn danger", onclick: () => { const keep = { lang: S.lang, theme: S.theme }; S = Object.assign(blank(), keep); save(); toast(T("resetDone")); shell(); route(); } }, T("yesReset")),
+        h("button", { class: "btn ghost", onclick: () => confirmBox.hidden = true }, T("cancel"))));
+    openSheet(LX("Язык и вид", "Тіл және көрініс", "Dil ve görünüm"), h("div", { class: "stack" },
+      h("div", { class: "setrow" }, h("span", {}, T("language")), langSeg),
+      h("div", { class: "setrow" }, h("span", {}, T("theme")), themeSeg),
+      arzRow(),
+      h("p", { class: "muted small" }, AUTH.user ? T("synced") : T("savedHere")),
+      menuFold("alert", LX("Удаление прогресса", "Прогресті өшіру", "İlerlemeyi sil"), LX("Потребуется подтверждение", "Растау қажет", "Onay gerekir"), h("div", {}, h("button", { class: "btn ghost danger-link", type: "button", onclick: () => confirmBox.hidden = false }, T("reset")), confirmBox))));
+  };
+  const sets = h("div", { class: "pf-sec pf-set" }, h("h3", { class: "pf-st" }, T("settings")), h("div", { class: "pf-list" },
+    row("target", T("dailyGoal"), `${goalName} · ${S.goal}`, goalSheet),
+    row("bell", LX("Напоминание", "Еске салу", "Hatırlatma"), S.remT || LX("Не задано", "Қойылмаған", "Ayarlanmadı"), remSheet),
+    row("sun", LX("Язык и вид", "Тіл және көрініс", "Dil ve görünüm"), langName, setSheet)));
+  wrap.append(h("div", { class: "pf-grid" }, h("div", { class: "pf-col" }, card, ...extra, todayCard), h("div", { class: "pf-col" }, awCard, rep), sets));
   v.append(wrap);
+}
+// нижнее окно (на компьютере — по центру): заголовок, крестик, содержимое
+function openSheet(title, body) {
+  document.querySelector(".auth-sheet")?.remove();
+  const back = h("div", { class: "auth-sheet", role: "dialog", "aria-modal": "true", "aria-label": title });
+  const x = h("button", { class: "as-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("close") });
+  const card = h("div", { class: "as-card" }, h("div", { class: "as-grip", "aria-hidden": "true" }), h("div", { class: "as-top" }, h("h2", { class: "as-title" }, title), x), body);
+  back.append(card);
+  const prevFocus = document.activeElement;
+  const onKey = e => { if (e.key === "Escape") close(); };
+  function close() { if (!back.isConnected) return; back.classList.add("out"); document.removeEventListener("keydown", onKey); document.documentElement.classList.remove("sheet-open"); setTimeout(() => back.remove(), 220); try { prevFocus?.focus?.(); } catch (e) {} }
+  x.onclick = close;
+  back.addEventListener("pointerdown", e => { if (e.target === back) close(); });
+  document.addEventListener("keydown", onKey);
+  onRouteLeave(close);
+  let y0 = null;
+  card.addEventListener("touchstart", e => { y0 = card.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+  card.addEventListener("touchmove", e => { if (y0 == null) return; const d = e.touches[0].clientY - y0; if (d > 0) card.style.transform = `translateY(${d}px)`; }, { passive: true });
+  card.addEventListener("touchend", e => { if (y0 == null) return; const d = (e.changedTouches[0]?.clientY || 0) - y0; card.style.transform = ""; y0 = null; if (d > 90) close(); });
+  document.body.append(back);
+  document.documentElement.classList.add("sheet-open");
+  requestAnimationFrame(() => back.classList.add("in"));
+  setTimeout(() => x.focus(), 50);
+  return close;
 }
 
 /* ═════════════ аккаунт и синхронизация (Firebase) ═════════════ */
