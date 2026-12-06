@@ -1873,11 +1873,21 @@ function testEl(b, key, ctx) {
 }
 
 /* ═════════════ аяты ═════════════ */
-// iOS после поворота иногда оставляет старый масштаб/ширину — переустанавливаем meta viewport и прокрутку
+// iOS после поворота экрана иногда не перерисовывает страницу (остаётся раскладка горизонтального экрана),
+// пока не коснёшься экрана. Принудительно перерисовываем: пересчёт раскладки + микропрокрутка.
 (() => { if (typeof window === "undefined" || !window.addEventListener) return;
-  const fix = () => { document.documentElement.classList.add("rotating"); setTimeout(() => document.documentElement.classList.remove("rotating"), 1200); fix2(); };
-  const fix2 = () => setTimeout(() => { const m = document.querySelector('meta[name="viewport"]'); if (!m) return; const c = m.content; m.content = c + ", x=1"; requestAnimationFrame(() => { m.content = c; window.scrollTo(0, window.scrollY); }); }, 250);
-  window.addEventListener("orientationchange", fix); if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", fix);
+  let lastW = window.innerWidth, t1 = 0, t2 = 0;
+  const repaint = () => {
+    const de = document.documentElement, b = document.body; if (!b) return;
+    de.classList.add("rotating"); setTimeout(() => de.classList.remove("rotating"), 1200);
+    b.style.display = "none"; void b.offsetHeight; b.style.display = "";
+    const y = window.scrollY; window.scrollTo(0, y + 1); window.scrollTo(0, y);
+    window.dispatchEvent(new Event("scroll"));
+  };
+  const onChange = () => { clearTimeout(t1); clearTimeout(t2); t1 = setTimeout(repaint, 60); t2 = setTimeout(repaint, 450); };
+  window.addEventListener("orientationchange", onChange);
+  if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", onChange);
+  window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - lastW) > 80) { lastW = window.innerWidth; onChange(); } });
 })();
 const BASMALA = "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ";
 const spansHTML = sp => sp.map(([t, r]) => r ? `<span class="tj" style="color:${RC(r)}">${esc(t)}</span>` : esc(t)).join("");
