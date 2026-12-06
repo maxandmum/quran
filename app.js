@@ -522,19 +522,19 @@ function addXP(n, at) {
   }
   checkBadges(); renderTopStats();
 }
-const BADGES = [
+const BADGES = [ // от простого к сложному — в таком порядке и показываем
   ["first", "١", ["Алғашқы қадам", "Первый шаг", "İlk adım"], ["Бірінші сабақты аяқтадыңыз", "Завершили первый урок", "İlk dersi bitirdiniz"], () => doneCount() >= 1],
-  ["m1", "ا", ["Әліпби", "Алфавит", "Alfabe"], ["1-модульді аяқтадыңыз", "Завершили модуль 1", "1. modülü bitirdiniz"], () => modDone(1)],
-  ["m2", "بَ", ["Оқырман", "Чтец", "Okuyucu"], ["2-модульді аяқтадыңыз", "Завершили модуль 2", "2. modülü bitirdiniz"], () => modDone(2)],
-  ["m3", "ج", ["Тәжуид", "Таджвид", "Tecvid"], ["3-модульді аяқтадыңыз", "Завершили модуль 3", "3. modülü bitirdiniz"], () => modDone(3)],
-  ["m4", "ق", ["Қари жолы", "Путь чтеца", "Kurra yolu"], ["Бүкіл курсты аяқтадыңыз", "Завершили весь курс", "Tüm kursu bitirdiniz"], () => modDone(4)],
   ["s3", "٣", ["Үш күн", "Три дня", "Üç gün"], ["3 күн қатарынан", "3 дня подряд", "3 gün üst üste"], () => streak() >= 3],
   ["s7", "٧", ["Бір апта", "Неделя", "Bir hafta"], ["7 күн қатарынан", "7 дней подряд", "7 gün üst üste"], () => streak() >= 7],
-  ["s30", "٣٠", ["Бір ай", "Месяц", "Bir ay"], ["30 күн қатарынан", "30 дней подряд", "30 gün üst üste"], () => streak() >= 30],
+  ["m1", "ا", ["Әліпби", "Алфавит", "Alfabe"], ["1-модульді аяқтадыңыз", "Завершили модуль 1", "1. modülü bitirdiniz"], () => modDone(1)],
+  ["fatiha", "ح", ["Фатиха", "Фатиха", "Fâtiha"], ["Фатиханы жаттадыңыз", "Выучили Фатиху", "Fâtiha'yı ezberlediniz"], () => suraMemorized(1)],
   ["t100", "١٠٠", ["Жаттықтырушы", "Тренировка", "Antrenman"], ["Тренажёрда 100 дұрыс жауап", "100 верных ответов в тренажёрах", "Alıştırmalarda 100 doğru cevap"], () => S.tr.ok >= 100],
   ["perfect", "✓", ["Мінсіз", "Без ошибок", "Hatasız"], ["Бақылауды 100% тапсырдыңыз", "Сдали контрольную на 100%", "Sınavı %100 geçtiniz"], () => Object.values(S.tests).some(x => x >= 100)],
-  ["fatiha", "ح", ["Фатиха", "Фатиха", "Fâtiha"], ["Фатиханы жаттадыңыз", "Выучили Фатиху", "Fâtiha'yı ezberlediniz"], () => suraMemorized(1)],
+  ["m2", "بَ", ["Оқырман", "Чтец", "Okuyucu"], ["2-модульді аяқтадыңыз", "Завершили модуль 2", "2. modülü bitirdiniz"], () => modDone(2)],
+  ["s30", "٣٠", ["Бір ай", "Месяц", "Bir ay"], ["30 күн қатарынан", "30 дней подряд", "30 gün üst üste"], () => streak() >= 30],
+  ["m3", "ج", ["Тәжуид", "Таджвид", "Tecvid"], ["3-модульді аяқтадыңыз", "Завершили модуль 3", "3. modülü bitirdiniz"], () => modDone(3)],
   ["hifz5", "٥", ["Бес сүре", "Пять сур", "Beş sure"], ["5 сүре жаттадыңыз", "Выучили 5 сур", "5 sure ezberlediniz"], () => CORE && CORE.suras.filter(s => suraMemorized(s.n)).length >= 5],
+  ["m4", "ق", ["Қари жолы", "Путь чтеца", "Kurra yolu"], ["Бүкіл курсты аяқтадыңыз", "Завершили весь курс", "Tüm kursu bitirdiniz"], () => modDone(4)],
 ];
 function doneCount() { return Object.values(S.lessons).filter(x => x && x.done).length; }
 function modDone(m) { if (!COURSE) return false; const M = COURSE.modules[m - 1]; for (let n = M.from; n <= M.to; n++) if (!(S.lessons[n] && S.lessons[n].done)) return false; return true; }
@@ -4214,7 +4214,7 @@ function pageMe(v) {
   // награды
   const got = BADGES.filter(b => S.badges[b[0]]).length;
   const aw = h("div", { class: "awards" });
-  [...BADGES].sort((a, b) => (!!S.badges[b[0]]) - (!!S.badges[a[0]])).forEach(([id, , nm, desc]) =>
+  BADGES.forEach(([id, , nm, desc]) =>
     aw.append(h("div", { class: "award" + (S.badges[id] ? " on" : ""), html: `<span class="aw-ic">${S.badges[id] ? badgeIcon(id) : icon("lock")}</span><b>${esc(L({ kk: nm[0], ru: nm[1], tr: nm[2] }))}</b><small>${esc(L({ kk: desc[0], ru: desc[1], tr: desc[2] }))}</small>` })));
   [...aw.children].forEach((x, i) => { if (i >= 6) x.classList.add("far"); });
   const awardsSection = h("section", { class: "card" }, h("div", { class: "card-h" }, h("h2", {}, LX("Награды", "Марапаттар", "Ödüller")), h("span", { class: "muted small" }, `${got} ${LX("из", "/", "/")} ${BADGES.length}`)), aw,
