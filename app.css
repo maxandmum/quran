@@ -2485,3 +2485,50 @@ html.rotating .ay,html.rotating .zk-list>.zk-item,html.rotating .slist>.sitem,ht
 }
 /* пока страница загружается, подвал сайта не всплывает на экран */
 #view:empty{min-height:100vh;min-height:100dvh}
+
+/* ── вход: приглашение в профиле + окно входа ── */
+.acc-invite{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 16px;border-radius:22px;background:var(--surface);border:1px solid var(--line);margin:0 0 14px}
+.acc-invite .acc-ic{width:42px;height:42px;flex:none;border-radius:13px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center}
+.acc-invite .acc-ic svg{width:22px;height:22px}
+.acc-invite .ai-t{flex:1;min-width:0}
+.acc-invite .ai-t b{display:block;font-size:16px;line-height:1.25}
+.acc-invite .ai-t small{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.35}
+.acc-invite .btn{flex:none;min-height:42px;padding:0 20px;width:auto}
+html.sheet-open,html.sheet-open body{overflow:hidden}
+.auth-sheet{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0);display:flex;align-items:flex-end;justify-content:center;transition:background .22s}
+.auth-sheet.in{background:rgba(0,0,0,.55)}
+.auth-sheet.out{background:rgba(0,0,0,0)}
+.as-card{width:100%;max-width:480px;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);
+  border-radius:28px 28px 0 0;padding:10px 22px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(0,0,0,.35);
+  transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.auth-sheet.in .as-card{transform:none}
+.auth-sheet.out .as-card{transform:translateY(100%)}
+.as-grip{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.as-top{display:flex;align-items:center;justify-content:space-between}
+.as-brand{margin:0}
+.as-x{width:36px;height:36px;border-radius:50%;border:none;background:var(--surface-2);color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.as-x svg{width:18px;height:18px}
+.as-card h2{font-size:26px;letter-spacing:-.02em;margin:22px 0 18px}
+.as-form{display:flex;flex-direction:column;gap:14px}
+.as-f{display:flex;flex-direction:column;gap:7px}
+.as-f>span{font-size:13px;font-weight:600;color:var(--muted);padding-left:4px}
+.as-f input{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 16px;font:inherit;font-size:16px;width:100%}
+.as-f input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.as-forgot{align-self:flex-end;margin-top:-6px;font-size:14px}
+.as-form .fb:empty{display:none}
+.as-main{width:100%;min-height:52px;justify-content:center;border-radius:14px}
+.as-card .or{margin:18px 0}
+.as-card .gbtn{width:100%;min-height:52px;border-radius:14px}
+.as-sw{text-align:center;margin-top:20px;font-size:15px;color:var(--muted)}
+.as-sw .linkbtn{font-size:15px}
+.as-legal{text-align:center;margin-top:22px;font-size:12px;line-height:1.5;color:var(--muted)}
+.as-legal a{color:inherit}
+@media (min-width:700px){
+  .auth-sheet{align-items:center}
+  .as-card{border-radius:28px;max-width:420px;padding:22px 30px 26px;transform:translateY(24px) scale(.98);opacity:0;transition:transform .22s,opacity .22s}
+  .auth-sheet.in .as-card{transform:none;opacity:1}
+  .auth-sheet.out .as-card{transform:translateY(24px) scale(.98);opacity:0}
+  .as-grip{display:none}
+}
+@media (max-width:899px){.as-brand .mark{width:30px;height:30px}.as-brand .wm{font-size:24px}}
+@media (prefers-reduced-motion:reduce){.as-card,.auth-sheet{transition:none}}

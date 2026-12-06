@@ -3126,7 +3126,7 @@ function cityPicker(onPick) {
   geoB.onclick = async () => { geoB.disabled = true; try { const c = await locate().catch(() => locateGps()); lsSet("iqra.gps", { lat: +c.latitude, lng: +c.longitude, at: Date.now() }); const city = (await namedByCoords(c.latitude, c.longitude)) || await cityByCoords(c.latitude, c.longitude); choose(city);
       toast(LX(`Определено автоматически: ${city.title}`, `Автоматты анықталды: ${city.title}`, `Otomatik belirlendi: ${city.title}`)); }
     catch (e) { toast(LX("Не удалось определить местоположение", "Орынды анықтау мүмкін болмады", "Konum belirlenemedi")); geoB.disabled = false; } };
-  const x = h("button", { class: "iconbtn sh-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("x") });
+  const x = h("button", { class: "iconbtn sh-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("close") });
   const sheet = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": LX("Выбор места", "Орынды таңдау", "Yer seçimi") },
     h("div", { class: "sh-h" }, h("h2", {}, LX("Где вы находитесь?", "Қай жердесіз?", "Neredesiniz?")), x), seg,
     h("label", { class: "sbox", html: icon("search") }, inp), res, geoB);
@@ -3820,7 +3820,7 @@ async function pageBookmarks(v) {
     const [sn, an] = k.split(":").map(Number), su = suraBy(sn);
     const row = h("div", { class: "bm-row" });
     const a = h("a", { class: "bm-a", href: `#/sura/${sn}/${an}` }, h("small", {}, `${L(su.name)}, ${an}`), h("p", { class: "ar", lang: "ar" }, "…"), h("p", { class: "bm-tl muted" }, ""));
-    const del = h("button", { class: "iconbtn", type: "button", "aria-label": LX("Убрать закладку", "Бетбелгіні алу", "Yer imini kaldır"), html: icon("x") });
+    const del = h("button", { class: "iconbtn", type: "button", "aria-label": LX("Убрать закладку", "Бетбелгіні алу", "Yer imini kaldır"), html: icon("close") });
     del.onclick = () => { delete S.bm[k]; save(); row.remove(); if (!Object.keys(S.bm).length) route(); };
     row.append(a, del); list.append(row);
     loadSura(sn).then(d => { const ay = d.ayat[an - 1]; a.querySelector(".ar").textContent = ay.sp.map(x => x[0]).join(""); }).catch(() => {});
@@ -4413,48 +4413,83 @@ function accountPanel() {
     box.actions = { edit: () => edit.onclick(), out: () => out.onclick(), del: () => del.onclick() };
     return box;
   }
-  let mode = "in";
+  // гость: в профиле только приглашение, сама форма входа — в отдельном окне
+  box.className = "acc-invite";
+  box.append(h("span", { class: "acc-ic", html: icon("cloud") }),
+    h("div", { class: "ai-t" }, h("b", {}, LX("Сохраните прогресс", "Прогресті сақтаңыз", "İlerlemenizi kaydedin")), h("small", {}, LX("Войдите, чтобы не потерять уроки", "Сабақтар жоғалмауы үшін кіріңіз", "Dersleriniz kaybolmasın diye giriş yapın"))),
+    h("button", { class: "btn", type: "button", onclick: () => openAuth() }, T("signIn")));
+  return box;
+}
+function openAuth(startMode = "in") {
+  if (!AUTH.fb) return;
+  document.querySelector(".auth-sheet")?.remove();
+  const { auth, A } = AUTH.fb;
+  const back = h("div", { class: "auth-sheet", role: "dialog", "aria-modal": "true", "aria-label": T("signIn") });
+  const card = h("div", { class: "as-card" });
+  back.append(card);
+  const prevFocus = document.activeElement;
+  const close = () => { if (!back.isConnected) return; back.classList.add("out"); document.removeEventListener("keydown", onKey); document.documentElement.classList.remove("sheet-open"); setTimeout(() => back.remove(), 220); try { prevFocus?.focus?.(); } catch (e) {} };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  back.addEventListener("pointerdown", e => { if (e.target === back) close(); });
+  document.addEventListener("keydown", onKey);
+  onRouteLeave(close);
+  // свайп вниз закрывает окно на телефоне
+  let y0 = null;
+  card.addEventListener("touchstart", e => { y0 = card.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+  card.addEventListener("touchmove", e => { if (y0 == null) return; const d = e.touches[0].clientY - y0; if (d > 0) card.style.transform = `translateY(${d}px)`; }, { passive: true });
+  card.addEventListener("touchend", e => { if (y0 == null) return; const d = (e.changedTouches[0]?.clientY || 0) - y0; card.style.transform = ""; y0 = null; if (d > 90) close(); });
+  let mode = startMode;
   const draw = () => {
-    box.innerHTML = "";
-    box.append(h("div", {}, h("h3", {}, mode === "in" ? T("signIn") : T("signUp")), h("p", { class: "muted small", style: "margin-top:4px" }, T("accWhy"))),
-      h("p", { class: "muted small" }, LX("Входя, вы соглашаетесь с ", "Кіре отырып, сіз ", "Giriş yaparak ") , h("a", { href: "#/privacy" }, LX("политикой конфиденциальности", "құпиялылық саясатымен келісесіз", "gizlilik politikasını kabul etmiş olursunuz")), LX(".", ".", ".")));
-    const g = h("button", { class: "btn ghost gbtn", type: "button", html: GOOGLE_G + esc(T("google")) });
-    g.onclick = async () => {
-      const p = new auth.GoogleAuthProvider();
-      try { await auth.signInWithPopup(A, p); }
-      catch (e) {
-        if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") auth.signInWithRedirect(A, p);
-        else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") err.textContent = authMsg(e);
-      }
-    };
-    const em = h("input", { type: "email", autocomplete: "email", placeholder: T("email"), "aria-label": T("email"), required: true });
-    const pw = h("input", { type: "password", autocomplete: mode === "in" ? "current-password" : "new-password", placeholder: T("password"), "aria-label": T("password"), minlength: 6, required: true });
-    const nm = mode === "up" ? h("input", { type: "text", autocomplete: "name", placeholder: LX("Имя", "Атыңыз", "Ad"), "aria-label": LX("Имя", "Атыңыз", "Ad") }) : null;
+    card.innerHTML = "";
+    const brand = h("div", { class: "brand as-brand", "aria-hidden": "true", html: MARK + '<span class="wm">iqra<i>.</i></span>' });
+    const x = h("button", { class: "as-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("close") });
+    x.onclick = close;
     const err = h("p", { class: "fb bad", role: "alert" });
-    const sub = h("button", { class: "btn", type: "submit", html: icon("mail") + esc(mode === "in" ? T("signIn") : T("signUp")) });
-    const form = h("form", { class: "stack", style: "gap:10px", novalidate: true }, nm, em, pw, sub, err);
+    const field = (label, input) => h("label", { class: "as-f" }, h("span", {}, label), input);
+    const em = h("input", { type: "email", autocomplete: "email", placeholder: "name@mail.com", required: true });
+    const pw = h("input", { type: "password", autocomplete: mode === "in" ? "current-password" : "new-password", placeholder: mode === "up" ? LX("Не меньше 6 символов", "Кемінде 6 таңба", "En az 6 karakter") : "", minlength: 6, required: true });
+    const nm = mode === "up" ? h("input", { type: "text", autocomplete: "name", placeholder: LX("Как к вам обращаться", "Сізді қалай атаймыз", "Size nasıl hitap edelim") }) : null;
+    const sub = h("button", { class: "btn as-main", type: "submit" }, mode === "in" ? T("signIn") : LX("Создать аккаунт", "Аккаунт ашу", "Hesap oluştur"));
+    const form = h("form", { class: "as-form", novalidate: true },
+      nm ? field(LX("Имя", "Аты", "Ad"), nm) : null,
+      field(LX("Почта", "Пошта", "E-posta"), em),
+      field(LX("Пароль", "Құпиясөз", "Şifre"), pw));
+    if (mode === "in") {
+      const fg = h("button", { class: "linkbtn as-forgot", type: "button" }, T("forgot"));
+      fg.onclick = async () => { if (!em.value.trim()) { err.className = "fb bad"; err.textContent = T("needEmail"); em.focus(); return; } try { await auth.sendPasswordResetEmail(A, em.value.trim()); err.className = "fb ok"; err.textContent = T("resetSent"); } catch (x2) { err.className = "fb bad"; err.textContent = authMsg(x2); } };
+      form.append(fg);
+    }
+    form.append(err, sub);
     form.onsubmit = async e => {
-      e.preventDefault(); err.textContent = ""; sub.disabled = true;
+      e.preventDefault(); err.className = "fb bad"; err.textContent = ""; sub.disabled = true;
       try {
         if (mode === "in") await auth.signInWithEmailAndPassword(A, em.value.trim(), pw.value);
         else { const c = await auth.createUserWithEmailAndPassword(A, em.value.trim(), pw.value); if (nm && nm.value.trim()) await auth.updateProfile(c.user, { displayName: nm.value.trim() });
-          try { await auth.sendEmailVerification(c.user); } catch (e2) {} route(); }
-      } catch (x) { err.textContent = authMsg(x); }
+          try { await auth.sendEmailVerification(c.user); } catch (e2) {} }
+        close(); route();
+      } catch (x2) { err.textContent = authMsg(x2); }
       sub.disabled = false;
     };
-    const links = h("div", { class: "row", style: "justify-content:space-between" });
-    const sw = h("button", { class: "linkbtn", type: "button" }, mode === "in" ? T("noAcc") : T("haveAcc"));
-    sw.onclick = () => { mode = mode === "in" ? "up" : "in"; draw(); };
-    links.append(sw);
-    if (mode === "in") {
-      const fg = h("button", { class: "linkbtn", type: "button" }, T("forgot"));
-      fg.onclick = async () => { if (!em.value.trim()) { err.textContent = T("needEmail"); em.focus(); return; } try { await auth.sendPasswordResetEmail(A, em.value.trim()); err.className = "fb ok"; err.textContent = T("resetSent"); } catch (x) { err.className = "fb bad"; err.textContent = authMsg(x); } };
-      links.append(fg);
-    }
-    box.append(g, h("div", { class: "or" }, h("span", {}, T("orDiv"))), form, links);
+    const g = h("button", { class: "btn ghost gbtn", type: "button", html: GOOGLE_G + esc(LX("Продолжить с Google", "Google арқылы жалғастыру", "Google ile devam et")) });
+    g.onclick = async () => {
+      const p = new auth.GoogleAuthProvider();
+      try { await auth.signInWithPopup(A, p); close(); }
+      catch (e) {
+        if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") auth.signInWithRedirect(A, p);
+        else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") { err.className = "fb bad"; err.textContent = authMsg(e); }
+      }
+    };
+    const sw = h("p", { class: "as-sw" }, mode === "in" ? LX("Нет аккаунта? ", "Аккаунт жоқ па? ", "Hesabınız yok mu? ") : LX("Уже есть аккаунт? ", "Аккаунт бар ма? ", "Hesabınız var mı? "),
+      h("button", { class: "linkbtn", type: "button", onclick: () => { mode = mode === "in" ? "up" : "in"; draw(); } }, mode === "in" ? LX("Создать", "Ашу", "Oluştur") : T("signIn")));
+    const legal = h("p", { class: "as-legal" }, LX("Продолжая, вы принимаете ", "Жалғастыра отырып, сіз ", "Devam ederek "), h("a", { href: "#/privacy" }, LX("политику конфиденциальности", "құпиялылық саясатын қабылдайсыз", "gizlilik politikasını kabul edersiniz")));
+    card.append(h("div", { class: "as-grip", "aria-hidden": "true" }), h("div", { class: "as-top" }, brand, x),
+      h("h2", {}, mode === "in" ? LX("Вход", "Кіру", "Giriş") : LX("Регистрация", "Тіркелу", "Kayıt")),
+      form, h("div", { class: "or" }, h("span", {}, T("orDiv"))), g, sw, legal);
   };
   draw();
-  return box;
+  document.body.append(back);
+  document.documentElement.classList.add("sheet-open");
+  requestAnimationFrame(() => back.classList.add("in"));
 }
 
 /* ═════════════ запуск ═════════════ */
