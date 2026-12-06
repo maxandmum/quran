@@ -18,7 +18,7 @@ let onSave = null;
 const save = () => { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (onSave) onSave(); };
 
 /* ═════════════ язык и тема ═════════════ */
-if (!S.lang) S.lang = /^ru/i.test(navigator.language || "") ? "ru" : /^tr/i.test(navigator.language || "") ? "tr" : "kk";
+if (!S.lang) S.lang = /^ru/i.test(navigator.language || "") ? "ru" : /^tr/i.test(navigator.language || "") ? "tr" : /^kk/i.test(navigator.language || "") ? "kk" : "ru";
 // транскрипция для турецкой версии: из кириллической (русской) — латиницей по правилам турецкого письма
 const CYR_TR = { а: "a", б: "b", в: "v", г: "ğ", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", қ: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f",
   х: "h", һ: "h", ғ: "ğ", ә: "e", ө: "ö", ү: "ü", ұ: "u", і: "i", ң: "n", ц: "ts", ч: "ç", ш: "ş", щ: "şç", ъ: "'", ы: "ı", ь: "", э: "e", ю: "yu", я: "ya", h: "h", "ʿ": "'" };
@@ -1910,7 +1910,8 @@ function showGloss(sp, s, a, i, arText) {
   document.querySelectorAll(".wbw-tip").forEach(x => x.remove());
   const g = WBW_D && WBW_D[s] && WBW_D[s][a - 1] && WBW_D[s][a - 1][i];
   if (!g) return;
-  const tip = h("div", { class: "wbw-tip", role: "status" }, h("span", { class: "ar", lang: "ar" }, arText), h("b", {}, S.lang === "kk" ? g[1] : S.lang === "tr" ? (g[2] || g[0]) : g[0]), S.lang === "tr" ? null : h("small", {}, S.lang === "kk" ? g[0] : g[1]));
+  const gl = S.lang === "kk" ? (g[1] || g[0]) : S.lang === "tr" ? (g[2] || g[0]) : g[0];
+  const tip = h("div", { class: "wbw-tip", role: "status" }, h("span", { class: "ar", lang: "ar" }, arText), h("b", {}, gl));
   document.body.append(tip);
   const r = sp.getBoundingClientRect(), w = tip.offsetWidth;
   tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";

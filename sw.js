@@ -1,8 +1,8 @@
 /* Iqra: офлайн-кэш. Свои файлы — «сначала сеть», тексты сур — «сначала кэш».
    Суры, сохранённые пользователем (текст, перевод, аудио), лежат в отдельном кэше iqra-off — его обновления не удаляют;
    аудио и перевод оттуда берёт само приложение, текст суры находит caches.match ниже. */
-const V = "iqra-v93", OFF = "iqra-off";
-const SHELL = ["./", "index.html", "app.js?v=93", "app.css?v=93", "icon.svg", "icon-192.png", "fonts/iqra-quran.woff", "manifest.webmanifest", "data/core.json", "data/course.json", "data/namaz.json", "data/adhkar.json", "data/zikr.json", "data/glyphs.json"];
+const V = "iqra-v94", OFF = "iqra-off";
+const SHELL = ["./", "index.html", "app.js?v=94", "app.css?v=94", "icon.svg", "icon-192.png", "fonts/iqra-quran.woff", "manifest.webmanifest", "data/core.json", "data/course.json", "data/namaz.json", "data/adhkar.json", "data/zikr.json", "data/glyphs.json"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== OFF).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 
