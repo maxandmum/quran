@@ -2050,10 +2050,6 @@ async function pageSura(v, n, hifz, goto) {
     h("div", { class: "shead" },
       h("div", {}, h("h1", {}, L(s.name)), h("p", { class: "muted" }, `${ayatN(s.c)} · ${T(s.p === "m" ? "mecca" : "medina")}`, isOff(n) ? h("span", { class: "off-pill", html: icon("download") + esc(LX("офлайн", "офлайн", "çevrimdışı")) }) : null)),
       h("div", { class: "ar sname", lang: "ar" }, s.ar)));
-  const modeTabs = h("div", { class: "seg", style: "margin-bottom:12px" },
-    h("button", { "aria-pressed": String(!hifz), onclick: () => location.hash = `#/sura/${n}` }, T("read")),
-    h("button", { "aria-pressed": String(!!hifz), onclick: () => location.hash = `#/sura/${n}/hifz` }, T("hifz")));
-  wrap.append(modeTabs);
 
   const savedPlace = S.last ? { ...S.last } : null;
   const transcriptKey = hifz ? "hifzTr" : "tr";
@@ -3594,7 +3590,7 @@ function pageHifz(v) {
   const list = h("div", { class: "slist hz-l" }, hs.map((s, i) => { const item = suraItem(s, `#/sura/${s.n}/hifz`); if (i >= 5) item.classList.add("far"); return item; }));
   v.append(menuGroup(LX("Короткие суры", "Қысқа сүрелер", "Kısa sureler"), LX("Начатые суры показаны первыми. Любую другую суру тоже можно открыть и учить.", "Басталған сүрелер алдымен көрсетілген. Басқа сүрені де ашып, жаттауға болады.", "Başladığın sureler önce gösterilir. Diğer sureleri de açıp ezberleyebilirsin."), list,
     h("button", { class: "pm-more", type: "button", onclick: e => { list.classList.add("all"); e.currentTarget.remove(); } }, LX(`Показать остальные (${hs.length - 5})`, `Қалғанын көрсету (${hs.length - 5})`, `Diğerlerini göster (${hs.length - 5})`))),
-    menuCard("#/suras", "stand", LX("Все суры", "Барлық сүрелер", "Tüm sureler"), LX("Открой суру и нажми «Учить наизусть»", "Сүрені ашып, «Жаттау» батырмасын бас", "Sureyi aç ve Ezberle'ye dokun")));
+    (() => { const g = h("div", { class: "slist" }), box = h("div", {}, suraSearch((q, m) => suraFilter(g, q, m, x => `#/sura/${x.n}/hifz`)), g); suraFilter(g, "", "all", x => `#/sura/${x.n}/hifz`); return menuGroup(LX("Все суры", "Барлық сүрелер", "Tüm sureler"), "", box); })());
 }
 
 /* ═════════════ повторение: интервалы 1 → 3 → 7 → 16 → 35 → 75 дней ═════════════ */

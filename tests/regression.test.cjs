@@ -521,13 +521,16 @@ test('organization: memorization selector preserves all short surahs and priorit
   const c = load(menuHelpers() + section('function pageHifz(', '/* ═════════════ повторение:'), {
     ...ui, S: { hifz: { 112: { 1: '2026-11-06' } } }, CORE,
     pageHead: title => h('h1', {}, title), quranTabs: () => null,
-    suraItem: (s, href) => h('a', { href }, s.n)
+    suraItem: (s, href) => h('a', { href }, s.n),
+    suraSearch: () => h('input'), suraFilter: (g, q, m, hrefOf) => CORE.suras.forEach(s => g.append(h('a', { class: 'all', href: hrefOf(s) }, s.n)))
   });
   const v = h('main'); c.pageHifz(v);
-  const links = v.all().filter(x => x.tag === 'a' && /#\/sura\/\d+\/hifz/.test(x.attrs.href));
+  const links = v.all().filter(x => x.tag === 'a' && x.attrs.class !== 'all' && /#\/sura\/\d+\/hifz/.test(x.attrs.href));
   assert.equal(links[0].attrs.href, '#/sura/112/hifz');
   assert.equal(links.length, CORE.suras.filter(s => s.n === 1 || s.n >= 93 && s.c <= 11).length);
-  assert.ok(v.all().some(x => x.tag === 'a' && x.attrs.href === '#/suras'));
+  const all = v.all().filter(x => x.tag === 'a' && x.attrs.class === 'all');
+  assert.equal(all.length, 114);
+  assert.ok(all.every(x => /^#\/sura\/\d+\/hifz$/.test(x.attrs.href)));
 });
 test('design: home preserves next lesson and progress with open destinations', async () => {
   for (const [n, completed, allDone] of [[1, 0, false], [2, 1, false], [110, 110, true]]) {
