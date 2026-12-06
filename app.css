@@ -551,7 +551,7 @@ h1 .ar,h3 .ar{font-size:1.25em;line-height:1.2}
 .tlby{margin-top:12px}
 .ay.flash{animation:flash 2.2s ease-out}
 @keyframes flash{0%,30%{box-shadow:0 0 0 4px var(--gold-soft);border-color:var(--gold)}}
-.ay{content-visibility:auto;contain-intrinsic-size:auto 180px}
+.ay{content-visibility:auto;contain-intrinsic-width:none;contain-intrinsic-height:auto 180px}
 .player .xtra{flex-wrap:wrap}
 
 .recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
@@ -1590,9 +1590,9 @@ details>summary>svg{transition:transform .25s cubic-bezier(.2,.7,.2,1)}
 a,button,summary,[role=tab]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button,.tile,.glass,.nz-row,.zk-item,.sitem,.rv-card,.ram-card,.mod,.tr-card{-webkit-user-select:none;user-select:none}
 /* длинные списки рисуются по мере прокрутки — быстрее на слабых телефонах */
-.zk-list>.zk-item{content-visibility:auto;contain-intrinsic-size:auto 118px}
-.slist>.sitem{content-visibility:auto;contain-intrinsic-size:auto 72px}
-.path>li{content-visibility:auto;contain-intrinsic-size:auto 70px}
+.zk-list>.zk-item{content-visibility:auto;contain-intrinsic-width:none;contain-intrinsic-height:auto 118px}
+.slist>.sitem{content-visibility:auto;contain-intrinsic-width:none;contain-intrinsic-height:auto 72px}
+.path>li{content-visibility:auto;contain-intrinsic-width:none;contain-intrinsic-height:auto 70px}
 @media (display-mode:standalone){html,body{overscroll-behavior-y:none}}
 
 /* Accessible word actions and lesson status. */
@@ -2456,3 +2456,6 @@ button.pill{border:1px solid var(--line);font-family:inherit;cursor:pointer;-web
   .reading-playbar>:not(.reading-play-row):not([role=alert]){display:none}
 }
 .me-pass.loading .mp-more{opacity:.5}
+
+/* iOS: на время поворота отключаем «ленивую» отрисовку, чтобы карточки не запомнили ширину горизонтального экрана */
+html.rotating .ay,html.rotating .zk-list>.zk-item,html.rotating .slist>.sitem,html.rotating .path>li{content-visibility:visible}

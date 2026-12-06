@@ -1875,7 +1875,8 @@ function testEl(b, key, ctx) {
 /* ═════════════ аяты ═════════════ */
 // iOS после поворота иногда оставляет старый масштаб/ширину — переустанавливаем meta viewport и прокрутку
 (() => { if (typeof window === "undefined" || !window.addEventListener) return;
-  const fix = () => setTimeout(() => { const m = document.querySelector('meta[name="viewport"]'); if (!m) return; const c = m.content; m.content = c + ", x=1"; requestAnimationFrame(() => { m.content = c; window.scrollTo(0, window.scrollY); }); }, 250);
+  const fix = () => { document.documentElement.classList.add("rotating"); setTimeout(() => document.documentElement.classList.remove("rotating"), 1200); fix2(); };
+  const fix2 = () => setTimeout(() => { const m = document.querySelector('meta[name="viewport"]'); if (!m) return; const c = m.content; m.content = c + ", x=1"; requestAnimationFrame(() => { m.content = c; window.scrollTo(0, window.scrollY); }); }, 250);
   window.addEventListener("orientationchange", fix); if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", fix);
 })();
 const BASMALA = "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ";
@@ -2213,11 +2214,14 @@ async function pageSura(v, n, hifz, goto) {
   tlT.onclick = () => { S.view.tl = !S.view.tl; save(); tlT.setAttribute("aria-pressed", String(S.view.tl)); list.classList.toggle("notl", !S.view.tl); if (S.view.tl) getTl(); refreshTextControls(); };
 
   // место чтения запоминается
-  const mark = a => { if (hifz) return; if (!S.last || S.last.s !== n || S.last.a !== a) { S.last = { s: n, a }; save(); } };
-  if ("IntersectionObserver" in window && !hifz) {
-    const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) mark(+e.target.dataset.n); }, { rootMargin: "-45% 0px -50% 0px" });
+  // место чтения запоминается, только когда аят действительно читают: он ~3 с стоит в середине экрана
+  // (раньше достаточно было открыть суру — и «Продолжить» перескакивал на неё) или когда аят прозвучал
+  const mark = a => { if (!S.last || S.last.s !== n || S.last.a !== a) { S.last = { s: n, a, t: Date.now() }; save(); } };
+  if ("IntersectionObserver" in window) {
+    let dwellT = 0, cand = 0;
+    const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { cand = +e.target.dataset.n; clearTimeout(dwellT); dwellT = setTimeout(() => { if (cand) mark(cand); }, 3000); } }, { rootMargin: "-45% 0px -50% 0px" });
     cards.forEach(c => io.observe(c));
-    onRouteLeave(() => io.disconnect());
+    onRouteLeave(() => { clearTimeout(dwellT); io.disconnect(); });
   }
 
   const jumpTo = ayah => {
@@ -2250,9 +2254,13 @@ async function pageSura(v, n, hifz, goto) {
       if (ok && hifz && guideStep === 0) setGuide(1);
     }
   });
+  let pickFrom = 0;
   const startPlayback = (single, index = idx) => {
     if (!audioReady) return;
-    const queue = single ? readingPlaybackQueue(index + 1, index + 1, s.c, rep) : readingPlaybackQueue(+rangeFrom.value, +rangeTo.value, s.c, rep, repeatMode);
+    // «Слушать» продолжает с аята, который выбрали кнопкой ▶ у аята (а не всегда с начала диапазона)
+    const from = !single && pickFrom && pickFrom >= +rangeFrom.value && pickFrom <= +rangeTo.value ? pickFrom : +rangeFrom.value;
+    const queue = single ? readingPlaybackQueue(index + 1, index + 1, s.c, rep) : readingPlaybackQueue(from, +rangeTo.value, s.c, rep, repeatMode);
+    if (single) pickFrom = index + 1; else pickFrom = 0;
     if (!queue) { openAudioSettings(); syncPlayer(); return; }
     stopAll(); playing = true; lastPlayed = 0; syncPlayer(); controller.start(queue);
   };
@@ -4284,6 +4292,7 @@ function mergeState(a, b) { // объединяем прогресс двух у
   const maxMap = (x = {}, y = {}) => { const o = Object.assign({}, x); for (const k in y) o[k] = Math.max(o[k] || 0, y[k] || 0); return o; };
   const union = (x = {}, y = {}) => Object.assign({}, y, x);
   m.days = maxMap(a.days, b.days); m.tests = maxMap(a.tests, b.tests);
+  if (a.last || b.last) m.last = ((a.last && a.last.t) || 0) >= ((b.last && b.last.t) || 0) ? (a.last || b.last) : b.last;
   m.lessons = union(a.lessons, b.lessons); m.ex = union(a.ex, b.ex); m.badges = union(a.badges, b.badges);
   m.hifzAwarded = union(a.hifzAwarded, b.hifzAwarded); m.hifzBonus = union(a.hifzBonus, b.hifzBonus);
   m.hifz = {}; for (const k of new Set([...Object.keys(a.hifz || {}), ...Object.keys(b.hifz || {})])) m.hifz[k] = union((a.hifz || {})[k], (b.hifz || {})[k]);
