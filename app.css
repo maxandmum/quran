@@ -2448,3 +2448,10 @@ button.pill{border:1px solid var(--line);font-family:inherit;cursor:pointer;-web
 .qb-bearing{font-size:15px}
 .qb-bearing b{font-size:28px;color:var(--ink);font-weight:700;margin-right:4px}
 .qb-rot,.qb-rot.ok{transition:none!important;will-change:transform}
+/* телефон в горизонтальном положении: панель «Слушать» не липнет к верху и занимает одну строку */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
+  .reading-playbar{position:static;padding:8px 12px;margin:10px 0;box-shadow:none}
+  .reading-playbar .reading-play{min-height:38px;padding-block:6px}
+  .reading-playbar .reading-adjust{width:38px;height:38px}
+  .reading-playbar>:not(.reading-play-row):not([role=alert]){display:none}
+}

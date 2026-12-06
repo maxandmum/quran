@@ -1871,6 +1871,11 @@ function testEl(b, key, ctx) {
 }
 
 /* ═════════════ аяты ═════════════ */
+// iOS после поворота иногда оставляет старый масштаб/ширину — переустанавливаем meta viewport и прокрутку
+(() => { if (typeof window === "undefined" || !window.addEventListener) return;
+  const fix = () => setTimeout(() => { const m = document.querySelector('meta[name="viewport"]'); if (!m) return; const c = m.content; m.content = c + ", x=1"; requestAnimationFrame(() => { m.content = c; window.scrollTo(0, window.scrollY); }); }, 250);
+  window.addEventListener("orientationchange", fix); if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", fix);
+})();
 const BASMALA = "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ";
 const spansHTML = sp => sp.map(([t, r]) => r ? `<span class="tj" style="color:${RC(r)}">${esc(t)}</span>` : esc(t)).join("");
 const spansTarget = sp => sp.map(([t, r]) => r ? `<span class="tgt">${esc(t)}</span>` : esc(t)).join("");
