@@ -2459,3 +2459,10 @@ button.pill{border:1px solid var(--line);font-family:inherit;cursor:pointer;-web
 
 /* iOS: на время поворота отключаем «ленивую» отрисовку, чтобы карточки не запомнили ширину горизонтального экрана */
 html.rotating .ay,html.rotating .zk-list>.zk-item,html.rotating .slist>.sitem,html.rotating .path>li{content-visibility:visible}
+/* телефон: плитки «После намаза» как на компьютере — 2×2, иконка и название по центру */
+.nz-links.nz-links-phone{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:8px}
+.nz-links-phone .nz-link{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:18px 12px;border-radius:22px;min-height:118px}
+.nz-links-phone .nz-link-ic{width:48px;height:48px;border-radius:15px;margin:0}
+.nz-links-phone .nz-link-ic svg{width:22px;height:22px}
+.nz-links-phone .nz-link-t{align-items:center}
+.nz-links-phone .nz-link-t b{font-size:15px;line-height:1.25}

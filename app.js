@@ -2444,11 +2444,11 @@ async function pageNamaz(v, sub) {
     ["#/zikr", "beads", LX("Зикр", "Зікір", "Zikir"), tsbTotal() ? fmtN(tsbTotal()) : LX("тасбих и азкары", "тәсбих пен зікірлер", "tesbih ve ezkâr")],
     ["#/namaz/duas", "learn", LX("Дуа на каждый день", "Күнделікті дұғалар", "Her gün için dualar"), LX("Сон, дом, еда, мечеть", "Ұйқы, үй, тамақ, мешіт", "Uyku, ev, yemek, cami")]];
   const glass = ([href, ic, t, sub]) => h("a", { class: "glass", href, html: `<span class="t-ic solid">${icon(ic)}</span><span><b>${esc(t)}</b><small class="num">${esc(sub)}</small></span>` });
-  if (aside.classList.contains("nz-aside-phone")) {
-    v.append(shelf(LX("После намаза", "Намаздан кейін", "Namazdan sonra")), h("div", { class: "nz-after" }, glass(nzLinks[0]), glass(nzLinks[1])));
-    v.append(shelf(LX("Зикр и дуа", "Зікір мен дұға", "Zikir ve dua")), h("div", { class: "nz-after" }, glass(nzLinks[2]), glass(nzLinks[3])));
-  } else aside.append(h("nav", { class: "nz-links", "aria-label": LX("После намаза, зикр и дуа", "Намаздан кейін, зікір мен дұға", "Namazdan sonra, zikir ve dua") },
-    nzLinks.map(([href, ic, t, sub]) => h("a", { class: "nz-link", href }, h("span", { class: "nz-link-ic", "aria-hidden": "true", html: icon(ic) }), h("span", { class: "nz-link-t" }, h("b", {}, t))))));
+  // как на компьютере: квадратные плитки — иконка и короткое название (на телефоне — сеткой 2×2 под заголовком)
+  const linksNav = h("nav", { class: "nz-links", "aria-label": LX("После намаза, зикр и дуа", "Намаздан кейін, зікір мен дұға", "Namazdan sonra, zikir ve dua") },
+    nzLinks.map(([href, ic, t, sub]) => h("a", { class: "nz-link", href }, h("span", { class: "nz-link-ic", "aria-hidden": "true", html: icon(ic) }), h("span", { class: "nz-link-t" }, h("b", {}, t)))));
+  if (aside.classList.contains("nz-aside-phone")) { linksNav.classList.add("nz-links-phone"); v.append(shelf(LX("После намаза", "Намаздан кейін", "Namazdan sonra")), linksNav); }
+  else aside.append(linksNav);
   v.append(
     h("div", { class: "box tip nz-note" }, mdEl(d.intro)));
 }
