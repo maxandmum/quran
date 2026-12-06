@@ -2447,7 +2447,12 @@ async function pageNamaz(v, sub) {
   // как на компьютере: квадратные плитки — иконка и короткое название (на телефоне — сеткой 2×2 под заголовком)
   const linksNav = h("nav", { class: "nz-links", "aria-label": LX("После намаза, зикр и дуа", "Намаздан кейін, зікір мен дұға", "Namazdan sonra, zikir ve dua") },
     nzLinks.map(([href, ic, t, sub]) => h("a", { class: "nz-link", href }, h("span", { class: "nz-link-ic", "aria-hidden": "true", html: icon(ic) }), h("span", { class: "nz-link-t" }, h("b", {}, t)))));
-  if (aside.classList.contains("nz-aside-phone")) { linksNav.classList.add("nz-links-phone"); v.append(shelf(LX("После намаза", "Намаздан кейін", "Namazdan sonra")), linksNav); }
+  if (aside.classList.contains("nz-aside-phone")) {
+    // «Что читать в намазе» и «После намаза» — парой: вертикально друг под другом, горизонтально рядом
+    linksNav.classList.add("nz-links-phone");
+    const rl = main.lastElementChild, rs = rl && rl.previousElementSibling;
+    main.append(h("div", { class: "nz-pair" }, h("div", { class: "nz-pair-a" }, rs, rl), h("div", { class: "nz-pair-b" }, shelf(LX("После намаза", "Намаздан кейін", "Namazdan sonra")), linksNav)));
+  }
   else aside.append(linksNav);
   v.append(
     h("div", { class: "box tip nz-note" }, mdEl(d.intro)));

@@ -2466,3 +2466,22 @@ html.rotating .ay,html.rotating .zk-list>.zk-item,html.rotating .slist>.sitem,ht
 .nz-links-phone .nz-link-ic svg{width:22px;height:22px}
 .nz-links-phone .nz-link-t{align-items:center}
 .nz-links-phone .nz-link-t b{font-size:15px;line-height:1.25}
+/* телефон: плитки «После намаза» компактнее; в горизонтальном положении — справа от «Что читать в намазе» */
+.nz-pair{display:grid;gap:4px}
+.nz-links-phone .nz-link{min-height:0;padding:14px 10px;gap:8px;border-radius:20px}
+.nz-links-phone .nz-link-ic{width:40px;height:40px;border-radius:13px}
+.nz-links-phone .nz-link-ic svg{width:20px;height:20px}
+.nz-links-phone .nz-link-t b{font-size:14px}
+.nz-links.nz-links-phone{gap:10px}
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
+  .nz-pair{display:contents}
+  .nz-main>.nz-pair>.nz-pair-a{grid-column:1}
+  .nz-main>.nz-pair>.nz-pair-b{grid-column:2;align-self:start}
+  .nz-links.nz-links-phone{gap:8px}
+  .nz-links-phone .nz-link{padding:10px 8px;gap:6px;border-radius:16px}
+  .nz-links-phone .nz-link-ic{width:34px;height:34px;border-radius:11px}
+  .nz-links-phone .nz-link-ic svg{width:18px;height:18px}
+  .nz-links-phone .nz-link-t b{font-size:13px}
+}
+/* пока страница загружается, подвал сайта не всплывает на экран */
+#view:empty{min-height:100vh;min-height:100dvh}
