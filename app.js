@@ -257,7 +257,7 @@ const loadSura = n => SURA_P[n] || (SURA_P[n] = fetchJSON(`quran/${String(n).pad
 const TL = {};
 /* ───── суры без интернета: текст, перевод и аудио чтеца — в отдельный кэш (его не трогают обновления сайта) ───── */
 const OFF_CACHE = "iqra-off";
-const offURLs = (n, rec = S.reciter, lang = S.lang) => { const s = suraBy(n), u = [new URL(`quran/${pad3(n)}.json`, location.href).href,
+const offURLs = (n, rec = S.reciter, lang = S.lang) => { const s = suraBy(n), u = [new URL(`quran/${pad3(n)}.json`, location.href).href, new URL(`data/wbw/${pad3(n)}.json`, location.href).href,
   `https://api.alquran.cloud/v1/surah/${n}/${({ ru: "ru.kuliev", kk: "kk.khalifahaltai", tr: "tr.diyanet" })[lang]}`];
   for (let a = 1; a <= s.c; a++) u.push(ayahURL(n, a, rec)); return u; };
 const isOff = n => !!(S.off && S.off[n] && S.off[n].complete && S.off[n].rec === S.reciter && S.off[n].lang === S.lang);
@@ -1910,15 +1910,20 @@ function ayahWordsHTML(sp) {
   return words.filter(w => w.length);
 }
 // пословный перевод (рус/каз/тур) — для «Аль-Фатихи» и сур 93–114
-const WBW_SURAS = new Set([1, ...Array.from({ length: 22 }, (_, i) => 93 + i)]);
-let WBW = null;
-const loadWBW = () => WBW || (WBW = fetchJSON("data/wbw.json").catch(e => { WBW = null; throw e; }));
-let WBW_D = null;
-function showGloss(sp, s, a, i, arText) {
+// перевод слов по тапу: по файлу на суру (data/wbw/NNN.json, слово → [ru, kk, tr]); index.json — какие суры готовы на каком языке
+const WBWC = {};
+const loadWbw = n => WBWC[n] || (WBWC[n] = fetchJSON(`data/wbw/${pad3(n)}.json`).catch(e => { delete WBWC[n]; throw e; }));
+let WBW_IX = null;
+const loadWbwIx = () => WBW_IX || (WBW_IX = fetchJSON("data/wbw/index.json").catch(e => { WBW_IX = null; throw e; }));
+const wbwHas = async n => { try { const ix = await loadWbwIx(); return (ix[S.lang] || []).includes(n); } catch (e) { return false; } };
+async function showGloss(sp, s, a, i, arText) {
   document.querySelectorAll(".wbw-tip").forEach(x => x.remove());
-  const g = WBW_D && WBW_D[s] && WBW_D[s][a - 1] && WBW_D[s][a - 1][i];
-  if (!g) return;
-  const gl = S.lang === "kk" ? (g[1] || g[0]) : S.lang === "tr" ? (g[2] || g[0]) : g[0];
+  let d; try { d = await loadWbw(s); } catch (e) { return; }
+  if (!sp.isConnected) return;
+  document.querySelectorAll(".wbw-tip").forEach(x => x.remove());
+  const g = d && d[a - 1] && d[a - 1][i];
+  const gl = g && (S.lang === "kk" ? g[1] : S.lang === "tr" ? g[2] : g[0]);
+  if (!gl) return;
   const tip = h("div", { class: "wbw-tip", role: "status" }, h("span", { class: "ar", lang: "ar" }, arText), h("b", {}, gl));
   document.body.append(tip);
   const r = sp.getBoundingClientRect(), w = tip.offsetWidth;
@@ -1943,7 +1948,7 @@ function ayahLine(sura, ay, mode = 0, peek) {
       if (sp.classList.contains("hidew")) { sp.classList.add("peek"); }
       if (sp.classList.contains("firstl")) { sp.classList.remove("firstl"); sp.innerHTML = html; }
       playURL(wordURL(`${sura.n}:${ay.n}:${i + 1}`), sp);
-      if (mode === 0 && WBW_D && WBW_D[sura.n]) showGloss(sp, sura.n, ay.n, i, w.map(x => x[0]).join(""));
+      if (mode === 0) showGloss(sp, sura.n, ay.n, i, w.map(x => x[0]).join(""));
     };
     at.append(sp, " ");
   });
@@ -2045,7 +2050,7 @@ function readingPlaybackController({ play, onItem, onFinish }) {
 async function pageSura(v, n, hifz, goto) {
   const s = suraBy(n);
   if (!s) return notFound(v);
-  if (WBW_SURAS.has(n)) { try { WBW_D = await loadWBW(); } catch (e) {} }
+  loadWbw(n).catch(() => {});
   if (!v.isConnected) return;
   await offPrep(n);
   if (!v.isConnected) return;
@@ -2145,7 +2150,7 @@ async function pageSura(v, n, hifz, goto) {
     wrap.insertBefore(h("div", { class: "reading-resume" }, h("div", {}, h("b", {}, T("contRead")), h("small", {}, caption)),
       h("button", { class: "btn", type: "button", onclick: () => { stopAll(); rangeFrom.value = savedPlace.a; if (+rangeTo.value < savedPlace.a) rangeTo.value = s.c; syncPlayer(); jumpTo(savedPlace.a); } }, LX("К аяту", "Аятқа", "Ayete git"))), settings);
   }
-  if (!hifz) settings.append(h("p", { class: "muted small reader-word-hint" }, T(WBW_SURAS.has(n) && WBW_D ? "tapWordWbw" : "tapWordNo")));
+  if (!hifz) { const hint = h("p", { class: "muted small reader-word-hint" }, T("tapWordNo")); settings.append(hint); wbwHas(n).then(ok => { if (ok) hint.textContent = T("tapWordWbw"); }); }
   const syncPlayer = () => {
     const queue = readingPlaybackQueue(+rangeFrom.value, +rangeTo.value, s.c, rep, repeatMode);
     const valid = !!queue;
