@@ -1994,7 +1994,7 @@ function suraSearch(onChange) {
 function pageSuras(v, mode) {
   if (mode === "hifz") return pageHifz(v);
   if (mode) return notFound(v);
-  v.append(pageHead(T("suras"), LX("Выберите суру. Нажмите на слово, чтобы послушать его.", "Сүрені таңдаңыз. Сөзді тыңдау үшін оны басыңыз.", "Bir sure seçin. Kelimeyi dinlemek için üzerine dokunun."), quranTabs("suras")));
+  v.append(pageHead(T("suras"), LX("Выберите суру.", "Сүрені таңдаңыз.", "Bir sure seçin. Kelimenin anlamını görmek için üzerine dokunun."), quranTabs("suras")));
   const ls = S.last && suraBy(S.last.s);
   if (ls) v.append(h("a", { class: "next", style: "margin-bottom:16px", href: `#/sura/${ls.n}/${S.last.a}`, html: `${rosette(ls.n)}<div><small>${esc(T("contRead"))}</small><b>${esc(L(ls.name))} · ${S.last.a} ${esc(T("ayahN"))}</b></div><span class="go">${icon("arrow")}</span>` }));
   const g = h("div", { class: "slist" });
