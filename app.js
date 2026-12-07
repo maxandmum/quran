@@ -951,12 +951,17 @@ function reviewCard(r) {
     h("span", { class: "hr-t" }, h("b", {}, LX("Повторить сегодня", "Бүгін қайталау", "Bugün tekrar et")), h("small", {}, r.text)), h("span", { class: "hr-go", "aria-hidden": "true", html: icon("chev") }));
 }
 function homeQuick() {
-  const tile = (href, ic, t, cls = "") => h("a", { class: "hq " + cls, href }, h("span", { class: "hq-ic", "aria-hidden": "true", html: icon(ic) }), h("span", { class: "hq-t" }, h("b", {}, t)));
+  const ls = S.last && suraBy(S.last.s);
+  const zt = S.tsb && S.tsb.day === today() ? Object.values(S.tsb.d || {}).reduce((a, b) => a + (+b || 0), 0) : 0;
+  const due = rvDue().length + mistakeEntries(S).length;
+  const tile = (href, ic, t, sub, cls = "") => h("a", { class: "hq " + cls, href }, h("span", { class: "hq-ic", "aria-hidden": "true", html: icon(ic) }), h("span", { class: "hq-t" }, h("b", {}, t), h("small", {}, sub)));
+  const nz = tile("#/namaz", "mat", T("namaz"), LX("Как совершать", "Қалай оқылады", "Nasıl kılınır"), "hq-namaz");
+  if (S.city) nextPrayer(S.city).then(n => { nz.querySelector("small").textContent = `${ptName(n.k)} ${n.at}`; }).catch(() => {});
   return h("nav", { class: "home-quick", "aria-label": T("menu") },
-    tile("#/suras", "stand", LX("Коран", "Құран", "Kur'an")),
-    tile("#/namaz", "mat", T("namaz"), "hq-namaz"),
-    tile("#/zikr", "beads", LX("Зикр", "Зікір", "Zikir")),
-    tile("#/practice", "target", LX("Практика", "Жаттығу", "Alıştırma")));
+    tile("#/suras", "stand", LX("Коран", "Құран", "Kur'an"), ls ? `${L(ls.name)}, ${S.last.a}` : LX("114 сур", "114 сүре", "114 sure")),
+    nz,
+    tile("#/zikr", "beads", LX("Зикр", "Зікір", "Zikir"), zt ? LX(`Сегодня ${fmtN(zt)}`, `Бүгін ${fmtN(zt)}`, `Bugün ${fmtN(zt)}`) : LX("52 зикра", "52 зікір", "52 zikir")),
+    tile("#/practice", "target", LX("Практика", "Жаттығу", "Alıştırma"), due ? LX(`Повторить: ${due}`, `Қайталау: ${due}`, `Tekrar: ${due}`) : LX("9 тренажёров", "9 жаттығу", "9 alıştırma")));
 }
 function homePath(d) {
   const mods = COURSE.modules.map(m => {

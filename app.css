@@ -2590,3 +2590,6 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 @media (min-width:1000px){.pf-aw{overflow:visible;justify-content:space-between;margin:0;padding:0;gap:4px}.pf-aw .b{width:58px}.pf-aw .b i{width:48px;height:48px}.pf-aw .b:nth-child(n+6){display:none}}
 .as-card .award.on .aw-ic{background:radial-gradient(circle at 35% 30%,#f2d39a,#c7913f);color:#3b2608}
 .auth-sheet.now,.auth-sheet.now .as-card{transition:none!important}
+/* телефон: быстрые плитки Главной 2×2 — иконка слева, название и подпись в одну строку */
+@media (max-width:699px){.home-quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hq{flex-direction:row;align-items:center;gap:11px;padding:12px}.hq-ic{width:40px;height:40px;border-radius:13px}.hq-ic svg{width:21px;height:21px}.hq-t{align-self:center}.hq-t b{font-size:15px}.hq-t small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;margin-top:1px}}
+@media (max-width:380px){.hq{padding:10px;gap:9px}.hq-ic{width:36px;height:36px;border-radius:12px}.hq-ic svg{width:19px;height:19px}.hq-t b{font-size:14.5px}.hq-t small{font-size:12px}}
