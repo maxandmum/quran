@@ -94,7 +94,7 @@ const UI = {
   hzHint: ["Жасырылған сөзді басып, тексеріңіз. Аятты есте сақтағанда «Жаттадым» белгісін қойыңыз.",
     "Нажмите на скрытое слово, чтобы проверить себя. Отметьте «Выучил(а)», когда помните аят.", "Kendinizi denemek için gizli kelimeye dokunun. Ayeti hatırladığınızda «Ezberledim»i işaretleyin."],
   audioErr: ["Аудио жүктелмеді. Интернетті тексеріңіз.", "Аудио не загрузилось. Проверьте интернет.", "Ses yüklenemedi. İnterneti kontrol edin."],
-  tapWord: ["Сөзді басып, жеке тыңдауға болады", "Нажмите на слово, чтобы услышать его отдельно", "Kelimeyi ayrı dinlemek için ona dokunun"], bmAdd: ["Бетбелгі", "Закладка", "Yer imi"], bmOn: ["Бетбелгіге қосылды", "Аят добавлен в закладки", "Ayet yer imlerine eklendi"], bmOff: ["Бетбелгіден алынды", "Закладка убрана", "Yer imi kaldırıldı"], tapWordWbw: ["Сөзді басыңыз — аудармасын көресіз", "Нажмите на слово — увидите перевод", "Kelimeye dokunun — anlamını görün"], tapWordNo: ["Сөзді басып, оны жеке тыңдауға болады", "Нажмите на слово, чтобы прослушать его отдельно", "Kelimeyi ayrı dinlemek için ona dokunun"],
+   bmAdd: ["Бетбелгі", "Закладка", "Yer imi"], bmOn: ["Бетбелгіге қосылды", "Аят добавлен в закладки", "Ayet yer imlerine eklendi"], bmOff: ["Бетбелгіден алынды", "Закладка убрана", "Yer imi kaldırıldı"], tapWordWbw: ["Сөзді басыңыз — аудармасын көресіз", "Нажмите на слово — увидите перевод", "Kelimeye dokunun — anlamını görün"], 
   trainers: ["Тақырып таңдау", "Выбрать тему", "Konu seç"], startTr: ["Бастау", "Начать", "Başla"], again: ["Тағы бір рет", "Ещё раз", "Tekrar"],
   question: ["Сұрақ", "Вопрос", "Soru"], result: ["Нәтиже", "Результат", "Sonuç"], correct: ["дұрыс", "верно", "doğru"],
   backTr: ["Тақырыптарға", "К темам", "Konulara dön"], plusXp: ["ұпай", "очков", "puan"],
@@ -1912,9 +1912,6 @@ function ayahWordsHTML(sp) {
 // перевод слов по тапу — только турецкий (проверенный набор QUL): data/wbw/NNN.json, аят → [слова]; ru/kk убраны до проверки
 const WBWC = {};
 const loadWbw = n => WBWC[n] || (WBWC[n] = fetchJSON(`data/wbw/${pad3(n)}.json`).catch(e => { delete WBWC[n]; throw e; }));
-let WBW_IX = null;
-const loadWbwIx = () => WBW_IX || (WBW_IX = fetchJSON("data/wbw/index.json").catch(e => { WBW_IX = null; throw e; }));
-const wbwHas = async n => { try { const ix = await loadWbwIx(); return (ix[S.lang] || []).includes(n); } catch (e) { return false; } };
 async function showGloss(sp, s, a, i, arText) {
   // тап по слову в режиме чтения: подсказка с переводом (если есть) и кнопкой «прослушать»; звук сам не включается
   document.querySelectorAll(".wbw-tip").forEach(x => x.remove());
