@@ -2593,3 +2593,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 /* телефон: быстрые плитки Главной 2×2 — иконка слева, название и подпись в одну строку */
 @media (max-width:699px){.home-quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hq{flex-direction:row;align-items:center;gap:11px;padding:12px}.hq-ic{width:40px;height:40px;border-radius:13px}.hq-ic svg{width:21px;height:21px}.hq-t{align-self:center}.hq-t b{font-size:15px}.hq-t small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;margin-top:1px}}
 @media (max-width:380px){.hq{padding:10px;gap:9px}.hq-ic{width:36px;height:36px;border-radius:12px}.hq-ic svg{width:19px;height:19px}.hq-t b{font-size:14.5px}.hq-t small{font-size:12px}}
+
+.wbw-play{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:6px 12px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:inherit;font:inherit;font-size:13.5px;cursor:pointer}
+.wbw-play svg{width:15px;height:15px}
+.wbw-play:hover{background:rgba(255,255,255,.22)}

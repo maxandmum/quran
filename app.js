@@ -94,7 +94,7 @@ const UI = {
   hzHint: ["Жасырылған сөзді басып, тексеріңіз. Аятты есте сақтағанда «Жаттадым» белгісін қойыңыз.",
     "Нажмите на скрытое слово, чтобы проверить себя. Отметьте «Выучил(а)», когда помните аят.", "Kendinizi denemek için gizli kelimeye dokunun. Ayeti hatırladığınızda «Ezberledim»i işaretleyin."],
   audioErr: ["Аудио жүктелмеді. Интернетті тексеріңіз.", "Аудио не загрузилось. Проверьте интернет.", "Ses yüklenemedi. İnterneti kontrol edin."],
-  tapWord: ["Сөзді басып, жеке тыңдауға болады", "Нажмите на слово, чтобы услышать его отдельно", "Kelimeyi ayrı dinlemek için ona dokunun"], bmAdd: ["Бетбелгі", "Закладка", "Yer imi"], bmOn: ["Бетбелгіге қосылды", "Аят добавлен в закладки", "Ayet yer imlerine eklendi"], bmOff: ["Бетбелгіден алынды", "Закладка убрана", "Yer imi kaldırıldı"], tapWordWbw: ["Сөзді басыңыз — оны естисіз және аудармасын көресіз", "Нажмите на слово — услышите его и увидите перевод", "Kelimeye dokunun — sesini duyun ve anlamını görün"], tapWordNo: ["Сөзді басып, жеке тыңдауға болады. Сөздердің аудармасы әзірге Фатихада және 93–114-сүрелерде бар.", "Нажмите на слово, чтобы услышать его. Перевод отдельных слов пока есть в «Аль-Фатихе» и сурах 93–114.", "Kelimeyi dinlemek için dokunun. Kelime anlamları şimdilik Fâtiha ve 93–114. surelerde var (Rusça ve Kazakça)."],
+  tapWord: ["Сөзді басып, жеке тыңдауға болады", "Нажмите на слово, чтобы услышать его отдельно", "Kelimeyi ayrı dinlemek için ona dokunun"], bmAdd: ["Бетбелгі", "Закладка", "Yer imi"], bmOn: ["Бетбелгіге қосылды", "Аят добавлен в закладки", "Ayet yer imlerine eklendi"], bmOff: ["Бетбелгіден алынды", "Закладка убрана", "Yer imi kaldırıldı"], tapWordWbw: ["Сөзді басыңыз — аудармасын көресіз және тыңдай аласыз", "Нажмите на слово — увидите перевод и сможете его прослушать", "Kelimeye dokunun — anlamını görün ve dinleyin"], tapWordNo: ["Сөзді басып, оны жеке тыңдауға болады", "Нажмите на слово, чтобы прослушать его отдельно", "Kelimeyi ayrı dinlemek için ona dokunun"],
   trainers: ["Тақырып таңдау", "Выбрать тему", "Konu seç"], startTr: ["Бастау", "Начать", "Başla"], again: ["Тағы бір рет", "Ещё раз", "Tekrar"],
   question: ["Сұрақ", "Вопрос", "Soru"], result: ["Нәтиже", "Результат", "Sonuç"], correct: ["дұрыс", "верно", "doğru"],
   backTr: ["Тақырыптарға", "К темам", "Konulara dön"], plusXp: ["ұпай", "очков", "puan"],
@@ -1917,14 +1917,16 @@ let WBW_IX = null;
 const loadWbwIx = () => WBW_IX || (WBW_IX = fetchJSON("data/wbw/index.json").catch(e => { WBW_IX = null; throw e; }));
 const wbwHas = async n => { try { const ix = await loadWbwIx(); return (ix[S.lang] || []).includes(n); } catch (e) { return false; } };
 async function showGloss(sp, s, a, i, arText) {
+  // тап по слову в режиме чтения: подсказка с переводом (если есть) и кнопкой «прослушать»; звук сам не включается
   document.querySelectorAll(".wbw-tip").forEach(x => x.remove());
-  let d; try { d = await loadWbw(s); } catch (e) { return; }
+  let d = null; try { d = await loadWbw(s); } catch (e) {}
   if (!sp.isConnected) return;
   document.querySelectorAll(".wbw-tip").forEach(x => x.remove());
   const g = d && d[a - 1] && d[a - 1][i];
   const gl = g && (S.lang === "kk" ? g[1] : S.lang === "tr" ? g[2] : g[0]);
-  if (!gl) return;
-  const tip = h("div", { class: "wbw-tip", role: "status" }, h("span", { class: "ar", lang: "ar" }, arText), h("b", {}, gl));
+  const play = h("button", { class: "wbw-play", type: "button", html: icon("play") + `<span>${esc(LX("Прослушать", "Тыңдау", "Dinle"))}</span>` });
+  play.onclick = e => { e.stopPropagation(); playURL(wordURL(`${s}:${a}:${i + 1}`), sp); };
+  const tip = h("div", { class: "wbw-tip", role: "status" }, h("span", { class: "ar", lang: "ar" }, arText), gl ? h("b", {}, gl) : "", play);
   document.body.append(tip);
   const r = sp.getBoundingClientRect(), w = tip.offsetWidth;
   tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
@@ -1939,7 +1941,7 @@ function ayahLine(sura, ay, mode = 0, peek) {
   ws.forEach((w, i) => {
     const html = w.map(([t, r]) => r ? `<span class="tj" style="color:${RC(r)}">${esc(t)}</span>` : esc(t)).join("");
     const sp = h("span", { class: "wd", role: "button", tabindex: "0", html,
-      "aria-label": mode ? LX(`Показать и прослушать слово ${i + 1}`, `${i + 1}-сөзді көрсету және тыңдау`, `${i + 1}. kelimeyi göster ve dinle`) : T("play") + ": " + w.map(x => x[0]).join("") });
+      "aria-label": mode ? LX(`Показать и прослушать слово ${i + 1}`, `${i + 1}-сөзді көрсету және тыңдау`, `${i + 1}. kelimeyi göster ve dinle`) : LX("Слово", "Сөз", "Kelime") + ": " + w.map(x => x[0]).join("") });
     sp.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sp.click(); } };
     const hide = mode === 3 || (mode === 1 && i % 2 === 1);
     if (hide) sp.classList.add("hidew");
@@ -1947,8 +1949,8 @@ function ayahLine(sura, ay, mode = 0, peek) {
     sp.onclick = () => {
       if (sp.classList.contains("hidew")) { sp.classList.add("peek"); }
       if (sp.classList.contains("firstl")) { sp.classList.remove("firstl"); sp.innerHTML = html; }
-      playURL(wordURL(`${sura.n}:${ay.n}:${i + 1}`), sp);
       if (mode === 0) showGloss(sp, sura.n, ay.n, i, w.map(x => x[0]).join(""));
+      else playURL(wordURL(`${sura.n}:${ay.n}:${i + 1}`), sp);
     };
     at.append(sp, " ");
   });
