@@ -94,7 +94,7 @@ const UI = {
   hzHint: ["Жасырылған сөзді басып, тексеріңіз. Аятты есте сақтағанда «Жаттадым» белгісін қойыңыз.",
     "Нажмите на скрытое слово, чтобы проверить себя. Отметьте «Выучил(а)», когда помните аят.", "Kendinizi denemek için gizli kelimeye dokunun. Ayeti hatırladığınızda «Ezberledim»i işaretleyin."],
   audioErr: ["Аудио жүктелмеді. Интернетті тексеріңіз.", "Аудио не загрузилось. Проверьте интернет.", "Ses yüklenemedi. İnterneti kontrol edin."],
-  tapWord: ["Сөзді басып, жеке тыңдауға болады", "Нажмите на слово, чтобы услышать его отдельно", "Kelimeyi ayrı dinlemek için ona dokunun"], bmAdd: ["Бетбелгі", "Закладка", "Yer imi"], bmOn: ["Бетбелгіге қосылды", "Аят добавлен в закладки", "Ayet yer imlerine eklendi"], bmOff: ["Бетбелгіден алынды", "Закладка убрана", "Yer imi kaldırıldı"], tapWordWbw: ["Сөзді басыңыз — аудармасын көресіз және тыңдай аласыз", "Нажмите на слово — увидите перевод и сможете его прослушать", "Kelimeye dokunun — anlamını görün ve dinleyin"], tapWordNo: ["Сөзді басып, оны жеке тыңдауға болады", "Нажмите на слово, чтобы прослушать его отдельно", "Kelimeyi ayrı dinlemek için ona dokunun"],
+  tapWord: ["Сөзді басып, жеке тыңдауға болады", "Нажмите на слово, чтобы услышать его отдельно", "Kelimeyi ayrı dinlemek için ona dokunun"], bmAdd: ["Бетбелгі", "Закладка", "Yer imi"], bmOn: ["Бетбелгіге қосылды", "Аят добавлен в закладки", "Ayet yer imlerine eklendi"], bmOff: ["Бетбелгіден алынды", "Закладка убрана", "Yer imi kaldırıldı"], tapWordWbw: ["Сөзді басыңыз — аудармасын көресіз", "Нажмите на слово — увидите перевод", "Kelimeye dokunun — anlamını görün"], tapWordNo: ["Сөзді басып, оны жеке тыңдауға болады", "Нажмите на слово, чтобы прослушать его отдельно", "Kelimeyi ayrı dinlemek için ona dokunun"],
   trainers: ["Тақырып таңдау", "Выбрать тему", "Konu seç"], startTr: ["Бастау", "Начать", "Başla"], again: ["Тағы бір рет", "Ещё раз", "Tekrar"],
   question: ["Сұрақ", "Вопрос", "Soru"], result: ["Нәтиже", "Результат", "Sonuç"], correct: ["дұрыс", "верно", "doğru"],
   backTr: ["Тақырыптарға", "К темам", "Konulara dön"], plusXp: ["ұпай", "очков", "puan"],
@@ -1909,8 +1909,7 @@ function ayahWordsHTML(sp) {
   }
   return words.filter(w => w.length);
 }
-// пословный перевод (рус/каз/тур) — для «Аль-Фатихи» и сур 93–114
-// перевод слов по тапу: по файлу на суру (data/wbw/NNN.json, слово → [ru, kk, tr]); index.json — какие суры готовы на каком языке
+// перевод слов по тапу — только турецкий (проверенный набор QUL): data/wbw/NNN.json, аят → [слова]; ru/kk убраны до проверки
 const WBWC = {};
 const loadWbw = n => WBWC[n] || (WBWC[n] = fetchJSON(`data/wbw/${pad3(n)}.json`).catch(e => { delete WBWC[n]; throw e; }));
 let WBW_IX = null;
@@ -1923,7 +1922,7 @@ async function showGloss(sp, s, a, i, arText) {
   if (!sp.isConnected) return;
   document.querySelectorAll(".wbw-tip").forEach(x => x.remove());
   const g = d && d[a - 1] && d[a - 1][i];
-  const gl = g && (S.lang === "kk" ? g[1] : S.lang === "tr" ? g[2] : g[0]);
+  const gl = S.lang === "tr" ? (Array.isArray(g) ? g[2] : g) : null;
   const play = h("button", { class: "wbw-play", type: "button", html: icon("play") + `<span>${esc(LX("Прослушать", "Тыңдау", "Dinle"))}</span>` });
   play.onclick = e => { e.stopPropagation(); playURL(wordURL(`${s}:${a}:${i + 1}`), sp); };
   const tip = h("div", { class: "wbw-tip", role: "status" }, h("span", { class: "ar", lang: "ar" }, arText), gl ? h("b", {}, gl) : "", play);
@@ -1940,6 +1939,7 @@ function ayahLine(sura, ay, mode = 0, peek) {
   const ws = ayahWordsHTML(ay.sp);
   ws.forEach((w, i) => {
     const html = w.map(([t, r]) => r ? `<span class="tj" style="color:${RC(r)}">${esc(t)}</span>` : esc(t)).join("");
+    if (mode === 0 && S.lang !== "tr") { at.append(h("span", { class: "wd wd-static", html }), " "); return; }
     const sp = h("span", { class: "wd", role: "button", tabindex: "0", html,
       "aria-label": mode ? LX(`Показать и прослушать слово ${i + 1}`, `${i + 1}-сөзді көрсету және тыңдау`, `${i + 1}. kelimeyi göster ve dinle`) : LX("Слово", "Сөз", "Kelime") + ": " + w.map(x => x[0]).join("") });
     sp.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sp.click(); } };
@@ -2152,7 +2152,7 @@ async function pageSura(v, n, hifz, goto) {
     wrap.insertBefore(h("div", { class: "reading-resume" }, h("div", {}, h("b", {}, T("contRead")), h("small", {}, caption)),
       h("button", { class: "btn", type: "button", onclick: () => { stopAll(); rangeFrom.value = savedPlace.a; if (+rangeTo.value < savedPlace.a) rangeTo.value = s.c; syncPlayer(); jumpTo(savedPlace.a); } }, LX("К аяту", "Аятқа", "Ayete git"))), settings);
   }
-  if (!hifz) { const hint = h("p", { class: "muted small reader-word-hint" }, T("tapWordNo")); settings.append(hint); wbwHas(n).then(ok => { if (ok) hint.textContent = T("tapWordWbw"); }); }
+  if (!hifz && S.lang === "tr") settings.append(h("p", { class: "muted small reader-word-hint" }, T("tapWordWbw")));
   const syncPlayer = () => {
     const queue = readingPlaybackQueue(+rangeFrom.value, +rangeTo.value, s.c, rep, repeatMode);
     const valid = !!queue;
