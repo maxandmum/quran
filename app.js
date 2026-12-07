@@ -987,7 +987,7 @@ async function pageHome(v) {
     h("div", { class: "hh-copy" },
       h("span", { class: "hh-eyebrow" }, d.allDone ? LX("Курс пройден", "Курс аяқталды", "Kurs tamamlandı") : (d.started ? LX("Продолжить", "Жалғастыру", "Devam") : LX("Первый шаг", "Алғашқы қадам", "İlk adım")) + " · " + LX(`урок ${d.n} из ${d.total}`, `${d.n}/${d.total} сабақ`, `ders ${d.n} / ${d.total}`)),
       d.allDone ? h("h2", {}, LX("Сохраним навык чтения", "Оқу дағдысын сақтайық", "Okuma becerini koru")) : lessonTitleEl("h2", L(lesson.title)),
-      h("p", {}, d.allDone ? LX("Вернись к знакомым буквам, словам и правилам.", "Таныс әріптерді, сөздер мен ережелерді қайтала.", "Bildiğin harfleri, kelimeleri ve kuralları tekrarla.") : LX("Посмотри объяснение. Послушай. Попробуй сам.", "Түсіндірмені қара. Тыңда. Өзің орында.", "Açıklamaya bak. Dinle. Kendin dene.")),
+      h("p", {}, d.allDone ? LX("Повторяйте знакомые буквы, слова и правила.", "Таныс әріптерді, сөздер мен ережелерді қайталаңыз.", "Bildiğiniz harfleri, kelimeleri ve kuralları tekrarlayın.") : LX("Посмотрите объяснение, послушайте и повторите сами.", "Түсіндірмені қараңыз, тыңдаңыз және өзіңіз қайталаңыз.", "Açıklamaya bakın, dinleyin ve kendiniz tekrarlayın.")),
       h("span", { class: "hero-bar", "aria-hidden": "true" }, h("i", { style: `width:${Math.max(2, d.percent)}%` })),
       h("div", { class: "hero-actions" }, start, rev ? h("a", { class: "hero-rev", href: rev.href, html: icon("check") + esc(LX(`Повторить · ${rev.n}`, `Қайталау · ${rev.n}`, `Tekrar · ${rev.n}`)) }) : null)),
     glyph);
@@ -1002,13 +1002,13 @@ async function pageHome(v) {
 function lessonLanguageNotice() { return null; }
 function pageCourse(v) {
   const languageNote = lessonLanguageNotice(); if (languageNote) v.append(languageNote);
-  v.append(h("div", { class: "read" }, pageHead(LX("Учиться читать", "Оқуды үйрену", "Okumayı öğren"), LX("Иди по порядку: один урок за другим.", "Ретімен оқы: бір сабақтан кейін келесісі.", "Sırayla ilerle: bir dersten sonra diğeri."), learnTabs("course"))));
+  v.append(h("div", { class: "read" }, pageHead(LX("Учиться читать", "Оқуды үйрену", "Okumayı öğren"), LX("Проходите уроки по порядку, один за другим.", "Сабақтарды ретімен, бірінен соң бірін өтіңіз.", "Dersleri sırayla, birbiri ardına ilerleyin."), learnTabs("course"))));
   const cur = nextLessonN();
   const next = COURSE.lessons[cur - 1];
   v.append(menuCard(`#/lesson/${cur}`, "play", LX("Начать урок", "Сабақты бастау", "Derse başla"), L(next.title), LX(`Урок ${cur}`, `${cur}-сабақ`, `Ders ${cur}`)));
   // «Я уже умею читать» — сразу под кнопкой урока: новичок с опытом видит тест на уровень первым
   const placement = h("a", { class: "rv-card pl-card", href: "#/placement", html: `<span class="rv-ic">${icon("bulb")}</span><span><b>${esc(LX("Уже немного читаете?", "Аздап оқи аласыз ба?", "Biraz okuyabiliyor musunuz?"))}</b><small>${esc(LX("Входной тест примерно за 6 минут подскажет, с какого модуля начать", "Шамамен 6 минуттық кіріс тест қай модульден бастауды айтады", "Yaklaşık 6 dakikalık test hangi modülden başlayacağınızı söyler"))}</small></span>${icon("chev")}` });
-  v.append(menuFold("bulb", LX("Я уже умею читать", "Мен оқи аламын", "Zaten okuyabiliyorum"), LX("Определить, с какого урока начать", "Қай сабақтан бастау керегін білу", "Hangi dersten başlayacağını bul"), placement));
+  v.append(menuFold("bulb", LX("Я уже умею читать", "Мен оқи аламын", "Zaten okuyabiliyorum"), LX("Определить, с какого урока начать", "Қай сабақтан бастау керегін білу", "Hangi dersten başlayacağınızı bulun"), placement));
   for (const M of COURSE.modules) {
     // модуль — раскрывающаяся карточка; открыт только тот, где следующий урок (или куда ведёт ссылка)
     const target0 = location.hash.split("#")[2];
@@ -1987,7 +1987,7 @@ function suraSearch(onChange) {
 function pageSuras(v, mode) {
   if (mode === "hifz") return pageHifz(v);
   if (mode) return notFound(v);
-  v.append(pageHead(T("suras"), LX("Выбери суру. Нажми на слово, чтобы послушать его.", "Сүрені таңда. Сөзді тыңдау үшін оны бас.", "Bir sure seç. Kelimeyi dinlemek için üzerine dokun."), quranTabs("suras")));
+  v.append(pageHead(T("suras"), LX("Выберите суру. Нажмите на слово, чтобы послушать его.", "Сүрені таңдаңыз. Сөзді тыңдау үшін оны басыңыз.", "Bir sure seçin. Kelimeyi dinlemek için üzerine dokunun."), quranTabs("suras")));
   const ls = S.last && suraBy(S.last.s);
   if (ls) v.append(h("a", { class: "next", style: "margin-bottom:16px", href: `#/sura/${ls.n}/${S.last.a}`, html: `${rosette(ls.n)}<div><small>${esc(T("contRead"))}</small><b>${esc(L(ls.name))} · ${S.last.a} ${esc(T("ayahN"))}</b></div><span class="go">${icon("arrow")}</span>` }));
   const g = h("div", { class: "slist" });
@@ -3471,11 +3471,11 @@ async function pageRef(v, sec, arg) {
   sec = sec || "alphabet";
   const tabs = h("div", { class: "tabs" }, [["alphabet", LX("Буквы", "Әріптер", "Harfler")], ["tajweed", LX("Правила чтения", "Оқу ережелері", "Okuma kuralları")], ["makhraj", LX("Как произносить", "Қалай айту", "Nasıl söylenir")]].map(([k, label]) =>
     h("a", { class: "tog", href: `#/ref/${k}`, "aria-pressed": String(sec === k), style: "display:inline-flex;align-items:center;text-decoration:none" }, label)));
-  v.append(pageHead(LX("Буквы и правила", "Әріптер мен ережелер", "Harfler ve kurallar"), LX("Выбери, что хочешь посмотреть.", "Не көргің келетінін таңда.", "Neye bakmak istediğini seç."), learnTabs("ref")), tabs);
+  v.append(pageHead(LX("Буквы и правила", "Әріптер мен ережелер", "Harfler ve kurallar"), LX("Выберите, что хотите посмотреть.", "Не көргіңіз келетінін таңдаңыз.", "Neye bakmak istediğinizi seçin."), learnTabs("ref")), tabs);
   if (sec === "alphabet") {
     const g = h("div", { class: "agrid" });
     CORE.letters.forEach(x => { const [nm] = nameParts(L(x.name)); g.append(h("a", { class: "alt", href: `#/ref/letter/${encodeURIComponent(x.ar)}`, html: `<span class="g" lang="ar">${x.ar}</span><span class="n">${esc(nm)}</span><span class="s">${esc(L(x.sound))}</span>` })); });
-    v.append(h("p", { class: "muted small", style: "margin-bottom:12px" }, LX("Нажми на букву: послушай её и посмотри, как её писать и произносить.", "Әріпті бас: тыңда, қалай жазылып, айтылатынын көр.", "Harfe dokun: dinle, nasıl yazılıp söylendiğine bak.")), g);
+    v.append(h("p", { class: "muted small", style: "margin-bottom:12px" }, LX("Нажмите на букву, чтобы послушать её и посмотреть, как она пишется и произносится.", "Әріпті басыңыз: тыңдап, қалай жазылып, айтылатынын көріңіз.", "Harfe dokunun: dinleyin, nasıl yazılıp söylendiğine bakın.")), g);
   } else if (sec === "tajweed") {
     await pageTajweed(v);
   } else if (sec === "makhraj") {
@@ -3509,7 +3509,7 @@ const hintForms = x => `<div class="hint-forms">${x.forms.map((f, i) => `<span><
 const hintLetter = x => `<p><b class="ar" lang="ar">${x.ar}</b> — «${esc(TRL(x.name))}», ${esc(LX("звук", "дыбысы", "ses"))} [${esc(TRL(x.sound))}]</p>`;
 const padLetters = (x, have) => { const o = [...new Set(have)].filter(y => y !== x).slice(0, 3); for (const y of shuffle(CORE.letters)) { if (o.length >= 3) break; if (y !== x && !o.includes(y)) o.push(y); } return o; };
 const TRAINERS = [
-  { id: "letters", ic: "ب", t: ["Әріпті тану", "Узнай букву", "Harfi tanı"], d: ["Әріптің формасы — атын табыңыз", "Форма буквы — найдите название", "Harfin şekli — adını bulun"],
+  { id: "letters", ic: "ب", t: ["Әріпті тану", "Узнавание букв", "Harf tanıma"], d: ["Әріптің формасы — атын табыңыз", "Форма буквы — найдите название", "Harfin şekli — adını bulun"],
     make() { const x = pick(CORE.letters); const o = shuffle([x, ...padLetters(x, [])]);
       return { kind: "mcq", q: { kk: "Бұл қай әріп?", ru: "Что это за буква?", tr: "Bu hangi harf?" }, prompt: pick(x.forms), options: o.map(y => ({ t: TRL(y.name) })), answer: o.indexOf(x),
         hint: `<p>${esc(LX("Одна буква в слове пишется по-разному. Формы этих букв:", "Бір әріп сөзде әртүрлі жазылады. Мына әріптердің формалары:", "Bir harf kelimede farklı yazılır. Bu harflerin şekilleri:"))}</p>` + o.map(y => `<div class="hint-row"><b>${esc(TRL(y.name))}</b>${hintForms(y)}</div>`).join("") }; } },
@@ -3527,15 +3527,15 @@ const TRAINERS = [
       const opts = shuffle(V.map(v => snd + v).concat([snd]));
       return { kind: "mcq", q: { kk: "Қалай оқылады?", ru: "Как читается?", tr: "Nasıl okunur?" }, prompt: x.ar + hk[0], options: opts.map(o => ({ t: o })), answer: opts.indexOf(snd + V[HARAKAT.indexOf(hk)]),
         hint: `<div class="hint-hk">${[["َ", LX("фатха", "фатха", "üstün"), V[0]], ["ِ", LX("кясра", "кәсра", "esre"), V[1]], ["ُ", LX("дамма", "дамма", "ötre"), V[2]], ["ْ", LX("сукун", "сукун", "cezm"), "—"]].map(([m, n, v]) => `<span><b class="ar" lang="ar">ـ${m}</b><small>${esc(n)}</small><i>${esc(v)}</i></span>`).join("")}</div><p class="muted small">${esc(LX("Фатха — чёрточка над буквой, кясра — под буквой, дамма — маленькая «вав» сверху.", "Фатха — әріптің үстіндегі сызықша, кәсра — астындағы, дамма — үстіндегі кішкентай «уау».", "Üstün harfin üstünde çizgi, esre altında, ötre üstte küçük bir «vav»."))}</p>` }; } },
-  { id: "listen", ic: "♪", t: ["Тыңдап табу", "Найди на слух", "Dinleyip bul"], d: ["Қаридың дауысын тыңдап, сөзді табыңыз", "Послушайте чтеца и найдите слово", "Kurrayı dinleyip kelimeyi bulun"],
+  { id: "listen", ic: "♪", t: ["Тыңдап табу", "На слух", "Dinleyerek bulma"], d: ["Қаридың дауысын тыңдап, сөзді табыңыз", "Послушайте чтеца и найдите слово", "Kurrayı dinleyip kelimeyi bulun"],
     make() { const pool = CORE.words.filter(w => w.base.length >= 3 && w.base.length <= 6); const x = pick(pool); const w = shuffle(pool.filter(y => y !== x && y.w !== x.w && Math.abs(y.base.length - x.base.length) <= 1)).slice(0, 3); const o = shuffle([x, ...w]);
       return { kind: "mcq", listen: x.loc, q: { kk: "Естіген сөзіңізді табыңыз", ru: "Найдите услышанное слово", tr: "Duyduğunuz kelimeyi bulun" }, options: o.map(y => ({ ar: y.w })), answer: o.indexOf(x),
         hint: `<p>${esc(LX("Слушайте первую и последнюю букву слова. Так звучит каждый вариант:", "Сөздің бірінші және соңғы әрпіне құлақ салыңыз. Әр нұсқа былай оқылады:", "Kelimenin ilk ve son harfine kulak verin. Her seçenek şöyle okunur:"))}</p>` + o.map(y => `<p><b class="ar" lang="ar">${esc(y.w)}</b> — ${esc(TRL(y.tr))}</p>`).join("") }; } },
-  { id: "read", ic: "كَتَبَ", exam: true, t: ["Сөз оқу", "Прочитай слово", "Kelimeyi oku"], d: ["Сөзді оқып, дұрыс оқылуын таңдаңыз", "Прочитайте слово и выберите чтение", "Kelimeyi okuyun ve doğru okunuşu seçin"],
+  { id: "read", ic: "كَتَبَ", exam: true, t: ["Сөз оқу", "Чтение слов", "Kelime okuma"], d: ["Сөзді оқып, дұрыс оқылуын таңдаңыз", "Прочитайте слово и выберите чтение", "Kelimeyi okuyun ve doğru okunuşu seçin"],
     make() { const pool = CORE.words.filter(w => w.base.length >= 2 && w.base.length <= 5 && w.tr && w.tr.ru); const x = pick(pool); const w = shuffle(pool.filter(y => y.tr.ru !== x.tr.ru && Math.abs(y.base.length - x.base.length) <= 1)).slice(0, 3); const o = shuffle([x, ...w]);
       return { kind: "mcq", q: { kk: "Бұл сөз қалай оқылады?", ru: "Как читается это слово?", tr: "Bu kelime nasıl okunur?" }, prompt: x.w, options: o.map(y => ({ t: TRL(y.tr) })), answer: o.indexOf(x),
         hint: `<p>${esc(LX("Читайте по слогам, справа налево. Буквы этого слова:", "Буынға бөліп, оңнан солға оқыңыз. Осы сөздің әріптері:", "Hece hece, sağdan sola okuyun. Bu kelimenin harfleri:"))}</p>` + [...x.base].map(letterBy).filter(Boolean).map(hintLetter).join("") }; } },
-  { id: "build", ic: "قل", t: ["Сөз құрастыру", "Собери слово", "Kelime kur"], d: ["Тыңдап, әріптерден сөз құрыңыз", "Послушайте и соберите слово из букв", "Dinleyin ve harflerden kelimeyi kurun"],
+  { id: "build", ic: "قل", t: ["Сөз құрастыру", "Сборка слова", "Kelime kurma"], d: ["Тыңдап, әріптерден сөз құрыңыз", "Послушайте и соберите слово из букв", "Dinleyin ve harflerden kelimeyi kurun"],
     make() { const pool = CORE.words.filter(w => w.base.length >= 2 && w.base.length <= 4 && !/[ٱآ]/.test(w.base)); const x = pick(pool);
       return { kind: "order", q: { kk: "Сөзді құрастырыңыз", ru: "Соберите слово", tr: "Kelimeyi kurun" }, pieces: [...x.base], answer: x.w, loc: x.loc, tr: x.tr }; } },
   { id: "tajweed", ic: "ن", t: ["Тәжуид ережесі", "Правило таджвида", "Tecvid kuralı"], d: ["Түспен белгіленген жердің ережесін анықтаңыз", "Определите правило в выделенном месте", "İşaretli yerdeki kuralı bulun"],
@@ -3571,7 +3571,7 @@ function exerciseArtwork(id) {
 }
 
 function pagePractice(v) {
-  v.append(pageHead(LX("Попробуй сам", "Өзің орында", "Kendin dene"), LX("Выбери, что потренировать: буквы, слова или правила.", "Нені жаттықтыратыныңды таңда: әріптер, сөздер не ережелер.", "Çalışmak istediğini seç: harfler, kelimeler veya kurallar."), learnTabs("practice")));
+  v.append(pageHead(LX("Практика", "Жаттығу", "Alıştırma"), LX("Выберите, что потренировать: буквы, слова или правила.", "Нені жаттықтыратыныңызды таңдаңыз: әріптер, сөздер не ережелер.", "Çalışmak istediğinizi seçin: harfler, kelimeler veya kurallar."), learnTabs("practice")));
   const due = rvDue().length, mistakes = mistakeEntries(S).length;
   if (due || mistakes) v.append(h("div", { class: "practice-recall" },
     due ? h("a", { href: "#/review" }, h("span", { html: icon("repeat"), "aria-hidden": "true" }), h("b", {}, LX("Вспомнить пройденное", "Үйренгенді еске түсіру", "Öğrendiklerini hatırla")), h("strong", { class: "num" }, due), h("span", { html: icon("chev"), "aria-hidden": "true" })) : null,
@@ -3588,11 +3588,11 @@ function pagePractice(v) {
     })));
     v.append(shelf);
   });
-  v.append(h("div", { class: "practice-end" }, h("p", {}, LX("Одна тренировка — 10 заданий. Выбирай то, что интересно сейчас.", "Бір жаттығу — 10 тапсырма. Қазір қызық болғанын таңда.", "Bir çalışma 10 alıştırma. Şimdi ilgini çekeni seç.")),
+  v.append(h("div", { class: "practice-end" }, h("p", {}, LX("Одна тренировка — 10 заданий. Выберите то, что интересно сейчас.", "Бір жаттығу — 10 тапсырма. Қазір қызық болғанын таңдаңыз.", "Bir çalışma 10 alıştırmadır. Şu an ilginizi çekeni seçin.")),
     h("div", {}, h("a", { href: "#/mistakes" }, LX("Мои ошибки и повторение", "Қателерім мен қайталау", "Hatalarım ve tekrar")), h("a", { href: "#/suras/hifz" }, LX("Учить суру наизусть", "Сүрені жаттау", "Sure ezberle")))));
 }
 function pageHifz(v) {
-  v.append(pageHead(LX("Учить наизусть", "Жаттау", "Ezberle"), LX("Выбери суру. Слушай, повторяй и проверяй себя.", "Сүрені таңда. Тыңда, қайтала және өзіңді тексер.", "Bir sure seç. Dinle, tekrarla ve kendini kontrol et."), quranTabs("hifz")));
+  v.append(pageHead(LX("Учить наизусть", "Жаттау", "Ezberle"), LX("Выберите суру. Слушайте, повторяйте и проверяйте себя.", "Сүрені таңдаңыз. Тыңдаңыз, қайталаңыз және өзіңізді тексеріңіз.", "Bir sure seçin. Dinleyin, tekrarlayın ve kendinizi kontrol edin."), quranTabs("hifz")));
   const hs = CORE.suras.filter(s => s.n === 1 || (s.n >= 93 && s.c <= 11));
   const started = n => S.hifz[n] && Object.keys(S.hifz[n]).length;
   hs.sort((a, b) => (started(b.n) ? 1 : 0) - (started(a.n) ? 1 : 0));
@@ -3820,7 +3820,7 @@ function pageTrainer(v, id) {
 /* ═════════════ закладки на аятах ═════════════ */
 async function pageBookmarks(v) {
   const ru = S.lang === "ru";
-  v.append(pageHead(LX("Мои аяты", "Аяттарым", "Ayetlerim"), LX("Здесь твои сохранённые аяты. Нажми значок закладки рядом с аятом, чтобы сохранить его.", "Сақталған аяттарың осында. Аятты сақтау үшін жанындағы бетбелгіні бас.", "Kaydettiğin ayetler burada. Kaydetmek için ayetin yanındaki yer imine dokun."), quranTabs("bm")));
+  v.append(pageHead(LX("Мои аяты", "Аяттарым", "Ayetlerim"), LX("Здесь ваши сохранённые аяты. Нажмите значок закладки рядом с аятом, чтобы сохранить его.", "Сақталған аяттарыңыз осында. Аятты сақтау үшін жанындағы бетбелгіні басыңыз.", "Kaydettiğiniz ayetler burada. Kaydetmek için ayetin yanındaki yer imine dokunun."), quranTabs("bm")));
   const keys = Object.entries(S.bm || {}).sort((a, b) => b[1] - a[1]).map(x => x[0]);
   if (!keys.length) { v.append(h("div", { class: "card stack" }, h("p", {}, LX("Пока пусто. Откройте суру и нажмите на значок закладки у аята.", "Әзірге бос. Сүрені ашып, аяттағы бетбелгі белгісін басыңыз.", "Henüz boş. Bir sure açın ve ayetin yanındaki yer imi simgesine dokunun.")), h("a", { class: "btn", href: "#/suras" }, T("surasT")))); return; }
   const list = h("div", { class: "stack" }); v.append(list);
@@ -3852,7 +3852,7 @@ function examRow(M) {
   const sub = e && e.passed ? (LX(`Сдан: ${e.best} из ${EXAM_N}`, `Тапсырылды: ${EXAM_N}-нан ${e.best}`, `Geçti: ${e.best} / ${EXAM_N}`))
     : e ? (LX(`Лучший результат: ${e.best} из ${EXAM_N}`, `Ең жақсы нәтиже: ${EXAM_N}-нан ${e.best}`, `En iyi sonuç: ${e.best} / ${EXAM_N}`))
     : d < tot ? (LX(`Лучше после всех уроков модуля (${d} из ${tot})`, `Модульдің барлық сабағынан кейін (${tot}-нан ${d})`, `Modülün tüm derslerinden sonra daha iyi (${d} / ${tot})`)) : (LX("Все уроки пройдены — можно сдавать", "Барлық сабақ өтілді — тапсыруға болады", "Tüm dersler bitti — sınava girebilirsiniz"));
-  return h("a", { class: "exam-row" + (e && e.passed ? " passed" : ""), href: `#/exam/${M.id}`, html: `<span class="ex-ic">${icon(e && e.passed ? "check" : "star")}</span><span class="ex-t"><b>${esc(LX("Проверить знания", "Білімді тексеру", "Bilgini dene"))}</b><small>${esc(sub)}</small></span>${icon("chev")}` });
+  return h("a", { class: "exam-row" + (e && e.passed ? " passed" : ""), href: `#/exam/${M.id}`, html: `<span class="ex-ic">${icon(e && e.passed ? "check" : "star")}</span><span class="ex-t"><b>${esc(LX("Проверить знания", "Білімді тексеру", "Bilgiyi kontrol et"))}</b><small>${esc(sub)}</small></span>${icon("chev")}` });
 }
 function pageExam(v, m) {
   const ru = S.lang === "ru";
