@@ -1934,14 +1934,15 @@ async function showGloss(sp, s, a, i, arText) {
   routeDelay(() => document.addEventListener("pointerdown", off, true), 0);
   onRouteLeave(() => { tip.remove(); document.removeEventListener("pointerdown", off, true); });
 }
-function ayahLine(sura, ay, mode = 0, peek) {
+function ayahLine(sura, ay, mode = 0, peek, listen = false) {
+  // listen: в уроках нажатие на слово сразу включает запись чтеца (на любом языке)
   const at = h("div", { class: "at", lang: "ar" });
   const ws = ayahWordsHTML(ay.sp);
   ws.forEach((w, i) => {
     const html = w.map(([t, r]) => r ? `<span class="tj" style="color:${RC(r)}">${esc(t)}</span>` : esc(t)).join("");
-    if (mode === 0 && S.lang !== "tr") { at.append(h("span", { class: "wd wd-static", html }), " "); return; }
+    if (mode === 0 && !listen && S.lang !== "tr") { at.append(h("span", { class: "wd wd-static", html }), " "); return; }
     const sp = h("span", { class: "wd", role: "button", tabindex: "0", html,
-      "aria-label": mode ? LX(`Показать и прослушать слово ${i + 1}`, `${i + 1}-сөзді көрсету және тыңдау`, `${i + 1}. kelimeyi göster ve dinle`) : LX("Слово", "Сөз", "Kelime") + ": " + w.map(x => x[0]).join("") });
+      "aria-label": mode ? LX(`Показать и прослушать слово ${i + 1}`, `${i + 1}-сөзді көрсету және тыңдау`, `${i + 1}. kelimeyi göster ve dinle`) : (listen ? T("play") : LX("Слово", "Сөз", "Kelime")) + ": " + w.map(x => x[0]).join("") });
     sp.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sp.click(); } };
     const hide = mode === 3 || (mode === 1 && i % 2 === 1);
     if (hide) sp.classList.add("hidew");
@@ -1949,8 +1950,8 @@ function ayahLine(sura, ay, mode = 0, peek) {
     sp.onclick = () => {
       if (sp.classList.contains("hidew")) { sp.classList.add("peek"); }
       if (sp.classList.contains("firstl")) { sp.classList.remove("firstl"); sp.innerHTML = html; }
-      if (mode === 0) showGloss(sp, sura.n, ay.n, i, w.map(x => x[0]).join(""));
-      else playURL(wordURL(`${sura.n}:${ay.n}:${i + 1}`), sp);
+      if (mode !== 0 || listen) playURL(wordURL(`${sura.n}:${ay.n}:${i + 1}`), sp);
+      if (mode === 0 && S.lang === "tr") showGloss(sp, sura.n, ay.n, i, w.map(x => x[0]).join(""));
     };
     at.append(sp, " ");
   });
@@ -2004,7 +2005,7 @@ function pageSuras(v, mode) {
 function ayahBlock(s, a, color = true) {
   const sura = suraBy(s), ay = SURA_D[s].ayat[a - 1];
   const el = h("div", { class: "ay" + (color ? "" : " nocolor") });
-  el.append(ayahLine(sura, ay));
+  el.append(ayahLine(sura, ay, 0, undefined, true));
   const pb = h("button", { class: "pa", html: icon("play"), title: T("play") });
   pb.onclick = () => playURL(ayahURL(s, a), el);
   el.append(h("div", { class: "meta" }, h("span", { class: "tr" }, capFirst(TRL(ay.tr))), h("span", { class: "row" }, h("span", { class: "pill" }, `${L(sura.name)} ${s}:${a}`), pb)));
