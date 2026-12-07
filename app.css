@@ -2589,3 +2589,4 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 }
 @media (min-width:1000px){.pf-aw{overflow:visible;justify-content:space-between;margin:0;padding:0;gap:4px}.pf-aw .b{width:58px}.pf-aw .b i{width:48px;height:48px}.pf-aw .b:nth-child(n+6){display:none}}
 .as-card .award.on .aw-ic{background:radial-gradient(circle at 35% 30%,#f2d39a,#c7913f);color:#3b2608}
+.auth-sheet.now,.auth-sheet.now .as-card{transition:none!important}

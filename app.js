@@ -681,7 +681,7 @@ function shell() {
   const side = h("aside", { class: "side" }, brandEl(),
     h("nav", { class: "snav", "aria-label": T("menu") }, NAV.map(([href, k, ic]) => h("a", { href, "data-k": k, html: icon(ic) + `<span>${esc(T(k))}</span>` }))),
     h("a", { class: "side-streak", href: "#/me", id: "sidestreak" }),
-    h("div", { class: "side-f" }, langSeg, h("button", { class: "iconbtn", title: T("theme"), "aria-label": T("theme"), html: icon(isDark() ? "sun" : "moon"), onclick: toggleTheme })));
+    h("div", { class: "side-f" }, langSeg, h("button", { class: "iconbtn", "data-theme-btn": "", title: T("theme"), "aria-label": T("theme"), html: icon(isDark() ? "sun" : "moon"), onclick: toggleTheme })));
   const top = h("header", { class: "top" }, brandEl(), h("a", { class: "chip", href: "#/me", id: "topstats", "aria-label": T("streak") }));
   const tabbar = h("nav", { class: "tabbar", "aria-label": T("menu") }, NAV.map(([href, k, ic]) => h("a", { href, "data-k": k, "aria-label": T(k), html: icon(ic) + `<span>${esc(T(k))}</span>` })));
   const main = h("main", { id: "view", tabindex: "-1" });
@@ -699,8 +699,16 @@ function renderTopStats() {
   const sd = $("#sidestreak");
   if (sd) { sd.innerHTML = `<span class="ss-ic">${icon("flame")}</span><span><b class="num">${n}</b><small>${esc(streakLabel(n))}</small></span>`; sd.classList.toggle("on", n > 0); }
 }
-function setLang(l) { S.lang = l; save(); shell(); route(); }
-function toggleTheme() { S.theme = isDark() ? "light" : "dark"; save(); applyTheme(); shell(); route(); }
+// перерисовать сайт на месте: та же страница, та же прокрутка
+async function rerender() { const y = window.scrollY; shell(); await route(); window.scrollTo(0, y); }
+function setLang(l) { if (S.lang === l) return Promise.resolve(); S.lang = l; save(); document.documentElement.lang = l; return rerender(); }
+// тема меняется без перерисовки страницы — только цвета и значок переключателя
+function setTheme(th) {
+  S.theme = th; save(); applyTheme();
+  $$(".side-f .iconbtn[data-theme-btn]").forEach(b => b.innerHTML = icon(isDark() ? "sun" : "moon"));
+  $$("[data-theme-opt]").forEach(b => b.setAttribute("aria-pressed", String((S.theme || "light") === b.dataset.themeOpt)));
+}
+function toggleTheme() { setTheme(isDark() ? "light" : "dark"); }
 function markNav(k) { $$("[data-k]").forEach(a => { if (a.dataset.k === k) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); }
 const subTabs = (items, cur) => h("nav", { class: "subtabs" }, items.map(([href, label, k]) => h("a", { href, "aria-current": k === cur ? "page" : null }, label)));
 const learnTabs = cur => subTabs([["#/course", LX("Уроки", "Сабақтар", "Dersler"), "course"], ["#/practice", LX("Повторить", "Қайталау", "Tekrar"), "practice"], ["#/ref", LX("Буквы и правила", "Әріптер мен ережелер", "Harfler ve kurallar"), "ref"]], cur);
@@ -4234,12 +4242,12 @@ function pageMe(v) {
   const goalName = { 15: T("goals"), 30: T("goalm"), 60: T("goalh") }[S.goal] || "";
   const langName = { kk: "Қазақша", ru: "Русский", tr: "Türkçe" }[S.lang];
   const row = (ic, label, val, fn) => h("button", { class: "pf-row", type: "button", onclick: fn }, h("span", { class: "ic", html: icon(ic) }), h("span", { class: "t" }, h("b", {}, label), h("small", {}, val)), h("span", { class: "ch", html: icon("chev") }));
-  const goalSheet = () => openSheet(T("dailyGoal"), h("div", { class: "stack" }, h("p", { class: "muted small" }, LX("Сколько очков в день вы хотите набирать. Очки дают уроки, тренажёры и повторение.", "Күніне қанша ұпай жинағыңыз келеді. Ұпайды сабақтар, жаттықтырғыштар және қайталау береді.", "Günde kaç puan toplamak istiyorsunuz. Puanlar dersler, alıştırmalar ve tekrarlardan gelir.")),
-    h("div", { class: "seg" }, [[15, "goals"], [30, "goalm"], [60, "goalh"]].map(([g, k]) => h("button", { "aria-pressed": String(S.goal === g), onclick: () => { S.goal = g; save(); route(); } }, `${T(k)} · ${g}`)))));
+  const goalSheet = (instant = false) => openSheet(T("dailyGoal"), h("div", { class: "stack" }, h("p", { class: "muted small" }, LX("Сколько очков в день вы хотите набирать. Очки дают уроки, тренажёры и повторение.", "Күніне қанша ұпай жинағыңыз келеді. Ұпайды сабақтар, жаттықтырғыштар және қайталау береді.", "Günde kaç puan toplamak istiyorsunuz. Puanlar dersler, alıştırmalar ve tekrarlardan gelir.")),
+    h("div", { class: "seg" }, [[15, "goals"], [30, "goalm"], [60, "goalh"]].map(([g, k]) => h("button", { type: "button", "aria-pressed": String(S.goal === g), onclick: async () => { if (S.goal === g) return; S.goal = g; save(); await rerender(); goalSheet(true); } }, `${T(k)} · ${g}`)))), instant);
   const remSheet = () => { const rc = remindCard(); rc.classList.add("bare"); rc.querySelector("h2")?.remove(); openSheet(LX("Напоминание об уроке", "Сабақ туралы еске салу", "Ders hatırlatması"), rc); };
-  const setSheet = () => {
-    const themeSeg = h("div", { class: "seg" }, [["light", "light"], ["dark", "dark"], ["system", "system"]].map(([th, k]) => h("button", { "aria-pressed": String((S.theme || "light") === th), onclick: () => { S.theme = th; save(); applyTheme(); shell(); route(); } }, T(k))));
-    const langSeg = h("div", { class: "seg" }, [["kk", "Қазақша"], ["ru", "Русский"], ["tr", "Türkçe"]].map(([l, t]) => h("button", { "aria-pressed": String(S.lang === l), onclick: () => setLang(l) }, t)));
+  const setSheet = (instant = false) => {
+    const themeSeg = h("div", { class: "seg" }, [["light", "light"], ["dark", "dark"], ["system", "system"]].map(([th, k]) => h("button", { type: "button", "data-theme-opt": th, "aria-pressed": String((S.theme || "light") === th), onclick: () => setTheme(th) }, T(k))));
+    const langSeg = h("div", { class: "seg" }, [["kk", "Қазақша"], ["ru", "Русский"], ["tr", "Türkçe"]].map(([l, t]) => h("button", { "aria-pressed": String(S.lang === l), onclick: async () => { if (S.lang === l) return; await setLang(l); setSheet(true); } }, t)));
     const confirmBox = h("div", { class: "box warn", hidden: true }, h("p", {}, T("resetAsk")),
       h("div", { class: "row", style: "margin-top:10px" }, h("button", { class: "btn danger", onclick: () => { const keep = { lang: S.lang, theme: S.theme }; S = Object.assign(blank(), keep); save(); toast(T("resetDone")); shell(); route(); } }, T("yesReset")),
         h("button", { class: "btn ghost", onclick: () => confirmBox.hidden = true }, T("cancel"))));
@@ -4248,7 +4256,7 @@ function pageMe(v) {
       h("div", { class: "setrow" }, h("span", {}, T("theme")), themeSeg),
       arzRow(),
       h("p", { class: "muted small" }, AUTH.user ? T("synced") : T("savedHere")),
-      menuFold("alert", LX("Удаление прогресса", "Прогресті өшіру", "İlerlemeyi sil"), LX("Потребуется подтверждение", "Растау қажет", "Onay gerekir"), h("div", {}, h("button", { class: "btn ghost danger-link", type: "button", onclick: () => confirmBox.hidden = false }, T("reset")), confirmBox))));
+      menuFold("alert", LX("Удаление прогресса", "Прогресті өшіру", "İlerlemeyi sil"), LX("Потребуется подтверждение", "Растау қажет", "Onay gerekir"), h("div", {}, h("button", { class: "btn ghost danger-link", type: "button", onclick: () => confirmBox.hidden = false }, T("reset")), confirmBox))), instant);
   };
   const sets = h("div", { class: "pf-sec pf-set" }, h("h3", { class: "pf-st" }, T("settings")), h("div", { class: "pf-list" },
     row("target", T("dailyGoal"), `${goalName} · ${S.goal}`, goalSheet),
@@ -4258,7 +4266,7 @@ function pageMe(v) {
   v.append(wrap);
 }
 // нижнее окно (на компьютере — по центру): заголовок, крестик, содержимое
-function openSheet(title, body) {
+function openSheet(title, body, instant = false) {
   document.querySelector(".auth-sheet")?.remove();
   const back = h("div", { class: "auth-sheet", role: "dialog", "aria-modal": "true", "aria-label": title });
   const x = h("button", { class: "as-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("close") });
@@ -4266,7 +4274,8 @@ function openSheet(title, body) {
   back.append(card);
   const prevFocus = document.activeElement;
   const onKey = e => { if (e.key === "Escape") close(); };
-  function close() { if (!back.isConnected) return; back.classList.add("out"); document.removeEventListener("keydown", onKey); document.documentElement.classList.remove("sheet-open"); setTimeout(() => back.remove(), 220); try { prevFocus?.focus?.(); } catch (e) {} }
+  let closed = false;
+  function close() { if (closed) return; closed = true; document.removeEventListener("keydown", onKey); document.documentElement.classList.remove("sheet-open"); if (!back.isConnected) return; back.classList.add("out"); setTimeout(() => back.remove(), 220); try { prevFocus?.isConnected && prevFocus.focus({ preventScroll: true }); } catch (e) {} }
   x.onclick = close;
   back.addEventListener("pointerdown", e => { if (e.target === back) close(); });
   document.addEventListener("keydown", onKey);
@@ -4275,10 +4284,11 @@ function openSheet(title, body) {
   card.addEventListener("touchstart", e => { y0 = card.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
   card.addEventListener("touchmove", e => { if (y0 == null) return; const d = e.touches[0].clientY - y0; if (d > 0) card.style.transform = `translateY(${d}px)`; }, { passive: true });
   card.addEventListener("touchend", e => { if (y0 == null) return; const d = (e.changedTouches[0]?.clientY || 0) - y0; card.style.transform = ""; y0 = null; if (d > 90) close(); });
+  if (instant) back.classList.add("in", "now");
   document.body.append(back);
   document.documentElement.classList.add("sheet-open");
-  requestAnimationFrame(() => back.classList.add("in"));
-  setTimeout(() => x.focus(), 50);
+  if (instant) setTimeout(() => back.classList.remove("now"), 60); else requestAnimationFrame(() => back.classList.add("in"));
+  setTimeout(() => x.focus({ preventScroll: true }), 50);
   return close;
 }
 
@@ -4460,7 +4470,7 @@ function openAuth(startMode = "in") {
   const card = h("div", { class: "as-card" });
   back.append(card);
   const prevFocus = document.activeElement;
-  const close = () => { if (!back.isConnected) return; back.classList.add("out"); document.removeEventListener("keydown", onKey); document.documentElement.classList.remove("sheet-open"); setTimeout(() => back.remove(), 220); try { prevFocus?.focus?.(); } catch (e) {} };
+  let closed = false; const close = () => { if (closed) return; closed = true; document.removeEventListener("keydown", onKey); document.documentElement.classList.remove("sheet-open"); if (!back.isConnected) return; back.classList.add("out"); setTimeout(() => back.remove(), 220); try { prevFocus?.isConnected && prevFocus.focus({ preventScroll: true }); } catch (e) {} };
   const onKey = e => { if (e.key === "Escape") close(); };
   back.addEventListener("pointerdown", e => { if (e.target === back) close(); });
   document.addEventListener("keydown", onKey);
@@ -4536,7 +4546,7 @@ async function boot() {
     return;
   }
   window.addEventListener("hashchange", route);
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (S.theme === "system") { applyTheme(); shell(); route(); } });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (S.theme === "system") setTheme("system"); });
   route();
   checkBadges();
   initAuth();
