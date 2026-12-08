@@ -580,18 +580,20 @@ const FAQ_ITEMS = [
   { q: ["Заменяет ли курс преподавателя?", "Курс ұстазды алмастыра ма?", "Kurs bir hocanın yerini tutar mı?"],
     a: ["Курс помогает изучать буквы, чтение и правила таджвида. Тесты проверяют ответы, но не произношение. Махраджи и правильность чтения по возможности проверяйте с преподавателем. Для понимания смысла обращайтесь к надёжному тафсиру.", "Курс әріптерді, оқуды және тәжуид ережелерін үйренуге көмектеседі. Тесттер жауаптарды тексереді, бірақ айтылымды бағаламайды. Махраж бен оқудың дұрыстығын мүмкіндігінше ұстазға тексертіңіз. Мағынаны түсіну үшін сенімді тәпсірге жүгініңіз.", "Kurs harfleri, okumayı ve tecvid kurallarını öğrenmeye yardımcı olur. Testler cevapları kontrol eder; telaffuzu değerlendirmez. Mahreçleri ve okuyuşunuzu mümkünse bir hocaya kontrol ettirin. Anlam için güvenilir bir tefsire başvurun."] },
   { q: ["Как сообщить о неточности?", "Қате туралы қалай хабарлауға болады?", "Bir hatayı nasıl bildirebilirim?"],
-    a: ["Откройте обращение в GitHub проекта. Укажите номер урока или суры и аята, что вы ожидали увидеть и что произошло. Если можете, приложите снимок экрана. Для отправки обращения нужен аккаунт GitHub.", "Жобаның GitHub парағында хабарлама ашыңыз. Сабақтың немесе сүре мен аяттың нөмірін, не күткеніңізді және не болғанын жазыңыз. Мүмкін болса, экран суретін тіркеңіз. Хабарлама жіберу үшін GitHub аккаунты керек.", "Projenin GitHub sayfasında bir hata kaydı açın. Ders numarasını veya sure ve ayeti, beklediğiniz sonucu ve ne olduğunu yazın. Mümkünse ekran görüntüsü ekleyin. Göndermek için GitHub hesabı gerekir."], link: ["https://github.com/maxandmum/quran/issues/new", ["Сообщить об ошибке ↗", "Қате туралы хабарлау ↗", "Hata bildir ↗"]] }
+    a: ["Напишите на почту iqra.quran.help@gmail.com. Укажите номер урока или суры и аята, что вы ожидали увидеть и что произошло. Если можете, приложите снимок экрана.", "iqra.quran.help@gmail.com поштасына жазыңыз. Сабақтың немесе сүре мен аяттың нөмірін, не күткеніңізді және не болғанын жазыңыз. Мүмкін болса, экран суретін тіркеңіз.", "iqra.quran.help@gmail.com adresine e-posta gönderin. Ders numarasını veya sure ve ayeti, beklediğiniz sonucu ve ne olduğunu yazın. Mümkünse ekran görüntüsü ekleyin."], link: ["mailto", ["Написать на почту", "Поштаға жазу", "E-posta gönder"]] }
 ];
+const HELP_MAIL = "iqra.quran.help@gmail.com";
+const helpMailto = () => `mailto:${HELP_MAIL}?subject=${encodeURIComponent("Iqra: " + LX("сообщение", "хабарлама", "mesaj"))}`;
 function infoLink(href, text, cls = "") {
   return h("a", { href, class: cls || null, ...(href.startsWith("https:") ? { target: "_blank", rel: "noopener noreferrer" } : {}) }, text);
 }
 function faqList(items = FAQ_ITEMS) {
   return h("div", { class: "info-faq-list" }, items.map(item => h("details", { class: "info-faq-item" },
     h("summary", {}, FT(item.q), h("span", { class: "faq-plus", "aria-hidden": "true" }, "+")),
-    h("div", { class: "info-faq-answer" }, h("p", {}, FT(item.a)), item.link ? infoLink(item.link[0], FT(item.link[1])) : null))));
+    h("div", { class: "info-faq-answer" }, h("p", {}, FT(item.a)), item.link ? infoLink(item.link[0] === "mailto" ? helpMailto() : item.link[0], FT(item.link[1])) : null))));
 }
 function siteFooter() {
-  const links = (title, entries) => h("nav", { class: "footer-col", "aria-label": FT(title) }, h("h2", {}, FT(title)), entries.map(([href, text]) => infoLink(href, FT(text))));
+  const links = (title, entries) => h("nav", { class: "footer-col", "aria-label": FT(title) }, h("h2", {}, FT(title)), entries.map(([href, text]) => infoLink(href === "mailto" ? helpMailto() : href, FT(text))));
   const faq = h("section", { class: "footer-faq", "aria-label": FT(["Частые вопросы", "Жиі қойылатын сұрақтар", "Sık sorulan sorular"]) },
     h("div", { class: "footer-faq-intro" }, h("span", { class: "info-kicker" }, "FAQ"),
       h("h2", {}, FT(["Вопросы перед первым уроком", "Алғашқы сабақ алдындағы сұрақтар", "İlk dersten önce sorular"])),
@@ -603,7 +605,7 @@ function siteFooter() {
       h("div", { class: "footer-brand" }, brandEl(), h("p", {}, FT(["От первой арабской буквы до чтения Корана с таджвидом. Учитесь в своём темпе, слушайте и повторяйте.", "Алғашқы араб әрпінен Құранды тәжуидпен оқуға дейін. Өз қарқыныңызбен оқып, тыңдап, қайталаңыз.", "İlk Arap harfinden tecvidli Kur'an okumaya. Kendi temponuzda öğrenin, dinleyin ve tekrar edin."]))),
       links(["Обучение", "Оқу", "Öğrenme"], [["#/course", ["Уроки", "Сабақтар", "Dersler"]], ["#/practice", ["Повторить", "Қайталау", "Tekrar et"]], ["#/suras", ["Читать Коран", "Құран оқу", "Kur'an oku"]], ["#/listen", ["Слушать Коран", "Құран тыңдау", "Kur’an dinle"]]]),
       links(["О проекте", "Жоба туралы", "Proje"], [["#/about", ["Об Iqra", "Iqra туралы", "Iqra hakkında"]], ["#/sources", ["Источники материалов", "Материал дереккөздері", "İçerik kaynakları"]], ["#/sources/photos", ["Фото и лицензии", "Фото және лицензиялар", "Fotoğraflar ve lisanslar"]], ["#/privacy", ["Конфиденциальность", "Құпиялылық", "Gizlilik"]]]),
-      links(["Помощь", "Көмек", "Yardım"], [["#/faq", ["Частые вопросы", "Жиі қойылатын сұрақтар", "Sık sorulan sorular"]], ["https://github.com/maxandmum/quran/issues/new", ["Сообщить об ошибке ↗", "Қате туралы хабарлау ↗", "Hata bildir ↗"]], ["https://github.com/maxandmum/quran", ["GitHub проекта ↗", "Жобаның GitHub парағы ↗", "Projenin GitHub sayfası ↗"]]])),
+      links(["Помощь", "Көмек", "Yardım"], [["#/faq", ["Частые вопросы", "Жиі қойылатын сұрақтар", "Sık sorulan sorular"]], ["mailto", ["Сообщить об ошибке", "Қате туралы хабарлау", "Hata bildir"]], ["https://github.com/maxandmum/quran", ["GitHub проекта ↗", "Жобаның GitHub парағы ↗", "Projenin GitHub sayfası ↗"]]])),
     h("div", { class: "footer-bottom" }, h("small", {}, `© ${new Date().getFullYear()} Iqra`),
       h("p", {}, FT(["Курс помогает учиться читать. Произношение проверяйте с преподавателем.", "Курс оқуды үйренуге көмектеседі. Айтылымды ұстазға тексертіңіз.", "Kurs okumayı öğrenmeye yardımcı olur. Telaffuzunuzu bir hocaya kontrol ettirin."])),
       infoLink("#/sources", FT(["Источники и благодарности", "Дереккөздер мен алғыс", "Kaynaklar ve teşekkürler"]))));
@@ -616,8 +618,8 @@ function infoHead(v, title, lead) {
 function pageFAQ(v) {
   const wrap = infoHead(v, ["Частые вопросы", "Жиі қойылатын сұрақтар", "Sık sorulan sorular"], ["Всё, что полезно знать перед началом занятий.", "Оқуды бастамас бұрын білуге пайдалы ақпарат.", "Çalışmaya başlamadan önce bilmeniz gerekenler."]);
   wrap.append(faqList(), h("div", { class: "info-callout" }, h("h2", {}, FT(["Не нашли ответ?", "Жауап табылмады ма?", "Cevabınızı bulamadınız mı?"])),
-    h("p", {}, FT(["Задайте вопрос в GitHub проекта — так он останется рядом с обсуждением сайта.", "Жобаның GitHub парағында сұрақ қойыңыз — ол сайт талқылауымен бірге сақталады.", "Projenin GitHub sayfasında soru sorun; böylece siteyle ilgili tartışmalarla birlikte kalır."])),
-    infoLink("https://github.com/maxandmum/quran/issues/new", FT(["Задать вопрос ↗", "Сұрақ қою ↗", "Soru sor ↗"]), "btn ghost")));
+    h("p", {}, FT(["Напишите нам: iqra.quran.help@gmail.com — ответим на почту.", "Бізге жазыңыз: iqra.quran.help@gmail.com — поштаңызға жауап береміз.", "Bize yazın: iqra.quran.help@gmail.com — e-postanıza yanıt veririz."])),
+    infoLink(helpMailto(), FT(["Написать на почту", "Поштаға жазу", "E-posta gönder"]), "btn ghost")));
 }
 // политика конфиденциальности (обязательна при аккаунтах; нужна и для App Store / Google Play)
 const PRIVACY_DATE = ["5 декабря 2026 г.", "2026 жылғы 5 желтоқсан", "5 Aralık 2026"];
@@ -643,7 +645,7 @@ function pagePrivacy(v) {
     sec(["Дети", "Балалар", "Çocuklar"], [
       ["Учиться можно в любом возрасте без аккаунта. Аккаунт детям до 13 лет создают родители.", "Аккаунтсыз кез келген жаста оқуға болады. 13 жасқа толмаған балаларға аккаунтты ата-анасы ашады.", "Hesap olmadan her yaşta öğrenilebilir. 13 yaşından küçük çocuklar için hesabı ebeveynleri açar."]]),
     sec(["Связь", "Байланыс", "İletişim"], [
-      ["Вопросы о данных можно задать через раздел «Сообщить об ошибке» (GitHub проекта). Об изменениях политики мы сообщим на этой странице.", "Деректер туралы сұрақтарды «Қате туралы хабарлау» бөлімі (жобаның GitHub беті) арқылы қоюға болады. Саясат өзгерсе, осы бетте хабарлаймыз.", "Verilerle ilgili sorularınızı «Hata bildir» bölümünden (projenin GitHub sayfası) sorabilirsiniz. Politika değişirse bu sayfada duyururuz."]]));
+      ["Вопросы о данных можно задать по почте iqra.quran.help@gmail.com. Об изменениях политики мы сообщим на этой странице.", "Деректер туралы сұрақтарды iqra.quran.help@gmail.com поштасына жіберіңіз. Саясат өзгерсе, осы бетте хабарлаймыз.", "Verilerle ilgili sorularınızı iqra.quran.help@gmail.com adresine gönderin. Politika değişirse bu sayfada duyururuz."]]));
 }
 function pageAbout(v) {
   const wrap = infoHead(v, ["Об Iqra", "Iqra туралы", "Iqra hakkında"], ["Чтение Корана начинается с первой буквы.", "Құран оқу алғашқы әріптен басталады.", "Kur'an okumak ilk harfle başlar."]);
