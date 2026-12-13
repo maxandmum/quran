@@ -3296,7 +3296,26 @@ async function nzTimes(v) {
         + (foreignTz ? (LX(" Время указано местное для этого города.", " Уақыт осы қаланың жергілікті уақытымен.", " Saatler bu şehrin yerel saatidir.")) : "")));
     if (t.source === "calc" && c.src !== "calc" && navigator.onLine === false) card.append(h("p", { class: "box tip" }, LX("Нет интернета — время рассчитано по солнцу прямо на телефоне. Когда появится связь, сайт снова покажет официальное расписание.", "Интернет жоқ — уақыт телефонның өзінде күн бойынша есептелді. Байланыс болғанда сайт қайтадан ресми кестені көрсетеді.", "İnternet yok — vakitler telefonda güneşe göre hesaplandı. Bağlantı gelince site yeniden resmî takvimi gösterecek.")));
     else if (t.source === "calc" && c.src !== "calc") card.append(h("p", { class: "box warn" }, LX("Официальное расписание недоступно. Показано расчётное время — уточните его у местной мечети.", "Ресми кесте қолжетімсіз. Есептелген уақыт көрсетілді — жергілікті мешіттен нақтылаңыз.", "Resmî vakitler alınamadı. Hesaplanan saatler gösteriliyor; yerel camiden teyit edin.")));
-    box.append(...[card, hasCompass() ? qiblaCard(hasCityCoords(c) ? +c.lat : null, hasCityCoords(c) ? +c.lng : null) : null].filter(Boolean));
+    const tblBtn = h("a", { class: "btn ghost pt-tbl", href: `#/calendar/table/${ymKey(now)}`, html: icon("calendar") + esc(LX("Таблица намазов на месяц", "Айлық намаз кестесі", "Aylık namaz vakitleri")) });
+    if (innerWidth >= 900) { // компьютер: справа — неделя вперёд и Рамадан
+      v.querySelector(".bhead .home-ramadan")?.remove();
+      const wk = h("tbody");
+      const week = h("section", { class: "pt-week" }, h("div", { class: "pt-wh" }, h("b", {}, LX("Следующие 7 дней", "Келесі 7 күн", "Sonraki 7 gün")),
+        h("a", { class: "linkbtn", href: `#/calendar/table/${ymKey(now)}`, html: icon("calendar") + esc(LX("Таблица на месяц", "Айлық кесте", "Aylık tablo")) })),
+        h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, LX("День", "Күн", "Gün")), h("th", {}, LX("Хиджра", "Һижри", "Hicrî")), PT_KEYS.filter(k => k !== "sunrise").map(k => h("th", {}, ptName(k))))), wk));
+      for (let k = 1; k <= 7; k++) { const d = new Date(now); d.setDate(d.getDate() + k); const p = hijriParts(d);
+        const tr = h("tr", { class: d.getDay() === 5 ? "fr" : "" }, h("td", {}, h("b", { class: "num" }, String(d.getDate())), " " + capFirst(wdShort(d))), h("td", { class: "pt-wh-h" }, p ? `${p.d} ${hMonthGen(p.m)}` : ""), PT_KEYS.filter(x => x !== "sunrise").map(() => h("td", { class: "num" }, "…")));
+        wk.append(tr);
+        timesFor(c, d).then(tt => { [...tr.children].slice(2).forEach((td, i) => td.textContent = tt[PT_KEYS.filter(x => x !== "sunrise")[i]] || "—"); }).catch(() => {}); }
+      const R = ramadanDays(), ram = h("section", { class: "pt-ram" });
+      const inRam = R.findIndex(([d]) => ymd(d) === ymd(now));
+      if (R.length && inRam >= 0) ram.append(h("b", {}, LX(`Рамадан · ${inRam + 1}-й день`, `Рамазан · ${inRam + 1}-күн`, `Ramazan · ${inRam + 1}. gün`)), h("div", { class: "pt-ram-t" }, h("span", {}, h("small", {}, LX("Сухур до", "Сәресі", "İmsak")), h("b", { class: "num" }, t.fajr)), h("span", {}, h("small", {}, LX("Ифтар", "Ауызашар", "İftar")), h("b", { class: "num" }, t.maghrib))));
+      else if (R.length) { const n = daysUntil(R[0][0]); ram.append(h("b", {}, LX(`Рамадан через ${n} ${plRu(n, "день", "дня", "дней")}`, `Рамазанға ${n} күн қалды`, `Ramazan'a ${n} gün`)), h("small", {}, LX(`с ${dateLong(R[0][0])} · сухур и ифтар по дням`, `${dateLong(R[0][0])} бастап · сәресі мен ауызашар`, `${dateLong(R[0][0])} itibarıyla · sahur ve iftar`))); }
+      if (R.length) ram.append(h("a", { class: "btn ghost", href: "#/namaz/ramadan" }, LX("Календарь Рамадана", "Рамазан күнтізбесі", "Ramazan imsakiyesi")));
+      box.classList.add("pt-pc"); box.append(h("div", { class: "pt-l" }, card), h("div", { class: "pt-r" }, week, R.length ? ram : null));
+      return;
+    }
+    box.append(...[card, tblBtn, hasCompass() ? qiblaCard(hasCityCoords(c) ? +c.lat : null, hasCityCoords(c) ? +c.lng : null) : null].filter(Boolean));
   };
   draw();
 }
@@ -4658,24 +4677,65 @@ let N99 = null;
 const loadNames = () => N99 || (N99 = fetchJSON("data/names99.json").then(j => j.n).catch(e => { N99 = null; throw e; }));
 const nameIdxOfDay = () => ((AOD_DAY() % 99) + 99) % 99;
 const nameTl = n => LX(n[1], n[2], n[3]), nameMean = n => LX(n[4], n[5], n[6]);
+let N99_MODE = null, N99_I = null;
 async function pageNames(v) {
   markSeen("names");
-  v.append(backHead("#/", LX("99 имён Аллаха", "Алланың 99 есімі", "Esmâ-ül Hüsnâ"), LX("Аль-асма аль-хусна — прекраснейшие имена", "Әл-Асмаул-хусна — ең көркем есімдер", "Allah'ın en güzel isimleri")));
+  const info = h("button", { class: "iconbtn n99-info", type: "button", "aria-label": LX("Об этом списке", "Бұл тізім туралы", "Bu liste hakkında"), html: icon("help"),
+    onclick: () => openSheet(LX("Об этом списке", "Бұл тізім туралы", "Bu liste hakkında"), h("p", {}, LX("Список — самый распространённый, по хадису ат-Тирмизи (3507); сам перечень многие учёные считают слабым по цепочке, хотя имена взяты из Корана и Сунны. Значения переданы кратко — для глубокого понимания обращайтесь к толкованиям учёных.", "Тізім — ең кең тараған, ат-Тирмизи хадисі бойынша (3507); ғалымдардың көбі бұл тізімнің тізбегін әлсіз санайды, бірақ есімдер Құран мен Сүннеттен алынған. Мағыналары қысқаша — терең түсіну үшін ғалымдардың түсіндірмелеріне жүгініңіз.", "Liste en yaygın olan Tirmizî rivayetidir (3507); âlimlerin çoğu bu sayımın senedini zayıf sayar, ancak isimler Kur'an ve Sünnet'te geçer. Anlamlar kısaca verilmiştir; ayrıntı için âlimlerin şerhlerine başvurun."))) });
+  v.append(backHead("#/", LX("99 имён Аллаха", "Алланың 99 есімі", "Esmâ-ül Hüsnâ"), LX("Аль-асма аль-хусна — прекраснейшие имена", "Әл-Асмаул-хусна — ең көркем есімдер", "Allah'ın en güzel isimleri"), info));
   const loading = h("div", { class: "loading" }, "…"); v.append(loading);
   let list; try { list = await loadNames(); } catch (e) { loading.textContent = LX("Не удалось загрузить. Проверьте интернет.", "Жүктеу мүмкін болмады.", "Yüklenemedi. İnterneti kontrol edin."); return; }
   if (!v.isConnected) return; loading.remove();
-  const di = nameIdxOfDay(), d = list[di];
-  v.append(h("section", { class: "n99-day" }, h("span", { class: "n99-k" }, LX("Имя дня", "Күннің есімі", "Günün ismi") + ` · ${di + 1} / 99`),
-    h("div", { class: "n99-ar", lang: "ar" }, d[0]), h("b", {}, nameTl(d)), h("p", {}, nameMean(d))));
-  const q = h("input", { type: "search", placeholder: LX("Поиск по имени или значению", "Есім не мағына бойынша іздеу", "İsim veya anlam ara"), "aria-label": LX("Поиск", "Іздеу", "Ara") });
-  const grid = h("ol", { class: "n99-grid" });
-  const norm = x => String(x).toLocaleLowerCase().normalize("NFD").replace(/[̀-ͯ'ʼ’-]/g, "").replace(/ё/g, "е");
-  const draw = () => { const t = norm(q.value.trim()); grid.replaceChildren(...list.map((n, i) => [n, i]).filter(([n]) => !t || norm(nameTl(n) + " " + nameMean(n)).includes(t)).map(([n, i]) =>
-    h("li", { class: "n99-c" + (i === di ? " today" : "") }, h("span", { class: "n99-n num" }, String(i + 1)), h("span", { class: "n99-a", lang: "ar" }, n[0]), h("b", {}, nameTl(n)), h("small", {}, nameMean(n))))); };
-  q.oninput = draw; draw();
-  v.append(h("label", { class: "sbox n99-q", html: icon("search") }, q), grid,
-    h("p", { class: "muted small n99-src" }, LX("Список — самый распространённый, по хадису ат-Тирмизи (3507); сам перечень многие учёные считают слабым по цепочке, хотя имена взяты из Корана и Сунны. Значения переданы кратко — для глубокого понимания обращайтесь к толкованиям учёных.", "Тізім — ең кең тараған, ат-Тирмизи хадисі бойынша (3507); ғалымдардың көбі бұл тізімнің тізбегін әлсіз санайды, бірақ есімдер Құран мен Сүннеттен алынған. Мағыналары қысқаша — терең түсіну үшін ғалымдардың түсіндірмелеріне жүгініңіз.", "Liste en yaygın olan Tirmizî rivayetidir (3507); âlimlerin çoğu bu sayımın senedini zayıf sayar, ancak isimler Kur'an ve Sünnet'te geçer. Anlamlar kısaca verilmiştir; ayrıntı için âlimlerin şerhlerine başvurun.")));
+  const di = nameIdxOfDay();
+  if (N99_I == null) N99_I = di;
+  const seg = h("div", { class: "n99-seg", role: "tablist" });
+  const body = h("div", { class: "n99-body" });
+  const setMode = m => { N99_MODE = m; seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.m === m))); draw(); };
+  [["deck", LX("Карточки", "Карточкалар", "Kartlar")], ["all", LX("Все имена", "Барлық есімдер", "Tüm isimler")]].forEach(([m, t]) => seg.append(h("button", { type: "button", role: "tab", "data-m": m, onclick: () => setMode(m) }, t)));
+  v.append(seg, body);
+  const draw = () => {
+    if (N99_MODE === "all") {
+      const d = list[di];
+      body.replaceChildren(
+        h("section", { class: "n99-day" }, h("span", { class: "n99-k" }, LX("Имя дня", "Күннің есімі", "Günün ismi") + ` · ${di + 1} / 99`), h("div", { class: "n99-ar", lang: "ar" }, d[0]), h("b", {}, nameTl(d)), h("p", {}, nameMean(d))),
+        h("ol", { class: "n99-grid" }, list.map((n, i) => h("li", {}, h("button", { type: "button", class: "n99-c" + (i === di ? " today" : ""), onclick: () => { N99_I = i; setMode("deck"); scrollTo(0, 0); } },
+          h("i", { class: "num" }, String(i + 1)), h("span", { class: "n99-a", lang: "ar" }, n[0]), h("b", {}, nameTl(n)), h("small", {}, nameMean(n)))))));
+      return;
+    }
+    // колода: по одной карточке; нажатие — перевернуть, свайп или стрелки — листать
+    const stage = h("div", { class: "deck" }, h("div", { class: "dk-bg b3" }), h("div", { class: "dk-bg b2" }));
+    let flip = false;
+    const card = h("button", { type: "button", class: "dk", "aria-live": "polite" });
+    const counter = h("em", { class: "num" });
+    const todayBtn = h("button", { type: "button", class: "linkbtn dk-today", onclick: () => { N99_I = di; flip = false; fill(); } }, LX("К имени дня", "Күннің есіміне", "Günün ismine"));
+    const fill = () => {
+      const n = list[N99_I];
+      card.classList.toggle("flip", flip);
+      card.innerHTML = "";
+      card.append(h("span", { class: "dk-n" }, `${N99_I + 1} ${LX("из", "/", "/")} 99` + (N99_I === di ? " · " + LX("имя дня", "күннің есімі", "günün ismi") : "")),
+        flip ? h("p", { class: "dk-m" }, nameMean(n)) : h("span", { class: "dk-a", lang: "ar" }, n[0]),
+        h("b", {}, nameTl(n)),
+        h("span", { class: "dk-h" }, flip ? LX("Нажмите — вернуть имя", "Басыңыз — есімге оралу", "Dokunun — isme dön") : LX("Нажмите — значение", "Басыңыз — мағынасы", "Dokunun — anlamı")));
+      counter.textContent = `${N99_I + 1} / 99`; todayBtn.hidden = N99_I === di;
+    };
+    const go = d => { N99_I = (N99_I + d + 99) % 99; flip = false; card.classList.remove("in-l", "in-r"); void card.offsetWidth; card.classList.add(d > 0 ? "in-r" : "in-l"); fill(); };
+    card.onclick = () => { if (moved) return; flip = !flip; fill(); };
+    let x0 = null, moved = false;
+    card.addEventListener("pointerdown", e => { x0 = e.clientX; moved = false; });
+    card.addEventListener("pointermove", e => { if (x0 == null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 8) { moved = true; card.style.transform = `translateX(${dx}px) rotate(${dx / 40}deg)`; } });
+    const end = e => { if (x0 == null) return; const dx = (e.clientX ?? x0) - x0; x0 = null; card.style.transform = ""; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); setTimeout(() => { moved = false; }, 0); };
+    card.addEventListener("pointerup", end); card.addEventListener("pointercancel", end); card.addEventListener("pointerleave", e => { if (x0 != null) end(e); });
+    const onKey = e => { if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
+    document.addEventListener("keydown", onKey); onRouteLeave(() => document.removeEventListener("keydown", onKey));
+    stage.append(card); fill();
+    body.replaceChildren(stage, h("div", { class: "dk-ctl" },
+      h("button", { type: "button", class: "dk-b", "aria-label": LX("Предыдущее имя", "Алдыңғы есім", "Önceki isim"), html: icon("chevl"), onclick: () => go(-1) }), counter,
+      h("button", { type: "button", class: "dk-b", "aria-label": LX("Следующее имя", "Келесі есім", "Sonraki isim"), html: icon("chev"), onclick: () => go(1) })),
+      todayBtn);
+  };
+  setMode(N99_MODE || "deck");
 }
+
 
 /* ───── исламский календарь ───── */
 const HIJRI_NOM = { ru: ["Мухаррам", "Сафар", "Раби аль-авваль", "Раби ас-сани", "Джумада аль-уля", "Джумада ас-сания", "Раджаб", "Шаабан", "Рамадан", "Шавваль", "Зуль-када", "Зуль-хиджа"] };
@@ -4761,22 +4821,23 @@ function sunnaFast(d) {
   if (p.d >= 13 && p.d <= 15) return "white";
   const w = d.getDay(); return w === 1 || w === 4 ? "week" : null;
 }
+const calSrcShort = s => s === "dumk" ? LX("ДУМК", "ҚМДБ", "DUMK") : s === "dy" ? "Diyanet" : LX("Умм аль-Кура", "Умм әл-Құра", "Ümmü'l-Kurâ");
 async function openHoliday(x) {
   const e = x.e, i = { ru: 0, kk: 1, tr: 2 }[S.lang];
   const body = h("div", { class: "holi" },
-    h("div", { class: "holi-when" }, `${e.d} ${hMonthGen(e.m)} ${x.hy}${LX(" г. х.", " ж. һ.", "")} · ${holiWhen(x)}`),
+    h("div", { class: "holi-when" }, h("span", {}, `${e.d} ${hMonthGen(e.m)} ${x.hy}${LX(" г. х.", " ж. һ.", "")} · ${holiWhen(x)}`),
+      h("span", { class: "holi-chip", title: LX("Источник даты; может сдвинуться на день по наблюдению луны", "Күннің дереккөзі; ай көрінуіне қарай бір күнге жылжуы мүмкін", "Tarihin kaynağı; hilale göre bir gün kayabilir") }, calSrcShort(calSrc()))),
     h("div", { class: "holi-ar", lang: "ar" }, e.ar), h("p", {}, e.x[i]));
   if (e.ay) {
     const q = h("blockquote", {}, "…"), ref = h("div", { class: "holi-ref" }, `${LX("Коран", "Құран", "Kur'an")}, ${e.ay[0]}:${e.ay[1]} · ${LX("пер. Э. Кулиева", "ауд. Халифа Алтай", "Diyanet meali")}`);
     body.append(h("div", { class: "holi-q" }, h("div", { class: "holi-ql" }, LX("Аят", "Аят", "Ayet")), q, ref));
-    loadTl(e.ay[0]).then(a => { q.textContent = "«" + String(a[e.ay[1] - 1] || "").replace(/^\s+|\s+$/g, "") + "»"; }).catch(() => { q.textContent = LX("Перевод не загрузился — откройте аят.", "Аударма жүктелмеді — аятты ашыңыз.", "Meal yüklenemedi — ayeti açın."); });
+    loadTl(e.ay[0]).then(a => { q.textContent = "«" + String(a[e.ay[1] - 1] || "").trim() + "»"; }).catch(() => { q.textContent = LX("Перевод не загрузился — откройте аят.", "Аударма жүктелмеді — аятты ашыңыз.", "Meal yüklenemedi — ayeti açın."); });
   }
-  if (e.n) body.append(h("p", { class: "holi-note" }, e.n[i]));
+  if (e.n) body.append(h("details", { class: "holi-more" }, h("summary", {}, h("span", { class: "hm-i", "aria-hidden": "true" }, "i"), h("span", {}, LX("Пояснение и источники", "Түсіндірме және дереккөздер", "Açıklama ve kaynaklar")), h("span", { class: "hm-c", html: icon("chevd") })), h("p", {}, e.n[i])));
   const btns = h("div", { class: "holi-b" });
   if (e.ay) btns.append(h("a", { class: "btn", href: `#/sura/${e.ay[0]}/${e.ay[1]}`, html: icon("book") + esc(LX("Читать аят", "Аятты оқу", "Ayeti oku")) }));
   if (!e.month && daysUntil(x.date) >= 0) btns.append(h("button", { class: "btn ghost", type: "button", html: icon("bell") + esc(LX("Напомнить", "Еске салу", "Hatırlat")), onclick: () => holiICS(x) }));
   if (btns.children.length) body.append(btns);
-  body.append(h("p", { class: "muted small holi-src" }, LX(`Дата — ${calSrcName(calSrc())}. Она может сдвинуться на день по наблюдению луны.`, `Күні — ${calSrcName(calSrc())}. Ай көрінуіне қарай бір күнге жылжуы мүмкін.`, `Tarih: ${calSrcName(calSrc())}. Hilalin görülmesine göre bir gün kayabilir.`)));
   openSheet(e.t[i], body);
 }
 function holiICS(x) {
@@ -4789,22 +4850,26 @@ function calWeekStrip() {
     return h("span", { class: (ymd(d) === ymd(t) ? "on" : "") + (ev ? " ev" : "") }, h("i", {}, wdShort(d)), String(d.getDate())); }));
 }
 let CAL_MONTH = null, CAL_SEL = null;
+const ymKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 async function pageCalendar(v, sub, arg) {
   markSeen("cal");
   if (sub === "table") return pageMonthTable(v, arg);
+  v.classList.add("v-cal");
   const now = dayNoon(new Date());
   if (!CAL_MONTH) CAL_MONTH = new Date(now.getFullYear(), now.getMonth(), 1, 12);
   if (!CAL_SEL) CAL_SEL = now;
   v.append(backHead("#/", LX("Календарь", "Күнтізбе", "Takvim"), S.city ? S.city.title : LX("Исламский календарь", "Ислам күнтізбесі", "Hicrî takvim")));
   const box = h("div", { class: "cal" }); v.append(box);
   const wdNames = Array.from({ length: 7 }, (_, k) => wdShort(new Date(2024, 0, 1 + k)));
+  const I = () => ({ ru: 0, kk: 1, tr: 2 }[S.lang]);
+  let showAll = false;
   const draw = () => {
     const y = CAL_MONTH.getFullYear(), m = CAL_MONTH.getMonth(), first = new Date(y, m, 1, 12), days = new Date(y, m + 1, 0).getDate();
     const p1 = hijriParts(first), p2 = hijriParts(new Date(y, m, days, 12));
     const hs = p1 && p2 ? (p1.m === p2.m ? `${hMonthNom(p1.m)} ${p1.y}` : `${hMonthNom(p1.m)} – ${hMonthNom(p2.m)} ${p2.y}`) : "";
-    const title = monthYear(first);
     const prev = h("button", { class: "iconbtn", type: "button", "aria-label": LX("Предыдущий месяц", "Алдыңғы ай", "Önceki ay"), html: icon("chevl"), onclick: () => { CAL_MONTH = new Date(y, m - 1, 1, 12); draw(); } });
     const next = h("button", { class: "iconbtn", type: "button", "aria-label": LX("Следующий месяц", "Келесі ай", "Sonraki ay"), html: icon("chev"), onclick: () => { CAL_MONTH = new Date(y, m + 1, 1, 12); draw(); } });
+    const tbl = h("a", { class: "iconbtn cal-tbl-ic", href: `#/calendar/table/${ymKey(first)}`, "aria-label": LX("Таблица намазов на месяц", "Айлық намаз кестесі", "Aylık namaz vakitleri"), title: LX("Таблица намазов на месяц", "Айлық намаз кестесі", "Aylık namaz vakitleri"), html: icon("calendar") });
     const grid = h("div", { class: "cal-grid", role: "grid" }, wdNames.map(n => h("span", { class: "cal-wd" }, n)));
     const lead = (first.getDay() + 6) % 7; for (let k = 0; k < lead; k++) grid.append(h("span", { class: "cal-pad" }));
     for (let dd = 1; dd <= days; dd++) {
@@ -4817,62 +4882,121 @@ async function pageCalendar(v, sub, arg) {
     }
     const sel = CAL_SEL, ps = hijriParts(sel), evs = holiOn(sel), fast = sunnaFast(sel);
     const panel = h("section", { class: "cal-day" }, h("div", { class: "cal-day-h" }, h("b", {}, capFirst(dateLong(sel, { weekday: "long", day: "numeric", month: "long" }))), h("small", {}, ps ? `${ps.d} ${hMonthGen(ps.m)} ${ps.y}${LX(" г. х.", " ж. һ.", "")}` : "")));
-    evs.forEach(x => panel.append(h("button", { class: "cal-ev" + (x.e.month ? " month" : ""), type: "button", onclick: () => openHoliday(x) }, h("span", {}, h("b", {}, x.e.t[{ ru: 0, kk: 1, tr: 2 }[S.lang]]), h("small", {}, x.e.month ? x.e.x[{ ru: 0, kk: 1, tr: 2 }[S.lang]] : holiWhen(x))), h("i", { html: icon("chev") }))));
+    evs.forEach(x => panel.append(h("button", { class: "cal-ev" + (x.e.month ? " month" : ""), type: "button", onclick: () => openHoliday(x) }, h("span", {}, h("b", {}, x.e.t[I()]), h("small", {}, x.e.month ? x.e.x[I()] : holiWhen(x))), h("i", { html: icon("chev") }))));
     if (fast) panel.append(h("div", { class: "cal-fast" }, h("b", {}, fast === "white" ? LX("«Белый день» — желательный пост", "«Ақ күн» — сүннет ораза", "Eyyâm-ı bîd — sünnet oruç") : LX("Желательный пост", "Сүннет ораза", "Sünnet oruç")),
       h("small", {}, fast === "white" ? LX("Сунна — поститься 13, 14 и 15 числа лунного месяца.", "Ай айының 13, 14 және 15 күндері ораза ұстау — сүннет.", "Kamerî ayın 13, 14 ve 15. günlerinde oruç tutmak sünnettir.") : LX("Пророк ﷺ постился по понедельникам и четвергам.", "Пайғамбарымыз ﷺ дүйсенбі мен бейсенбі күндері ораза ұстаған.", "Peygamberimiz ﷺ pazartesi ve perşembe oruç tutardı."))));
     const times = h("div", { class: "cal-times" }); panel.append(times);
     if (!S.city) times.append(h("button", { class: "btn ghost", type: "button", onclick: () => cityPicker(draw), html: icon("pin") + esc(LX("Выбрать город — покажем время намазов", "Қаланы таңдаңыз — намаз уақыттарын көрсетеміз", "Şehir seçin — namaz vakitlerini gösterelim")) }));
     else timesFor(S.city, sel).then(t => { if (!times.isConnected) return; times.replaceChildren(...PT_KEYS.map(k => h("div", {}, h("i", {}, ptName(k)), h("b", { class: "num" }, t[k])))); }).catch(() => { times.textContent = LX("Нет связи с расписанием", "Кестеге қосылу мүмкін болмады", "Vakitlere bağlanılamadı"); });
-    const up = holiList().filter(x => !x.e.month && daysUntil(x.date) >= 0).slice(0, 4);
-    const upcoming = h("section", { class: "cal-up" }, h("h2", {}, LX("Ближайшие события", "Жақын күндер", "Yaklaşan günler")),
-      up.map(x => h("button", { class: "cal-ev", type: "button", onclick: () => openHoliday(x) }, h("span", {}, h("b", {}, x.e.t[{ ru: 0, kk: 1, tr: 2 }[S.lang]]), h("small", {}, holiWhen(x))), h("em", {}, fmtDays(daysUntil(x.date))), h("i", { html: icon("chev") }))));
-    const tableLink = h("a", { class: "btn ghost cal-tbl", href: `#/calendar/table/${y}-${String(m + 1).padStart(2, "0")}`, html: icon("calendar") + esc(LX("Таблица намазов на месяц", "Айлық намаз кестесі", "Aylık namaz vakitleri")) });
+    // ближайшие события: лентой карточек; «все» — полный список на год
+    const upAll = holiList().filter(x => !x.e.month && daysUntil(x.date) >= 0);
+    const up = showAll ? upAll : upAll.slice(0, 6);
+    const evCard = x => h("button", { class: "up-c", type: "button", onclick: () => openHoliday(x) }, h("b", {}, x.e.t[I()]), h("small", {}, holiWhen(x)), h("em", {}, fmtDays(daysUntil(x.date))));
+    const upcoming = h("section", { class: "cal-up" + (showAll ? " all" : "") },
+      h("div", { class: "cal-up-h" }, h("h2", {}, LX("Ближайшие события", "Жақын күндер", "Yaklaşan günler")),
+        upAll.length > 6 ? h("button", { class: "linkbtn", type: "button", onclick: () => { showAll = !showAll; draw(); } }, showAll ? LX("свернуть", "жию", "kapat") : LX("все →", "барлығы →", "tümü →")) : null),
+      h("div", { class: "up-row" }, up.map(evCard)));
     box.replaceChildren(h("div", { class: "cal-main" },
-      h("div", { class: "cal-mh" }, h("div", {}, h("b", {}, capFirst(title)), h("small", {}, hs)), h("div", { class: "cal-nav" }, prev, next)),
+      h("div", { class: "cal-mh" }, h("div", {}, h("b", {}, capFirst(monthYear(first))), h("small", {}, hs)), h("div", { class: "cal-nav" }, tbl, prev, next)),
       grid, h("div", { class: "cal-leg" }, h("span", {}, h("i", { class: "ev" }), LX("особый день", "ерекше күн", "özel gün")), h("span", {}, h("i", { class: "fs" }), LX("желательный пост: пн, чт, 13–15", "сүннет ораза: дс, бс, 13–15", "sünnet oruç: pzt, prş, 13–15")))),
-      h("div", { class: "cal-side" }, panel, tableLink, upcoming,
-        h("p", { class: "muted small" }, LX(`Даты событий — ${calSrcName(calSrc())}. Числа по хиджре — календарь Умм аль-Кура; день может отличаться на один по наблюдению луны.`, `Күндер — ${calSrcName(calSrc())}. Һижри күндері — Умм әл-Құра күнтізбесі; ай көрінуіне қарай бір күнге айырмашылық болуы мүмкін.`, `Gün tarihleri: ${calSrcName(calSrc())}. Hicrî günler Ümmü'l-Kurâ takvimine göredir; hilale göre bir gün fark olabilir.`))));
+      h("div", { class: "cal-side" }, panel, upcoming));
   };
   draw();
 }
-/* ───── таблица намазов на месяц: печать A4 и картинка для телефона ───── */
-async function pageMonthTable(v, arg) {
-  const now = new Date(), mm = /^(\d{4})-(\d{2})$/.exec(arg || "");
-  const y = mm ? +mm[1] : now.getFullYear(), m = mm ? +mm[2] - 1 : now.getMonth();
-  v.append(backHead("#/calendar", LX("Таблица намазов", "Намаз кестесі", "Namaz vakitleri tablosu"), S.city ? S.city.title : null));
-  if (!S.city) { v.append(h("section", { class: "card stack" }, h("p", {}, LX("Выберите город, чтобы составить таблицу.", "Кесте құру үшін қаланы таңдаңыз.", "Tablo için şehir seçin.")), h("button", { class: "btn", type: "button", onclick: () => cityPicker(() => { v.replaceChildren(); pageMonthTable(v, arg); }), html: icon("pin") + esc(LX("Выбрать город", "Қаланы таңдау", "Şehir seç")) }))); return; }
-  const loading = h("div", { class: "loading" }, "…"); v.append(loading);
-  const days = new Date(y, m + 1, 0).getDate(), rows = [];
-  let calc = false;
+
+/* ───── таблица намазов на месяц: по ширине экрана, крупный просмотр, сохранение картинкой ───── */
+async function monthRows(y, m) {
+  const days = new Date(y, m + 1, 0).getDate(), rows = []; let calc = false;
   for (let d = 1; d <= days; d++) { const dt = new Date(y, m, d, 12); let t; try { t = await timesFor(S.city, dt); } catch (e) { t = Object.fromEntries(PT_KEYS.map(k => [k, "—"])); } if (t.source === "calc" && S.city.src !== "calc") calc = true; rows.push([dt, t]); }
-  if (!v.isConnected) return; loading.remove();
+  return { rows, calc };
+}
+function tableMeta(y, m, rows, calc) {
   const city = S.city.title + (S.city.sub ? ", " + S.city.sub : "");
   const title = capFirst(monthYear(new Date(y, m, 1)));
   const p1 = hijriParts(rows[0][0]), p2 = hijriParts(rows[rows.length - 1][0]);
   const hs = p1 && p2 ? (p1.m === p2.m ? `${hMonthNom(p1.m)} ${p1.y}` : `${hMonthNom(p1.m)} – ${hMonthNom(p2.m)} ${p2.y}`) : "";
-  const td = ymd(new Date());
   const srcNote = S.city.src === "dumk" && !calc ? LX("Официальное расписание ДУМК (muftyat.kz).", "ҚМДБ ресми кестесі (muftyat.kz).", "DUMK'un resmî vakitleri (muftyat.kz).")
     : S.city.src === "dy" && !calc ? LX("Официальное расписание Diyanet (Турция).", "Diyanet ресми кестесі (Түркия).", "Diyanet'in resmî vakitleri.")
     : LX("Расчёт по солнцу: фаджр 18°, иша 17°, аср — ханафитский. Уточняйте у местной мечети.", "Күн бойынша есеп: таң 18°, құптан 17°, екінті — ханафи. Жергілікті мешіттен нақтылаңыз.", "Güneşe göre hesap: sabah 18°, yatsı 17°, ikindi Hanefî. Yerel camiden teyit edin.") + (calc && S.city.src !== "calc" ? LX(" Официальное расписание на часть дней ещё не вышло.", " Кейбір күндердің ресми кестесі әлі шықпаған.", " Bazı günlerin resmî vakitleri henüz yayımlanmadı.") : "");
+  return { city, title, hs, srcNote, y, m, rows, p1 };
+}
+async function pageMonthTable(v, arg) {
+  const now = new Date(), mm = /^(\d{4})-(\d{2})$/.exec(arg || "");
+  const y = mm ? +mm[1] : now.getFullYear(), m = mm ? +mm[2] - 1 : now.getMonth();
+  v.classList.add("v-mt");
+  v.append(backHead(routeOrigin() || "#/namaz/times", LX("Таблица намазов", "Намаз кестесі", "Namaz vakitleri tablosu"), S.city ? S.city.title : null));
+  if (!S.city) { v.append(h("section", { class: "card stack" }, h("p", {}, LX("Выберите город, чтобы составить таблицу.", "Кесте құру үшін қаланы таңдаңыз.", "Tablo için şehir seçin.")), h("button", { class: "btn", type: "button", onclick: () => cityPicker(() => { v.replaceChildren(); pageMonthTable(v, arg); }), html: icon("pin") + esc(LX("Выбрать город", "Қаланы таңдау", "Şehir seç")) }))); return; }
+  const loading = h("div", { class: "loading" }, "…"); v.append(loading);
+  const { rows, calc } = await monthRows(y, m);
+  if (!v.isConnected) return; loading.remove();
+  const meta = tableMeta(y, m, rows, calc), td = ymd(new Date());
   const sheet = h("div", { class: "mt-sheet" },
     h("div", { class: "mt-top" }, h("div", { class: "mt-brand", html: MARK + '<span><span class="wm">iqra<i>.</i></span><small>' + esc(LX("Коран с первой буквы", "Құран алғашқы әріптен", "İlk harften Kur'an")) + "</small></span>" }),
-      h("div", { class: "mt-title" }, h("b", {}, city + " · ", h("span", {}, title)), h("small", {}, hs))),
+      h("div", { class: "mt-title" }, h("b", {}, meta.city + " · ", h("span", {}, meta.title)), h("small", {}, meta.hs))),
     h("table", { class: "mt" }, h("thead", {}, h("tr", {}, h("th", {}, LX("Дата", "Күн", "Tarih")), h("th", {}, LX("Хиджра", "Һижри", "Hicrî")), PT_KEYS.map(k => h("th", {}, ptName(k))))),
       h("tbody", {}, rows.map(([dt, t]) => { const p = hijriParts(dt), white = p && p.d >= 13 && p.d <= 15 && p.m !== 9, fr = dt.getDay() === 5;
         return h("tr", { class: (ymd(dt) === td ? "now " : "") + (fr ? "fr" : "") }, h("td", { class: "mt-d" }, h("b", { class: "num" }, String(dt.getDate()).padStart(2, "0")), " ", capFirst(wdShort(dt))),
           h("td", { class: "mt-h" + (white ? " white" : "") }, p ? `${p.d} ${hMonthGen(p.m)}` : "", p && p.d === 1 ? h("em", {}, LX("начало месяца", "ай басы", "ay başı")) : null),
           PT_KEYS.map(k => h("td", { class: "num" }, t[k] || "—"))); }))),
-    h("div", { class: "mt-leg" }, h("span", {}, h("u", { class: "now" }), LX("сегодня", "бүгін", "bugün")), h("span", {}, h("u", { class: "fr" }), LX("пятница (джума)", "жұма", "cuma")), h("span", {}, h("b", {}, `13 ${hMonthGen(p1 ? p1.m : 1)}`), " ", LX("«белые дни» 13–15", "«ақ күндер» 13–15", "eyyâm-ı bîd 13–15"))),
-    h("div", { class: "mt-foot" }, h("span", {}, srcNote), h("span", {}, h("b", {}, "maxandmum.github.io/quran"), " · ", LX("Сделано в Iqra", "Iqra-да жасалған", "Iqra ile hazırlandı"))));
-  const printB = h("button", { class: "btn", type: "button", html: icon("printer") + esc(LX("Печать (A4)", "Басып шығару (A4)", "Yazdır (A4)")), onclick: () => { document.documentElement.classList.add("print-mt"); setTimeout(() => { print(); setTimeout(() => document.documentElement.classList.remove("print-mt"), 300); }, 50); } });
-  const saveB = h("button", { class: "btn ghost", type: "button", html: icon("download") + esc(isTouchDevice() ? LX("Сохранить на телефон", "Телефонға сақтау", "Telefona kaydet") : LX("Сохранить картинкой", "Сурет ретінде сақтау", "Resim olarak kaydet")), onclick: () => saveTableImage({ city, title, hs, rows, srcNote, y, m }) });
+    h("div", { class: "mt-leg" }, h("span", {}, h("u", { class: "now" }), LX("сегодня", "бүгін", "bugün")), h("span", {}, h("u", { class: "fr" }), LX("пятница (джума)", "жұма", "cuma")), h("span", {}, h("b", {}, `13 ${hMonthGen(meta.p1 ? meta.p1.m : 1)}`), " ", LX("«белые дни» 13–15", "«ақ күндер» 13–15", "eyyâm-ı bîd 13–15"))),
+    h("div", { class: "mt-foot" }, h("span", {}, meta.srcNote), h("span", {}, h("b", {}, "maxandmum.github.io/quran"), " · ", LX("Сделано в Iqra", "Iqra-да жасалған", "Iqra ile hazırlandı"))));
+  const saveB = h("button", { class: "btn", type: "button", html: icon("download") + esc(LX("Сохранить", "Сақтау", "Kaydet")), onclick: () => saveTableImage(meta) });
+  const pm = new Date(y, m - 1, 1), nm = new Date(y, m + 1, 1);
   const nav = h("div", { class: "mt-nav" },
-    h("a", { class: "iconbtn", href: `#/calendar/table/${new Date(y, m - 1, 1).getFullYear()}-${String(new Date(y, m - 1, 1).getMonth() + 1).padStart(2, "0")}`, "aria-label": LX("Предыдущий месяц", "Алдыңғы ай", "Önceki ay"), html: icon("chevl") }),
-    h("a", { class: "iconbtn", href: `#/calendar/table/${new Date(y, m + 1, 1).getFullYear()}-${String(new Date(y, m + 1, 1).getMonth() + 1).padStart(2, "0")}`, "aria-label": LX("Следующий месяц", "Келесі ай", "Sonraki ay"), html: icon("chev") }));
-  v.append(h("div", { class: "mt-actions" }, printB, saveB, nav), h("div", { class: "mt-wrap" }, sheet));
+    h("a", { class: "iconbtn", href: `#/calendar/table/${ymKey(pm)}`, "aria-label": LX("Предыдущий месяц", "Алдыңғы ай", "Önceki ay"), html: icon("chevl") }),
+    h("b", { class: "mt-mon" }, meta.title),
+    h("a", { class: "iconbtn", href: `#/calendar/table/${ymKey(nm)}`, "aria-label": LX("Следующий месяц", "Келесі ай", "Sonraki ay"), html: icon("chev") }));
+  const wrap = h("div", { class: "mt-wrap", role: "button", tabindex: "0", "aria-label": LX("Открыть таблицу крупно", "Кестені үлкейтіп ашу", "Tabloyu büyük aç") }, sheet);
+  const hint = h("p", { class: "mt-hint" }, LX("Нажмите на таблицу, чтобы рассмотреть её крупно", "Кестені үлкейтіп көру үшін басыңыз", "Büyütmek için tabloya dokunun"));
+  v.append(h("div", { class: "mt-actions" }, saveB, nav), wrap, hint);
+  // таблица всегда целиком по ширине: на узком экране уменьшаем, на широком — как есть
+  const SHEET_W = 900;
+  const fit = () => { if (!wrap.isConnected) return; const W = wrap.clientWidth; const k = Math.min(1, W / SHEET_W);
+    sheet.style.width = k < 1 ? SHEET_W + "px" : "100%"; sheet.style.transform = k < 1 ? `scale(${k})` : ""; wrap.style.height = k < 1 ? Math.ceil(sheet.offsetHeight * k) + "px" : "";
+    const small = k < 0.98; wrap.classList.toggle("zoomable", small); hint.hidden = !small; };
+  fit(); addEventListener("resize", fit); onRouteLeave(() => removeEventListener("resize", fit));
+  requestAnimationFrame(fit); setTimeout(fit, 300);
+  const open = () => { if (wrap.classList.contains("zoomable")) openTableZoom(meta); };
+  wrap.onclick = open; wrap.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
 }
-// картинка таблицы (PNG A4) — рисуем на холсте, чтобы сохранить или отправить
-async function saveTableImage({ city, title, hs, rows, srcNote, y, m }) {
+// крупный просмотр: картинка таблицы, увеличение двумя пальцами, двойное касание, перетаскивание
+async function openTableZoom(meta) {
+  const c = await drawTableCanvas(meta);
+  const img = h("img", { src: c.toDataURL("image/png"), alt: LX("Таблица намазов", "Намаз кестесі", "Namaz vakitleri tablosu"), draggable: "false" });
+  const stage = h("div", { class: "zv-stage" }, img);
+  const x = h("button", { class: "zv-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("close") });
+  const save = h("button", { class: "zv-save", type: "button", html: icon("download") + esc(LX("Сохранить", "Сақтау", "Kaydet")), onclick: () => saveTableImage(meta) });
+  const ov = h("div", { class: "zv", role: "dialog", "aria-modal": "true" }, h("div", { class: "zv-top" }, x, h("span", {}, LX("Увеличивайте пальцами", "Саусақпен үлкейтіңіз", "Parmaklarınızla büyütün")), save), stage);
+  document.body.append(ov); document.documentElement.classList.add("sheet-open");
+  const close = () => { ov.remove(); document.documentElement.classList.remove("sheet-open"); document.removeEventListener("keydown", onKey); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  x.onclick = close; document.addEventListener("keydown", onKey); onRouteLeave(close);
+  // начальный масштаб — по ширине экрана; дальше 1…4×
+  let base = 1, s = 1, tx = 0, ty = 0;
+  const apply = () => { img.style.transform = `translate(${tx}px,${ty}px) scale(${base * s})`; };
+  const clamp = () => { const W = stage.clientWidth, H = stage.clientHeight, w = img.naturalWidth * base * s, hh = img.naturalHeight * base * s;
+    tx = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, tx)); ty = hh <= H ? Math.max(0, (H - hh) / 2) : Math.min(0, Math.max(H - hh, ty)); };
+  const init = () => { base = stage.clientWidth / img.naturalWidth; s = 1; tx = 0; ty = 0; clamp(); apply(); };
+  if (img.complete) init(); else img.onload = init;
+  const pts = new Map(); let last = null, lastTap = 0;
+  stage.addEventListener("pointerdown", e => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = null;
+    if (pts.size === 1) { const t = Date.now(); if (t - lastTap < 300) { const r = stage.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, ns = s > 1.2 ? 1 : 2.5;
+      tx = px - (px - tx) * ns / s; ty = py - (py - ty) * ns / s; s = ns; clamp(); img.style.transition = "transform .2s"; apply(); setTimeout(() => img.style.transition = "", 220); } lastTap = t; } });
+  stage.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const p = [...pts.values()], r = stage.getBoundingClientRect();
+    if (p.length >= 2) { const cx = (p[0].x + p[1].x) / 2 - r.left, cy = (p[0].y + p[1].y) / 2 - r.top, d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      if (last && last.d) { const ns = Math.min(4, Math.max(1, s * d / last.d)); tx = cx - (cx - tx) * ns / s + (cx - last.cx); ty = cy - (cy - ty) * ns / s + (cy - last.cy); s = ns; }
+      last = { d, cx, cy }; }
+    else { const q = p[0]; if (last && last.x != null) { tx += q.x - last.x; ty += q.y - last.y; } last = { x: q.x, y: q.y }; }
+    clamp(); apply(); });
+  const up = e => { pts.delete(e.pointerId); last = null; };
+  stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+  stage.addEventListener("wheel", e => { e.preventDefault(); const r = stage.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; const ns = Math.min(4, Math.max(1, s * (e.deltaY < 0 ? 1.15 : 0.87)));
+    tx = px - (px - tx) * ns / s; ty = py - (py - ty) * ns / s; s = ns; clamp(); apply(); }, { passive: false });
+}
+// картинка таблицы (A4, 1240×1754)
+async function drawTableCanvas({ city, title, hs, rows, srcNote }) {
   const W = 1240, H = 1754, c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d"), F = "Commissioner, 'Noto Sans', sans-serif";
   try { await document.fonts.ready; } catch (e) {}
@@ -4906,12 +5030,17 @@ async function saveTableImage({ city, title, hs, rows, srcNote, y, m }) {
   wrapText(g, srcNote, 100, fy, 640, 20);
   g.textAlign = "right"; g.fillStyle = "#0f5a47"; g.font = `700 15px ${F}`; g.fillText("maxandmum.github.io/quran", W - 100, fy);
   g.fillStyle = "#6b7c74"; g.font = `500 14px ${F}`; g.fillText(LX("Сделано в Iqra", "Iqra-да жасалған", "Iqra ile hazırlandı"), W - 100, fy + 22);
-  const name = `iqra-namaz-${y}-${String(m + 1).padStart(2, "0")}.png`;
+  return c;
+}
+async function saveTableImage(meta) {
+  const c = await drawTableCanvas(meta);
+  const name = `iqra-namaz-${meta.y}-${String(meta.m + 1).padStart(2, "0")}.png`;
   const blob = await new Promise(r => c.toBlob(r, "image/png"));
   if (!blob) return;
   const file = new File([blob], name, { type: "image/png" });
   if (isTouchDevice() && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "Iqra" }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
   const a = h("a", { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  toast(LX("Таблица сохранена", "Кесте сақталды", "Tablo kaydedildi"));
 }
 function roundRect(g, x, y, w, hh, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + hh, r); g.arcTo(x + w, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function wrapText(g, t, x, y, w, lh) { let line = ""; for (const word of String(t).split(" ")) { const s = line ? line + " " + word : word; if (g.measureText(s).width > w && line) { g.fillText(line, x, y); y += lh; line = word; } else line = s; } if (line) g.fillText(line, x, y); }
