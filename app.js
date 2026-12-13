@@ -4674,7 +4674,7 @@ async function pageNames(v) {
     h("li", { class: "n99-c" + (i === di ? " today" : "") }, h("span", { class: "n99-n num" }, String(i + 1)), h("span", { class: "n99-a", lang: "ar" }, n[0]), h("b", {}, nameTl(n)), h("small", {}, nameMean(n))))); };
   q.oninput = draw; draw();
   v.append(h("label", { class: "sbox n99-q", html: icon("search") }, q), grid,
-    h("p", { class: "muted small n99-src" }, LX("Список имён — по хадису ат-Тирмизи (3507). Значения переданы кратко; для глубокого понимания обращайтесь к толкованиям учёных.", "Есімдер тізімі — ат-Тирмизи хадисі бойынша (3507). Мағыналары қысқаша берілген; терең түсіну үшін ғалымдардың түсіндірмелеріне жүгініңіз.", "İsimler Tirmizî'nin rivayetine (3507) göredir. Anlamlar kısaca verilmiştir; ayrıntı için âlimlerin şerhlerine başvurun.")));
+    h("p", { class: "muted small n99-src" }, LX("Список — самый распространённый, по хадису ат-Тирмизи (3507); сам перечень многие учёные считают слабым по цепочке, хотя имена взяты из Корана и Сунны. Значения переданы кратко — для глубокого понимания обращайтесь к толкованиям учёных.", "Тізім — ең кең тараған, ат-Тирмизи хадисі бойынша (3507); ғалымдардың көбі бұл тізімнің тізбегін әлсіз санайды, бірақ есімдер Құран мен Сүннеттен алынған. Мағыналары қысқаша — терең түсіну үшін ғалымдардың түсіндірмелеріне жүгініңіз.", "Liste en yaygın olan Tirmizî rivayetidir (3507); âlimlerin çoğu bu sayımın senedini zayıf sayar, ancak isimler Kur'an ve Sünnet'te geçer. Anlamlar kısaca verilmiştir; ayrıntı için âlimlerin şerhlerine başvurun.")));
 }
 
 /* ───── исламский календарь ───── */
