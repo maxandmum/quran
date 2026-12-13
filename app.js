@@ -1380,7 +1380,7 @@ function renderBlock(b, key, ctx) {
   }
 }
 function formsEl(Lt) {
-  const names = S.lang === "ru" ? UI.forms4ru : S.lang === "tr" ? UI.formsTr : UI.forms4;
+  const names = Lt.ar === "ء" ? HAMZA_N.map(x => L({ kk: x[0], ru: x[1], tr: x[2] })) : S.lang === "ru" ? UI.forms4ru : S.lang === "tr" ? UI.formsTr : UI.forms4;
   return h("div", { class: "forms" }, Lt.forms.map((f, i) => h("div", {}, h("div", { class: "f" }, f), h("div", { class: "c" }, names[i]))));
 }
 const nameParts = s => { const m = String(s).match(/^(.*?)\s*\((.+)\)$/); return m ? [m[1], m[2]] : [String(s), ""]; };
@@ -1404,7 +1404,7 @@ function letterCard(Lt) {
     <dt>${esc(T("sound"))}</dt><dd><span class="snd">${esc(L(Lt.sound))}</span></dd>
     <dt>${esc(T("mk"))}</dt><dd>${esc(L(mk.name))}</dd>
     <dt>${esc(T("sifat"))}</dt><dd style="font-weight:500">${Lt.sifat.map(s => esc(L(s))).join(", ")}</dd>
-    <dt>${esc(T("joins"))}</dt><dd>${esc(Lt.joins ? T("joinsY") : T("joinsN"))}</dd></dl>` });
+    <dt>${esc(T("joins"))}</dt><dd>${esc(Lt.ar === "ء" ? LX("ни с одной стороны (на подставке — как сама подставка)", "ешқай жағынан (тіректе — тіректің өзі сияқты)", "hiçbir taraftan (taşıyıcı üzerinde — taşıyıcı gibi)") : Lt.joins ? T("joinsY") : T("joinsN"))}</dd></dl>` });
 }
 function wordsEl(items) {
   const g = h("div", { class: "words" });
@@ -3584,7 +3584,8 @@ const HARAKAT = [["َ", "а"], ["ِ", "и"], ["ُ", "у"], ["ْ", ""]];
 const consonants = () => CORE.letters.filter(x => !"اءوي".includes(x.ar));
 // подсказка к вопросу — кусочек теории из уроков (на экзамене их ограниченное число)
 const FORM_N = [["бөлек", "отдельно", "ayrı"], ["басында", "в начале", "başta"], ["ортасында", "в середине", "ortada"], ["соңында", "в конце", "sonda"]];
-const hintForms = x => `<div class="hint-forms">${x.forms.map((f, i) => `<span><b class="ar" lang="ar">${esc(f)}</b><small>${esc(L({ kk: FORM_N[i][0], ru: FORM_N[i][1], tr: FORM_N[i][2] }))}</small></span>`).join("")}</div>`;
+const HAMZA_N = [["жеке", "отдельно", "ayrı"], ["әлиф үстінде", "на алифе", "elif üstünde"], ["уау үстінде", "на ваве", "vav üstünde"], ["йә үстінде", "на йа", "ye üstünde"]];
+const hintForms = x => { const N = x.ar === "ء" ? HAMZA_N : FORM_N; return `<div class="hint-forms">${x.forms.map((f, i) => `<span><b class="ar" lang="ar">${esc(f)}</b><small>${esc(L({ kk: N[i][0], ru: N[i][1], tr: N[i][2] }))}</small></span>`).join("")}</div>`; };
 const hintLetter = x => `<p><b class="ar" lang="ar">${x.ar}</b> — «${esc(TRL(x.name))}», ${esc(LX("звук", "дыбысы", "ses"))} [${esc(TRL(x.sound))}]</p>`;
 const padLetters = (x, have) => { const o = [...new Set(have)].filter(y => y !== x).slice(0, 3); for (const y of shuffle(CORE.letters)) { if (o.length >= 3) break; if (y !== x && !o.includes(y)) o.push(y); } return o; };
 const TRAINERS = [
