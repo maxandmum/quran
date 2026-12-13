@@ -2644,7 +2644,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   .tabbar.glass-ui a[aria-current="page"]{background:var(--gl-in);border-radius:22px;box-shadow:inset 0 1px 0 var(--gl-hi)}
   .tabbar.glass-ui a[aria-current="page"] svg{background:transparent}
   .tabbar.glass-ui a{height:52px}
-  main{padding-bottom:150px}
+  /* отступ под парящую панель даёт подвал сайта — у main свой обычный */
   .lp{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;left:14px!important;right:14px!important;border-radius:24px;border:1px solid var(--gl-line);background:var(--gl-pop);box-shadow:inset 0 1px 0 var(--gl-hi),var(--gl-shadow)}
 }
 @media (min-width:600px) and (max-width:899px) and (min-height:501px){.tabbar.glass-ui{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 40px))}}
