@@ -655,10 +655,14 @@ function pagePrivacy(v) {
   const wrap = infoHead(v, ["Политика конфиденциальности", "Құпиялылық саясаты", "Gizlilik politikası"], ["Коротко: мы собираем минимум и ничего не продаём.", "Қысқасы: біз ең азын жинаймыз және ештеңе сатпаймыз.", "Kısaca: en az veriyi topluyoruz ve hiçbir şey satmıyoruz."]);
   const sec = (title, items) => h("section", { class: "info-section" }, h("h2", {}, FT(title)), h("ul", { class: "info-list" }, items.map(x => h("li", {}, FT(x)))));
   wrap.append(h("p", { class: "muted small" }, FT(["Действует с ", "Күшіне енген күні: ", "Yürürlük tarihi: "]) + FT(PRIVACY_DATE)),
+    sec(["Кто отвечает за данные", "Деректерге кім жауап береді", "Verilerden kim sorumlu"], [
+      ["Проект Iqra — сайт maxandmum.github.io/quran и приложение Iqra. Связь: iqra.quran.help@gmail.com.", "Iqra жобасы — maxandmum.github.io/quran сайты және Iqra қосымшасы. Байланыс: iqra.quran.help@gmail.com.", "Iqra projesi — maxandmum.github.io/quran sitesi ve Iqra uygulaması. İletişim: iqra.quran.help@gmail.com."]]),
     sec(["Без аккаунта", "Аккаунтсыз", "Hesap olmadan"], [
       ["Сайтом можно пользоваться без регистрации. Прогресс, настройки, закладки и счётчики зикра хранятся только в памяти браузера на вашем устройстве.", "Сайтты тіркелусіз қолдануға болады. Прогресс, баптаулар, бетбелгілер мен зікір санағыштары тек құрылғыңыздағы браузер жадында сақталады.", "Siteyi kayıt olmadan kullanabilirsiniz. İlerleme, ayarlar, yer imleri ve zikir sayaçları yalnızca cihazınızdaki tarayıcı belleğinde saklanır."],
-      ["Мы не используем рекламу, рекламные или следящие куки и сервисы аналитики.", "Біз жарнаманы, жарнамалық не бақылайтын cookie файлдарын және аналитика қызметтерін қолданбаймыз.", "Reklam, reklam ya da izleme çerezleri ve analiz hizmetleri kullanmıyoruz."]]),
+      ["Мы не используем рекламу, рекламные или следящие куки и сервисы аналитики.", "Біз жарнаманы, жарнамалық не бақылайтын cookie файлдарын және аналитика қызметтерін қолданбаймыз.", "Reklam, reklam ya da izleme çerezleri ve analiz hizmetleri kullanmıyoruz."],
+      ["Чтобы защитить вход и облако от ботов, сайт подключает Google reCAPTCHA (через Firebase App Check). Google при этом получает технические данные браузера и может сохранять свои служебные cookie — по правилам Google.", "Кіру мен бұлтты боттардан қорғау үшін сайт Google reCAPTCHA қызметін (Firebase App Check арқылы) қосады. Бұл кезде Google браузердің техникалық деректерін алады және өзінің қызметтік cookie файлдарын сақтауы мүмкін — Google ережелері бойынша.", "Girişi ve bulutu botlardan korumak için site Google reCAPTCHA'yı (Firebase App Check üzerinden) kullanır. Bu sırada Google tarayıcının teknik verilerini alır ve kendi kurallarına göre teknik çerezler saklayabilir."]]),
     sec(["С аккаунтом", "Аккаунтпен", "Hesapla"], [
+      ["Аккаунт создаётся только с вашего отдельного согласия на обработку персональных данных — его текст на странице «Согласие на обработку персональных данных» (ссылка в окне входа).", "Аккаунт тек дербес деректерді өңдеуге берілген жеке келісіміңізбен ашылады — оның мәтіні «Дербес деректерді өңдеуге келісім» бетінде (сілтеме кіру терезесінде).", "Hesap yalnızca kişisel verilerin işlenmesine ayrıca verdiğiniz onayla oluşturulur — metni «Kişisel verilerin işlenmesine onay» sayfasındadır (bağlantı giriş penceresinde)."],
       ["При входе мы получаем ваш адрес почты и имя (при входе через Google — имя из профиля Google). Пароль хранит Google Firebase, мы его не видим.", "Кіргенде біз пошта мекенжайыңыз бен атыңызды аламыз (Google арқылы кірсеңіз — Google профиліндегі есім). Құпиясөзді Google Firebase сақтайды, біз оны көрмейміз.", "Giriş yaptığınızda e-posta adresinizi ve adınızı alırız (Google ile girişte Google profilinizdeki ad). Şifrenizi Google Firebase saklar, biz göremeyiz."],
       ["Чтобы прогресс был одинаковым на всех устройствах, его копия хранится в облачной базе Google Firebase (дата-центры в Европе): уроки, повторения, закладки, отметки заучивания, счётчики зикра и время последнего сохранения.", "Прогресс барлық құрылғыда бірдей болуы үшін оның көшірмесі Google Firebase бұлттық базасында (Еуропадағы дата-орталықтар) сақталады: сабақтар, қайталау, бетбелгілер, жаттау белгілері, зікір санағыштары және соңғы сақтау уақыты.", "İlerlemenizin tüm cihazlarda aynı olması için bir kopyası Google Firebase bulut veritabanında (Avrupa'daki veri merkezleri) saklanır: dersler, tekrarlar, yer imleri, ezber işaretleri, zikir sayaçları ve son kayıt zamanı."],
       ["Доступ к этим данным есть только у вас: правила базы не дают другим пользователям их читать или менять.", "Бұл деректерге тек сіз қол жеткізе аласыз: база ережелері басқа пайдаланушыларға оларды оқуға не өзгертуге жол бермейді.", "Bu verilere yalnızca siz erişebilirsiniz: veritabanı kuralları diğer kullanıcıların okumasına veya değiştirmesine izin vermez."]]),
@@ -674,6 +678,34 @@ function pagePrivacy(v) {
       ["Учиться можно в любом возрасте без аккаунта. Аккаунт детям до 13 лет создают родители.", "Аккаунтсыз кез келген жаста оқуға болады. 13 жасқа толмаған балаларға аккаунтты ата-анасы ашады.", "Hesap olmadan her yaşta öğrenilebilir. 13 yaşından küçük çocuklar için hesabı ebeveynleri açar."]]),
     sec(["Связь", "Байланыс", "İletişim"], [
       ["Вопросы о данных можно задать по почте iqra.quran.help@gmail.com. Об изменениях политики мы сообщим на этой странице.", "Деректер туралы сұрақтарды iqra.quran.help@gmail.com поштасына жіберіңіз. Саясат өзгерсе, осы бетте хабарлаймыз.", "Verilerle ilgili sorularınızı iqra.quran.help@gmail.com adresine gönderin. Politika değişirse bu sayfada duyururuz."]]));
+}
+const CONSENT_VER = 1, CONSENT_DATE = ["14 декабря 2026 г.", "2026 жылғы 14 желтоқсан", "14 Aralık 2026"];
+/* Согласие на обработку персональных данных — отдельный документ (152-ФЗ, ст. 9, с 01.09.2025) */
+function pageConsent(v, inSheet = false) {
+  const wrap = infoHead(v, ["Согласие на обработку персональных данных", "Дербес деректерді өңдеуге келісім", "Kişisel verilerin işlenmesine onay"],
+    ["Отдельный документ. Его дают отметкой в окне входа или регистрации — только если нужен аккаунт.", "Жеке құжат. Ол кіру не тіркелу терезесінде белгі қою арқылы беріледі — тек аккаунт керек болса.", "Ayrı bir belgedir. Yalnızca hesap gerektiğinde, giriş veya kayıt penceresindeki işaretle verilir."]);
+  const sec = (title, items) => h("section", { class: "info-section" }, h("h2", {}, FT(title)), h("ul", { class: "info-list" }, items.map(x => h("li", {}, FT(x)))));
+  wrap.append(h("p", { class: "muted small" }, FT(["Действует с ", "Күшіне енген күні: ", "Yürürlük tarihi: "]) + FT(CONSENT_DATE)),
+    h("p", {}, FT(["Отмечая «Я даю согласие на обработку персональных данных», я свободно, своей волей и в своём интересе даю согласие на обработку моих персональных данных на условиях ниже.", "«Дербес деректерімді өңдеуге келісім беремін» деген белгіні қоя отырып, мен өз еркіммен және өз мүддем үшін дербес деректерімді төмендегі шарттармен өңдеуге келісім беремін.", "«Kişisel verilerimin işlenmesine onay veriyorum» kutusunu işaretleyerek kişisel verilerimin aşağıdaki koşullarla işlenmesine özgür irademle ve kendi yararıma onay veririm."])),
+    sec(["Кто обрабатывает данные", "Деректерді кім өңдейді", "Verileri kim işler"], [
+      ["Проект Iqra — сайт maxandmum.github.io/quran и приложение Iqra (далее — оператор). Связь: iqra.quran.help@gmail.com.", "Iqra жобасы — maxandmum.github.io/quran сайты және Iqra қосымшасы (бұдан әрі — оператор). Байланыс: iqra.quran.help@gmail.com.", "Iqra projesi — maxandmum.github.io/quran sitesi ve Iqra uygulaması (bundan sonra «veri sorumlusu»). İletişim: iqra.quran.help@gmail.com."]]),
+    sec(["Какие данные", "Қандай деректер", "Hangi veriler"], [
+      ["Адрес электронной почты и технический идентификатор аккаунта.", "Электрондық пошта мекенжайы және аккаунттың техникалық идентификаторы.", "E-posta adresi ve hesabın teknik kimliği."],
+      ["Имя — если вы его указали или оно есть в вашем профиле Google.", "Аты — егер сіз оны көрсетсеңіз не ол Google профиліңізде болса.", "Ad — belirttiyseniz veya Google profilinizde varsa."],
+      ["Учебный прогресс и настройки: уроки, повторения, закладки, отметки заучивания, счётчики зикра, время последнего сохранения.", "Оқу прогресі мен баптаулар: сабақтар, қайталау, бетбелгілер, жаттау белгілері, зікір санағыштары, соңғы сақтау уақыты.", "Öğrenme ilerlemesi ve ayarlar: dersler, tekrarlar, yer imleri, ezber işaretleri, zikir sayaçları, son kaydetme zamanı."]]),
+    sec(["Зачем", "Не үшін", "Amaç"], [
+      ["Создать аккаунт и входить в него, восстанавливать доступ по почте.", "Аккаунт ашу және оған кіру, пошта арқылы қолжетімділікті қалпына келтіру.", "Hesap oluşturmak, hesaba giriş yapmak ve e-posta ile erişimi geri kazanmak."],
+      ["Хранить прогресс и одинаково показывать его на всех ваших устройствах.", "Прогресті сақтау және оны барлық құрылғыңызда бірдей көрсету.", "İlerlemenizi saklamak ve tüm cihazlarınızda aynı şekilde göstermek."],
+      ["Для рекламы и рассылок данные не используются и не продаются.", "Деректер жарнама мен таратылымдар үшін қолданылмайды және сатылмайды.", "Veriler reklam ve toplu e-posta için kullanılmaz ve satılmaz."]]),
+    sec(["Что с ними делается", "Олармен не істеледі", "Verilerle ne yapılır"], [
+      ["Сбор, запись, хранение, обновление, использование и удаление — автоматически, без решений, которые влияют на ваши права.", "Жинау, жазу, сақтау, жаңарту, пайдалану және жою — автоматты түрде, құқықтарыңызға әсер ететін шешімдерсіз.", "Toplama, kaydetme, saklama, güncelleme, kullanma ve silme — otomatik olarak, haklarınızı etkileyen kararlar alınmadan."]]),
+    sec(["Где хранятся", "Қайда сақталады", "Nerede saklanır"], [
+      ["В облачном сервисе Google Firebase (Google), дата-центры в Европе. Давая согласие, вы соглашаетесь и на передачу данных этому сервису, в том числе за пределы страны, где вы живёте.", "Google Firebase бұлттық қызметінде (Google), дата-орталықтар Еуропада. Келісім бере отырып, сіз деректердің осы қызметке, соның ішінде тұратын еліңізден тыс жерге берілуіне де келісесіз.", "Google Firebase bulut hizmetinde (Google), veri merkezleri Avrupa'dadır. Onay vererek verilerin bu hizmete, yaşadığınız ülkenin dışına da aktarılmasını kabul etmiş olursunuz."]]),
+    sec(["Срок и отзыв согласия", "Мерзімі және келісімді қайтарып алу", "Süre ve onayın geri alınması"], [
+      ["Согласие действует, пока существует аккаунт.", "Келісім аккаунт бар болғанша күшінде болады.", "Onay, hesap var olduğu sürece geçerlidir."],
+      ["Отозвать его можно в любой момент: Профиль → «Удалить аккаунт» (данные в облаке удаляются сразу) или письмом на iqra.quran.help@gmail.com.", "Оны кез келген уақытта қайтарып алуға болады: Профиль → «Аккаунтты жою» (бұлттағы деректер бірден жойылады) немесе iqra.quran.help@gmail.com поштасына хат жазу арқылы.", "İstediğiniz zaman geri alabilirsiniz: Profil → «Hesabı sil» (buluttaki veriler hemen silinir) veya iqra.quran.help@gmail.com adresine e-posta göndererek."],
+      ["Без аккаунта сайтом можно пользоваться полностью — согласие для этого не нужно.", "Аккаунтсыз сайтты толық қолдануға болады — бұл үшін келісім қажет емес.", "Site hesap olmadan da tamamen kullanılabilir — bunun için onay gerekmez."]]),
+    inSheet ? null : h("div", { class: "row" }, infoLink("#/privacy", FT(["Политика конфиденциальности", "Құпиялылық саясаты", "Gizlilik politikası"]), "btn ghost")));
 }
 function pageAbout(v) {
   const wrap = infoHead(v, ["Об Iqra", "Iqra туралы", "Iqra hakkında"], ["Чтение Корана начинается с первой буквы.", "Құран оқу алғашқы әріптен басталады.", "Kur'an okumak ilk harfle başlar."]);
@@ -938,6 +970,7 @@ async function route() {
     else if (p0 === "practice") { markNav("learn"); p1 ? pageTrainer(view, p1) : pagePractice(view); }
     else if (p0 === "about") { markNav(""); pageAbout(view); }
     else if (p0 === "privacy") { markNav(""); pagePrivacy(view); }
+    else if (p0 === "consent") { markNav(""); pageConsent(view); }
     else if (p0 === "faq") { markNav(""); pageFAQ(view); }
     else if (p0 === "sources") { markNav(""); pageSources(view, p1); }
     else if (p0 === "me") { markNav("me"); pageMe(view); }
@@ -4461,18 +4494,18 @@ const AUTH_HINT = "iqra.authHint";
 const authHint = () => { const h0 = lsGet(AUTH_HINT); return (AUTH.pending || AUTH.off) && !AUTH.user && h0 && h0.n ? h0 : null; };
 const authDone = () => { if (!AUTH.pending) return; AUTH.pending = false; renderAvatar(); if (/^#\/me/.test(location.hash)) route(); };
 const AUTH_MSG = {
-  "auth/invalid-credential": ["Пошта немесе құпиясөз қате", "Неверная почта или пароль"],
-  "auth/wrong-password": ["Пошта немесе құпиясөз қате", "Неверная почта или пароль"],
-  "auth/user-not-found": ["Мұндай аккаунт жоқ — тіркеліңіз", "Такого аккаунта нет — зарегистрируйтесь"],
-  "auth/email-already-in-use": ["Бұл пошта тіркелген — кіріңіз", "Эта почта уже зарегистрирована — войдите"],
-  "auth/weak-password": ["Құпиясөз тым қысқа (кемінде 6 таңба)", "Слишком короткий пароль (не меньше 6 символов)"],
-  "auth/invalid-email": ["Пошта дұрыс жазылмаған", "Почта указана неверно"],
-  "auth/missing-password": ["Құпиясөзді жазыңыз", "Введите пароль"],
-  "auth/network-request-failed": ["Интернет байланысы жоқ", "Нет соединения с интернетом"],
-  "auth/too-many-requests": ["Әрекет тым көп. Біраздан кейін қайталаңыз", "Слишком много попыток. Повторите позже"],
-  "auth/unauthorized-domain": ["Бұл домен Firebase баптауларында рұқсат етілмеген", "Этот домен не разрешён в настройках Firebase"],
+  "auth/invalid-credential": ["Пошта немесе құпиясөз қате", "Неверная почта или пароль", "E-posta veya şifre hatalı"],
+  "auth/wrong-password": ["Пошта немесе құпиясөз қате", "Неверная почта или пароль", "E-posta veya şifre hatalı"],
+  "auth/user-not-found": ["Мұндай аккаунт жоқ — тіркеліңіз", "Такого аккаунта нет — зарегистрируйтесь", "Böyle bir hesap yok — kayıt olun"],
+  "auth/email-already-in-use": ["Бұл пошта тіркелген — кіріңіз", "Эта почта уже зарегистрирована — войдите", "Bu e-posta zaten kayıtlı — giriş yapın"],
+  "auth/weak-password": ["Құпиясөз тым қысқа (кемінде 6 таңба)", "Слишком короткий пароль (не меньше 6 символов)", "Şifre çok kısa (en az 6 karakter)"],
+  "auth/invalid-email": ["Пошта дұрыс жазылмаған", "Почта указана неверно", "E-posta adresi hatalı"],
+  "auth/missing-password": ["Құпиясөзді жазыңыз", "Введите пароль", "Şifrenizi yazın"],
+  "auth/network-request-failed": ["Интернет байланысы жоқ", "Нет соединения с интернетом", "İnternet bağlantısı yok"],
+  "auth/too-many-requests": ["Әрекет тым көп. Біраздан кейін қайталаңыз", "Слишком много попыток. Повторите позже", "Çok fazla deneme. Biraz sonra tekrar deneyin"],
+  "auth/unauthorized-domain": ["Бұл домен Firebase баптауларында рұқсат етілмеген", "Этот домен не разрешён в настройках Firebase", "Bu alan adına Firebase ayarlarında izin verilmemiş"],
 };
-const authMsg = e => { const m = AUTH_MSG[e && e.code]; return m ? m[S.lang === "kk" ? 0 : 1] : (e && e.message) || "?"; };
+const authMsg = e => { const m = AUTH_MSG[e && e.code]; return m ? m[S.lang === "kk" ? 0 : S.lang === "tr" ? 2 : 1] : (e && e.message) || "?"; };
 async function initAuth() {
   let cfg;
   try { cfg = await fetchJSON("data/firebase.json"); } catch (e) { authDone(); return; }
@@ -4502,6 +4535,7 @@ async function initAuth() {
 function mergeState(a, b) { // объединяем прогресс двух устройств — ничего не теряем
   const newer = (a.at || 0) >= (b.at || 0) ? a : b, m = Object.assign(blank(), newer);
   m.xp = Math.max(a.xp || 0, b.xp || 0);
+  m.consent = [a.consent, b.consent].filter(Boolean).sort((x, y) => (y.at || 0) - (x.at || 0))[0];
   const maxMap = (x = {}, y = {}) => { const o = Object.assign({}, x); for (const k in y) o[k] = Math.max(o[k] || 0, y[k] || 0); return o; };
   const union = (x = {}, y = {}) => Object.assign({}, y, x);
   m.days = maxMap(a.days, b.days); m.tests = maxMap(a.tests, b.tests);
@@ -4643,7 +4677,7 @@ function openAuth(startMode = "in") {
   card.addEventListener("touchstart", e => { y0 = card.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
   card.addEventListener("touchmove", e => { if (y0 == null) return; const d = e.touches[0].clientY - y0; if (d > 0) card.style.transform = `translateY(${d}px)`; }, { passive: true });
   card.addEventListener("touchend", e => { if (y0 == null) return; const d = (e.changedTouches[0]?.clientY || 0) - y0; card.style.transform = ""; y0 = null; if (d > 90) close(); });
-  let mode = startMode;
+  let mode = startMode, consentTick = false;
   const draw = () => {
     card.innerHTML = "";
     const brand = h("div", { class: "brand as-brand", "aria-hidden": "true", html: MARK + '<span class="wm">iqra<i>.</i></span>' });
@@ -4664,9 +4698,38 @@ function openAuth(startMode = "in") {
       fg.onclick = async () => { if (!em.value.trim()) { err.className = "fb bad"; err.textContent = T("needEmail"); em.focus(); return; } try { await auth.sendPasswordResetEmail(A, em.value.trim()); err.className = "fb ok"; err.textContent = T("resetSent"); } catch (x2) { err.className = "fb bad"; err.textContent = authMsg(x2); } };
       form.append(fg);
     }
-    form.append(err, sub);
+    // согласие на обработку ПД — отдельной галочкой, без отметки по умолчанию; без него кнопки входа неактивны
+    const had = S.consent && S.consent.v >= CONSENT_VER;
+    const cLink = h("a", { href: "#/consent" }, LX("обработку персональных данных", "Дербес деректерімді өңдеуге", "Kişisel verilerimin işlenmesine"));
+    // текст согласия открываем поверх формы — введённое не пропадает
+    cLink.addEventListener("click", e => {
+      e.preventDefault(); e.stopPropagation();
+      const doc = h("div", { class: "as-doc", role: "document" });
+      const backBtn = h("button", { class: "btn ghost as-doc-back", type: "button" }, "← " + LX("Назад", "Артқа", "Geri"));
+      const okBtn = had ? null : h("button", { class: "btn as-doc-ok", type: "button" }, LX("Даю согласие", "Келісім беремін", "Onay veriyorum"));
+      const shut = () => { doc.remove(); card.scrollTop = 0; };
+      backBtn.onclick = shut;
+      if (okBtn) okBtn.onclick = () => { cbox.checked = true; cbox.onchange(); shut(); };
+      const body = h("div", { class: "as-doc-body" }); pageConsent(body, true);
+      doc.append(h("div", { class: "as-doc-bar" }, backBtn), body, okBtn ? h("div", { class: "as-doc-foot" }, okBtn) : null);
+      card.append(doc); doc.scrollTop = 0;
+    });
+    let cbox = null, cons;
+    if (had) cons = h("p", { class: "as-consent done" }, LX("Согласие на ", "", ""), cLink, LX(" дано " + new Date(S.consent.at).toLocaleDateString("ru-RU"), " келісім берілген: " + new Date(S.consent.at).toLocaleDateString("ru-RU"), " onay verildi: " + new Date(S.consent.at).toLocaleDateString("tr-TR")));
+    else {
+      cbox = h("input", { type: "checkbox", class: "as-cb" }); cbox.checked = consentTick;
+      cons = h("label", { class: "as-consent" }, cbox, h("span", {}, LX("Я даю согласие на ", "", ""), cLink, LX("", " келісім беремін", " onay veriyorum")));
+    }
+    const okConsent = () => had || (cbox && cbox.checked);
+    const needMsg = LX("Отметьте согласие на обработку персональных данных", "Дербес деректерді өңдеуге келісімді белгілеңіз", "Kişisel verilerin işlenmesine onayı işaretleyin");
+    const askConsent = () => { err.className = "fb bad"; err.textContent = needMsg; cons.classList.remove("shake"); void cons.offsetWidth; cons.classList.add("shake", "need"); cbox?.focus({ preventScroll: true }); };
+    const syncBtns = () => { const ok = okConsent(); sub.classList.toggle("off", !ok); g.classList.toggle("off", !ok); if (ok) cons.classList.remove("need"); };
+    const giveConsent = () => { if (!had) { S.consent = { v: CONSENT_VER, at: Date.now() }; save(); } };
+    form.append(err, cons, sub);
     form.onsubmit = async e => {
-      e.preventDefault(); err.className = "fb bad"; err.textContent = ""; sub.disabled = true;
+      e.preventDefault(); err.className = "fb bad"; err.textContent = "";
+      if (!okConsent()) { askConsent(); return; }
+      giveConsent(); sub.disabled = true;
       try {
         if (mode === "in") await auth.signInWithEmailAndPassword(A, em.value.trim(), pw.value);
         else { const c = await auth.createUserWithEmailAndPassword(A, em.value.trim(), pw.value); if (nm && nm.value.trim()) await auth.updateProfile(c.user, { displayName: nm.value.trim() });
@@ -4677,6 +4740,8 @@ function openAuth(startMode = "in") {
     };
     const g = h("button", { class: "btn ghost gbtn", type: "button", html: GOOGLE_G + esc(LX("Продолжить с Google", "Google арқылы жалғастыру", "Google ile devam et")) });
     g.onclick = async () => {
+      if (!okConsent()) { askConsent(); return; }
+      giveConsent();
       const p = new auth.GoogleAuthProvider();
       try { await auth.signInWithPopup(A, p); close(); }
       catch (e) {
@@ -4684,9 +4749,11 @@ function openAuth(startMode = "in") {
         else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") { err.className = "fb bad"; err.textContent = authMsg(e); }
       }
     };
+    if (cbox) cbox.onchange = () => { consentTick = cbox.checked; if (cbox.checked && err.textContent === needMsg) err.textContent = ""; syncBtns(); };
+    syncBtns();
     const sw = h("p", { class: "as-sw" }, mode === "in" ? LX("Нет аккаунта? ", "Аккаунт жоқ па? ", "Hesabınız yok mu? ") : LX("Уже есть аккаунт? ", "Аккаунт бар ма? ", "Hesabınız var mı? "),
       h("button", { class: "linkbtn", type: "button", onclick: () => { mode = mode === "in" ? "up" : "in"; draw(); } }, mode === "in" ? LX("Создать", "Ашу", "Oluştur") : T("signIn")));
-    const legal = h("p", { class: "as-legal" }, LX("Продолжая, вы принимаете ", "Жалғастыра отырып, сіз ", "Devam ederek "), h("a", { href: "#/privacy" }, LX("политику конфиденциальности", "құпиялылық саясатын қабылдайсыз", "gizlilik politikasını kabul edersiniz")));
+    const legal = h("p", { class: "as-legal" }, LX("Как мы храним данные — в ", "Деректерді қалай сақтайтынымыз — ", "Verileri nasıl sakladığımız: "), h("a", { href: "#/privacy" }, LX("политике конфиденциальности", "құпиялылық саясатында", "gizlilik politikası")));
     card.append(h("div", { class: "as-grip", "aria-hidden": "true" }), h("div", { class: "as-top" }, brand, x),
       h("h2", {}, mode === "in" ? LX("Вход", "Кіру", "Giriş") : LX("Регистрация", "Тіркелу", "Kayıt")),
       form, h("div", { class: "or" }, h("span", {}, T("orDiv"))), g, sw, legal);
