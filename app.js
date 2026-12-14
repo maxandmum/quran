@@ -723,7 +723,7 @@ function shell() {
   document.body.append(side, top, main, foot, tabbar, toasts);
   document.documentElement.lang = LX("ru", "kk", "tr");
   document.title = LX("Iqra — учимся читать Коран с нуля", "Iqra — Құранды нөлден оқып үйрену", "Iqra — Kur'an okumayı sıfırdan öğreniyoruz");
-  renderTopStats(); renderAvatar(); lpRender(); syncNewBadges();
+  renderTopStats(); renderAvatar(); lpRender(); syncNewBadges(); tbPill.init(tabbar);
 }
 // шапка на телефоне и планшете: на внутренних страницах вместо логотипа — кнопка «назад» и название страницы
 function syncTopBack(view) {
@@ -754,7 +754,86 @@ function setTheme(th) {
   $$("[data-theme-opt]").forEach(b => b.setAttribute("aria-pressed", String((S.theme || "light") === b.dataset.themeOpt)));
 }
 function toggleTheme() { setTheme(isDark() ? "light" : "dark"); }
-function markNav(k) { $$("[data-k]").forEach(a => { if (a.dataset.k === k) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); }
+function markNav(k) { $$("[data-k]").forEach(a => { if (a.dataset.k === k) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); tbPill.sync(true); }
+/* Стеклянная «капля» под активной вкладкой: перетекает между вкладками, растёт при нажатии, ведётся пальцем */
+const tbPill = (() => {
+  const MQ = matchMedia("(max-width:899px) and (min-height:501px)");
+  const RM = matchMedia("(prefers-reduced-motion: reduce)");
+  let bar, pill, cur = null, drag = null, anim = null;
+  const tabs = () => bar ? [...bar.querySelectorAll("a[data-k]")] : [];
+  const geo = a => ({ x: a.offsetLeft, w: a.offsetWidth });
+  const place = (x, w) => { pill.style.transform = `translateX(${x}px)`; pill.style.width = w + "px"; };
+  function sync(animate) {
+    if (!bar || drag) return;
+    const on = MQ.matches; bar.classList.toggle("has-pill", on);
+    if (!on) return;
+    const a = bar.querySelector('a[data-k][aria-current="page"]');
+    if (!a) { pill.style.opacity = "0"; cur = null; return; }
+    const to = geo(a); pill.style.opacity = "1";
+    if (anim) { anim.cancel(); anim = null; }
+    if (animate && cur && cur.x !== to.x && !RM.matches) {
+      const L = Math.min(cur.x, to.x), R = Math.max(cur.x + cur.w, to.x + to.w);
+      anim = pill.animate([
+        { transform: `translateX(${cur.x}px)`, width: cur.w + "px" },
+        { transform: `translateX(${L}px)`, width: (R - L) + "px", offset: .45 },
+        { transform: `translateX(${to.x}px)`, width: to.w + "px" }
+      ], { duration: 420, easing: "cubic-bezier(.3,.7,.2,1.08)" });
+      anim.onfinish = () => { anim = null; };
+    }
+    place(to.x, to.w); cur = to;
+  }
+  function nearest(clientX) {
+    const r = bar.getBoundingClientRect(), x = clientX - r.left;
+    let best = null, bd = 1e9;
+    for (const a of tabs()) { const g = geo(a), d = Math.abs(g.x + g.w / 2 - x); if (d < bd) { bd = d; best = a; } }
+    return best;
+  }
+  function follow(clientX) {
+    const r = bar.getBoundingClientRect(), t = tabs(), w = cur ? cur.w : t[0].offsetWidth;
+    const min = t[0].offsetLeft, max = t[t.length - 1].offsetLeft;
+    const x = Math.max(min - 8, Math.min(max + 8, clientX - r.left - w / 2));
+    place(x, w); cur = { x, w };
+    const n = nearest(clientX); t.forEach(a => a.classList.toggle("tb-hover", a === n));
+  }
+  function init(nav) {
+    bar = nav; pill = h("i", { class: "tb-pill", "aria-hidden": "true" }); bar.prepend(pill);
+    tabs().forEach(a => a.setAttribute("draggable", "false"));
+    bar.addEventListener("dragstart", e => e.preventDefault());
+    bar.addEventListener("pointerdown", e => {
+      if (!MQ.matches || e.button > 0 || !e.target.closest("a[data-k]")) return;
+      if (anim) { anim.cancel(); anim = null; }
+      drag = { x0: e.clientX, moved: false, id: e.pointerId };
+      pill.style.transition = "transform .3s cubic-bezier(.3,.7,.2,1.1), width .3s";
+      bar.classList.add("tb-press"); follow(e.clientX);
+      try { bar.setPointerCapture(e.pointerId); } catch {}
+    });
+    bar.addEventListener("pointermove", e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (Math.abs(e.clientX - drag.x0) > 6) { drag.moved = true; pill.style.transition = "transform .12s ease-out, width .12s"; }
+      follow(e.clientX);
+    });
+    const end = (e, cancel) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const target = cancel ? null : nearest(e.clientX);
+      drag = null; bar.classList.remove("tb-press"); tabs().forEach(a => a.classList.remove("tb-hover"));
+      if (target) {
+        const g = geo(target); pill.style.transition = "transform .32s cubic-bezier(.3,.7,.2,1.12), width .32s"; place(g.x, g.w); cur = g;
+        setTimeout(() => { pill.style.transition = ""; }, 340);
+        bar.dataset.tbNav = "1";
+        if (target.getAttribute("aria-current") === "page") { window.scrollTo({ top: 0, behavior: "smooth" }); }
+        else location.hash = target.getAttribute("href").replace(/^#?/, "#");
+      } else sync(false);
+    };
+    bar.addEventListener("pointerup", e => end(e, false));
+    bar.addEventListener("pointercancel", e => end(e, true));
+    /* клик пальцем уже обработан выше; клавиатура (detail 0) работает как обычно */
+    bar.addEventListener("click", e => { if (bar.dataset.tbNav && e.detail > 0 && e.target.closest("a[data-k]")) { e.preventDefault(); } delete bar.dataset.tbNav; }, true);
+    MQ.addEventListener("change", () => { cur = null; sync(false); });
+    addEventListener("resize", () => { cur = null; sync(false); });
+    requestAnimationFrame(() => sync(false));
+  }
+  return { init, sync };
+})();
 const subTabs = (items, cur) => h("nav", { class: "subtabs" }, items.map(([href, label, k]) => h("a", { href, "aria-current": k === cur ? "page" : null }, label)));
 const learnTabs = cur => subTabs([["#/course", LX("Уроки", "Сабақтар", "Dersler"), "course"], ["#/practice", LX("Повторить", "Қайталау", "Tekrar"), "practice"], ["#/ref", LX("Буквы и правила", "Әріптер мен ережелер", "Harfler ve kurallar"), "ref"]], cur);
 const quranTabs = cur => {
@@ -1416,7 +1495,8 @@ function wordsEl(items) {
   return g;
 }
 function tableEl(b) {
-  const cell = c => typeof c === "string" ? esc(c) : c.ar ? `<span class="ar">${esc(c.ar)}</span>` : md(c).replace(/^<p>|<\/p>$/g, "");
+  // одиночный надстрочный знак (ۚ ۖ ۗ…) не на что поставить — подкладываем соединительную черту, как в мусхафе
+  const cell = c => typeof c === "string" ? esc(c) : c.ar ? (/^\p{Mn}+$/u.test(c.ar) ? `<span class="ar ar-sign" lang="ar">\u00a0${esc(c.ar)}</span>` : `<span class="ar">${esc(c.ar)}</span>`) : md(c).replace(/^<p>|<\/p>$/g, "");
   return h("div", { class: "tbl", html: `<table><thead><tr>${b.head.map(x => `<th>${esc(L(x))}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>` });
 }
 function checksEl(items, key) {
