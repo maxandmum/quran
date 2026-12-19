@@ -268,6 +268,9 @@ const I = {
   printer: '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/>',
 };
 const GOOGLE_G = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+// картинки из img/ui (ChatGPT, обработанные): если файл не загрузился, показывается прежняя иконка (см. .pic-fail в app.css)
+const pic = (n, fb, cls = "") => `<img class="pic ${cls}" src="img/ui/${n}.webp" alt="" decoding="async" draggable="false">` + (fb ? icon(fb, "pic-fb") : "");
+document.addEventListener("error", e => { const t = e.target; if (t && t.classList && t.classList.contains("pic")) t.parentElement?.classList.add("pic-fail"); }, true);
 const icon = (n, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 // восьмиконечная розетка (как знак конца аята / руб-уль-хизб)
 const ROS = '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><rect x="18" y="18" width="64" height="64" rx="6"/><rect x="18" y="18" width="64" height="64" rx="6" transform="rotate(45 50 50)"/></g><circle cx="50" cy="50" r="27" fill="none" stroke="var(--surface)" stroke-width="2.5" opacity=".55"/></svg>';
@@ -1032,7 +1035,7 @@ function ayahOfDay() {
 }
 function nextPrayerTile() {
   const ru = S.lang === "ru";
-  const a = h("a", { class: "tile", href: "#/namaz/times", html: `<span class="t-ic">${icon("clock")}</span><b>${esc(LX("Время намазов", "Намаз уақыты", "Namaz vakitleri"))}</b><small>${esc(S.city ? S.city.title : (LX("Выберите город", "Қаланы таңдаңыз", "Şehir seçin")))}</small>` });
+  const a = h("a", { class: "tile", href: "#/namaz/times", html: `<span class="t-ic has-pic">${pic("ic-vremya-namazov", "clock")}</span><b>${esc(LX("Время намазов", "Намаз уақыты", "Namaz vakitleri"))}</b><small>${esc(S.city ? S.city.title : (LX("Выберите город", "Қаланы таңдаңыз", "Şehir seçin")))}</small>` });
   if (S.city) nextPrayer(S.city).then(n => { a.querySelector("b").innerHTML = `${esc(ptName(n.k))} <span class="num">${esc(n.at)}</span>`; a.querySelector("small").textContent = fmtLeft(n.left); }).catch(() => {});
   return a;
 }
@@ -1102,7 +1105,7 @@ function ramadanInfo() {
 function ramadanTile() {
   const sub = ramadanInfo();
   return h("a", { class: "ram-tile", href: "#/namaz/ramadan", "aria-label": LX("Календарь Рамадана", "Рамазан күнтізбесі", "Ramazan imsakiyesi") + (sub ? " · " + sub : "") },
-    h("span", { class: "ram-ic", "aria-hidden": "true", html: icon("moon") }), h("b", {}, LX("Рамадан", "Рамазан", "Ramazan")), sub ? h("small", {}, sub) : null);
+    h("span", { class: "ram-ic has-pic", "aria-hidden": "true", html: pic("ic-ramadan", "moon") }), h("b", {}, LX("Рамадан", "Рамазан", "Ramazan")), sub ? h("small", {}, sub) : null);
 }
 const prayerRow = () => h("div", { class: "np-row" }, nextPrayerCard("np-narrow"), ramadanTile());
 // «Повторить сегодня»: карточки повторения и ошибки
@@ -1120,7 +1123,8 @@ function homeQuick() {
   const ls = S.last && suraBy(S.last.s);
   const zt = S.tsb && S.tsb.day === today() ? Object.values(S.tsb.d || {}).reduce((a, b) => a + (+b || 0), 0) : 0;
   const due = rvDue().length + mistakeEntries(S).length;
-  const tile = (href, ic, t, sub, cls = "") => h("a", { class: "hq " + cls, href }, h("span", { class: "hq-ic", "aria-hidden": "true", html: icon(ic) }), h("span", { class: "hq-t" }, h("b", {}, t), h("small", {}, sub)));
+  const HQ_PIC = { stand: "ic-koran", mat: "ic-namaz", beads: "ic-zikr", target: "ic-praktika" };
+  const tile = (href, ic, t, sub, cls = "") => h("a", { class: "hq " + cls, href }, h("span", { class: "hq-ic has-pic", "aria-hidden": "true", html: pic(HQ_PIC[ic], ic) }), h("span", { class: "hq-t" }, h("b", {}, t), h("small", {}, sub)));
   const nz = tile("#/namaz", "mat", T("namaz"), LX("Как совершать", "Қалай оқылады", "Nasıl kılınır"), "hq-namaz");
   if (S.city) nextPrayer(S.city).then(n => { nz.querySelector("small").textContent = `${ptName(n.k)} ${n.at}`; }).catch(() => {});
   return h("nav", { class: "home-quick", "aria-label": T("menu") },
@@ -1413,7 +1417,7 @@ async function pageLesson(v, n, initialStep) {
   const showResult = (awarded = false, focus = true) => {
     result.hidden = false; result.innerHTML = "";
     const next = COURSE.lessons[n];
-    result.append(h("span", { class: "lesson-result-icon", html: icon("check") }), h("h2", {}, LX("Урок завершён", "Сабақ аяқталды", "Ders tamamlandı")),
+    result.append(h("span", { class: "lesson-result-icon has-pic big", html: pic("urok-zavershen", "check") }), h("h2", {}, LX("Урок завершён", "Сабақ аяқталды", "Ders tamamlandı")),
       h("p", { class: "lesson-result-goal", lang: S.lang, html: mdInline(les.goal) }),
       h("p", { class: "muted small" }, awarded ? LX("Прогресс сохранён · +20 очков за урок", "Прогресс сақталды · сабақ үшін +20 ұпай", "İlerleme kaydedildi · ders için +20 puan") : LX("Результат сохранён. Материал можно повторять.", "Нәтиже сақталды. Материалды қайталауға болады.", "Sonuç kaydedildi. Konuyu tekrar edebilirsiniz.")),
       h("div", { class: "lesson-result-actions" }, next?.ready ? h("a", { class: "btn", href: `#/lesson/${n + 1}`, html: esc(LX("Следующий урок", "Келесі сабақ", "Sonraki ders")) + icon("arrow") }) : h("a", { class: "btn", href: "#/practice" }, LX("Перейти к практике", "Жаттығуға өту", "Alıştırmalara git")),
@@ -1824,7 +1828,7 @@ async function pageMistakes(v, mode, only) {
     [[false, LX("Что повторить", "Қайталау керек", "Tekrar edilecek"), weak.length], [true, LX("Закреплено", "Бекітілді", "Pekiştirilen"), strong.length]].map(([done, label, count]) =>
       h("a", { class: "tog", href: done ? "#/mistakes/solid" : "#/mistakes", "aria-current": done === solid ? "page" : "false" }, `${label} · ${count}`))));
   if (!entries.length) {
-    v.append(h("section", { class: "card stack mistake-empty" }, h("h2", {}, solid ? LX("Пока нет закреплённых заданий", "Бекітілген тапсырмалар әзірге жоқ", "Henüz pekiştirilen alıştırma yok") : LX("Список для повторения пуст", "Қайталау тізімі бос", "Tekrar listesi boş")),
+    v.append(h("section", { class: "card stack mistake-empty" + (solid ? "" : " empty-pic") }, solid ? null : h("span", { class: "has-pic big", "aria-hidden": "true", html: pic("pusto-oshibki") }), h("h2", {}, solid ? LX("Пока нет закреплённых заданий", "Бекітілген тапсырмалар әзірге жоқ", "Henüz pekiştirilen alıştırma yok") : LX("Список для повторения пуст", "Қайталау тізімі бос", "Tekrar listesi boş")),
       h("p", { class: "muted" }, LX("Ошибки из уроков, проверок и тренажёров сохраняются автоматически с этого обновления. Старые ответы восстановить нельзя.", "Осы жаңартудан бастап сабақтардағы, тексерулердегі және жаттығулардағы қателер автоматты сақталады. Бұрынғы жауаптар қалпына келмейді.", "Bu güncellemeden itibaren ders, test ve alıştırma hataları otomatik kaydedilir. Eski yanıtlar geri getirilemez.")),
       h("a", { class: "btn", href: "#/practice" }, T("trainers")))); return;
   }
@@ -2673,7 +2677,7 @@ const isPhoneLayout = () => !!(globalThis.matchMedia && matchMedia("(max-width: 
 const QB_SIDES = [["Север", "Солтүстік", "Kuzey"], ["Северо-восток", "Солтүстік-шығыс", "Kuzeydoğu"], ["Восток", "Шығыс", "Doğu"], ["Юго-восток", "Оңтүстік-шығыс", "Güneydoğu"], ["Юг", "Оңтүстік", "Güney"], ["Юго-запад", "Оңтүстік-батыс", "Güneybatı"], ["Запад", "Батыс", "Batı"], ["Северо-запад", "Солтүстік-батыс", "Kuzeybatı"]];
 function qiblaMini() {
   const c = S.city, g = gpsRecent(), ok = !!g || (c && hasCityCoords(c)), q = g ? qiblaDeg(g.lat, g.lng) : ok ? qiblaDeg(+c.lat, +c.lng) : 0, side = QB_SIDES[Math.round(q / 45) % 8];
-  return h("a", { class: "qb-mini", href: "#/namaz/times" }, h("span", { class: "qb-mini-ic", "aria-hidden": "true", html: icon("compass") }),
+  return h("a", { class: "qb-mini", href: "#/namaz/times" }, h("span", { class: "qb-mini-ic has-pic", "aria-hidden": "true", html: pic("ic-kibla", "compass") }),
     h("span", {}, h("b", {}, LX("Кибла", "Құбыла", "Kıble") + (ok ? ` · ${Math.round(q)}°` : "")),
       h("small", {}, ok ? LX(`${side[0]}. Откройте компас`, `${side[1]}. Компасты ашыңыз`, `${side[2]}. Pusulayı açın`) : LX("Выберите город", "Қаланы таңдаңыз", "Şehir seçin"))));
 }
@@ -2999,7 +3003,7 @@ async function pageZikr(v, sub, id) {
       h("i", { class: "zk-p", style: `width:${Math.min(100, Math.round(n / g * 100))}%` }));
     box.append(a);
   });
-  if (!list.length) box.append(h("div", { class: "zk-empty", html: `<span>${icon("star")}</span><b>${esc(LX("Здесь пока пусто", "Әзірге бос", "Henüz boş"))}</b><p>${esc(LX("Нажмите звёздочку у зикра — он появится здесь.", "Зікірдегі жұлдызшаны басыңыз — ол осында шығады.", "Bir zikrin yıldızına dokunun — burada görünecek."))}</p>` }));
+  if (!list.length) box.append(h("div", { class: "zk-empty", html: `<span class="has-pic big">${pic("pusto-zikr", "star")}</span><b>${esc(LX("Здесь пока пусто", "Әзірге бос", "Henüz boş"))}</b><p>${esc(LX("Нажмите звёздочку у зикра — он появится здесь.", "Зікірдегі жұлдызшаны басыңыз — ол осында шығады.", "Bir zikrin yıldızına dokunun — burada görünecek."))}</p>` }));
   v.append(box);
   if (ZK_RESTORE) { ZK_RESTORE = false; globalThis.scrollTo?.(0, ZK_SCROLL); }
 }
@@ -3348,8 +3352,8 @@ const locate = () => new Promise((res, rej) => { if (!navigator.geolocation) ret
 function nextPrayerCard(cls = "") {
   const ru = S.lang === "ru";
   const a = h("a", { class: "np-card " + cls, href: "#/namaz/times" }), narrow = cls.includes("np-narrow");
-  if (!S.city) { a.innerHTML = `<span class="np-ic">${icon("clock")}</span><span class="np-t"><b>${esc(LX("Время намазов", "Намаз уақыттары", "Namaz vakitleri"))}</b><small>${esc(narrow ? LX("Выберите город", "Қаланы таңдаңыз", "Şehir seçin") : LX("Выберите город — покажем расписание и киблу", "Қаланы таңдаңыз — кесте мен құбыла бағыты", "Şehir seçin — vakitleri ve kıbleyi gösterelim"))}</small></span>${icon("chev")}`; return a; }
-  a.innerHTML = `<span class="np-ic">${icon("clock")}</span><span class="np-t"><small>${esc(S.city.title)}</small><b>…</b></span>${icon("chev")}`;
+  if (!S.city) { a.innerHTML = `<span class="np-ic has-pic">${pic("ic-vremya-namazov", "clock")}</span><span class="np-t"><b>${esc(LX("Время намазов", "Намаз уақыттары", "Namaz vakitleri"))}</b><small>${esc(narrow ? LX("Выберите город", "Қаланы таңдаңыз", "Şehir seçin") : LX("Выберите город — покажем расписание и киблу", "Қаланы таңдаңыз — кесте мен құбыла бағыты", "Şehir seçin — vakitleri ve kıbleyi gösterelim"))}</small></span>${icon("chev")}`; return a; }
+  a.innerHTML = `<span class="np-ic has-pic">${pic("ic-vremya-namazov", "clock")}</span><span class="np-t"><small>${esc(S.city.title)}</small><b>…</b></span>${icon("chev")}`;
   nextPrayer(S.city).then(n => { a.querySelector(".np-t").innerHTML = `<small>${esc(LX("Следующий намаз", "Келесі намаз", "Sonraki namaz"))}${narrow ? "" : " · " + esc(S.city.title)}</small><b>${esc(ptName(n.k))} <span class="num">${esc(n.at)}</span></b><small class="np-left">${esc(fmtLeft(n.left))}</small>`; })
     .catch(() => { a.querySelector(".np-t b").textContent = LX("Нет связи с расписанием", "Кестеге қосылу мүмкін болмады", "Vakitlere bağlanılamadı"); });
   return a;
@@ -3496,7 +3500,7 @@ async function nzRamadan(v) {
   v.append(backHead("#/namaz", LX("Календарь Рамадана", "Рамазан күнтізбесі", "Ramazan imsakiyesi"), LX("Время намазов, сухур и ифтар по дням", "Намаз уақыттары, сәресі мен ауызашар", "Gün gün namaz vakitleri, sahur ve iftar")));
   const c = S.city;
   const chooseCity = () => cityPicker(() => { if (v.isConnected) { v.replaceChildren(); nzRamadan(v); } });
-  if (!c) { v.append(h("section", { class: "card stack ram-empty" }, h("h2", {}, LX("Рамадан в вашем городе", "Қалаңыздағы Рамазан", "Şehrinizde Ramazan")), h("button", { class: "btn", type: "button", onclick: chooseCity, html: icon("pin") + esc(LX("Выбрать город", "Қаланы таңдау", "Şehir seç")) }))); return; }
+  if (!c) { v.append(h("section", { class: "card stack ram-empty empty-pic" }, h("span", { class: "has-pic wide", "aria-hidden": "true", html: pic("ramadan-zastavka") }), h("h2", {}, LX("Рамадан в вашем городе", "Қалаңыздағы Рамазан", "Şehrinizde Ramazan")), h("button", { class: "btn", type: "button", onclick: chooseCity, html: icon("pin") + esc(LX("Выбрать город", "Қаланы таңдау", "Şehir seç")) }))); return; }
   const R = ramadanDays();
   if (!R.length) { v.append(h("p", { class: "muted" }, LX("Ваш браузер не знает исламский календарь.", "Браузеріңіз ислам күнтізбесін білмейді.", "Tarayıcınız Hicri takvimi desteklemiyor."))); return; }
   const loading = h("div", { class: "loading" }, "…"); v.append(loading);
@@ -3692,8 +3696,8 @@ function qiblaCard(lat, lng) {
     `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="2"/>` +
     [0, 90, 180, 270].map((a, i) => `<text x="${100 + 78 * Math.sin(a * Math.PI / 180)}" y="${104 - 78 * Math.cos(a * Math.PI / 180)}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" opacity="${i ? .45 : .9}">${LX(["С", "В", "Ю", "З"], ["С", "Ш", "О", "Б"], ["K", "D", "G", "B"])[i]}</text>`).join("") +
     Array.from({ length: 72 }, (_, i) => { const a = i * 5 * Math.PI / 180, r1 = i % 6 ? 88 : 84; return `<line x1="${100 + r1 * Math.sin(a)}" y1="${100 - r1 * Math.cos(a)}" x2="${100 + 92 * Math.sin(a)}" y2="${100 - 92 * Math.cos(a)}" stroke="currentColor" stroke-opacity=".25"/>`; }).join("") +
-    `<g class="qb-needle" transform="rotate(${q.toFixed(1)} 100 100)"><path d="M100 26 L109 100 L100 92 L91 100 Z" fill="var(--primary)"/><rect x="92" y="14" width="16" height="16" rx="3" fill="var(--ink)"/></g><circle cx="100" cy="100" r="5" fill="var(--primary)"/></svg>` });
-  const rot = h("div", { class: "qb-rot" }, dial);
+    `<g class="qb-needle" transform="rotate(${q.toFixed(1)} 100 100)"><path d="M100 26 L109 100 L100 92 L91 100 Z" fill="var(--primary)"/><rect x="92" y="14" width="16" height="16" rx="3" fill="var(--ink)"/><image href="img/ui/kibla-kaaba.webp" x="88" y="10" width="24" height="24"/></g><circle cx="100" cy="100" r="5" fill="var(--primary)"/></svg>` });
+  const rot = h("div", { class: "qb-rot" }, h("img", { class: "qb-ring", src: "img/ui/kibla-kolco.webp", alt: "", draggable: "false", "aria-hidden": "true" }), dial);
   const bearing = h("p", { class: "muted small qb-bearing" });
   const updateBearing = () => {
     dial.classList.toggle("qb-unknown", !known);
@@ -4158,7 +4162,7 @@ async function pageBookmarks(v) {
   const ru = S.lang === "ru";
   v.append(pageHead(LX("Мои аяты", "Аяттарым", "Ayetlerim"), LX("Здесь ваши сохранённые аяты. Нажмите значок закладки рядом с аятом, чтобы сохранить его.", "Сақталған аяттарыңыз осында. Аятты сақтау үшін жанындағы бетбелгіні басыңыз.", "Kaydettiğiniz ayetler burada. Kaydetmek için ayetin yanındaki yer imine dokunun."), quranTabs("bm")));
   const keys = Object.entries(S.bm || {}).sort((a, b) => b[1] - a[1]).map(x => x[0]);
-  if (!keys.length) { v.append(h("div", { class: "card stack" }, h("p", {}, LX("Пока пусто. Откройте суру и нажмите на значок закладки у аята.", "Әзірге бос. Сүрені ашып, аяттағы бетбелгі белгісін басыңыз.", "Henüz boş. Bir sure açın ve ayetin yanındaki yer imi simgesine dokunun.")), h("a", { class: "btn", href: "#/suras" }, T("surasT")))); return; }
+  if (!keys.length) { v.append(h("div", { class: "card stack empty-pic" }, h("span", { class: "has-pic big", "aria-hidden": "true", html: pic("pusto-moi-ayaty") }), h("p", {}, LX("Пока пусто. Откройте суру и нажмите на значок закладки у аята.", "Әзірге бос. Сүрені ашып, аяттағы бетбелгі белгісін басыңыз.", "Henüz boş. Bir sure açın ve ayetin yanındaki yer imi simgesine dokunun.")), h("a", { class: "btn", href: "#/suras" }, T("surasT")))); return; }
   const list = h("div", { class: "stack" }); v.append(list);
   for (const k of keys) {
     const [sn, an] = k.split(":").map(Number), su = suraBy(sn);
@@ -4256,7 +4260,8 @@ function pageExam(v, m) {
     nm.oninput = upd;
     const date = new Intl.DateTimeFormat(LX("ru-RU", "kk-KZ", "tr-TR"), { day: "numeric", month: "long", year: "numeric" }).format(e.at ? new Date(e.at) : new Date());
     const card = h("section", { class: "cert" },
-      h("div", { class: "c-mark", html: MARK }),
+      h("div", { class: "c-mark has-seal", html: `<img class="c-seal" src="img/ui/sertifikat-pechat.webp" alt="" draggable="false">` + MARK }),
+      ...["tl", "tr", "bl", "br"].map(k => h("img", { class: "c-corner " + k, src: "img/ui/sertifikat-ugol.webp", alt: "", draggable: "false", "aria-hidden": "true" })),
       h("small", { class: "c-kicker" }, LX("Сертификат", "Сертификат", "Sertifika")),
       nameEl,
       h("p", {}, LX(`успешно сдал(а) экзамен по модулю ${M.id} курса чтения Корана`, `Құран оқу курсының ${M.id}-модулі бойынша емтиханды сәтті тапсырды`, `Kur'an okuma kursunun ${M.id}. modül sınavını başarıyla geçti`)),
@@ -4468,6 +4473,9 @@ function progressBackupCard() {
 
 /* ═════════════ профиль ═════════════ */
 const BADGE_IC = { first: "learn", m1: "ab", m2: "stand", m3: "rule", m4: "star", s3: "flame", s7: "flame", s30: "flame", t100: "target", perfect: "check", fatiha: "stand", hifz5: "star" };
+const BADGE_PIC = { first: "nagrada-pervyy-shag", s3: "nagrada-tri-dnya", s7: "nagrada-nedelya", m1: "nagrada-alfavit", fatiha: "nagrada-fatiha", t100: "nagrada-trenirovka", perfect: "nagrada-bez-oshibok", m2: "nagrada-chtec", s30: "nagrada-mesyac", m3: "nagrada-tadzhvid", hifz5: "nagrada-pyat-sur", m4: "nagrada-put-chteca" };
+// награда картинкой; не полученная — та же картинка, серая, с замком
+const badgePic = (id, got) => pic(BADGE_PIC[id], null, got ? "" : "pic-off") + (got ? badgeIcon(id).replace("<svg ", '<svg class="pic-fb" ').replace('<span class="ar"', '<span class="ar pic-fb"') : icon("lock", "pic-lock"));
 const badgeIcon = id => BADGE_IC[id] === "ab" ? '<span class="ar" lang="ar">أ ب</span>' : icon(BADGE_IC[id] || "star");
 function arzRow(showDemo = true) {
   const ru = S.lang === "ru";
@@ -4562,14 +4570,15 @@ function pageMe(v) {
   const todayCard = h("section", { class: "pf-today" }, ring, h("div", { class: "pf-td" }, h("h2", {}, LX("Сегодня", "Бүгін", "Bugün")),
     h("p", {}, left ? LX(`Ещё ${left} ${plRu(left, "очко", "очка", "очков")} до цели`, `Мақсатқа дейін ${left} ұпай`, `Hedefe ${left} puan kaldı`) : LX("Цель дня выполнена", "Күндік мақсат орындалды", "Günlük hedef tamam")), wk));
   // награды: ряд значков от простого к сложному, «Все» — окно со всеми и условиями
-  const awRow = h("div", { class: "pf-aw" }, BADGES.map(([id, , n3]) => h("div", { class: "b" + (S.badges[id] ? " on" : "") }, h("i", { html: S.badges[id] ? badgeIcon(id) : icon("lock") }), L({ kk: n3[0], ru: n3[1], tr: n3[2] }))));
+  const awRow = h("div", { class: "pf-aw" }, BADGES.map(([id, , n3]) => h("div", { class: "b" + (S.badges[id] ? " on" : "") }, h("i", { class: "has-pic", html: badgePic(id, S.badges[id]) }), L({ kk: n3[0], ru: n3[1], tr: n3[2] }))));
   const allAw = () => openSheet(LX("Награды", "Марапаттар", "Ödüller"), h("div", { class: "awards all" }, BADGES.map(([id, , n3, desc]) =>
-    h("div", { class: "award" + (S.badges[id] ? " on" : ""), html: `<span class="aw-ic">${S.badges[id] ? badgeIcon(id) : icon("lock")}</span><b>${esc(L({ kk: n3[0], ru: n3[1], tr: n3[2] }))}</b><small>${esc(L({ kk: desc[0], ru: desc[1], tr: desc[2] }))}</small>` }))));
+    h("div", { class: "award" + (S.badges[id] ? " on" : ""), html: `<span class="aw-ic has-pic">${badgePic(id, S.badges[id])}</span><b>${esc(L({ kk: n3[0], ru: n3[1], tr: n3[2] }))}</b><small>${esc(L({ kk: desc[0], ru: desc[1], tr: desc[2] }))}</small>` }))));
   const awCard = h("section", { class: "pf-awc" }, h("div", { class: "pf-h" }, h("h2", {}, LX("Награды", "Марапаттар", "Ödüller")),
     h("button", { class: "linkbtn", type: "button", onclick: allAw }, `${got} ${LX("из", "/", "/")} ${BADGES.length} · ${LX("Все", "Барлығы", "Tümü")}`)), awRow);
   // повторить: три плитки-иконки с числом
   const due = rvDue().length, mis = mistakeEntries(S).length, bm = Object.keys(S.bm || {}).length;
-  const tile = (href, ic, label, n) => h("a", { class: "pf-q", href }, h("span", { class: "pf-qi", html: icon(ic) }, h("em", { class: n ? "on" : "" }, String(n))), label);
+  const PQ_PIC = { repeat: "ic-povtorenie", alert: "ic-oshibki", bookmark: "ic-moi-ayaty" };
+  const tile = (href, ic, label, n) => h("a", { class: "pf-q", href }, h("span", { class: "pf-qi has-pic", html: pic(PQ_PIC[ic], ic) }, h("em", { class: n ? "on" : "" }, String(n))), label);
   const rep = h("div", { class: "pf-sec" }, h("h3", { class: "pf-st" }, LX("Повторить", "Қайталау", "Tekrar")), h("div", { class: "pf-qs" },
     tile(due ? "#/review" : "#/practice", "repeat", LX("Повторение", "Қайталау", "Tekrar"), due),
     tile("#/mistakes", "alert", LX("Ошибки", "Қателер", "Hatalar"), mis),

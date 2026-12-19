@@ -3082,3 +3082,48 @@ table.mt{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;fo
 .tabbar a[aria-current="page"] svg .ko{stroke:var(--surface)}
 .snav a[aria-current="page"] svg .fs{fill:currentColor}
 .snav a[aria-current="page"] svg .ko{stroke:var(--hero)}
+
+/* картинки из img/ui: при ошибке загрузки — прежняя иконка */
+.has-pic>.pic{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
+.has-pic>.pic-fb{display:none}
+.has-pic.pic-fail>.pic{display:none}
+.has-pic.pic-fail>.pic-fb{display:block}
+.hq-ic.has-pic,.np-ic.has-pic,.pf-qi.has-pic,.qb-mini-ic.has-pic,.t-ic.has-pic{background:none;border:0;padding:0}
+.ram-ic.has-pic{background:none;width:40px;height:40px}
+.hq-ic.has-pic{width:46px!important;height:46px!important}
+.np-ic.has-pic{width:50px;height:50px}
+.pf-qi.has-pic{width:60px;height:60px}
+.pf-qi.has-pic.pic-fail,.hq-ic.has-pic.pic-fail,.np-ic.has-pic.pic-fail{background:var(--primary-soft)}
+/* награды */
+.pf-aw .b i.has-pic,.aw-ic.has-pic{position:relative;background:none!important;border-radius:0;overflow:visible}
+.pf-aw .b i.has-pic{width:56px;height:56px}
+.aw-ic.has-pic{width:60px;height:60px}
+.has-pic>.pic.pic-off{filter:grayscale(1);opacity:.32}
+.has-pic>.pic-lock{position:absolute;width:22px!important;height:22px!important;right:-2px;bottom:-2px;padding:4px;border-radius:50%;background:var(--surface);color:var(--muted);box-shadow:0 0 0 1px var(--line)}
+.has-pic.pic-fail>.pic-lock{position:static;padding:0;background:none;box-shadow:none}
+/* пустые экраны и конец урока */
+.has-pic.big{display:block;width:150px;height:150px;margin:0 auto}
+.has-pic.wide{display:block;width:min(320px,100%);aspect-ratio:3/2;margin:0 auto}
+.has-pic.big.pic-fail,.has-pic.wide.pic-fail{width:52px;height:52px;aspect-ratio:auto;display:grid;place-items:center}
+.empty-pic{text-align:center;justify-items:center}
+.lesson-result-icon.has-pic{background:none;color:var(--primary);border-radius:0}
+.zk-empty span.has-pic{background:none;border-radius:0;width:150px;height:150px}
+/* сертификат: печать вместо значка и уголки рамки */
+.cert{overflow:hidden}
+.cert .c-mark.has-seal{position:relative;width:92px;height:92px;display:grid;place-items:center}
+.cert .c-mark.has-seal .c-seal{position:absolute;inset:0;width:100%;height:100%}
+.cert .c-mark.has-seal svg{position:relative;width:46px;height:46px}
+.cert .c-mark.has-seal svg [stroke]{stroke:#f4f1e8}
+.cert .c-corner{position:absolute;width:110px;height:110px;pointer-events:none}
+.cert .c-corner.tl{left:8px;top:8px}
+.cert .c-corner.tr{right:8px;top:8px;transform:scaleX(-1)}
+.cert .c-corner.bl{left:8px;bottom:8px;transform:scaleY(-1)}
+.cert .c-corner.br{right:8px;bottom:8px;transform:scale(-1)}
+/* кибла: узорное кольцо вокруг циферблата */
+.qb-rot{position:relative}
+.qb-rot .qb-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.qb-rot .qb-ring+.qb-dial{position:absolute;inset:9.5%}
+.qb-rot .qb-ring+.qb-dial svg{width:100%;height:100%}
+/* тасбих: чётки вокруг счётчика */
+.ts-count{position:relative;isolation:isolate}
+.ts-count::before{content:"";position:absolute;left:50%;top:5%;height:74%;aspect-ratio:1;transform:translateX(-50%);background:url(img/ui/tasbih-chetki.webp) center/contain no-repeat;opacity:.5;pointer-events:none;z-index:-1}
