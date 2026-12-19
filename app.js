@@ -661,7 +661,7 @@ function pageFAQ(v) {
     infoLink(helpMailto(), FT(["Написать на почту", "Поштаға жазу", "E-posta gönder"]), "btn ghost")));
 }
 // политика конфиденциальности (обязательна при аккаунтах; нужна и для App Store / Google Play)
-const PRIVACY_DATE = ["5 декабря 2026 г.", "2026 жылғы 5 желтоқсан", "5 Aralık 2026"];
+const PRIVACY_DATE = ["19 декабря 2026 г.", "2026 жылғы 19 желтоқсан", "19 Aralık 2026"];
 function pagePrivacy(v) {
   const wrap = infoHead(v, ["Политика конфиденциальности", "Құпиялылық саясаты", "Gizlilik politikası"], ["Коротко: мы собираем минимум и ничего не продаём.", "Қысқасы: біз ең азын жинаймыз және ештеңе сатпаймыз.", "Kısaca: en az veriyi topluyoruz ve hiçbir şey satmıyoruz."]);
   const sec = (title, items) => h("section", { class: "info-section" }, h("h2", {}, FT(title)), h("ul", { class: "info-list" }, items.map(x => h("li", {}, FT(x)))));
@@ -681,10 +681,12 @@ function pagePrivacy(v) {
       ["Геолокацию сайт запрашивает только по вашему нажатию: чтобы найти город для времени намаза и показать направление киблы. Кибла и время по солнцу считаются прямо на устройстве.", "Сайт геолокацияны тек сіз басқанда сұрайды: намаз уақыты үшін қаланы табу және құбыла бағытын көрсету үшін. Құбыла мен күн бойынша уақыт құрылғының өзінде есептеледі.", "Site konumu yalnızca siz istediğinizde ister: namaz vakti için şehri bulmak ve kıble yönünü göstermek için. Kıble ve güneşe göre vakitler doğrudan cihazda hesaplanır."],
       ["Чтобы получить официальное расписание или название места, координаты отправляются сервису расписания (ДУМК — muftyat.kz; в Турции — открытое зеркало расписания Diyanet) или сервису названий мест (BigDataCloud). Мы координаты не храним; последнее место хранится только на вашем устройстве до 6 часов.", "Ресми кестені не жер атауын алу үшін координаттар кесте қызметіне (ҚМДБ — muftyat.kz; Түркияда — Diyanet кестесінің ашық айнасы) не жер атауы қызметіне (BigDataCloud) жіберіледі. Біз координаттарды сақтамаймыз; соңғы орын тек құрылғыңызда 6 сағатқа дейін сақталады.", "Resmî takvimi veya yer adını almak için koordinatlar takvim hizmetine (DUMK — muftyat.kz; Türkiye'de Diyanet takviminin açık yansısı) veya yer adı hizmetine (BigDataCloud) gönderilir. Koordinatları saklamıyoruz; son konum yalnızca cihazınızda en fazla 6 saat tutulur."]]),
     sec(["Сторонние сервисы", "Сыртқы қызметтер", "Üçüncü taraf hizmetler"], [
-      ["Аудио чтецов загружается с mp3quran.net, everyayah.com и quran.com, тексты и переводы — с alquran.cloud, шрифты — с Google Fonts, вход — через Google Firebase. Эти сервисы видят обычные технические данные запроса (например, IP-адрес) по своим правилам.", "Қарилердің аудиосы mp3quran.net, everyayah.com және quran.com сайттарынан, мәтіндер мен аудармалар alquran.cloud сайтынан, қаріптер Google Fonts-тан жүктеледі, кіру Google Firebase арқылы жүреді. Бұл қызметтер сұраудың әдеттегі техникалық деректерін (мысалы, IP мекенжайын) өз ережелері бойынша көреді.", "Kâri sesleri mp3quran.net, everyayah.com ve quran.com'dan, metinler ve mealler alquran.cloud'dan, yazı tipleri Google Fonts'tan yüklenir, giriş Google Firebase ile yapılır. Bu hizmetler isteğin olağan teknik verilerini (örneğin IP adresi) kendi kurallarına göre görür."]]),
+      ["Аудио чтецов загружается с mp3quran.net, everyayah.com и quran.com, тексты и переводы — с alquran.cloud (запасной адрес — jsDelivr), фото чтецов — с Wikimedia Commons, поиск города идёт через Open-Meteo, вход — через Google Firebase. Шрифты хранятся на самом сайте. Эти сервисы видят обычные технические данные запроса (например, IP-адрес) по своим правилам.", "Қарилердің аудиосы mp3quran.net, everyayah.com және quran.com сайттарынан, мәтіндер мен аудармалар alquran.cloud сайтынан (қосалқы мекенжай — jsDelivr), қарилердің суреттері Wikimedia Commons-тан жүктеледі, қаланы іздеу Open-Meteo арқылы, кіру Google Firebase арқылы жүреді. Қаріптер сайттың өзінде сақталады. Бұл қызметтер сұраудың әдеттегі техникалық деректерін (мысалы, IP мекенжайын) өз ережелері бойынша көреді.", "Kâri sesleri mp3quran.net, everyayah.com ve quran.com'dan, metinler ve mealler alquran.cloud'dan (yedek adres: jsDelivr), kâri fotoğrafları Wikimedia Commons'tan yüklenir; şehir araması Open-Meteo ile, giriş Google Firebase ile yapılır. Yazı tipleri sitenin kendisinde barındırılır. Bu hizmetler isteğin olağan teknik verilerini (örneğin IP adresi) kendi kurallarına göre görür."]]),
     sec(["Ваши права", "Құқықтарыңыз", "Haklarınız"], [
       ["Удалить аккаунт и все данные в облаке можно в любой момент: Профиль → «Удалить аккаунт». Удаление сразу и окончательно.", "Аккаунт пен бұлттағы барлық деректі кез келген уақытта жоюға болады: Профиль → «Аккаунтты жою». Жою бірден және біржола орындалады.", "Hesabınızı ve buluttaki tüm verilerinizi istediğiniz zaman silebilirsiniz: Profil → «Hesabı sil». Silme hemen ve kalıcı olarak yapılır."],
-      ["Данные на устройстве удаляются вместе с данными браузера или кнопкой «Удалить весь прогресс».", "Құрылғыдағы деректер браузер деректерімен бірге немесе «Барлық прогресті жою» батырмасымен жойылады.", "Cihazdaki veriler tarayıcı verileriyle birlikte veya «Tüm ilerlemeyi sil» düğmesiyle silinir."]]),
+      ["Данные на устройстве удаляются вместе с данными браузера или кнопкой «Удалить весь прогресс».", "Құрылғыдағы деректер браузер деректерімен бірге немесе «Барлық прогресті жою» батырмасымен жойылады.", "Cihazdaki veriler tarayıcı verileriyle birlikte veya «Tüm ilerlemeyi sil» düğmesiyle silinir."],
+      ["Сроки хранения: копия прогресса в облаке — пока существует аккаунт; данные на устройстве — пока вы их не удалите; последнее место для времени намаза — до 6 часов.", "Сақтау мерзімі: бұлттағы прогресс көшірмесі — аккаунт бар кезде; құрылғыдағы деректер — өзіңіз өшіргенше; намаз уақытына арналған соңғы орын — 6 сағатқа дейін.", "Saklama süreleri: buluttaki ilerleme kopyası — hesap var olduğu sürece; cihazdaki veriler — siz silene kadar; namaz vakti için son konum — en fazla 6 saat."],
+      ["Вы можете получить копию своих данных (Профиль → «Сохранение прогресса» → скачать файл), исправить имя (Профиль → «Изменить профиль»), отозвать согласие, удалив аккаунт, а также обратиться к нам по почте или в уполномоченный орган по защите персональных данных вашей страны.", "Деректеріңіздің көшірмесін алуға (Профиль → «Прогресті сақтау» → файлды жүктеу), атыңызды түзетуге (Профиль → «Профильді өзгерту»), аккаунтты жою арқылы келісімді кері қайтаруға, сондай-ақ бізге поштамен немесе еліңіздегі дербес деректерді қорғау жөніндегі уәкілетті органға жүгінуге болады.", "Verilerinizin bir kopyasını alabilir (Profil → «İlerlemeyi yedekle» → dosyayı indir), adınızı düzeltebilir (Profil → «Profili düzenle»), hesabı silerek onayınızı geri çekebilir, bize e-postayla veya ülkenizdeki kişisel verileri koruma kurumuna başvurabilirsiniz."]]),
     sec(["Дети", "Балалар", "Çocuklar"], [
       ["Учиться можно в любом возрасте без аккаунта. Аккаунт детям до 13 лет создают родители.", "Аккаунтсыз кез келген жаста оқуға болады. 13 жасқа толмаған балаларға аккаунтты ата-анасы ашады.", "Hesap olmadan her yaşta öğrenilebilir. 13 yaşından küçük çocuklar için hesabı ebeveynleri açar."]]),
     sec(["Связь", "Байланыс", "İletişim"], [
@@ -1020,6 +1022,8 @@ function nextLessonN() {
 }
 const firstAr = o => { const m = String(L(o)).match(AR_RUN); return m ? m[0] : ""; };
 const heroGlyph = les => { const g = firstAr(les.title); return g && g.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\s]/g, "").length <= 3 ? g : "ا"; };
+let AOD = null;
+const loadAOD = () => AOD || (AOD = fetchJSON("data/aod.json").catch(e => { AOD = null; throw e; }));
 function ayahOfDay() {
   const ru = S.lang === "ru";
   const [as, aa] = ayahDayRef();
@@ -1030,7 +1034,11 @@ function ayahOfDay() {
   box.append(h("div", { class: "aod-h", html: `${icon("star")}<b>${esc(LX("Аят дня", "Күн аяты", "Günün ayeti"))}</b>` }, play));
   const arEl = h("div", { class: "aod-ar", lang: "ar" }, "…"), tlEl = h("p", { class: "aod-tl" });
   box.append(arEl, tlEl, h("a", { class: "aod-src", href: `#/sura/${as}/${aa}` }, `${LX("Сура", "Сүре", "Sure")} ${L(su.name)} · ${LX("аят", "аят", "ayet")} ${aa}`));
-  loadSura(as).then(d => { const a = d.ayat[aa - 1]; arEl.innerHTML = esc(a.sp.map(x => x[0]).join("")) + " " + ayahMark(aa); }).catch(() => { arEl.textContent = ""; });
+  // текст 100 аятов дня лежит в маленьком файле data/aod.json — не качаем ради одного аята всю суру (до 400 КБ)
+  const showAr = t => { arEl.innerHTML = esc(t) + " " + ayahMark(aa); };
+  loadAOD().then(m => { const t = m[as + ":" + aa]; if (!t) throw 0; showAr(t); })
+    .catch(() => loadSura(as).then(d => showAr(d.ayat[aa - 1].sp.map(x => x[0]).join(""))))
+    .catch(() => { arEl.textContent = ""; });
   loadTl(as).then(t => { tlEl.textContent = t[aa - 1] || ""; }).catch(() => {});
   return box;
 }
@@ -5438,6 +5446,8 @@ async function openMore() {
 }
 
 async function boot() {
+  // защита от «кликджекинга»: сайт не работает внутри чужой рамки (iframe) — GitHub Pages не умеет запрещать это заголовком
+  if (window.top !== window.self) { try { window.top.location.replace(window.self.location.href); } catch (e) { document.body.textContent = ""; } return; }
   loadGlyphs().catch(() => {});
   shell();
   $("#view").append(h("div", { class: "loading" }, "…"));
@@ -5449,7 +5459,8 @@ async function boot() {
   }
   window.addEventListener("hashchange", route);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (S.theme === "system") setTheme("system"); });
-  route();
+  // подвал показываем после первой страницы: иначе он мелькает наверху и «прыгает» вниз при загрузке
+  Promise.resolve(route()).finally(() => document.body.classList.add("booted"));
   checkBadges();
   initAuth();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
