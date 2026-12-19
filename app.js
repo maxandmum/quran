@@ -4035,7 +4035,7 @@ function pagePlacement(v) {
   const LL = a => L({ kk: a[0], ru: a[1], tr: a[2] });
   const intro = () => { box.innerHTML = "";
     const prev = S.place;
-    box.append(h("div", { class: "panel pl-intro" }, h("span", { class: "pl-ic ci", html: cic("target") }),
+    box.append(h("div", { class: "panel pl-intro" }, h("div", { class: "zst has-pic", "aria-hidden": "true", html: pic("vhodnoy-test-zastavka") }),
       h("p", {}, (N => LX(`До ${N} заданий по четырём разделам курса: буквы, правила чтения, таджвид, слух и чтение Корана. Около 6 минут.`, `Курстың төрт бөлімі бойынша ${N} тапсырмаға дейін: әріптер, оқу ережелері, тәжуид, Құранды тыңдау мен оқу. Шамамен 6 минут.`, `Kursun dört bölümünden en fazla ${N} görev: harfler, okuma kuralları, tecvid, Kur'an'ı dinleme ve okuma. Yaklaşık 6 dakika.`))(PLACE.reduce((a, b) => a + b.items.reduce((x, y) => x + y[1], 0), 0))),
       h("ul", { class: "pl-rules" }, [LX("В каждом задании 4 варианта и кнопка «Не знаю» — лучше честно её нажать, чем угадывать: за неверные ответы баллы снижаются.", "Әр тапсырмада 4 нұсқа және «Білмеймін» батырмасы бар — болжағаннан гөрі соны басқан дұрыс: қате жауапқа ұпай азаяды.", "Her görevde 4 seçenek ve «Bilmiyorum» düğmesi var — tahmin etmektense onu seçin: yanlış cevaplar puan düşürür."),
         LX("Правильность ответа не показывается до конца теста, подсказок нет.", "Жауаптың дұрыстығы тест соңына дейін көрсетілмейді, кеңес жоқ.", "Cevabın doğruluğu test bitene kadar gösterilmez, ipucu yoktur."),
@@ -4206,6 +4206,7 @@ function pageExam(v, m) {
     box.innerHTML = "";
     const e = S.exams[m], tot = M.to - M.from + 1, d = modDoneN(M);
     box.append(h("section", { class: "card stack" },
+      h("div", { class: "zst has-pic", "aria-hidden": "true", html: pic("ekzamen-zastavka") }),
       h("p", {}, LX(`${EXAM_N} вопросов по материалу модуля, в каждом 4 варианта. Чтобы сдать, нужно ответить верно хотя бы на ${EXAM_PASS}. После сдачи вы получите сертификат.`, `Модуль бойынша ${EXAM_N} сұрақ, әрқайсысында 4 нұсқа. Тапсыру үшін кемінде ${EXAM_PASS} сұраққа дұрыс жауап беру керек. Тапсырған соң сертификат аласыз.`, `Modül konularından ${EXAM_N} soru, her birinde 4 seçenek. Geçmek için en az ${EXAM_PASS} doğru cevap gerekir. Geçince sertifika alırsınız.`)),
       h("p", { class: "muted small ex-hint", html: icon("bulb") + " " + esc(LX(`На экзамен даётся ${EXAM_HINTS} подсказки — короткая теория из уроков.`, `Емтиханға ${EXAM_HINTS} кеңес беріледі — сабақтардан қысқа теория.`, `Sınavda ${EXAM_HINTS} ipucu hakkınız var — derslerden kısa teori.`)) }),
       d < tot ? h("div", { class: "box warn" }, LX(`Пройдено уроков модуля: ${d} из ${tot}. Сдавать можно и сейчас, но лучше сначала закончить уроки.`, `Модуль сабақтары: ${tot}-нан ${d} өтілді. Қазір де тапсыруға болады, бірақ алдымен сабақтарды аяқтаған жөн.`, `Modül dersleri: ${d} / ${tot}. Şimdi de girebilirsiniz ama önce dersleri bitirmek daha iyi.`)) : null,
@@ -4949,6 +4950,7 @@ function openAuth(startMode = "in") {
       h("button", { class: "linkbtn", type: "button", onclick: () => { mode = mode === "in" ? "up" : "in"; draw(); } }, mode === "in" ? LX("Создать", "Ашу", "Oluştur") : T("signIn")));
     const legal = h("p", { class: "as-legal" }, LX("Как мы храним данные — в ", "Деректерді қалай сақтайтынымыз — ", "Verileri nasıl sakladığımız: "), h("a", { href: "#/privacy" }, LX("политике конфиденциальности", "құпиялылық саясатында", "gizlilik politikası")));
     card.append(h("div", { class: "as-grip", "aria-hidden": "true" }), h("div", { class: "as-top" }, brand, x),
+      h("div", { class: "zst as-pic has-pic", "aria-hidden": "true", html: pic("vhod-zastavka") }),
       h("h2", {}, mode === "in" ? LX("Вход", "Кіру", "Giriş") : LX("Регистрация", "Тіркелу", "Kayıt")),
       form, h("div", { class: "or" }, h("span", {}, T("orDiv"))), g, sw, legal);
   };
