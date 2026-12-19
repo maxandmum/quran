@@ -3042,7 +3042,7 @@ table.mt{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;fo
 .wd-hint-ic{display:flex;color:var(--primary)}.wd-hint-ic svg{width:18px;height:18px}
 @media (max-width:479px){.wd-hint small>span{display:none}}
 .wd-hint small{margin-left:auto;color:var(--primary);font-weight:650;font-size:13px;white-space:nowrap}
-.wd{display:grid;gap:14px}
+.wd-page{display:grid;gap:14px}
 .wd-order svg{width:17px;height:17px;flex:none;margin-top:1px}
 .wd-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}.wd-legend>span{display:inline-flex;align-items:center;gap:8px}.wd-legend small{color:var(--muted);font-size:12.5px}
 .wd-steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:1fr}
