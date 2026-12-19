@@ -3124,6 +3124,3 @@ table.mt{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;fo
 .qb-rot .qb-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .qb-rot .qb-ring+.qb-dial{position:absolute;inset:9.5%}
 .qb-rot .qb-ring+.qb-dial svg{width:100%;height:100%}
-/* тасбих: чётки вокруг счётчика */
-.ts-count{position:relative;isolation:isolate}
-.ts-count::before{content:"";position:absolute;left:50%;top:5%;height:74%;aspect-ratio:1;transform:translateX(-50%);background:url(img/ui/tasbih-chetki.webp) center/contain no-repeat;opacity:.5;pointer-events:none;z-index:-1}
