@@ -216,6 +216,12 @@ const arNum = n => String(n).split("").map(d => AR_DIG[d]).join("");
 
 /* ═════════════ иконки ═════════════ */
 const I = {
+  // нижнее и боковое меню: контур; у открытого раздела .fs заливается, .ko становится «вырезом» (см. app.css)
+  navHome: '<path class="fs" d="M4 10.4 12 3.9l8 6.5v9.1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path class="ko" d="M10 20.5v-4c0-1.2.8-2.2 2-3.1 1.2.9 2 1.9 2 3.1v4"/>',
+  navLearn: '<path class="fs" d="M3 6.5c3-1.2 6-1.2 9 .8 3-2 6-2 9-.8V19c-3-1.2-6-1.2-9 .8-3-2-6-2-9-.8z"/><path class="ko" d="M12 7.6v11.8"/>',
+  navQuran: '<path class="fs" d="M4.5 11c2.5-1.8 5-1.8 7.5 0 2.5-1.8 5-1.8 7.5 0V5.5c-2.5-1.8-5-1.8-7.5 0-2.5-1.8-5-1.8-7.5 0z"/><path class="ko" d="M12 5.9v4.7"/><path d="M6 21l12-7.6M18 21 6 13.4"/>',
+  navNamaz: '<rect class="fs" x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4V2.2M12 4V2.2M15 4V2.2M9 21.8V20M12 21.8V20M15 21.8V20"/><path class="ko" d="M9.3 16.8v-4.9c0-1.6 1.1-2.8 2.7-4.1 1.6 1.3 2.7 2.5 2.7 4.1v4.9"/>',
+  navUser: '<circle class="fs" cx="12" cy="8" r="3.8"/><path class="fs" d="M4.5 20.6a7.5 7.5 0 0 1 15 0z"/>',
   upload: '<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17M14.7 12.8a3.5 3.5 0 1 0 2.5 5.5 3.5 3.5 0 0 1-2.5-5.5"/>',
   home: '<path d="M3.5 10.5 12 3.5l8.5 7M5.5 9v11h4.5v-6h4v6h4.5V9"/>',
@@ -587,7 +593,7 @@ function toast(msg, glyph) {
 }
 
 /* ═════════════ оболочка ═════════════ */
-const NAV = [["#/", "today", "home"], ["#/course", "learn", "learn"], ["#/suras", "suras", "stand"], ["#/namaz", "namaz", "mat"], ["#/me", "me", "user"]];
+const NAV = [["#/", "today", "navHome"], ["#/course", "learn", "navLearn"], ["#/suras", "suras", "navQuran"], ["#/namaz", "namaz", "navNamaz"], ["#/me", "me", "navUser"]];
 // знак Iqra: восьмиконечная звезда, внутри алиф с фатхой
 const MARK = `<svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="var(--primary)" stroke-width="6" stroke-linejoin="round"><rect x="20" y="20" width="80" height="80" rx="6"/><rect x="20" y="20" width="80" height="80" rx="6" transform="rotate(45 60 60)"/></g><rect x="56" y="47" width="8" height="30" rx="4" fill="var(--primary)"/><rect x="51.5" y="37.5" width="17" height="5" rx="2.5" fill="var(--brass)" transform="rotate(-18 60 40)"/></svg>`;
 const brandEl = () => h("a", { class: "brand", href: "#/", "aria-label": "Iqra — " + T("brandSub"), html: MARK + '<span class="wm">iqra<i>.</i></span>' });

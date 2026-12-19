@@ -3075,3 +3075,10 @@ table.mt{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;fo
 .wd-pic1{margin:0;display:grid;gap:6px}.wd-pic1 figcaption{font-size:13px;line-height:1.4;color:var(--muted)}
 .wd-pic-ph{display:grid;place-items:center;align-content:center;gap:8px;color:#3e7b5a;font-size:14px;font-weight:600}.wd-pic-ph svg{width:30px;height:30px}
 .wd-note:not(.w):not(.m) svg{color:var(--gold)}
+
+/* иконки меню (вариант B): открытый раздел залит, дверь, корешок и михраб вырезаны цветом фона */
+.tabbar a svg .fs,.snav a svg .fs{fill:none;transition:fill .15s}
+.tabbar a[aria-current="page"] svg .fs{fill:currentColor}
+.tabbar a[aria-current="page"] svg .ko{stroke:var(--surface)}
+.snav a[aria-current="page"] svg .fs{fill:currentColor}
+.snav a[aria-current="page"] svg .ko{stroke:var(--hero)}
