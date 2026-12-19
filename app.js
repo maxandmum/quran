@@ -1057,7 +1057,7 @@ function homeLearningState() {
 }
 /* Shared, labelled groups: one action per card, details for secondary controls. */
 function menuCard(href, ic, title, text, label) {
-  return h("a", { class: "menu-card", href }, h("span", { class: "menu-card-icon", "aria-hidden": "true", html: icon(ic) }),
+  return h("a", { class: "menu-card", href }, h("span", { class: "menu-card-icon" + (CI[ic] ? " ci" : ""), "aria-hidden": "true", html: cic(ic) }),
     h("span", { class: "menu-card-copy" }, h("b", {}, title), text ? h("small", {}, text) : null,
       label ? h("span", { class: "menu-card-label" }, label) : null), h("span", { class: "menu-card-arrow", "aria-hidden": "true", html: icon("chev") }));
 }
@@ -1066,7 +1066,7 @@ function menuGroup(title, text, ...children) {
 }
 function menuFold(ic, title, text, body, open = false) {
   return h("details", { class: "menu-fold", open: open ? "" : null },
-    h("summary", {}, h("span", { class: "menu-fold-icon", "aria-hidden": "true", html: icon(ic) }), h("span", {}, h("b", {}, title), text ? h("small", {}, text) : null), h("span", { class: "menu-fold-arrow", "aria-hidden": "true", html: icon("chev") })),
+    h("summary", {}, h("span", { class: "menu-fold-icon" + (CI[ic] ? " ci" : ""), "aria-hidden": "true", html: CI[ic] ? cic(ic) : icon(ic) }), h("span", {}, h("b", {}, title), text ? h("small", {}, text) : null), h("span", { class: "menu-fold-arrow", "aria-hidden": "true", html: icon("chev") })),
     h("div", { class: "menu-fold-body" }, body));
 }
 // буквы-рисунки из шрифта: рамка урока не зависит от того, как браузер ставит арабский текст
@@ -1178,7 +1178,7 @@ function pageCourse(v) {
   const next = COURSE.lessons[cur - 1];
   v.append(menuCard(`#/lesson/${cur}`, "play", LX("Начать урок", "Сабақты бастау", "Derse başla"), L(next.title), LX(`Урок ${cur}`, `${cur}-сабақ`, `Ders ${cur}`)));
   // «Я уже умею читать» — сразу под кнопкой урока: новичок с опытом видит тест на уровень первым
-  const placement = h("a", { class: "rv-card pl-card", href: "#/placement", html: `<span class="rv-ic">${icon("bulb")}</span><span><b>${esc(LX("Уже немного читаете?", "Аздап оқи аласыз ба?", "Biraz okuyabiliyor musunuz?"))}</b><small>${esc(LX("Входной тест примерно за 6 минут подскажет, с какого модуля начать", "Шамамен 6 минуттық кіріс тест қай модульден бастауды айтады", "Yaklaşık 6 dakikalık test hangi modülden başlayacağınızı söyler"))}</small></span>${icon("chev")}` });
+  const placement = h("a", { class: "rv-card pl-card", href: "#/placement", html: `<span class="rv-ic ci">${cic("bulb")}</span><span><b>${esc(LX("Уже немного читаете?", "Аздап оқи аласыз ба?", "Biraz okuyabiliyor musunuz?"))}</b><small>${esc(LX("Входной тест примерно за 6 минут подскажет, с какого модуля начать", "Шамамен 6 минуттық кіріс тест қай модульден бастауды айтады", "Yaklaşık 6 dakikalık test hangi modülden başlayacağınızı söyler"))}</small></span>${icon("chev")}` });
   v.append(menuFold("bulb", LX("Я уже умею читать", "Мен оқи аламын", "Zaten okuyabiliyorum"), LX("Определить, с какого урока начать", "Қай сабақтан бастау керегін білу", "Hangi dersten başlayacağınızı bulun"), placement));
   for (const M of COURSE.modules) {
     // модуль — раскрывающаяся карточка; открыт только тот, где следующий урок (или куда ведёт ссылка)
@@ -2659,10 +2659,10 @@ async function pageNamaz(v, sub) {
     ["#/namaz/witr", "moon", LX("Витр", "Үтір", "Vitir"), LX("и дуа «Кунут»", "және «Құнут» дұғасы", "ve Kunut duası")],
     ["#/zikr", "beads", LX("Зикр", "Зікір", "Zikir"), tsbTotal() ? fmtN(tsbTotal()) : LX("тасбих и азкары", "тәсбих пен зікірлер", "tesbih ve ezkâr")],
     ["#/namaz/duas", "learn", LX("Дуа на каждый день", "Күнделікті дұғалар", "Her gün için dualar"), LX("Сон, дом, еда, мечеть", "Ұйқы, үй, тамақ, мешіт", "Uyku, ev, yemek, cami")]];
-  const glass = ([href, ic, t, sub]) => h("a", { class: "glass", href, html: `<span class="t-ic solid">${icon(ic)}</span><span><b>${esc(t)}</b><small class="num">${esc(sub)}</small></span>` });
+  const glass = ([href, ic, t, sub]) => h("a", { class: "glass", href, html: `<span class="t-ic solid ci">${NZ_PIC[ic] ? pic(NZ_PIC[ic], ic) : cic(ic)}</span><span><b>${esc(t)}</b><small class="num">${esc(sub)}</small></span>` });
   // как на компьютере: квадратные плитки — иконка и короткое название (на телефоне — сеткой 2×2 под заголовком)
   const linksNav = h("nav", { class: "nz-links", "aria-label": LX("После намаза, зикр и дуа", "Намаздан кейін, зікір мен дұға", "Namazdan sonra, zikir ve dua") },
-    nzLinks.map(([href, ic, t, sub]) => h("a", { class: "nz-link", href }, h("span", { class: "nz-link-ic", "aria-hidden": "true", html: icon(ic) }), h("span", { class: "nz-link-t" }, h("b", {}, t)))));
+    nzLinks.map(([href, ic, t, sub]) => h("a", { class: "nz-link", href }, h("span", { class: "nz-link-ic ci has-pic", "aria-hidden": "true", html: NZ_PIC[ic] ? pic(NZ_PIC[ic], ic) : cic(ic) }), h("span", { class: "nz-link-t" }, h("b", {}, t)))));
   if (aside.classList.contains("nz-aside-phone")) {
     // «Что читать в намазе» и «После намаза» — парой: вертикально друг под другом, горизонтально рядом
     linksNav.classList.add("nz-links-phone");
@@ -2728,7 +2728,7 @@ const wuduBtn = () => h("a", { class: "wd-btn", href: "#/namaz/wudu", title: LX(
   h("span", { class: "wd-btn-ic", "aria-hidden": "true", html: icon("drop") }), h("b", {}, LX("Омовение", "Дәрет", "Abdest")));
 // тонкая строка в начале страницы
 const wuduHint = () => h("a", { class: "wd-hint", href: "#/namaz/wudu" },
-  h("span", { class: "wd-hint-ic", "aria-hidden": "true", html: icon("drop") }),
+  h("span", { class: "wd-hint-ic ci", "aria-hidden": "true", html: cic("drop") }),
   h("span", {}, LX("Перед намазом нужно омовение", "Намаз алдында дәрет алу керек", "Namazdan önce abdest gerekir")),
   h("small", {}, h("span", {}, LX("Как совершать", "Қалай алынады", "Nasıl alınır")), " →"));
 // k: f — фард (обязательно), s — сунна, m — желательно; x — сколько раз; m/w — пояснение для мужчин/женщин
@@ -2906,7 +2906,7 @@ function nzAfter(v, d) {
   v.append(backHead("#/namaz", LX("После намаза", "Намаздан кейін", "Namazdan sonra"), LX("Истигфар, дуа и Аят аль-Курси", "Истиғфар, дұға және Аятул-Күрси", "İstiğfar, dua ve Âyetü'l-Kürsî")));
   const wrap = h("div", { class: "stack" });
   d.after.filter(k => !["subhan", "hamd", "akbar", "tahlil"].includes(k)).forEach(k => wrap.append(duaCard(d.texts[k])));
-  wrap.append(h("a", { class: "glass", href: "#/zikr/c/subhan", html: `<span class="t-ic solid">${icon("beads")}</span><span><b>${esc(LX("Зикр после намаза: 33 · 33 · 33", "Намаздан кейінгі зікір: 33 · 33 · 33", "Namaz sonrası zikir: 33 · 33 · 33"))}</b><small>${esc(LX("Открыть счётчик", "Санағышты ашу", "Sayacı aç"))}</small></span>` }));
+  wrap.append(h("a", { class: "glass", href: "#/zikr/c/subhan", html: `<span class="t-ic solid ci has-pic">${pic("ic-zikr", "beads")}</span><span><b>${esc(LX("Зикр после намаза: 33 · 33 · 33", "Намаздан кейінгі зікір: 33 · 33 · 33", "Namaz sonrası zikir: 33 · 33 · 33"))}</b><small>${esc(LX("Открыть счётчик", "Санағышты ашу", "Sayacı aç"))}</small></span>` }));
   v.append(wrap);
 }
 function nzWitr(v, d) {
@@ -3957,7 +3957,7 @@ function rvPool() { // всё, что уже пройдено: буквы, пр�
 function rvDue() { const rv = S.rv || {}, t = today(); return rvPool().filter(id => !rv[id] || rv[id].due <= t); }
 function rvCard() { // плитка «Повторить сегодня»
   const pool = rvPool(), due = rvDue(), n = Math.min(due.length, RV_MAX);
-  if (!pool.length) return h("div", { class: "rv-card empty", html: `<span class="rv-ic">${icon("clock")}</span><span><b>${esc(LX("Повторение", "Қайталау", "Tekrar"))}</b><small>${esc(LX("Пройдите первые уроки — здесь появятся буквы и правила для повторения", "Алғашқы сабақтардан өтіңіз — мұнда қайталайтын әріптер мен ережелер шығады", "İlk dersleri bitirin — tekrar edilecek harfler ve kurallar burada görünecek"))}</small></span>` });
+  if (!pool.length) return h("div", { class: "rv-card empty", html: `<span class="rv-ic ci">${cic("repeat")}</span><span><b>${esc(LX("Повторение", "Қайталау", "Tekrar"))}</b><small>${esc(LX("Пройдите первые уроки — здесь появятся буквы и правила для повторения", "Алғашқы сабақтардан өтіңіз — мұнда қайталайтын әріптер мен ережелер шығады", "İlk dersleri bitirin — tekrar edilecek harfler ve kurallar burada görünecek"))}</small></span>` });
   return h("a", { class: "rv-card" + (n ? "" : " ok"), href: n ? "#/review" : null, html: `<span class="rv-ic">${icon(n ? "clock" : "check")}</span><span><b>${esc(n ? LX("Повторить сегодня", "Бүгін қайталау", "Bugün tekrar et") : LX("На сегодня всё повторено", "Бүгінге бәрі қайталанды", "Bugünlük tekrar tamam"))}</b>` +
     `<small>${esc(n ? LX(`${n} ${plRu(n, "карточка", "карточки", "карточек")} · ${n > 6 ? "3–5" : "1–2"} минуты`, `${n} карточка · ${n > 6 ? "3–5" : "1–2"} минут`, `${n} kart · ${n > 6 ? "3–5" : "1–2"} dakika`) : LX(`В памяти: ${pool.length}. Следующие — завтра`, `Есте: ${pool.length}. Келесісі — ертең`, `Hafızada: ${pool.length}. Sonrakiler yarın`))}</small></span>${n ? `<b class="rv-n num">${n}</b>` : ""}` });
 }
@@ -4035,7 +4035,7 @@ function pagePlacement(v) {
   const LL = a => L({ kk: a[0], ru: a[1], tr: a[2] });
   const intro = () => { box.innerHTML = "";
     const prev = S.place;
-    box.append(h("div", { class: "panel pl-intro" }, h("span", { class: "pl-ic", html: icon("target") }),
+    box.append(h("div", { class: "panel pl-intro" }, h("span", { class: "pl-ic ci", html: cic("target") }),
       h("p", {}, (N => LX(`До ${N} заданий по четырём разделам курса: буквы, правила чтения, таджвид, слух и чтение Корана. Около 6 минут.`, `Курстың төрт бөлімі бойынша ${N} тапсырмаға дейін: әріптер, оқу ережелері, тәжуид, Құранды тыңдау мен оқу. Шамамен 6 минут.`, `Kursun dört bölümünden en fazla ${N} görev: harfler, okuma kuralları, tecvid, Kur'an'ı dinleme ve okuma. Yaklaşık 6 dakika.`))(PLACE.reduce((a, b) => a + b.items.reduce((x, y) => x + y[1], 0), 0))),
       h("ul", { class: "pl-rules" }, [LX("В каждом задании 4 варианта и кнопка «Не знаю» — лучше честно её нажать, чем угадывать: за неверные ответы баллы снижаются.", "Әр тапсырмада 4 нұсқа және «Білмеймін» батырмасы бар — болжағаннан гөрі соны басқан дұрыс: қате жауапқа ұпай азаяды.", "Her görevde 4 seçenek ve «Bilmiyorum» düğmesi var — tahmin etmektense onu seçin: yanlış cevaplar puan düşürür."),
         LX("Правильность ответа не показывается до конца теста, подсказок нет.", "Жауаптың дұрыстығы тест соңына дейін көрсетілмейді, кеңес жоқ.", "Cevabın doğruluğu test bitene kadar gösterilmez, ipucu yoktur."),
@@ -4193,7 +4193,7 @@ function examRow(M) {
   const sub = e && e.passed ? (LX(`Сдан: ${e.best} из ${EXAM_N}`, `Тапсырылды: ${EXAM_N}-нан ${e.best}`, `Geçti: ${e.best} / ${EXAM_N}`))
     : e ? (LX(`Лучший результат: ${e.best} из ${EXAM_N}`, `Ең жақсы нәтиже: ${EXAM_N}-нан ${e.best}`, `En iyi sonuç: ${e.best} / ${EXAM_N}`))
     : d < tot ? (LX(`Лучше после всех уроков модуля (${d} из ${tot})`, `Модульдің барлық сабағынан кейін (${tot}-нан ${d})`, `Modülün tüm derslerinden sonra daha iyi (${d} / ${tot})`)) : (LX("Все уроки пройдены — можно сдавать", "Барлық сабақ өтілді — тапсыруға болады", "Tüm dersler bitti — sınava girebilirsiniz"));
-  return h("a", { class: "exam-row" + (e && e.passed ? " passed" : ""), href: `#/exam/${M.id}`, html: `<span class="ex-ic">${icon(e && e.passed ? "check" : "star")}</span><span class="ex-t"><b>${esc(LX("Проверить знания", "Білімді тексеру", "Bilgiyi kontrol et"))}</b><small>${esc(sub)}</small></span>${icon("chev")}` });
+  return h("a", { class: "exam-row" + (e && e.passed ? " passed" : ""), href: `#/exam/${M.id}`, html: `<span class="ex-ic ci">${cic(e && e.passed ? "medal" : "star")}</span><span class="ex-t"><b>${esc(LX("Проверить знания", "Білімді тексеру", "Bilgiyi kontrol et"))}</b><small>${esc(sub)}</small></span>${icon("chev")}` });
 }
 function pageExam(v, m) {
   const ru = S.lang === "ru";
@@ -4207,7 +4207,7 @@ function pageExam(v, m) {
     const e = S.exams[m], tot = M.to - M.from + 1, d = modDoneN(M);
     box.append(h("section", { class: "card stack" },
       h("p", {}, LX(`${EXAM_N} вопросов по материалу модуля, в каждом 4 варианта. Чтобы сдать, нужно ответить верно хотя бы на ${EXAM_PASS}. После сдачи вы получите сертификат.`, `Модуль бойынша ${EXAM_N} сұрақ, әрқайсысында 4 нұсқа. Тапсыру үшін кемінде ${EXAM_PASS} сұраққа дұрыс жауап беру керек. Тапсырған соң сертификат аласыз.`, `Modül konularından ${EXAM_N} soru, her birinde 4 seçenek. Geçmek için en az ${EXAM_PASS} doğru cevap gerekir. Geçince sertifika alırsınız.`)),
-      h("p", { class: "muted small", html: icon("bulb") + " " + esc(LX(`На экзамен даётся ${EXAM_HINTS} подсказки — короткая теория из уроков.`, `Емтиханға ${EXAM_HINTS} кеңес беріледі — сабақтардан қысқа теория.`, `Sınavda ${EXAM_HINTS} ipucu hakkınız var — derslerden kısa teori.`)) }),
+      h("p", { class: "muted small ex-hint", html: icon("bulb") + " " + esc(LX(`На экзамен даётся ${EXAM_HINTS} подсказки — короткая теория из уроков.`, `Емтиханға ${EXAM_HINTS} кеңес беріледі — сабақтардан қысқа теория.`, `Sınavda ${EXAM_HINTS} ipucu hakkınız var — derslerden kısa teori.`)) }),
       d < tot ? h("div", { class: "box warn" }, LX(`Пройдено уроков модуля: ${d} из ${tot}. Сдавать можно и сейчас, но лучше сначала закончить уроки.`, `Модуль сабақтары: ${tot}-нан ${d} өтілді. Қазір де тапсыруға болады, бірақ алдымен сабақтарды аяқтаған жөн.`, `Modül dersleri: ${d} / ${tot}. Şimdi de girebilirsiniz ama önce dersleri bitirmek daha iyi.`)) : null,
       e ? h("p", { class: "muted small" }, (LX("Лучший результат: ", "Ең жақсы нәтиже: ", "En iyi sonuç: ")) + `${e.best} / ${EXAM_N}` + (e.passed ? (LX(" — сдан", " — тапсырылды", " — geçti")) : "")) : null,
       h("div", { class: "row" }, h("button", { class: "btn", onclick: run, html: icon("play") + esc(LX("Начать экзамен", "Емтиханды бастау", "Sınava başla")) }),
@@ -4494,7 +4494,24 @@ const BADGE_IC = { first: "learn", m1: "ab", m2: "stand", m3: "rule", m4: "star"
 const BADGE_PIC = { first: "nagrada-pervyy-shag", s3: "nagrada-tri-dnya", s7: "nagrada-nedelya", m1: "nagrada-alfavit", fatiha: "nagrada-fatiha", t100: "nagrada-trenirovka", perfect: "nagrada-bez-oshibok", m2: "nagrada-chtec", s30: "nagrada-mesyac", m3: "nagrada-tadzhvid", hifz5: "nagrada-pyat-sur", m4: "nagrada-put-chteca" };
 // награда картинкой; не полученная — та же картинка, серая, с замком
 const badgePic = (id, got) => pic(BADGE_PIC[id], null, got ? "" : "pic-off") + (got ? badgeIcon(id).replace("<svg ", '<svg class="pic-fb" ').replace('<span class="ar"', '<span class="ar pic-fb"') : icon("lock", "pic-lock"));
-// цветные иконки профиля, нарисованы кодом в стиле картинок из img/ui
+// цветные иконки, нарисованы кодом в стиле картинок из img/ui (палитра сайта, одинаково в обеих темах)
+const CI = {
+  calendar: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6.5" width="24" height="21.5" rx="4" fill="#F4F1E8" stroke="#0F5A47" stroke-width="1.6"/><path d="M4 10.5a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v3H4z" fill="#0F5A47"/><rect x="9" y="3.5" width="2.8" height="6.5" rx="1.4" fill="#C4914E"/><rect x="20.2" y="3.5" width="2.8" height="6.5" rx="1.4" fill="#C4914E"/><rect x="8" y="16.5" width="3.4" height="3" rx=".9" fill="#7FD1AE"/><rect x="8" y="21.5" width="3.4" height="3" rx=".9" fill="#7FD1AE"/><rect x="14.3" y="16.5" width="3.4" height="3" rx=".9" fill="#7FD1AE"/><rect x="14.3" y="21.5" width="3.4" height="3" rx=".9" fill="#7FD1AE"/><rect x="20.6" y="16.5" width="3.4" height="3" rx=".9" fill="#7FD1AE"/><rect x="20.6" y="21.5" width="3.4" height="3" rx=".9" fill="#E2B877" stroke="#C4914E" stroke-width=".7"/></svg>',
+  star: '<svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="16.0,2.5 19.7,7.0 25.5,6.5 25.0,12.3 29.5,16.0 25.0,19.7 25.5,25.5 19.7,25.0 16.0,29.5 12.3,25.0 6.5,25.5 7.0,19.7 2.5,16.0 7.0,12.3 6.5,6.5 12.3,7.0" fill="#E2B877" stroke="#C4914E" stroke-width="1" stroke-linejoin="round"/><circle cx="16" cy="16" r="6" fill="#0F5A47"/><polygon points="16.0,12.4 16.8,14.0 18.5,13.5 18.0,15.2 19.6,16.0 18.0,16.8 18.5,18.5 16.8,18.0 16.0,19.6 15.2,18.0 13.5,18.5 14.0,16.8 12.4,16.0 14.0,15.2 13.5,13.5 15.2,14.0" fill="#F4F1E8" stroke="#F4F1E8" stroke-width="0.2" stroke-linejoin="round"/></svg>',
+  quiz: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="7" width="16" height="21" rx="3" fill="#7FD1AE" transform="rotate(-10 13 17.5)"/><rect x="10" y="4.5" width="17" height="22" rx="3.2" fill="#F4F1E8" stroke="#0F5A47" stroke-width="1.6"/><path d="M15.8 12.1a2.9 2.9 0 1 1 4.2 2.6c-.9.5-1.5 1.1-1.5 2.1v.6" fill="none" stroke="#0F5A47" stroke-width="2.2" stroke-linecap="round"/><circle cx="18.5" cy="20.7" r="1.3" fill="#0F5A47"/><circle cx="25.5" cy="7" r="3.4" fill="#E2B877" stroke="#C4914E" stroke-width=".8"/></svg>',
+  moon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20.5 4.5a12 12 0 1 0 7 19.5A10 10 0 0 1 20.5 4.5z" fill="#E2B877" stroke="#C4914E" stroke-width="1.1" stroke-linejoin="round"/><polygon points="23.5,6.0 24.1,7.5 25.6,6.9 25.0,8.4 26.5,9.0 25.0,9.6 25.6,11.1 24.1,10.5 23.5,12.0 22.9,10.5 21.4,11.1 22.0,9.6 20.5,9.0 22.0,8.4 21.4,6.9 22.9,7.5" fill="#F4F1E8" stroke="#C4914E" stroke-width="0.6" stroke-linejoin="round"/><circle cx="26.5" cy="15.5" r="1.1" fill="#7FD1AE"/></svg>',
+  sun: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="6.8" fill="#E2B877" stroke="#C4914E" stroke-width="1.1"/><path d="M26.0 16.0L29.2 16.0" stroke="#0F5A47" stroke-width="2.2" stroke-linecap="round"/><path d="M23.1 23.1L25.3 25.3" stroke="#C4914E" stroke-width="2.2" stroke-linecap="round"/><path d="M16.0 26.0L16.0 29.2" stroke="#0F5A47" stroke-width="2.2" stroke-linecap="round"/><path d="M8.9 23.1L6.7 25.3" stroke="#C4914E" stroke-width="2.2" stroke-linecap="round"/><path d="M6.0 16.0L2.8 16.0" stroke="#0F5A47" stroke-width="2.2" stroke-linecap="round"/><path d="M8.9 8.9L6.7 6.7" stroke="#C4914E" stroke-width="2.2" stroke-linecap="round"/><path d="M16.0 6.0L16.0 2.8" stroke="#0F5A47" stroke-width="2.2" stroke-linecap="round"/><path d="M23.1 8.9L25.3 6.7" stroke="#C4914E" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  share: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 15v9a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-9" fill="#F4F1E8" stroke="#0F5A47" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 19V4.5M10.5 10 16 4.5 21.5 10" fill="none" stroke="#C4914E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  help: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6.5 5h19a3.5 3.5 0 0 1 3.5 3.5v12a3.5 3.5 0 0 1-3.5 3.5H14l-6 4.5V24H6.5A3.5 3.5 0 0 1 3 20.5v-12A3.5 3.5 0 0 1 6.5 5z" fill="#0F5A47"/><path d="M13.3 11.4a2.9 2.9 0 1 1 4.2 2.6c-.9.5-1.5 1.1-1.5 2.1v.6" fill="none" stroke="#E2B877" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="20" r="1.3" fill="#E2B877"/></svg>',
+  mail: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3.5" y="7" width="25" height="18" rx="3" fill="#F4F1E8" stroke="#0F5A47" stroke-width="1.6"/><path d="M4.5 8.5 16 17.5l11.5-9" fill="none" stroke="#0F5A47" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="18" r="3.4" fill="#C4914E" stroke="#E2B877" stroke-width="1"/></svg>',
+  phone: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="3" width="16" height="26" rx="4" fill="#0F5A47"/><rect x="10.3" y="6.5" width="11.4" height="17.5" rx="1.6" fill="#F4F1E8"/><path d="M16 9.5v8M12.8 14.8 16 18l3.2-3.2" fill="none" stroke="#C4914E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="26.4" r="1.1" fill="#7FD1AE"/></svg>',
+  play: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#0F5A47"/><circle cx="16" cy="16" r="13" fill="none" stroke="#E2B877" stroke-width="1.2" stroke-dasharray="2 2.4"/><path d="M13 10.6v10.8a.8.8 0 0 0 1.2.7l8.6-5.4a.8.8 0 0 0 0-1.4l-8.6-5.4a.8.8 0 0 0-1.2.7z" fill="#F4F1E8"/></svg>',
+  bulb: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5a9 9 0 0 0-5.3 16.3c.8.6 1.3 1.5 1.3 2.5v.7h8v-.7c0-1 .5-1.9 1.3-2.5A9 9 0 0 0 16 3.5z" fill="#E2B877" stroke="#C4914E" stroke-width="1.1"/><path d="M13.5 13.5 16 16l2.5-2.5M16 16v6" fill="none" stroke="#8A5A2B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="23.5" width="8" height="2.6" rx="1.2" fill="#0F5A47"/><rect x="13.2" y="26.6" width="5.6" height="2.4" rx="1.2" fill="#3E7B5A"/><path d="M4 10.5 2.2 9.5M28 10.5l1.8-1M5.5 4.8 4 3.4M26.5 4.8 28 3.4" stroke="#7FD1AE" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  medal: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 3h5l2.6 9h-5zM22 3h-5l-2.6 9h5z" fill="#7FD1AE" stroke="#0F5A47" stroke-width=".9" stroke-linejoin="round"/><polygon points="16.0,10.5 18.8,13.7 23.1,13.4 22.8,17.7 26.0,20.5 22.8,23.3 23.1,27.6 18.8,27.3 16.0,30.5 13.2,27.3 8.9,27.6 9.2,23.3 6.0,20.5 9.2,17.7 8.9,13.4 13.2,13.7" fill="#E2B877" stroke="#C4914E" stroke-width="1" stroke-linejoin="round"/><circle cx="16" cy="20.5" r="5.2" fill="#0F5A47"/><polygon points="16.0,17.3 16.7,18.7 18.3,18.2 17.8,19.8 19.2,20.5 17.8,21.2 18.3,22.8 16.7,22.3 16.0,23.7 15.3,22.3 13.7,22.8 14.2,21.2 12.8,20.5 14.2,19.8 13.7,18.2 15.3,18.7" fill="#F4F1E8" stroke="#F4F1E8" stroke-width="0.2" stroke-linejoin="round"/></svg>',
+  drop: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5c4.6 6 8.5 10.6 8.5 15.5a8.5 8.5 0 0 1-17 0C7.5 14.1 11.4 9.5 16 3.5z" fill="#7FD1AE" stroke="#0F5A47" stroke-width="1.6" stroke-linejoin="round"/><path d="M11.8 19.3a4.4 4.4 0 0 0 3.7 4.3" fill="none" stroke="#F4F1E8" stroke-width="2" stroke-linecap="round"/></svg>',
+};
+const NZ_PIC = { quran: "ic-koran", beads: "ic-zikr", learn: "ic-moi-ayaty" };
+const cic = n => CI[n] || PF_IC[n] || icon(n);
 const PF_IC = {
   repeat: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="17" height="21" rx="3.2" fill="#7FD1AE" transform="rotate(-9 12.5 18.5)"/><rect x="9" y="4.5" width="17" height="21" rx="3.2" fill="#F4F1E8" stroke="#0F5A47" stroke-width="1.8"/><path d="M17.5 9.6l1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z" fill="#E2B877" stroke="#C4914E" stroke-width=".6" stroke-linejoin="round"/><path d="M12.5 19.6h10M12.5 22.3h7" stroke="#0F5A47" stroke-opacity=".35" stroke-width="1.4" stroke-linecap="round"/><circle cx="24.2" cy="24.4" r="6.4" fill="#0F5A47" stroke="#F4F1E8" stroke-width="1.4"/><path d="M27 24.4a2.8 2.8 0 1 1-.9-2.1" fill="none" stroke="#E2B877" stroke-width="1.6" stroke-linecap="round"/><path d="M26.6 20.2v2.4h-2.4" fill="none" stroke="#E2B877" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   target: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="17" r="12.5" fill="#0F5A47"/><circle cx="15" cy="17" r="9" fill="#F4F1E8"/><circle cx="15" cy="17" r="5.6" fill="#3E7B5A"/><circle cx="15" cy="17" r="2.3" fill="#F4F1E8"/><path d="M15 17 27 5" stroke="#C4914E" stroke-width="2.2" stroke-linecap="round"/><path d="M24.2 4.2 27 5l.8 2.8M22.5 5.9l2.4.4.4 2.4" fill="none" stroke="#E2B877" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -5385,30 +5402,31 @@ async function openMore() {
   // календарь
   const nx = nextHoli(), i = { ru: 0, kk: 1, tr: 2 }[S.lang];
   const calCard = h("a", { class: "mc mc-cal", href: "#/calendar", "data-new": "cal", onclick: () => close() },
-    h("span", { class: "mc-k" }, h("span", { class: "mc-ic", html: icon("calendar") }), h("b", {}, LX("Календарь", "Күнтізбе", "Takvim")), h("i", { class: "mc-go", html: icon("chev") })),
+    h("span", { class: "mc-k" }, h("span", { class: "mc-ic ci", html: cic("calendar") }), h("b", {}, LX("Календарь", "Күнтізбе", "Takvim")), h("i", { class: "mc-go", html: icon("chev") })),
     calWeekStrip(), nx ? h("span", { class: "mc-ev" }, h("span", {}, `${nx.e.t[i]} · ${dateLong(nx.date)}`), h("span", {}, fmtDays(daysUntil(nx.date)))) : null);
   // 99 имён: имя дня
   const nameCard = h("a", { class: "mc mc-name", href: "#/names", "data-new": "names", onclick: () => close() },
-    h("span", { class: "mc-k" }, h("span", { class: "mc-ic", html: icon("star") }), h("b", {}, LX("99 имён", "99 есім", "99 İsim")), h("i", { class: "mc-go", html: icon("chev") })),
+    h("span", { class: "mc-k" }, h("span", { class: "mc-ic ci", html: cic("star") }), h("b", {}, LX("99 имён", "99 есім", "99 İsim")), h("i", { class: "mc-go", html: icon("chev") })),
     h("span", { class: "mc-ar", lang: "ar" }, "…"), h("span", { class: "mc-nm" }, h("b", {}, "…"), h("small", {}, LX("имя дня", "күннің есімі", "günün ismi"))));
   loadNames().then(list => { const n = list[nameIdxOfDay()]; nameCard.querySelector(".mc-ar").textContent = n[0]; nameCard.querySelector(".mc-nm b").textContent = nameTl(n); }).catch(() => {});
   const quizCard = h("div", { class: "mc mc-quiz soon", "aria-disabled": "true" },
-    h("span", { class: "mc-k" }, h("span", { class: "mc-ic", html: icon("quiz") }), h("b", {}, LX("Викторины", "Викториналар", "Bilgi yarışması"))),
-    h("span", { class: "mc-q" }, "?"), h("small", {}, LX("скоро", "жақында", "yakında")));
+    h("span", { class: "mc-k" }, h("span", { class: "mc-ic ci", html: cic("quiz") }), h("b", {}, LX("Викторины", "Викториналар", "Bilgi yarışması"))),
+    h("span", { class: "mc-soon", html: cic("quiz") }), h("span", { class: "mc-pill" }, LX("Скоро", "Жақында", "Yakında")),
+    h("small", {}, LX("Проверяйте себя в игре", "Өзіңізді ойында тексеріңіз", "Kendinizi oyunla sınayın")));
   // переключатели
   const themeName = () => S.theme === "dark" ? LX("тёмная", "қараңғы", "koyu") : S.theme === "system" ? LX("как в системе", "жүйедегідей", "sistem") : LX("светлая", "ашық", "açık");
-  const tTheme = h("button", { type: "button", class: "mt-tog", html: icon(isDark() ? "moon" : "sun") + `<b>${esc(LX("Тема", "Тақырып", "Tema"))}</b><small>${esc(themeName())}</small>` });
-  tTheme.onclick = () => { toggleTheme(); tTheme.innerHTML = icon(isDark() ? "moon" : "sun") + `<b>${esc(LX("Тема", "Тақырып", "Tema"))}</b><small>${esc(themeName())}</small>`; };
-  const tLang = h("button", { type: "button", class: "mt-tog", html: icon("globe") + `<b>${esc(LX("Язык", "Тіл", "Dil"))}</b><small>${esc({ kk: "қазақша", ru: "русский", tr: "Türkçe" }[S.lang])}</small>` });
+  const tTheme = h("button", { type: "button", class: "mt-tog", html: cic(isDark() ? "moon" : "sun") + `<b>${esc(LX("Тема", "Тақырып", "Tema"))}</b><small>${esc(themeName())}</small>` });
+  tTheme.onclick = () => { toggleTheme(); tTheme.innerHTML = cic(isDark() ? "moon" : "sun") + `<b>${esc(LX("Тема", "Тақырып", "Tema"))}</b><small>${esc(themeName())}</small>`; };
+  const tLang = h("button", { type: "button", class: "mt-tog", html: cic("globe") + `<b>${esc(LX("Язык", "Тіл", "Dil"))}</b><small>${esc({ kk: "қазақша", ru: "русский", tr: "Türkçe" }[S.lang])}</small>` });
   tLang.onclick = () => { close(); openSheet(LX("Язык", "Тіл", "Dil"), h("div", { class: "seg seg-col" }, [["kk", "Қазақша"], ["ru", "Русский"], ["tr", "Türkçe"]].map(([l, t]) => h("button", { type: "button", "aria-pressed": String(S.lang === l), onclick: async () => { document.querySelector(".auth-sheet")?.remove(); document.documentElement.classList.remove("sheet-open"); await setLang(l); } }, t)))); };
-  const tRem = h("button", { type: "button", class: "mt-tog", html: icon("bell") + `<b>${esc(LX("Напоминания", "Еске салу", "Hatırlatma"))}</b><small>${esc(S.remT || LX("выкл.", "өшірулі", "kapalı"))}</small>` });
+  const tRem = h("button", { type: "button", class: "mt-tog", html: cic("bell") + `<b>${esc(LX("Напоминания", "Еске салу", "Hatırlatma"))}</b><small>${esc(S.remT || LX("выкл.", "өшірулі", "kapalı"))}</small>` });
   tRem.onclick = () => { close(); const rc = remindCard(); rc.classList.add("bare"); rc.querySelector("h2")?.remove(); openSheet(LX("Напоминание об уроке", "Сабақ туралы еске салу", "Ders hatırlatması"), rc); };
   const x = h("button", { class: "more-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("close"), onclick: close });
-  const row = (ic, t, fn, href) => href ? h("a", { href, onclick: () => close(), html: icon(ic) + `<span>${esc(t)}</span>` }) : h("button", { type: "button", onclick: fn, html: icon(ic) + `<span>${esc(t)}</span>` });
+  const row = (ic, t, fn, href) => href ? h("a", { href, onclick: () => close(), html: cic(ic) + `<span>${esc(t)}</span>` }) : h("button", { type: "button", onclick: fn, html: cic(ic) + `<span>${esc(t)}</span>` });
   card.append(...[h("div", { class: "more-h" }, h("h2", {}, LX("Ещё", "Тағы", "Daha fazla")), x),
     h("div", { class: "more-bento" }, calCard, nameCard, quizCard),
     h("div", { class: "more-tog" }, tTheme, tLang, tRem),
-    canOfferInstall() ? h("button", { class: "more-inst", type: "button", onclick: () => { close(); installApp(); } }, h("span", { class: "mi-ic", html: icon("phone") }), h("span", {}, h("b", {}, LX("Установить на телефон", "Телефонға орнату", "Telefona yükle")), h("small", {}, LX("Iqra на главном экране, как приложение", "Iqra басты экранда, қолданба сияқты", "Iqra ana ekranda, uygulama gibi")))) : null,
+    canOfferInstall() ? h("button", { class: "more-inst", type: "button", onclick: () => { close(); installApp(); } }, h("span", { class: "mi-ic ci", html: cic("phone") }), h("span", {}, h("b", {}, LX("Установить на телефон", "Телефонға орнату", "Telefona yükle")), h("small", {}, LX("Iqra на главном экране, как приложение", "Iqra басты экранда, қолданба сияқты", "Iqra ana ekranda, uygulama gibi")))) : null,
     h("nav", { class: "more-list" }, row("share", LX("Поделиться Iqra", "Iqra-мен бөлісу", "Iqra'yı paylaş"), () => { shareIqra(); }), row("help", LX("Частые вопросы", "Жиі қойылатын сұрақтар", "Sık sorulan sorular"), null, "#/faq"), row("mail", LX("Сообщить об ошибке", "Қате туралы хабарлау", "Hata bildir"), null, helpMailto())),
     h("div", { class: "more-soc" }, h("a", { class: "more-ig", href: INSTAGRAM, target: "_blank", rel: "noopener noreferrer", "aria-label": "Instagram — iqra.quran.official", html: icon("insta") }))].filter(Boolean));
   bg.append(card); document.body.append(bg);

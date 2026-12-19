@@ -3160,3 +3160,25 @@ table.mt{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;fo
 .qb-rot .qb-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .qb-rot .qb-ring+.qb-dial{position:absolute;inset:9.5%}
 .qb-rot .qb-ring+.qb-dial svg{width:100%;height:100%}
+
+/* цветные иконки, нарисованные кодом (CI): без подложки, чуть крупнее */
+.ci{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.ci>svg{display:block;width:100%!important;height:100%!important;color:inherit}
+.mc-ic.ci{width:34px;height:34px}
+.mt-tog>svg{width:30px!important;height:30px!important}
+.more-list>*>svg{width:26px!important;height:26px!important}
+.mi-ic.ci{width:40px;height:40px;background:rgba(255,255,255,.92)!important;border-radius:12px!important;padding:4px}
+.menu-card-icon.ci,.menu-fold-icon.ci{width:44px;height:44px}
+.ex-ic.ci,.rv-ic.ci{width:46px;height:46px}
+.pl-ic.ci{width:54px;height:54px}
+.nz-link-ic.ci,.t-ic.solid.ci{width:46px;height:46px}
+.t-ic.solid.ci{display:grid}
+.wd-hint-ic.ci{width:24px;height:24px}
+.ex-hint>svg{width:16px;height:16px;vertical-align:-3px;color:var(--gold)}
+/* «Викторины — скоро»: спокойное состояние вместо голого вопроса */
+.mc-quiz.soon{display:grid;justify-items:center;align-content:start;gap:6px;text-align:center}
+.mc-quiz.soon .mc-k{justify-self:stretch}
+.mc-soon{display:block;width:58px;height:58px;margin-top:8px;opacity:.95}
+.mc-soon svg{width:100%;height:100%}
+.mc-pill{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--gold-soft);color:var(--warm-ink);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.mc-quiz>small{font-size:12px;color:var(--muted);line-height:1.3}

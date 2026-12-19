@@ -133,7 +133,7 @@ class Element {
 }
 const h = (...args) => new Element(...args);
 const L = value => typeof value === 'string' ? value : value?.ru || '';
-const ui = { h, L, LX: r => r, T: key => key, icon: () => '', pic: () => '', esc: String, mdEl: x => h('p', {}, L(x)), mdInline: L, md: L };
+const ui = { h, L, LX: r => r, T: key => key, icon: () => '', pic: () => '', cic: () => '', esc: String, mdEl: x => h('p', {}, L(x)), mdInline: L, md: L };
 
 function backupHarness() {
   return load(section('const BACKUP_FORMAT =', 'function profileLearningSummary('), {
@@ -663,7 +663,7 @@ test('zikr tabs: replacement keeps the outer entry and never stacks filter visit
 test('section back: zikr filters cannot override exit while Ramadan retains its real origin', () => {
   for (const [origin, sectionName, expected, pops] of [['#/zikr/fav', 'zikr', '#/namaz', 0], ['#/', 'zikr', '#/', 1], ['#/', undefined, '#/', 1]]) {
     let back = 0;
-    const c = load(section('const backHead =', 'const fmtN =') + '\nthis.makeBack = backHead;', { h, routeOrigin: () => origin, T: x => x, icon: () => '', pic: () => '', history: { back() { back++; } } });
+    const c = load(section('const backHead =', 'const fmtN =') + '\nthis.makeBack = backHead;', { h, routeOrigin: () => origin, T: x => x, icon: () => '', pic: () => '', cic: () => '', history: { back() { back++; } } });
     const header = c.makeBack('#/namaz', 'Zikr', null, null, sectionName), link = header.children[0];
     assert.equal(link.attrs.href, expected);
     link.onclick({ preventDefault() {} }); assert.equal(back, pops);
@@ -671,7 +671,7 @@ test('section back: zikr filters cannot override exit while Ramadan retains its 
 });
 test('Ramadan empty state: one city action opens the picker without routing to prayer times', async () => {
   let picks = 0;
-  const c = load(section('async function nzRamadan(', 'async function nzTimes('), { h, S: { city: null }, backHead: () => h('header'), LX: x => x, esc: x => x, icon: () => '', pic: () => '', cityPicker: () => picks++ });
+  const c = load(section('async function nzRamadan(', 'async function nzTimes('), { h, S: { city: null }, backHead: () => h('header'), LX: x => x, esc: x => x, icon: () => '', pic: () => '', cic: () => '', cityPicker: () => picks++ });
   const v = h('main'); await c.nzRamadan(v);
   const buttons = v.all().filter(x => x.tag === 'button'); assert.equal(buttons.length, 1);
   assert.equal(buttons[0].textContent, 'Выбрать город'); buttons[0].onclick(); assert.equal(picks, 1);
