@@ -221,6 +221,7 @@ const I = {
   navLearn: '<path class="fs" d="M3 6.5c3-1.2 6-1.2 9 .8 3-2 6-2 9-.8V19c-3-1.2-6-1.2-9 .8-3-2-6-2-9-.8z"/><path class="ko" d="M12 7.6v11.8"/>',
   navQuran: '<path class="fs" d="M4.5 11c2.5-1.8 5-1.8 7.5 0 2.5-1.8 5-1.8 7.5 0V5.5c-2.5-1.8-5-1.8-7.5 0-2.5-1.8-5-1.8-7.5 0z"/><path class="ko" d="M12 5.9v4.7"/><path d="M6 21l12-7.6M18 21 6 13.4"/>',
   navNamaz: '<rect class="fs" x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4V2.2M12 4V2.2M15 4V2.2M9 21.8V20M12 21.8V20M15 21.8V20"/><path class="ko" d="M9.3 16.8v-4.9c0-1.6 1.1-2.8 2.7-4.1 1.6 1.3 2.7 2.5 2.7 4.1v4.9"/>',
+  navFlame: '<path class="fs" d="M12 22c4 0 7-3 7-7 0-3-2-5.5-3.5-7-.5 2-1.5 3-3 3 .5-3-1-6-3.5-8 0 3-1.5 5-3 6.5C4.5 11 5 13 5 15c0 4 3 7 7 7z"/><path class="ko" d="M12 19.2c1.6 0 2.8-1.2 2.8-2.8 0-1.3-.8-2.3-1.6-3.1-.2.9-.8 1.4-1.6 1.4.2-1.2-.4-2.3-1.3-3.1-.1 1.4-1.1 2.3-1.6 3.2-.3.5-.4 1-.4 1.6 0 1.6 1.2 2.8 2.7 2.8z"/>',
   navUser: '<circle class="fs" cx="12" cy="8" r="3.8"/><path class="fs" d="M4.5 20.6a7.5 7.5 0 0 1 15 0z"/>',
   upload: '<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17M14.7 12.8a3.5 3.5 0 1 0 2.5 5.5 3.5 3.5 0 0 1-2.5-5.5"/>',
@@ -782,9 +783,9 @@ const streakLabel = n => S.lang === "ru" ? `${plRu(n, "день", "дня", "д�
 function renderTopStats() {
   const n = streak();
   const el = $("#topstats");
-  if (el) { el.innerHTML = icon("flame") + `<span class="num">${n}</span>`; el.classList.toggle("on", n > 0); }
+  if (el) { el.innerHTML = icon("navFlame") + `<span class="num">${n}</span>`; el.classList.toggle("on", n > 0); }
   const sd = $("#sidestreak");
-  if (sd) { sd.innerHTML = `<span class="ss-ic">${icon("flame")}</span><span><b class="num">${n}</b><small>${esc(streakLabel(n))}</small></span>`; sd.classList.toggle("on", n > 0); }
+  if (sd) { sd.innerHTML = `<span class="ss-ic">${icon("navFlame")}</span><span><b class="num">${n}</b><small>${esc(streakLabel(n))}</small></span>`; sd.classList.toggle("on", n > 0); }
 }
 // перерисовать сайт на месте: та же страница, та же прокрутка
 async function rerender() { const y = window.scrollY; shell(); await route(); window.scrollTo(0, y); }
@@ -4258,16 +4259,33 @@ function pageExam(v, m) {
     const nameEl = h("div", { class: "c-name" });
     const upd = () => { S.certName = nm.value.trim(); save(); nameEl.textContent = S.certName || (LX("Имя Фамилия", "Аты-жөні", "Ad Soyad")); };
     nm.oninput = upd;
-    const date = new Intl.DateTimeFormat(LX("ru-RU", "kk-KZ", "tr-TR"), { day: "numeric", month: "long", year: "numeric" }).format(e.at ? new Date(e.at) : new Date());
+    const issued = e.at ? new Date(e.at) : new Date();
+    const date = new Intl.DateTimeFormat(LX("ru-RU", "kk-KZ", "tr-TR"), { day: "numeric", month: "long", year: "numeric" }).format(issued);
+    const score = e.score || e.best;
+    // номер сертификата: модуль, дата сдачи и короткий код из них — один и тот же при каждом открытии
+    const ymdC = `${String(issued.getFullYear()).slice(2)}${String(issued.getMonth() + 1).padStart(2, "0")}${String(issued.getDate()).padStart(2, "0")}`;
+    let hsh = 7; for (const ch of `${M.id}|${ymdC}|${score}|iqra`) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0;
+    const certNo = `IQ-${M.id}-${ymdC}-${hsh.toString(36).toUpperCase().slice(-4).padStart(4, "0")}`;
+    const cell = (k, v) => h("div", { class: "c-cell" }, h("small", {}, k), h("b", {}, v));
     const card = h("section", { class: "cert" },
-      h("div", { class: "c-mark has-seal", html: `<img class="c-seal" src="img/ui/sertifikat-pechat.webp" alt="" draggable="false">` + MARK }),
       ...["tl", "tr", "bl", "br"].map(k => h("img", { class: "c-corner " + k, src: "img/ui/sertifikat-ugol.webp", alt: "", draggable: "false", "aria-hidden": "true" })),
-      h("small", { class: "c-kicker" }, LX("Сертификат", "Сертификат", "Sertifika")),
-      nameEl,
-      h("p", {}, LX(`успешно сдал(а) экзамен по модулю ${M.id} курса чтения Корана`, `Құран оқу курсының ${M.id}-модулі бойынша емтиханды сәтті тапсырды`, `Kur'an okuma kursunun ${M.id}. modül sınavını başarıyla geçti`)),
-      h("b", { class: "c-mod" }, `«${L(M.title)}»`),
-      h("div", { class: "c-row" }, h("span", {}, (LX("Результат: ", "Нәтиже: ", "Sonuç: ")) + `${e.score || e.best} / ${EXAM_N}`), h("span", {}, date)),
-      h("div", { class: "c-foot", html: `<span class="wm">iqra<i>.</i></span><span>maxandmum.github.io/quran</span>` }));
+      h("div", { class: "c-in" },
+        h("div", { class: "c-brand", html: MARK + `<span class="wm">iqra<i>.</i></span>` }),
+        h("small", { class: "c-school" }, LX("Онлайн-курс чтения Корана", "Құран оқу онлайн-курсы", "Çevrim içi Kur'an okuma kursu")),
+        h("h2", { class: "c-title" }, LX("Сертификат", "Сертификат", "Sertifika")),
+        h("small", { class: "c-kicker" }, LX(`об окончании модуля ${M.id}`, `${M.id}-модульді аяқтағаны туралы`, `${M.id}. modülü tamamlama belgesi`)),
+        h("p", { class: "c-lead" }, LX("Настоящим подтверждается, что", "Осымен расталады:", "Bu belge ile onaylanır ki")),
+        nameEl,
+        h("p", {}, LX("успешно сдал(а) итоговый экзамен по модулю", "модуль бойынша қорытынды емтиханды сәтті тапсырды", "aşağıdaki modülün bitirme sınavını başarıyla geçmiştir")),
+        h("b", { class: "c-mod" }, `«${L(M.title)}»`),
+        h("div", { class: "c-meta" },
+          cell(LX("Результат", "Нәтиже", "Sonuç"), `${score} / ${EXAM_N} · ${Math.round(score / EXAM_N * 100)}%`),
+          cell(LX("Номер", "Нөмірі", "Belge no"), certNo)),
+        h("div", { class: "c-bottom" },
+          h("div", { class: "c-sign" }, h("span", { class: "c-sig" }, "Iqra"), h("small", {}, LX("Онлайн-курс Iqra", "Iqra онлайн-курсы", "Iqra çevrim içi kursu"))),
+          h("div", { class: "c-mark has-seal", html: `<img class="c-seal" src="img/ui/sertifikat-pechat.webp" alt="" draggable="false">` + MARK }),
+          h("div", { class: "c-sign" }, h("span", { class: "c-date" }, new Intl.DateTimeFormat(LX("ru-RU", "kk-KZ", "tr-TR"), { day: "2-digit", month: "2-digit", year: "numeric" }).format(issued)), h("small", {}, LX("Дата выдачи", "Берілген күні", "Veriliş tarihi")))),
+        h("small", { class: "c-site" }, "maxandmum.github.io/quran")));
     upd();
     box.append(h("label", { class: "c-input" }, h("span", { class: "muted small" }, LX("Имя на сертификате", "Сертификаттағы аты", "Sertifikadaki ad")), nm), card,
       h("div", { class: "row", style: "margin-top:14px" }, h("button", { class: "btn", onclick: () => window.print(), html: icon("download") + esc(LX("Распечатать или сохранить PDF", "Басып шығару не PDF сақтау", "Yazdır ya da PDF kaydet")) }),
@@ -4476,6 +4494,13 @@ const BADGE_IC = { first: "learn", m1: "ab", m2: "stand", m3: "rule", m4: "star"
 const BADGE_PIC = { first: "nagrada-pervyy-shag", s3: "nagrada-tri-dnya", s7: "nagrada-nedelya", m1: "nagrada-alfavit", fatiha: "nagrada-fatiha", t100: "nagrada-trenirovka", perfect: "nagrada-bez-oshibok", m2: "nagrada-chtec", s30: "nagrada-mesyac", m3: "nagrada-tadzhvid", hifz5: "nagrada-pyat-sur", m4: "nagrada-put-chteca" };
 // награда картинкой; не полученная — та же картинка, серая, с замком
 const badgePic = (id, got) => pic(BADGE_PIC[id], null, got ? "" : "pic-off") + (got ? badgeIcon(id).replace("<svg ", '<svg class="pic-fb" ').replace('<span class="ar"', '<span class="ar pic-fb"') : icon("lock", "pic-lock"));
+// цветные иконки профиля, нарисованы кодом в стиле картинок из img/ui
+const PF_IC = {
+  repeat: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="17" height="21" rx="3.2" fill="#7FD1AE" transform="rotate(-9 12.5 18.5)"/><rect x="9" y="4.5" width="17" height="21" rx="3.2" fill="#F4F1E8" stroke="#0F5A47" stroke-width="1.8"/><path d="M17.5 9.6l1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z" fill="#E2B877" stroke="#C4914E" stroke-width=".6" stroke-linejoin="round"/><path d="M12.5 19.6h10M12.5 22.3h7" stroke="#0F5A47" stroke-opacity=".35" stroke-width="1.4" stroke-linecap="round"/><circle cx="24.2" cy="24.4" r="6.4" fill="#0F5A47" stroke="#F4F1E8" stroke-width="1.4"/><path d="M27 24.4a2.8 2.8 0 1 1-.9-2.1" fill="none" stroke="#E2B877" stroke-width="1.6" stroke-linecap="round"/><path d="M26.6 20.2v2.4h-2.4" fill="none" stroke="#E2B877" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  target: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="17" r="12.5" fill="#0F5A47"/><circle cx="15" cy="17" r="9" fill="#F4F1E8"/><circle cx="15" cy="17" r="5.6" fill="#3E7B5A"/><circle cx="15" cy="17" r="2.3" fill="#F4F1E8"/><path d="M15 17 27 5" stroke="#C4914E" stroke-width="2.2" stroke-linecap="round"/><path d="M24.2 4.2 27 5l.8 2.8M22.5 5.9l2.4.4.4 2.4" fill="none" stroke="#E2B877" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  bell: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="5" r="2" fill="#C4914E"/><path d="M16 6c-4.8 0-7.8 3.7-7.8 8.4v5L5.6 23h20.8l-2.6-3.6v-5C23.8 9.7 20.8 6 16 6z" fill="#E2B877"/><path d="M16 6c3.1.6 5 3.8 5 8.4v5l2.6 3.6h2.8l-2.6-3.6v-5C23.8 9.7 20.8 6 16 6z" fill="#C4914E" opacity=".55"/><rect x="5" y="22" width="22" height="3" rx="1.5" fill="#C4914E"/><circle cx="16" cy="27.3" r="2.6" fill="#0F5A47"/><path d="M26.2 6.8a8 8 0 0 1 2.4 5M5.8 6.8a8 8 0 0 0-2.4 5" fill="none" stroke="#3E7B5A" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  sun: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="17" r="12" fill="#0F5A47"/><ellipse cx="15" cy="17" rx="5" ry="12" fill="none" stroke="#7FD1AE" stroke-width="1.5"/><path d="M3.4 13.5h23.2M3.4 20.5h23.2M15 5v24" fill="none" stroke="#7FD1AE" stroke-width="1.5"/><circle cx="15" cy="17" r="12" fill="none" stroke="#3E7B5A" stroke-width="1.2"/><path d="M27.6 2.8a4.6 4.6 0 1 0 1.8 7.6 3.7 3.7 0 1 1-1.8-7.6z" fill="#E2B877" stroke="#C4914E" stroke-width=".7"/></svg>',
+};
 const badgeIcon = id => BADGE_IC[id] === "ab" ? '<span class="ar" lang="ar">أ ب</span>' : icon(BADGE_IC[id] || "star");
 function arzRow(showDemo = true) {
   const ru = S.lang === "ru";
@@ -4577,8 +4602,8 @@ function pageMe(v) {
     h("button", { class: "linkbtn", type: "button", onclick: allAw }, `${got} ${LX("из", "/", "/")} ${BADGES.length} · ${LX("Все", "Барлығы", "Tümü")}`)), awRow);
   // повторить: три плитки-иконки с числом
   const due = rvDue().length, mis = mistakeEntries(S).length, bm = Object.keys(S.bm || {}).length;
-  const PQ_PIC = { repeat: "ic-povtorenie", alert: "ic-oshibki", bookmark: "ic-moi-ayaty" };
-  const tile = (href, ic, label, n) => h("a", { class: "pf-q", href }, h("span", { class: "pf-qi has-pic", html: pic(PQ_PIC[ic], ic) }, h("em", { class: n ? "on" : "" }, String(n))), label);
+  const PQ_PIC = { alert: "ic-oshibki", bookmark: "ic-moi-ayaty" };
+  const tile = (href, ic, label, n) => h("a", { class: "pf-q", href }, h("span", { class: "pf-qi has-pic" + (PQ_PIC[ic] ? "" : " c"), html: PQ_PIC[ic] ? pic(PQ_PIC[ic], ic) : PF_IC[ic] }, h("em", { class: n ? "on" : "" }, String(n))), label);
   const rep = h("div", { class: "pf-sec" }, h("h3", { class: "pf-st" }, LX("Повторить", "Қайталау", "Tekrar")), h("div", { class: "pf-qs" },
     tile(due ? "#/review" : "#/practice", "repeat", LX("Повторение", "Қайталау", "Tekrar"), due),
     tile("#/mistakes", "alert", LX("Ошибки", "Қателер", "Hatalar"), mis),
@@ -4586,7 +4611,7 @@ function pageMe(v) {
   // настройки: строки открывают окно с самой настройкой
   const goalName = { 15: T("goals"), 30: T("goalm"), 60: T("goalh") }[S.goal] || "";
   const langName = { kk: "Қазақша", ru: "Русский", tr: "Türkçe" }[S.lang];
-  const row = (ic, label, val, fn) => h("button", { class: "pf-row", type: "button", onclick: fn }, h("span", { class: "ic", html: icon(ic) }), h("span", { class: "t" }, h("b", {}, label), h("small", {}, val)), h("span", { class: "ch", html: icon("chev") }));
+  const row = (ic, label, val, fn) => h("button", { class: "pf-row", type: "button", onclick: fn }, h("span", { class: "ic" + (PF_IC[ic] ? " c" : ""), html: PF_IC[ic] || icon(ic) }), h("span", { class: "t" }, h("b", {}, label), h("small", {}, val)), h("span", { class: "ch", html: icon("chev") }));
   const goalSheet = (instant = false) => openSheet(T("dailyGoal"), h("div", { class: "stack" }, h("p", { class: "muted small" }, LX("Сколько очков в день вы хотите набирать. Очки дают уроки, тренажёры и повторение.", "Күніне қанша ұпай жинағыңыз келеді. Ұпайды сабақтар, жаттықтырғыштар және қайталау береді.", "Günde kaç puan toplamak istiyorsunuz. Puanlar dersler, alıştırmalar ve tekrarlardan gelir.")),
     h("div", { class: "seg" }, [[15, "goals"], [30, "goalm"], [60, "goalh"]].map(([g, k]) => h("button", { type: "button", "aria-pressed": String(S.goal === g), onclick: async () => { if (S.goal === g) return; S.goal = g; save(); await rerender(); goalSheet(true); } }, `${T(k)} · ${g}`)))), instant);
   const remSheet = () => { const rc = remindCard(); rc.classList.add("bare"); rc.querySelector("h2")?.remove(); openSheet(LX("Напоминание об уроке", "Сабақ туралы еске салу", "Ders hatırlatması"), rc); };
