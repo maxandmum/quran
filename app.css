@@ -2987,15 +2987,20 @@ table.mt{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;fo
 .deck{position:relative;height:min(460px,62vh);margin:4px auto 16px;max-width:560px}
 .dk-bg{position:absolute;inset:0;border-radius:32px;background:var(--hero);pointer-events:none}
 .dk-bg.b2{transform:translateY(14px) scale(.94);opacity:.45}.dk-bg.b3{transform:translateY(26px) scale(.88);opacity:.22}
-.dk{position:absolute;inset:0;width:100%;border:0;border-radius:32px;background:linear-gradient(165deg,#1f6b55,#123f33);color:#f4f1e8;font:inherit;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:28px 26px 52px;box-shadow:0 22px 50px rgba(0,0,0,.35);touch-action:pan-y;user-select:none;transition:transform .2s}
-.dk:before{content:"";position:absolute;inset:10px;border:1px solid rgba(242,226,184,.16);border-radius:24px;pointer-events:none}
+/* карточка 99 имён: кнопка — прозрачная рамка (её двигает свайп), сама карточка — .dk-face (её поворачивает переворот, как у зикров) */
+.dk{position:absolute;inset:0;width:100%;border:0;padding:0;border-radius:32px;background:none;color:#f4f1e8;font:inherit;cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .2s}
+.dk-face{position:absolute;inset:0;border-radius:32px;background:linear-gradient(165deg,#1f6b55,#123f33);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:28px 26px 52px;box-shadow:0 22px 50px rgba(0,0,0,.35);
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;will-change:transform}
+.dk:focus-visible{outline:none}.dk:focus-visible .dk-face{box-shadow:0 0 0 3px var(--accent),0 22px 50px rgba(0,0,0,.35)}
+.dk-face:before{content:"";position:absolute;inset:10px;border:1px solid rgba(242,226,184,.16);border-radius:24px;pointer-events:none}
 .dk-n{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#b9d0c5}
 .dk-a{font-family:var(--ar);font-size:clamp(64px,17vw,96px);line-height:1.55;color:#f2e2b8}
-.dk>b{font-size:26px;letter-spacing:-.01em}
+.dk-face>b{font-size:26px;letter-spacing:-.01em}
 .dk-m{margin:14px 0 6px;font-size:21px;line-height:1.45;color:#f4f1e8;max-width:20ch;font-family:var(--serif)}
-.dk.flip>b{font-size:16px;color:#b9d0c5;order:3}
-.dk-h{position:absolute;bottom:20px;font-size:12.5px;color:#b9d0c5;opacity:.85}
+.dk.flip .dk-face>b{font-size:16px;color:#b9d0c5;order:3}
+.dk-h{position:absolute;bottom:20px;left:24px;right:24px;display:flex;align-items:center;justify-content:center;gap:8px;padding-top:12px;border-top:1px solid rgba(242,226,184,.14);font-size:12.5px;color:#b9d0c5;opacity:.9}
+.dk-h svg{width:15px;height:15px;flex:none}
 .dk.in-r{animation:dkr .28s ease}.dk.in-l{animation:dkl .28s ease}
 @keyframes dkr{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
 @keyframes dkl{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
@@ -3226,3 +3231,6 @@ table.mt{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;fo
 
 /* пока не открылась первая страница, подвал скрыт — без сдвига вёрстки при загрузке */
 body:not(.booted)>footer.site{display:none}
+
+/* v132: нижние окна — пока палец тянет окно вниз, браузер держит его на своём слое */
+.as-card.dragging,.more.dragging,.sheet.dragging{will-change:translate}

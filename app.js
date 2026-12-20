@@ -3472,7 +3472,8 @@ function cityPicker(onPick) {
   const onKey = e => { if (e.key === "Escape") close(); };
   function close() { bg.remove(); document.removeEventListener("keydown", onKey); CITY_SHEET_CLOSE = null; }
   CITY_SHEET_CLOSE = close;
-  x.onclick = close; bg.onclick = e => { if (e.target === bg) close(); };
+  x.onclick = () => close(); bg.onclick = e => { if (e.target === bg) close(); };
+  sheetSwipe(bg, sheet, close, () => matchMedia("(max-width:820px)").matches);
   document.addEventListener("keydown", onKey);
   document.body.append(bg); onRouteLeave(close); routeDelay(() => inp.focus(), 50);
 }
@@ -4664,6 +4665,53 @@ function pageMe(v) {
   wrap.append(h("div", { class: "pf-grid" }, h("div", { class: "pf-col" }, card, ...extra, todayCard), h("div", { class: "pf-col" }, awCard, rep), sets));
   v.append(wrap);
 }
+// свайп вниз закрывает нижнее окно (вход, праздник, настройки, меню «Ещё», выбор места).
+// Окно идёт за пальцем без задержки (анимация на время жеста выключена), браузер в это время ничего не прокручивает;
+// отпустили — окно плавно уходит вниз до конца или мягко возвращается на место. Жест не начинается,
+// если содержимое окна (или вложенный список) уже прокручено вниз — тогда палец просто листает его.
+function sheetSwipe(back, card, close, ok = () => true) {
+  let y0 = null, x0 = 0, drag = false, d = 0, h0 = 0, a0 = 0, rgb = "0,0,0", lastY = 0, lastT = 0, v = 0, timer = 0;
+  const scrolled = t => { for (let el = t; el; el = el.parentElement) { if (el.scrollTop > 0) return true; if (el === card) return false; } return false; };
+  const shade = p => { if (a0) back.style.backgroundColor = `rgba(${rgb},${(a0 * (1 - p)).toFixed(3)})`; };
+  const reset = () => { card.style.transition = card.style.translate = back.style.transition = back.style.backgroundColor = ""; card.classList.remove("dragging"); };
+  card.addEventListener("touchstart", e => {
+    y0 = null; drag = false;
+    if (e.touches.length !== 1 || !ok() || scrolled(e.target)) return;
+    clearTimeout(timer); y0 = lastY = e.touches[0].clientY; x0 = e.touches[0].clientX; lastT = e.timeStamp; v = 0;
+  }, { passive: true });
+  card.addEventListener("touchmove", e => {
+    if (y0 == null) return;
+    const t = e.touches[0], dy = t.clientY - y0, dx = t.clientX - x0;
+    if (!drag) {
+      if (dy < -6 || Math.abs(dx) > Math.abs(dy) + 4) { y0 = null; return; } // вверх или вбок — обычная прокрутка
+      if (dy > 0 && e.cancelable) e.preventDefault(); // палец пошёл вниз от верха окна: браузер не начинает свою прокрутку
+      if (dy < 8) return;
+      drag = true; y0 = t.clientY; h0 = card.offsetHeight;
+      const m = /rgba?\(([^)]+)\)/.exec(getComputedStyle(back).backgroundColor); const c = m ? m[1].split(",") : []; a0 = c.length ? +(c[3] ?? 1) : 0; rgb = c.slice(0, 3).join(",") || "0,0,0";
+      card.style.transition = "none"; back.style.transition = "none"; card.classList.add("dragging");
+    }
+    if (e.cancelable) e.preventDefault();
+    const raw = t.clientY - y0; d = raw >= 0 ? raw : raw / 6; // вверх окно почти не тянется
+    card.style.translate = `0 ${d.toFixed(1)}px`; shade(Math.max(0, d) / (h0 || 1));
+    const dt = e.timeStamp - lastT; if (dt > 0) v = 0.7 * ((t.clientY - lastY) / dt) + 0.3 * v; lastY = t.clientY; lastT = e.timeStamp;
+  }, { passive: false });
+  const end = () => {
+    if (y0 == null) return; y0 = null; if (!drag) return; drag = false;
+    if (d > Math.min(130, h0 * 0.3) || (v > 0.5 && d > 24)) {
+      // уходит вниз из текущего места: скорость ухода — по скорости пальца, без рывка
+      const left = Math.max(0, h0 + 40 - d), ms = Math.round(Math.max(160, Math.min(320, left / Math.max(v, 1.2))));
+      card.style.transition = `translate ${ms}ms cubic-bezier(.25,.8,.35,1)`; back.style.transition = `background-color ${ms}ms`;
+      card.style.translate = `0 ${h0 + 40}px`; shade(1);
+      timer = setTimeout(() => close(true), ms);
+    } else {
+      card.style.transition = "translate .32s cubic-bezier(.2,.9,.25,1)"; back.style.transition = "background-color .32s";
+      card.style.translate = "0 0"; back.style.backgroundColor = "";
+      timer = setTimeout(reset, 340);
+    }
+    d = 0;
+  };
+  card.addEventListener("touchend", end); card.addEventListener("touchcancel", end);
+}
 // нижнее окно (на компьютере — по центру): заголовок, крестик, содержимое
 function openSheet(title, body, instant = false) {
   document.querySelector(".auth-sheet")?.remove();
@@ -4674,15 +4722,12 @@ function openSheet(title, body, instant = false) {
   const prevFocus = document.activeElement;
   const onKey = e => { if (e.key === "Escape") close(); };
   let closed = false;
-  function close() { if (closed) return; closed = true; document.removeEventListener("keydown", onKey); document.documentElement.classList.remove("sheet-open"); if (!back.isConnected) return; back.classList.add("out"); setTimeout(() => back.remove(), 220); try { prevFocus?.isConnected && prevFocus.focus({ preventScroll: true }); } catch (e) {} }
+  function close(now) { if (closed) return; closed = true; document.removeEventListener("keydown", onKey); document.documentElement.classList.remove("sheet-open"); if (!back.isConnected) return; if (now === true) back.remove(); else { back.classList.add("out"); setTimeout(() => back.remove(), 280); } try { prevFocus?.isConnected && prevFocus.focus({ preventScroll: true }); } catch (e) {} }
   x.onclick = close;
   back.addEventListener("pointerdown", e => { if (e.target === back) close(); });
   document.addEventListener("keydown", onKey);
   onRouteLeave(close);
-  let y0 = null;
-  card.addEventListener("touchstart", e => { y0 = card.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
-  card.addEventListener("touchmove", e => { if (y0 == null) return; const d = e.touches[0].clientY - y0; if (d > 0) card.style.transform = `translateY(${d}px)`; }, { passive: true });
-  card.addEventListener("touchend", e => { if (y0 == null) return; const d = (e.changedTouches[0]?.clientY || 0) - y0; card.style.transform = ""; y0 = null; if (d > 90) close(); });
+  sheetSwipe(back, card, close);
   if (instant) back.classList.add("in", "now");
   document.body.append(back);
   document.documentElement.classList.add("sheet-open");
@@ -4892,16 +4937,13 @@ function openAuth() {
   const card = h("div", { class: "as-card" });
   back.append(card);
   const prevFocus = document.activeElement;
-  let closed = false; const close = () => { if (closed) return; closed = true; document.removeEventListener("keydown", onKey); document.documentElement.classList.remove("sheet-open"); if (!back.isConnected) return; back.classList.add("out"); setTimeout(() => back.remove(), 220); try { prevFocus?.isConnected && prevFocus.focus({ preventScroll: true }); } catch (e) {} };
+  let closed = false; const close = now => { if (closed) return; closed = true; document.removeEventListener("keydown", onKey); document.documentElement.classList.remove("sheet-open"); if (!back.isConnected) return; if (now === true) back.remove(); else { back.classList.add("out"); setTimeout(() => back.remove(), 280); } try { prevFocus?.isConnected && prevFocus.focus({ preventScroll: true }); } catch (e) {} };
   const onKey = e => { if (e.key === "Escape") close(); };
   back.addEventListener("pointerdown", e => { if (e.target === back) close(); });
   document.addEventListener("keydown", onKey);
   onRouteLeave(close);
   // свайп вниз закрывает окно на телефоне
-  let y0 = null;
-  card.addEventListener("touchstart", e => { y0 = card.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
-  card.addEventListener("touchmove", e => { if (y0 == null) return; const d = e.touches[0].clientY - y0; if (d > 0) card.style.transform = `translateY(${d}px)`; }, { passive: true });
-  card.addEventListener("touchend", e => { if (y0 == null) return; const d = (e.changedTouches[0]?.clientY || 0) - y0; card.style.transform = ""; y0 = null; if (d > 90) close(); });
+  sheetSwipe(back, card, close);
   const mode = "in"; let consentTick = false;
   const draw = () => {
     card.innerHTML = "";
@@ -5073,28 +5115,41 @@ async function pageNames(v) {
           h("i", { class: "num" }, String(i + 1)), h("span", { class: "n99-a", lang: "ar" }, n[0]), h("b", {}, nameTl(n)), h("small", {}, nameMean(n)))))));
       return;
     }
-    // колода: по одной карточке; нажатие — перевернуть, свайп или стрелки — листать
+    // колода: по одной карточке; нажатие — плавный переворот, как у карточек зикров; свайп или стрелки — листать
     const stage = h("div", { class: "deck" }, h("div", { class: "dk-bg b3" }), h("div", { class: "dk-bg b2" }));
     let flip = false;
-    const card = h("button", { type: "button", class: "dk", "aria-live": "polite" });
+    const face = h("span", { class: "dk-face" });
+    const card = h("button", { type: "button", class: "dk", "aria-live": "polite" }, face);
     const counter = h("em", { class: "num" });
-    const todayBtn = h("button", { type: "button", class: "linkbtn dk-today", onclick: () => { N99_I = di; flip = false; fill(); } }, LX("К имени дня", "Күннің есіміне", "Günün ismine"));
+    const todayBtn = h("button", { type: "button", class: "linkbtn dk-today", onclick: () => { if (N99_I !== di) go(di - N99_I, true); } }, LX("К имени дня", "Күннің есіміне", "Günün ismine"));
     const fill = () => {
       const n = list[N99_I];
       card.classList.toggle("flip", flip);
-      card.innerHTML = "";
-      card.append(h("span", { class: "dk-n" }, `${N99_I + 1} ${LX("из", "/", "/")} 99` + (N99_I === di ? " · " + LX("имя дня", "күннің есімі", "günün ismi") : "")),
+      face.replaceChildren(h("span", { class: "dk-n" }, `${N99_I + 1} ${LX("из", "/", "/")} 99` + (N99_I === di ? " · " + LX("имя дня", "күннің есімі", "günün ismi") : "")),
         flip ? h("p", { class: "dk-m" }, nameMean(n)) : h("span", { class: "dk-a", lang: "ar" }, n[0]),
         h("b", {}, nameTl(n)),
-        h("span", { class: "dk-h" }, flip ? LX("Нажмите — вернуть имя", "Басыңыз — есімге оралу", "Dokunun — isme dön") : LX("Нажмите — значение", "Басыңыз — мағынасы", "Dokunun — anlamı")));
+        h("span", { class: "dk-h", html: icon("flip") + esc(flip ? LX("Нажмите — вернуть имя", "Басыңыз — есімге оралу", "Dokunun — isme dön") : LX("Нажмите — значение", "Басыңыз — мағынасы", "Dokunun — anlamı")) }));
       counter.textContent = `${N99_I + 1} / 99`; todayBtn.hidden = N99_I === di;
     };
-    const go = d => { N99_I = (N99_I + d + 99) % 99; flip = false; card.classList.remove("in-l", "in-r"); void card.offsetWidth; card.classList.add(d > 0 ? "in-r" : "in-l"); fill(); };
-    card.onclick = () => { if (moved) return; flip = !flip; fill(); };
+    // переворот в две половины, как у зикров: карточка поворачивается до ребра, меняется сторона, и доворачивается обратно;
+    // пока идёт поворот, новые нажатия не принимаются
+    let flipLock = 0, flipTok = 0;
+    const stopFlip = () => { flipTok++; flipLock = 0; if (face.getAnimations) face.getAnimations().forEach(a => a.cancel()); };
+    const go = (d, jump) => { stopFlip(); N99_I = (N99_I + d + 99) % 99; flip = false; card.classList.remove("in-l", "in-r"); void card.offsetWidth; card.classList.add(d > 0 ? "in-r" : "in-l"); fill(); };
+    const doFlip = () => {
+      const now = Date.now(); if (now < flipLock) return; flipLock = now + 660;
+      const tok = ++flipTok;
+      if (!face.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) { flip = !flip; fill(); return; }
+      const P = "perspective(1100px) ";
+      const a1 = face.animate([{ transform: P + "rotateY(0deg)" }, { transform: P + "rotateY(90deg) scale(.97)" }], { duration: 280, easing: "cubic-bezier(.45,0,.9,.6)" });
+      a1.onfinish = () => { if (tok !== flipTok) return; flip = !flip; fill();
+        face.animate([{ transform: P + "rotateY(-90deg) scale(.97)" }, { transform: P + "rotateY(0deg)" }], { duration: 340, easing: "cubic-bezier(.1,.4,.25,1)" }); };
+    };
+    card.onclick = () => { if (moved) return; doFlip(); };
     let x0 = null, moved = false;
     card.addEventListener("pointerdown", e => { x0 = e.clientX; moved = false; });
-    card.addEventListener("pointermove", e => { if (x0 == null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 8) { moved = true; card.style.transform = `translateX(${dx}px) rotate(${dx / 40}deg)`; } });
-    const end = e => { if (x0 == null) return; const dx = (e.clientX ?? x0) - x0; x0 = null; card.style.transform = ""; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); setTimeout(() => { moved = false; }, 0); };
+    card.addEventListener("pointermove", e => { if (x0 == null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 8) { moved = true; card.style.transition = "none"; card.style.transform = `translateX(${dx}px) rotate(${dx / 40}deg)`; } });
+    const end = e => { if (x0 == null) return; const dx = (e.clientX ?? x0) - x0; x0 = null; card.style.transition = ""; card.style.transform = ""; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); setTimeout(() => { moved = false; }, 0); };
     card.addEventListener("pointerup", end); card.addEventListener("pointercancel", end); card.addEventListener("pointerleave", e => { if (x0 != null) end(e); });
     const onKey = e => { if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
     document.addEventListener("keydown", onKey); onRouteLeave(() => document.removeEventListener("keydown", onKey));
@@ -5423,10 +5478,11 @@ async function openMore() {
   markSeen("menu");
   const bg = h("div", { class: "more-bg" }), card = h("div", { class: "more glass-ui", role: "dialog", "aria-modal": "true", "aria-label": LX("Ещё", "Тағы", "Daha fazla") });
   const prevFocus = document.activeElement;
-  const close = () => { if (!bg.isConnected) return; MORE_CLOSE = null; document.removeEventListener("keydown", onKey); bg.classList.remove("in"); bg.classList.add("out"); setTimeout(() => bg.remove(), 220); try { prevFocus?.isConnected && prevFocus.focus({ preventScroll: true }); } catch (e) {} };
+  const close = now => { if (!bg.isConnected) return; MORE_CLOSE = null; document.removeEventListener("keydown", onKey); if (now === true) bg.remove(); else { bg.classList.remove("in"); bg.classList.add("out"); setTimeout(() => bg.remove(), 280); } try { prevFocus?.isConnected && prevFocus.focus({ preventScroll: true }); } catch (e) {} };
   const onKey = e => { if (e.key === "Escape") close(); };
   MORE_CLOSE = close; document.addEventListener("keydown", onKey); onRouteLeave(close);
   bg.addEventListener("pointerdown", e => { if (e.target === bg) close(); });
+  sheetSwipe(bg, card, close, () => matchMedia("(max-width:599px)").matches);
   const go = href => h("a", { href, onclick: () => close() });
   // календарь
   const nx = nextHoli(), i = { ru: 0, kk: 1, tr: 2 }[S.lang];
