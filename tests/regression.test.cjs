@@ -756,12 +756,13 @@ function swipeHarness({ scrolled = false, ok = true } = {}) {
   const back = el(), card = el(), inner = el({ scrollTop: scrolled ? 40 : 0 });
   inner.parentElement = card; card.parentElement = back;
   const closed = [];
-  const ctx = load(section('function sheetSwipe(', '// нижнее окно (на компьютере'), { getComputedStyle: () => ({ backgroundColor: 'rgba(10, 16, 14, 0.55)' }), setTimeout, clearTimeout });
+  const frames = []; const flush = () => frames.splice(0).forEach(f => f());
+  const ctx = load(section('function sheetSwipe(', '// нижнее окно (на компьютере'), { getComputedStyle: () => ({ backgroundColor: 'rgba(10, 16, 14, 0.55)' }), setTimeout, clearTimeout, requestAnimationFrame: f => frames.push(f), cancelAnimationFrame: () => frames.splice(0) });
   ctx.sheetSwipe(back, card, now => closed.push(now), () => ok);
   let ts = 0, prevented = 0;
   const ev = (y, x = 100) => ({ touches: [{ clientX: x, clientY: y }], changedTouches: [{ clientX: x, clientY: y }], target: inner, timeStamp: (ts += 16), cancelable: true, preventDefault: () => prevented++ });
   const drag = (ys, x) => { card.fn.touchstart.f(ev(ys[0], x)); ys.slice(1).forEach(y => card.fn.touchmove.f(ev(y, x))); card.fn.touchend.f(ev(ys.at(-1), x)); };
-  return { back, card, closed, drag, prevented: () => prevented, opts: card.fn.touchmove.o };
+  return { back, card, closed, drag, flush, prevented: () => prevented, opts: card.fn.touchmove.o };
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 test('sheets: the drag follows the finger with no transition and the browser scroll is held back', () => {
@@ -770,13 +771,17 @@ test('sheets: the drag follows the finger with no transition and the browser scr
   h.card.fn.touchstart.f({ touches: [{ clientX: 100, clientY: 100 }], target: h.card, timeStamp: 1 });
   h.card.fn.touchmove.f({ touches: [{ clientX: 100, clientY: 120 }], target: h.card, timeStamp: 17, cancelable: true, preventDefault() {} });
   h.card.fn.touchmove.f({ touches: [{ clientX: 100, clientY: 170 }], target: h.card, timeStamp: 33, cancelable: true, preventDefault() {} });
-  assert.equal(h.card.style.transition, 'none');
+  h.flush();
+  assert.equal(h.card.style.transition, 'none'); assert.equal(h.card.style.maxHeight, '600px');
   assert.equal(h.card.style.translate, '0 50.0px');
   assert.match(h.back.style.backgroundColor, /^rgba\(10, 16, 14,0\.5\d\d\)$/);
+  // палец у самого низа экрана: окно не уходит ниже своей высоты
+  h.card.fn.touchmove.f({ touches: [{ clientX: 100, clientY: 1400 }], target: h.card, timeStamp: 49, cancelable: true, preventDefault() {} });
+  h.flush(); assert.equal(h.card.style.translate, '0 600.0px'); assert.match(h.back.style.backgroundColor, /,0\.000\)$/);
 });
 test('sheets: a long pull closes the sheet from where it is, a short slow one eases it back, a quick flick closes', async () => {
   const a = swipeHarness(); a.drag([100, 120, 160, 220, 280, 330, 380]);
-  assert.match(a.card.style.translate, /^0 640px$/); assert.match(a.card.style.transition, /^translate \d+ms/);
+  assert.equal(a.card.style.translate, '0 640.0px'); assert.match(a.card.style.transition, /^translate \d+ms/);
   await sleep(340); assert.deepEqual(a.closed, [true]);
   const b = swipeHarness(); b.drag(Array.from({ length: 36 }, (_, i) => 100 + i * 2));
   await sleep(40); assert.equal(b.card.style.translate, '0 0'); await sleep(340); assert.equal(b.card.style.translate, ''); assert.deepEqual(b.closed, []);
@@ -795,4 +800,5 @@ test('names: the card flips in two halves and ignores taps while turning, like z
   const src = section('async function pageNames(', '/* ───── исламский календарь');
   assert.match(src, /rotateY\(90deg\) scale\(\.97\)/); assert.match(src, /rotateY\(-90deg\) scale\(\.97\)/);
   assert.match(src, /flipLock = now \+ 660/); assert.match(src, /stopFlip\(\)/);
+  assert.doesNotMatch(src, /dk-bg/, 'nothing static may stay behind the card while it turns');
 });

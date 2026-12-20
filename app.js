@@ -4666,18 +4666,21 @@ function pageMe(v) {
   v.append(wrap);
 }
 // свайп вниз закрывает нижнее окно (вход, праздник, настройки, меню «Ещё», выбор места).
-// Окно идёт за пальцем без задержки (анимация на время жеста выключена), браузер в это время ничего не прокручивает;
-// отпустили — окно плавно уходит вниз до конца или мягко возвращается на место. Жест не начинается,
-// если содержимое окна (или вложенный список) уже прокручено вниз — тогда палец просто листает его.
+// Пока палец тянет окно: анимации окна выключены, высота окна заморожена (адресная строка и dvh её не меняют),
+// размытие под окном снято (иначе на телефоне окно дрожит при перерисовке), сдвиг применяется раз в кадр,
+// браузер ничего не прокручивает. Окно не уходит ниже своей высоты. Отпустили — плавно уходит вниз из того места,
+// где оно есть, или мягко возвращается. Жест не начинается, если содержимое окна уже прокручено вниз.
 function sheetSwipe(back, card, close, ok = () => true) {
-  let y0 = null, x0 = 0, drag = false, d = 0, h0 = 0, a0 = 0, rgb = "0,0,0", lastY = 0, lastT = 0, v = 0, timer = 0;
+  let y0 = null, x0 = 0, drag = false, d = 0, h0 = 0, a0 = 0, rgb = "0,0,0", lastY = 0, lastT = 0, v = 0, timer = 0, raf = 0;
   const scrolled = t => { for (let el = t; el; el = el.parentElement) { if (el.scrollTop > 0) return true; if (el === card) return false; } return false; };
-  const shade = p => { if (a0) back.style.backgroundColor = `rgba(${rgb},${(a0 * (1 - p)).toFixed(3)})`; };
-  const reset = () => { card.style.transition = card.style.translate = back.style.transition = back.style.backgroundColor = ""; card.classList.remove("dragging"); };
+  const paint = () => { raf = 0; card.style.translate = `0 ${d.toFixed(1)}px`; if (a0) back.style.backgroundColor = `rgba(${rgb},${(a0 * (1 - Math.min(1, Math.max(0, d) / (h0 || 1)))).toFixed(3)})`; };
+  const reset = () => { card.style.transition = card.style.translate = card.style.maxHeight = back.style.transition = back.style.backgroundColor = ""; card.classList.remove("dragging"); };
+  // касания по затемнённому фону не двигают страницу и адресную строку браузера
+  back.addEventListener("touchmove", e => { if (e.target === back && e.cancelable) e.preventDefault(); }, { passive: false });
   card.addEventListener("touchstart", e => {
     y0 = null; drag = false;
     if (e.touches.length !== 1 || !ok() || scrolled(e.target)) return;
-    clearTimeout(timer); y0 = lastY = e.touches[0].clientY; x0 = e.touches[0].clientX; lastT = e.timeStamp; v = 0;
+    y0 = lastY = e.touches[0].clientY; x0 = e.touches[0].clientX; lastT = e.timeStamp; v = 0;
   }, { passive: true });
   card.addEventListener("touchmove", e => {
     if (y0 == null) return;
@@ -4686,26 +4689,28 @@ function sheetSwipe(back, card, close, ok = () => true) {
       if (dy < -6 || Math.abs(dx) > Math.abs(dy) + 4) { y0 = null; return; } // вверх или вбок — обычная прокрутка
       if (dy > 0 && e.cancelable) e.preventDefault(); // палец пошёл вниз от верха окна: браузер не начинает свою прокрутку
       if (dy < 8) return;
-      drag = true; y0 = t.clientY; h0 = card.offsetHeight;
-      const m = /rgba?\(([^)]+)\)/.exec(getComputedStyle(back).backgroundColor); const c = m ? m[1].split(",") : []; a0 = c.length ? +(c[3] ?? 1) : 0; rgb = c.slice(0, 3).join(",") || "0,0,0";
-      card.style.transition = "none"; back.style.transition = "none"; card.classList.add("dragging");
+      clearTimeout(timer); drag = true; y0 = t.clientY; h0 = card.offsetHeight;
+      const m = /rgba?\(([^)]+)\)/.exec(getComputedStyle(back).backgroundColor), c = m ? m[1].split(",") : [];
+      a0 = c.length > 3 ? +c[3] : c.length ? 1 : 0; rgb = c.slice(0, 3).join(",") || "0,0,0";
+      card.style.maxHeight = h0 + "px"; card.style.transition = "none"; back.style.transition = "none"; card.classList.add("dragging");
     }
     if (e.cancelable) e.preventDefault();
-    const raw = t.clientY - y0; d = raw >= 0 ? raw : raw / 6; // вверх окно почти не тянется
-    card.style.translate = `0 ${d.toFixed(1)}px`; shade(Math.max(0, d) / (h0 || 1));
+    const raw = t.clientY - y0; d = raw >= 0 ? Math.min(raw, h0) : Math.max(raw / 6, -24); // вверх окно почти не тянется
+    if (!raf) raf = requestAnimationFrame(paint);
     const dt = e.timeStamp - lastT; if (dt > 0) v = 0.7 * ((t.clientY - lastY) / dt) + 0.3 * v; lastY = t.clientY; lastT = e.timeStamp;
   }, { passive: false });
   const end = () => {
     if (y0 == null) return; y0 = null; if (!drag) return; drag = false;
+    if (raf) { cancelAnimationFrame(raf); paint(); }
+    void card.offsetHeight; // зафиксировать текущее место, чтобы уход или возврат начались ровно из него
     if (d > Math.min(130, h0 * 0.3) || (v > 0.5 && d > 24)) {
-      // уходит вниз из текущего места: скорость ухода — по скорости пальца, без рывка
       const left = Math.max(0, h0 + 40 - d), ms = Math.round(Math.max(160, Math.min(320, left / Math.max(v, 1.2))));
       card.style.transition = `translate ${ms}ms cubic-bezier(.25,.8,.35,1)`; back.style.transition = `background-color ${ms}ms`;
-      card.style.translate = `0 ${h0 + 40}px`; shade(1);
-      timer = setTimeout(() => close(true), ms);
+      d = h0 + 40; paint();
+      timer = setTimeout(() => close(true), ms + 20);
     } else {
       card.style.transition = "translate .32s cubic-bezier(.2,.9,.25,1)"; back.style.transition = "background-color .32s";
-      card.style.translate = "0 0"; back.style.backgroundColor = "";
+      d = 0; card.style.translate = "0 0"; back.style.backgroundColor = "";
       timer = setTimeout(reset, 340);
     }
     d = 0;
@@ -5116,7 +5121,8 @@ async function pageNames(v) {
       return;
     }
     // колода: по одной карточке; нажатие — плавный переворот, как у карточек зикров; свайп или стрелки — листать
-    const stage = h("div", { class: "deck" }, h("div", { class: "dk-bg b3" }), h("div", { class: "dk-bg b2" }));
+    // одна карточка без «стопки» позади: при перевороте за ней ничего не видно
+    const stage = h("div", { class: "deck" });
     let flip = false;
     const face = h("span", { class: "dk-face" });
     const card = h("button", { type: "button", class: "dk", "aria-live": "polite" }, face);
