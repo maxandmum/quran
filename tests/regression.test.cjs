@@ -749,3 +749,50 @@ test('zikr: every daily, morning and evening card has no playback, and count/car
   }
   assert.equal(checked, d.items.length + d.morning.length + d.evening.length);
 });
+
+// v132: общий свайп вниз для нижних окон
+function swipeHarness({ scrolled = false, ok = true } = {}) {
+  const el = (extra = {}) => { const fn = {}; return { style: {}, classList: { add() {}, remove() {} }, parentElement: null, scrollTop: 0, offsetHeight: 600, addEventListener: (t, f, o) => { fn[t] = { f, o }; }, fn, ...extra }; };
+  const back = el(), card = el(), inner = el({ scrollTop: scrolled ? 40 : 0 });
+  inner.parentElement = card; card.parentElement = back;
+  const closed = [];
+  const ctx = load(section('function sheetSwipe(', '// нижнее окно (на компьютере'), { getComputedStyle: () => ({ backgroundColor: 'rgba(10, 16, 14, 0.55)' }), setTimeout, clearTimeout });
+  ctx.sheetSwipe(back, card, now => closed.push(now), () => ok);
+  let ts = 0, prevented = 0;
+  const ev = (y, x = 100) => ({ touches: [{ clientX: x, clientY: y }], changedTouches: [{ clientX: x, clientY: y }], target: inner, timeStamp: (ts += 16), cancelable: true, preventDefault: () => prevented++ });
+  const drag = (ys, x) => { card.fn.touchstart.f(ev(ys[0], x)); ys.slice(1).forEach(y => card.fn.touchmove.f(ev(y, x))); card.fn.touchend.f(ev(ys.at(-1), x)); };
+  return { back, card, closed, drag, prevented: () => prevented, opts: card.fn.touchmove.o };
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+test('sheets: the drag follows the finger with no transition and the browser scroll is held back', () => {
+  const h = swipeHarness();
+  assert.equal(h.opts.passive, false);
+  h.card.fn.touchstart.f({ touches: [{ clientX: 100, clientY: 100 }], target: h.card, timeStamp: 1 });
+  h.card.fn.touchmove.f({ touches: [{ clientX: 100, clientY: 120 }], target: h.card, timeStamp: 17, cancelable: true, preventDefault() {} });
+  h.card.fn.touchmove.f({ touches: [{ clientX: 100, clientY: 170 }], target: h.card, timeStamp: 33, cancelable: true, preventDefault() {} });
+  assert.equal(h.card.style.transition, 'none');
+  assert.equal(h.card.style.translate, '0 50.0px');
+  assert.match(h.back.style.backgroundColor, /^rgba\(10, 16, 14,0\.5\d\d\)$/);
+});
+test('sheets: a long pull closes the sheet from where it is, a short slow one eases it back, a quick flick closes', async () => {
+  const a = swipeHarness(); a.drag([100, 120, 160, 220, 280, 330, 380]);
+  assert.match(a.card.style.translate, /^0 640px$/); assert.match(a.card.style.transition, /^translate \d+ms/);
+  await sleep(340); assert.deepEqual(a.closed, [true]);
+  const b = swipeHarness(); b.drag(Array.from({ length: 36 }, (_, i) => 100 + i * 2));
+  await sleep(40); assert.equal(b.card.style.translate, '0 0'); await sleep(340); assert.equal(b.card.style.translate, ''); assert.deepEqual(b.closed, []);
+  const c = swipeHarness(); c.drag([100, 120, 140, 160]); await sleep(340); assert.deepEqual(c.closed, [true]);
+});
+test('sheets: no drag when the content is scrolled, when the move is sideways or upward, or when the layout opts out', async () => {
+  for (const [h, ys, x] of [[swipeHarness({ scrolled: true }), [100, 200, 400]], [swipeHarness(), [100, 90, 60, 20]], [swipeHarness({ ok: false }), [100, 200, 400]]]) {
+    h.drag(ys, x); assert.equal(h.card.style.translate, undefined); await sleep(10); assert.deepEqual(h.closed, []);
+  }
+  const s = swipeHarness();
+  s.card.fn.touchstart.f({ touches: [{ clientX: 100, clientY: 100 }], target: s.card, timeStamp: 1 });
+  s.card.fn.touchmove.f({ touches: [{ clientX: 160, clientY: 108 }], target: s.card, timeStamp: 17, cancelable: true, preventDefault() { throw Error('sideways must scroll'); } });
+  assert.equal(s.card.style.translate, undefined);
+});
+test('names: the card flips in two halves and ignores taps while turning, like zikr cards', () => {
+  const src = section('async function pageNames(', '/* ───── исламский календарь');
+  assert.match(src, /rotateY\(90deg\) scale\(\.97\)/); assert.match(src, /rotateY\(-90deg\) scale\(\.97\)/);
+  assert.match(src, /flipLock = now \+ 660/); assert.match(src, /stopFlip\(\)/);
+});
