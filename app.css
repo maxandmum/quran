@@ -3234,3 +3234,34 @@ body:not(.booted)>footer.site{display:none}
    затемнение не даёт сдвинутому окну раздвигать страницу и двигать адресную строку */
 .auth-sheet,.more-bg,.sheet-bg{overflow:hidden;overscroll-behavior:none}
 .as-card.dragging,.more.dragging,.sheet.dragging{will-change:translate;background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* практика: плитки-«изразцы» — тёмная пластина с узором, кремовые буквы, золотые точки и огласовки */
+.practice-shelf{--plate-a:#0F5A47;--plate-b:#1E7A5E}
+.practice-shelf.shelf-1{--plate-a:#5E3A1C;--plate-b:#8A5A2B}
+.practice-shelf.shelf-2{--plate-a:#17495A;--plate-b:#2A6E80}
+.practice-shelf .exercise-sample{position:relative;isolation:isolate;color:#F4F1E8;background:radial-gradient(120% 140% at 20% 0%,var(--plate-b),var(--plate-a) 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 16px -10px rgba(0,0,0,.55)}
+.practice-shelf .exercise-sample::before{content:"";position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2244%22%20height%3D%2244%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F4F1E8%22%20stroke-width%3D%221%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M22%208%20L26%2018%20L36%2022%20L26%2026%20L22%2036%20L18%2026%20L8%2022%20L18%2018%20Z%22/%3E%3Cpath%20d%3D%22M12%2012%20L32%2012%20L32%2032%20L12%2032%20Z%22%20transform%3D%22rotate%2845%2022%2022%29%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3C/g%3E%3C/svg%3E") center/44px 44px;opacity:.13}
+.practice-shelf .exercise-sample::after{content:"";position:absolute;inset:6px;border:1px solid rgba(226,184,119,.5);border-radius:inherit;pointer-events:none}
+.practice-shelf .exercise-sample [lang="ar"]{color:#F4F1E8;text-shadow:0 2px 6px rgba(0,0,0,.28)}
+.practice-shelf .exercise-sample svg{color:#E2B877}
+.practice-shelf .letter-bowl{stroke:#F4F1E8}.practice-shelf .letter-dots{fill:#E2B877}
+.practice-shelf .exercise-sample .forms-joined[lang="ar"]{border-bottom-color:#E2B877}
+.practice-shelf .exercise-sample .forms-sequence [lang="ar"]{color:#E2B877}
+.practice-shelf .exercise-sample .build-pieces [lang="ar"]{background:rgba(244,241,232,.12);border:1px solid rgba(226,184,119,.7);color:#F4F1E8}
+.practice-shelf .exercise-sample .build-word[lang="ar"]{color:#E2B877}
+.practice-shelf .exercise-tile:hover .exercise-sample{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 22px -10px rgba(0,0,0,.6)}
+/* телефон: строки — пластина слева, текст справа; без пустой ячейки в группах из трёх */
+@media(max-width:700px){
+  .exercise-gallery,.exercise-gallery.count-4,.exercise-gallery.count-2{grid-template-columns:1fr;gap:10px}
+  .exercise-tile{display:grid;grid-template-columns:112px minmax(0,1fr) 18px;align-items:center;gap:14px;padding:8px 14px 8px 8px;border-radius:18px}
+  .exercise-sample{height:92px;margin:0;border-radius:13px}
+  .exercise-open{margin:0;padding:0}
+  .exercise-copy h3{margin-bottom:4px}
+  .exercise-sample [lang="ar"]{font-size:38px}
+  .tile-forms .exercise-sample [lang="ar"],.tile-lookalike .exercise-sample [lang="ar"]{font-size:27px}
+  .tile-harakat .exercise-sample [lang="ar"]{font-size:30px}
+  .exercise-sample .art-lookalike svg{height:52px;max-width:94px}
+  .exercise-sample .forms-joined[lang="ar"]{font-size:27px}.exercise-sample .forms-sequence [lang="ar"]{font-size:14px}
+  .exercise-sample .build-pieces [lang="ar"]{font-size:18px;min-width:22px}.exercise-sample .build-word[lang="ar"]{font-size:22px}
+  .exercise-sample svg{width:40px;height:40px}
+}
