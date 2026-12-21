@@ -3505,3 +3505,15 @@ body.flow-on .tabbar,body.flow-on footer.site{display:none!important}
 .path .lstars{display:inline-flex;gap:1px;margin-left:6px;vertical-align:middle}
 .path .lstars svg{width:13px;height:13px;color:var(--line);stroke-width:1.6}
 .path .lstars svg.on{color:#E2B877;fill:currentColor}
+/* строгая контрольная */
+.test.strict .tprog{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.t-clock{padding:3px 10px;border-radius:99px;background:var(--surface-2);font-weight:700}
+.t-clock.low,.tprog .num.low{background:var(--bad-soft);color:var(--bad)}
+.test-rules{margin:0 0 14px;padding-left:20px;color:var(--muted);font-size:14.5px;line-height:1.6;text-align:left}
+.ex.timeout{pointer-events:none;opacity:.7}
+.t-misses{display:grid;gap:8px;margin:14px 0;text-align:left}
+.t-miss{display:grid;gap:4px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.t-miss .t-q{font-weight:650}.t-miss .t-q .ar{font-size:1.3em}
+.t-miss .t-a{font-size:13.5px;color:var(--bad)}.t-miss .t-a i{font-style:normal;text-decoration:underline}
+.t-miss.open .t-a i{color:var(--ok);text-decoration:none;font-weight:700}
+.test.strict .result .btn:disabled{opacity:.55}

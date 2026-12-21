@@ -1366,6 +1366,7 @@ async function pageLesson(v, n, initialStep) {
   const need = new Set();
   les.blocks.forEach(b => { if (b.type === "ayah") need.add(b.s); if (b.type === "sura") need.add(b.n); });
   await Promise.all([...need].map(loadSura));
+  for (const b of les.blocks) if (b.type === "test" && !b.bank) b.bank = await testBank(n, M).catch(() => []);
   if (!v.isConnected) return;
   // урок по шагам: теория, после каждого шага практика; урок одной страницей — по ссылке с шагом (#/lesson/N/theory)
   if (!initialStep) return pageLessonFlow(v, n, les, M);
@@ -1956,43 +1957,92 @@ function exEl(b, key, ctx, opts = {}) {
 }
 
 /* ───── контрольная ───── */
+// контрольная: вопросы и варианты перемешиваются при каждой попытке, вопросы добираются из заданий модуля (b.bank),
+// на вопрос TEST_SEC секунд, порог не ниже 80% (итоговый экзамен — 85%), после неудачи сначала разбор ошибок, потом новая попытка
 function testEl(b, key, ctx) {
-  const box = h("div", { class: "test", tabindex: "-1" });
-  const best = S.tests[key];
+  const box = h("div", { class: "test strict", tabindex: "-1" });
+  const final = /^110\./.test(key);
+  const passPct = Math.max(b.pass || 0, final ? 85 : 80);
+  const size = Math.max(b.items.length, Math.min(final ? 30 : 20, b.items.length + (b.bank || []).length));
+  const timers = { t: null }; const stop = () => { if (timers.t != null && typeof clearInterval === "function") clearInterval(timers.t); timers.t = null; };
+  if (typeof onRouteLeave === "function") onRouteLeave(stop);
+  // вариант ответа в новом порядке; номер верного пересчитывается
+  const mixOpts = it => { if (it.kind !== "mcq" || !Array.isArray(it.options)) return it; const order = shuffle(it.options.map((_, k) => k)); return Object.assign({}, it, { options: order.map(k => it.options[k]), answer: order.indexOf(it.answer) }); };
+  const answerText = it => it.kind === "mcq" && it.options ? (it.options[it.answer]?.ar || L(it.options[it.answer]?.t)) : "";
   const intro = () => {
-    box.innerHTML = "";
-    box.append(h("h3", {}, T("testTitle")), h("p", { class: "muted", style: "margin:6px 0 14px" }, `${b.items.length} ${LX("заданий", "тапсырма", "alıştırma")}${best != null ? ` · ${T("best")}: ${S.tests[key]}%` : ""}`),
+    box.innerHTML = ""; const best = S.tests[key];
+    box.append(h("h3", {}, T("testTitle")),
+      h("p", { class: "muted", style: "margin:6px 0 10px" }, `${size} ${LX("вопросов", "сұрақ", "soru")} · ${LX("сдать", "өту", "geçme")}: ${passPct}%${best != null ? ` · ${T("best")}: ${best}%` : ""}`),
+      h("ul", { class: "test-rules" },
+        h("li", {}, LX("Вопросы и варианты каждый раз в новом порядке", "Сұрақтар мен нұсқалар әр жолы жаңа ретпен", "Sorular ve seçenekler her seferinde yeni sırada")),
+        h("li", {}, LX(`На вопрос ${TEST_SEC} секунд, ответ — с первой попытки`, `Сұраққа ${TEST_SEC} секунд, жауап — бірінші реттен`, `Soru başına ${TEST_SEC} saniye, cevap ilk denemede`)),
+        h("li", {}, LX("Без подсказок; после неудачи — разбор ошибок, затем новая попытка", "Кеңессіз; сәтсіз болса — қатені талдау, сосын жаңа әрекет", "İpucu yok; başarısız olursa önce hata analizi, sonra yeni deneme"))),
       h("button", { class: "btn", onclick: run }, T("testStart")));
   };
   const run = () => {
-    let i = 0, score = 0;
+    const base = b.items.map((it, k) => ({ it, ref: ctx?.n ? "q:" + key.replace(".", ":") + ":" + k : null }));
+    const extra = shuffle(b.bank || []).slice(0, Math.max(0, size - base.length)).map(x => ({ it: x.it, ref: x.ref }));
+    const qs = shuffle(base.concat(extra)).map(q => ({ it: mixOpts(q.it), ref: q.ref }));
+    let i = 0, score = 0; const wrong = [];
     const step = () => {
-      box.innerHTML = "";
-      if (i >= b.items.length) {
-        const pct = Math.round(score / b.items.length * 100);
-        const pass = pct >= b.pass;
-        S.tests[key] = Math.max(S.tests[key] || 0, pct); save();
-        if (pass && ctx) ctx.onSolve("test" + key, box, 30);
-        checkBadges();
-        box.append(h("div", { class: "result" }, h("div", { class: "big", style: `color:${pass ? "var(--ok)" : "var(--bad)"}` }, pct + "%"),
-          h("p", {}, pass ? T("testPass") : T("testFail")), h("button", { class: "btn ghost", onclick: run }, T("again"))));
-        return;
-      }
-      box.append(h("div", { class: "tprog" }, h("span", {}, `${T("question")} ${i + 1} / ${b.items.length}`), h("span", { class: "num" }, `${score} ✓`)),
-        h("div", { class: "bar" }, h("i", { style: `width:${i / b.items.length * 100}%` })));
-      const it = b.items[i];
+      stop(); box.innerHTML = "";
+      if (i >= qs.length) return finish(score, qs.length, wrong);
+      const q = qs[i];
+      const clock = h("span", { class: "num t-clock" }, TEST_SEC + " с");
+      box.append(h("div", { class: "tprog" }, h("span", {}, `${T("question")} ${i + 1} / ${qs.length}`), clock, h("span", { class: "num" }, `${score} ✓`)),
+        h("div", { class: "bar" }, h("i", { style: `width:${i / qs.length * 100}%` })));
       let answered = false;
       const next = h("button", { class: "btn test-next", type: "button", hidden: "", onclick: () => { if (!answered) return; i++; step(); focusLessonContent(box); } },
-        i + 1 === b.items.length ? LX("Показать результат", "Нәтижені көрсету", "Sonucu göster") : LX("Следующий вопрос", "Келесі сұрақ", "Sonraki soru"));
-      box.append(exEl(it, key + "q" + i, null, { noTag: true, single: true, mistakeRef: ctx?.n ? "q:" + key.replace(".", ":") + ":" + i : null, onDone: ok => {
-        if (answered) return;
-        answered = true; if (ok) score++; next.hidden = false;
-      } }), next);
+        i + 1 === qs.length ? LX("Показать результат", "Нәтижені көрсету", "Sonucu göster") : LX("Следующий вопрос", "Келесі сұрақ", "Sonraki soru"));
+      const settle = (ok, timeout) => { if (answered) return; answered = true; stop(); if (ok) score++; else wrong.push({ it: q.it, timeout }); next.hidden = false; };
+      const el = exEl(q.it, key + "q" + i, null, { noTag: true, single: true, mistakeRef: q.ref, onDone: ok => settle(ok, false) });
+      box.append(el, next);
+      if (typeof setInterval === "function") {
+        let left = TEST_SEC;
+        timers.t = setInterval(() => {
+          left--; clock.textContent = left + " с"; clock.classList.toggle("low", left <= 10);
+          if (left > 0 || answered) return;
+          if (q.ref && typeof recordMistake === "function") { recordMistake(S, q.ref, false, today()); save(); }
+          el.classList.add("timeout"); settle(false, true);
+          el.append(h("p", { class: "fb bad" }, LX("Время вышло.", "Уақыт бітті.", "Süre doldu.") + (answerText(q.it) ? " " + LX("Верный ответ: ", "Дұрыс жауап: ", "Doğru cevap: ") + answerText(q.it) : "")));
+        }, 1000);
+      }
     };
     step(); focusLessonContent(box);
   };
+  const finish = (score, total, wrong) => {
+    const pct = Math.round(score / total * 100), pass = pct >= passPct;
+    S.tests[key] = Math.max(S.tests[key] || 0, pct); save();
+    if (pass && ctx) ctx.onSolve("test" + key, box, 30);
+    checkBadges();
+    const again = h("button", { class: "btn ghost", onclick: run }, T("again"));
+    const rows = wrong.map(w => {
+      const reveal = h("i", {}, LX("показать верный ответ", "дұрыс жауапты көрсету", "doğru cevabı göster"));
+      const row = h("button", { type: "button", class: "t-miss" }, h("span", { class: "t-q", html: mdInline(w.it.q) + (w.it.prompt ? ` <span class="ar">${esc(w.it.prompt)}</span>` : "") }),
+        h("span", { class: "t-a" }, w.timeout ? LX("время вышло · ", "уақыт бітті · ", "süre doldu · ") : "", reveal));
+      row.onclick = () => { if (row.opened) return; row.opened = true; row.classList.add("open"); const a = answerText(w.it); reveal.textContent = a ? LX("верно: ", "дұрысы: ", "doğrusu: ") + a : LX("повторите эту тему в уроке", "бұл тақырыпты сабақта қайталаңыз", "bu konuyu derste tekrar edin");
+        if (!pass && rows.every(r => r.opened)) { again.disabled = false; again.textContent = T("again"); } };
+      return row;
+    });
+    if (!pass && rows.length) { again.disabled = true; again.textContent = LX("Сначала откройте все ошибки", "Алдымен барлық қатені ашыңыз", "Önce tüm hataları açın"); }
+    box.innerHTML = "";
+    box.append(h("div", { class: "result" }, h("div", { class: "big", style: `color:${pass ? "var(--ok)" : "var(--bad)"}` }, pct + "%"),
+      h("p", { class: "muted small" }, LX(`Верно ${score} из ${total} · нужно ${passPct}%`, `${total}-нан ${score} дұрыс · ${passPct}% керек`, `${total} sorudan ${score} doğru · %${passPct} gerekli`)),
+      h("p", {}, pass ? T("testPass") : T("testFail")),
+      rows.length ? h("div", { class: "t-misses" }, h("b", {}, LX("Разбор ошибок", "Қателерді талдау", "Hata analizi")), rows) : null,
+      again));
+  };
   intro();
   return box;
+}
+const TEST_SEC = 60; // секунд на вопрос в контрольных и экзаменах
+// вопросы контрольной добираются из заданий с выбором ответа в уроках модуля (до урока контрольной)
+async function testBank(n, M) {
+  const mods = n === 110 ? [1, 2, 3, 4] : [M.id];
+  const lists = await Promise.all(mods.map(loadModule));
+  return lists.flat().filter(l => l.n < n).flatMap(l => l.blocks.map((b, k) => [b, k, l.n]))
+    .filter(([b]) => b.type === "ex" && b.kind === "mcq" && Array.isArray(b.options) && b.options.length >= 3)
+    .map(([b, k, ln]) => ({ it: b, ref: `l:${ln}:${k}` }));
 }
 
 /* ═════════════ аяты ═════════════ */
@@ -4181,7 +4231,7 @@ function pageExam(v, m) {
     const e = S.exams[m], tot = M.to - M.from + 1, d = modDoneN(M);
     box.append(h("section", { class: "card stack" },
       h("div", { class: "zst has-pic", "aria-hidden": "true", html: pic("ekzamen-zastavka") }),
-      h("p", {}, LX(`${EXAM_N} вопросов по материалу модуля, в каждом 4 варианта. Чтобы сдать, нужно ответить верно хотя бы на ${EXAM_PASS}. После сдачи вы получите сертификат.`, `Модуль бойынша ${EXAM_N} сұрақ, әрқайсысында 4 нұсқа. Тапсыру үшін кемінде ${EXAM_PASS} сұраққа дұрыс жауап беру керек. Тапсырған соң сертификат аласыз.`, `Modül konularından ${EXAM_N} soru, her birinde 4 seçenek. Geçmek için en az ${EXAM_PASS} doğru cevap gerekir. Geçince sertifika alırsınız.`)),
+      h("p", {}, LX(`${EXAM_N} вопросов по материалу модуля, в каждом 4 варианта. Чтобы сдать, нужно ответить верно хотя бы на ${EXAM_PASS}. На каждый вопрос ${TEST_SEC} секунд. После сдачи вы получите сертификат.`, `Модуль бойынша ${EXAM_N} сұрақ, әрқайсысында 4 нұсқа. Тапсыру үшін кемінде ${EXAM_PASS} сұраққа дұрыс жауап беру керек. Тапсырған соң сертификат аласыз. Әр сұраққа ${TEST_SEC} секунд.`, `Modül konularından ${EXAM_N} soru, her birinde 4 seçenek. Geçmek için en az ${EXAM_PASS} doğru cevap gerekir. Geçince sertifika alırsınız. Soru başına ${TEST_SEC} saniye.`)),
       h("p", { class: "muted small ex-hint", html: icon("bulb") + " " + esc(LX(`На экзамен даётся ${EXAM_HINTS} подсказки — короткая теория из уроков.`, `Емтиханға ${EXAM_HINTS} кеңес беріледі — сабақтардан қысқа теория.`, `Sınavda ${EXAM_HINTS} ipucu hakkınız var — derslerden kısa teori.`)) }),
       d < tot ? h("div", { class: "box warn" }, LX(`Пройдено уроков модуля: ${d} из ${tot}. Сдавать можно и сейчас, но лучше сначала закончить уроки.`, `Модуль сабақтары: ${tot}-нан ${d} өтілді. Қазір де тапсыруға болады, бірақ алдымен сабақтарды аяқтаған жөн.`, `Modül dersleri: ${d} / ${tot}. Şimdi de girebilirsiniz ama önce dersleri bitirmek daha iyi.`)) : null,
       e ? h("p", { class: "muted small" }, (LX("Лучший результат: ", "Ең жақсы нәтиже: ", "En iyi sonuç: ")) + `${e.best} / ${EXAM_N}` + (e.passed ? (LX(" — сдан", " — тапсырылды", " — geçti")) : "")) : null,
@@ -4196,9 +4246,15 @@ function pageExam(v, m) {
       box.innerHTML = "";
       if (i >= qs.length) return finish(ok, miss);
       const tr = qs[i], q = tr.make();
-      box.append(h("div", { class: "tprog", style: "display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-bottom:6px" }, h("span", {}, `${T("question")} ${i + 1} / ${qs.length}`), h("span", { class: "num" }, `✓ ${ok}`)),
+      box.append(h("div", { class: "tprog", style: "display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-bottom:6px" }, h("span", {}, `${T("question")} ${i + 1} / ${qs.length}`), h("span", { class: "num" }, `✓ ${ok} · ${TEST_SEC} с`)),
         h("div", { class: "bar", style: "margin-bottom:12px" }, h("i", { style: `width:${i / qs.length * 100}%` })));
-      const el = exEl(q, "tr", null, { noTag: true, single: true, mistakeRef: "t:" + tr.id, onDone: good => { buzz(good); if (good) ok++; else miss[tr.id] = (miss[tr.id] || 0) + 1; i++; hb.disabled = true; routeDelay(step, good ? 550 : 1600); } });
+      // на вопрос 60 секунд: время вышло — ответ не засчитан
+      let settled = false, left = TEST_SEC; const clock = box.querySelector(".tprog .num");
+      const done = good => { if (settled) return; settled = true; clearInterval(tick); buzz(good); if (good) ok++; else miss[tr.id] = (miss[tr.id] || 0) + 1; i++; hb.disabled = true; routeDelay(step, good ? 550 : 1600); };
+      const tick = setInterval(() => { left--; clock.textContent = `✓ ${ok} · ${left} с`; clock.classList.toggle("low", left <= 10);
+        if (left <= 0 && !settled) { el.classList.add("timeout"); el.append(h("p", { class: "fb bad" }, LX("Время вышло — ответ не засчитан.", "Уақыт бітті — жауап есептелмеді.", "Süre doldu — cevap sayılmadı."))); recordMistake(S, "t:" + tr.id, false, today()); save(); done(false); } }, 1000);
+      onRouteLeave(() => clearInterval(tick));
+      const el = exEl(q, "tr", null, { noTag: true, single: true, mistakeRef: "t:" + tr.id, onDone: good => done(good) });
       // подсказка: теория из уроков, раскрывается под вопросом
       const hbox = h("div", { class: "hint-box", hidden: true, html: q.hint || "" });
       const hb = h("button", { class: "hint-b", type: "button", disabled: !q.hint || !hints ? "" : null,
@@ -5837,7 +5893,8 @@ async function pageLessonFlow(v, n, les, M) {
       } else if (b.type === "test") {
         step({ gate: !S.ex["test" + n + "." + i], cls: "fc-test", make: () => {
           const node = testEl(b, `${n}.${i}`, { n, onSolve: (k, el, xp) => { ctx.onSolve(k, el, xp); feel(true, LX("Контрольная сдана!", "Бақылау тапсырылды!", "Sınav geçildi!"), false); fxTone("win"); unlockCur(); } });
-          return h("div", {}, head(LX("Контрольная", "Бақылау", "Sınav"), LX(`${b.items.length} вопросов, чтобы сдать — ${b.pass}%`, `${b.items.length} сұрақ, өту шегі ${b.pass}%`, `${b.items.length} soru, geçme notu %${b.pass}`)), node);
+          const fin = n === 110, pass = Math.max(b.pass || 0, fin ? 85 : 80), cnt = Math.max(b.items.length, Math.min(fin ? 30 : 20, b.items.length + (b.bank || []).length));
+          return h("div", {}, head(fin ? LX("Итоговый экзамен", "Қорытынды емтихан", "Final sınavı") : LX("Контрольная", "Бақылау", "Sınav"), LX(`${cnt} вопросов, чтобы сдать — ${pass}%`, `${cnt} сұрақ, өту шегі ${pass}%`, `${cnt} soru, geçme notu %${pass}`)), node);
         } });
       } else {
         // практика к этому шагу теории: найти правило, собрать аят, найти пару из таблицы

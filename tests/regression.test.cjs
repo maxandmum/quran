@@ -287,7 +287,7 @@ test('lesson: restored completion includes exercises, tracing and tests and gate
   const lesson = { n: 1, title: 'Lesson', goal: 'Goal', blocks: [{ type: 'ex' }, { type: 'trace' }, { type: 'test' }] };
   const ctx = load(section('function lessonStagePlan(', 'function lessonAudioSamples(') + section('async function pageLesson(', '\n/* ═════════════ блоки'), {
     ...ui, S, COURSE: { lessons: [{ ready: true }] }, allowLesson: async () => true,
-    moduleOf: () => ({ id: 1, title: 'Alphabet' }), loadModule: async () => [lesson], loadSura: async () => ({}),
+    moduleOf: () => ({ id: 1, title: 'Alphabet' }), loadModule: async () => [lesson], loadSura: async () => ({}), testBank: async () => [],
     lessonAudioSamples: () => [], focusLessonContent() {}, stopAudio() {}, lessonLanguageNotice: () => null, renderBlock: (b, k, context) => { lessonContext = context; return h('div'); },
     save() {}, addXP: xp => { if (xp === 20) lessonAwards++; }, checkBadges() {}, today: () => '2026-11-05', exCounter: 0
   });
@@ -368,7 +368,7 @@ test('lesson audio: lesson speed is applied without changing the default outside
 test('lesson quiz: feedback waits for manual advance and repeated answer events score once', () => {
   const S = { tests: {} }; let passed = 0;
   const ctx = load(section('function testEl(', '/* ═════════════ аяты'), {
-    ...ui, S, save() {}, checkBadges() {}, focusLessonContent() {},
+    ...ui, S, save() {}, checkBadges() {}, focusLessonContent() {}, shuffle: a => [...a],
     exEl: (item, key, unused, opts) => h('button', { onclick: () => { opts.onDone(true); opts.onDone(true); } }, 'answer')
   });
   const box = ctx.testEl({ items: [{}, {}], pass: 70 }, '1.0', { onSolve: () => passed++ });
@@ -495,12 +495,31 @@ test('mistakes: tap, sort and order errors end single-attempt reviews exactly on
 test('mistakes: quiz questions are tracked under original lesson/block/question references', () => {
   const refs = [];
   const c = load(section('function testEl(', '/* ═════════════ аяты'), {
-    ...ui, S: { tests: {} }, save() {}, checkBadges() {}, focusLessonContent() {},
+    ...ui, S: { tests: {} }, save() {}, checkBadges() {}, focusLessonContent() {}, shuffle: a => [...a],
     exEl: (q, key, unused, opts) => { refs.push(opts.mistakeRef); return h('button', { onclick: () => opts.onDone(false) }, 'answer'); }
   });
   const el = c.testEl({ items: [{}, {}], pass: 70 }, '30.68', { n: 30 });
   answer(el, 'testStart'); answer(el, 'answer'); el.all().find(x => x.className === 'btn test-next').onclick();
   assert.deepEqual(refs, ['q:30:68:0', 'q:30:68:1']);
+});
+test('lesson quiz: strict test mixes options, adds module questions, needs 80% and a review of mistakes before a retake', () => {
+  const S = { tests: {} }; let passed = 0; const seen = [];
+  const mcq = (q, answer) => ({ kind: 'mcq', q, options: [{ t: 'a' }, { t: 'b' }, { t: 'c' }], answer });
+  const ctx = load(section('function testEl(', '/* ═════════════ аяты'), {
+    ...ui, S, save() {}, checkBadges() {}, focusLessonContent() {}, shuffle: a => [...a].reverse(),
+    exEl: (item, key, unused, opts) => { seen.push(item); return h('button', { onclick: () => opts.onDone(item.q !== 'bank-2') }, 'answer'); }
+  });
+  const bank = [1, 2, 3].map(k => ({ it: mcq('bank-' + k, 0), ref: 'l:3:' + k }));
+  const box = ctx.testEl({ items: [mcq('own', 1)], pass: 70, bank }, '30.68', { n: 30, onSolve: () => passed++ });
+  box.all().find(x => x.textContent === 'testStart').onclick();
+  for (let k = 0; k < 4; k++) { box.all().find(x => x.textContent === 'answer').onclick(); box.all().find(x => x.className === 'btn test-next').onclick(); }
+  assert.equal(seen.length, 4);
+  const own = seen.find(x => x.q === 'own'); assert.equal(own.options[own.answer].t, 'b');
+  assert.equal(S.tests['30.68'], 75); assert.equal(passed, 0);
+  const again = box.all().find(x => x.tag === 'button' && x.className === 'btn ghost');
+  assert.equal(again.disabled, true);
+  box.all().find(x => x.className === 't-miss').onclick();
+  assert.equal(again.disabled, false);
 });
 
 const menuHelpers = () => section('function menuCard(', 'async function pageHome(');
