@@ -822,3 +822,10 @@ test('names: the card flips in two halves and ignores taps while turning, like z
   assert.match(src, /flipLock = now \+ 660/); assert.match(src, /stopFlip\(\)/);
   assert.doesNotMatch(src, /dk-bg/, 'nothing static may stay behind the card while it turns');
 });
+
+test('names: a manual swipe follows the finger once per frame, throws the card out from where it is, and a cancelled gesture never turns the page', () => {
+  const src = section('async function pageNames(', '/* ───── исламский календарь');
+  assert.match(src, /requestAnimationFrame\(paint\)/); assert.match(src, /setPointerCapture/);
+  assert.match(src, /pointercancel", end\(false\)/); assert.doesNotMatch(src, /pointerleave/);
+  assert.match(src, /transform: pose\(x\)/); assert.doesNotMatch(src, /classList\.add\(d > 0 \? "in-r"/);
+});

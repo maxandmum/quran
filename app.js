@@ -5147,7 +5147,7 @@ async function pageNames(v) {
     const face = h("span", { class: "dk-face" });
     const card = h("button", { type: "button", class: "dk", "aria-live": "polite" }, face);
     const counter = h("em", { class: "num" });
-    const todayBtn = h("button", { type: "button", class: "linkbtn dk-today", onclick: () => { if (N99_I !== di) go(di - N99_I, true); } }, LX("К имени дня", "Күннің есіміне", "Günün ismine"));
+    const todayBtn = h("button", { type: "button", class: "linkbtn dk-today", onclick: () => { if (N99_I !== di) go(di - N99_I); } }, LX("К имени дня", "Күннің есіміне", "Günün ismine"));
     const fill = () => {
       const n = list[N99_I];
       card.classList.toggle("flip", flip);
@@ -5161,7 +5161,24 @@ async function pageNames(v) {
     // пока идёт поворот, новые нажатия не принимаются
     let flipLock = 0, flipTok = 0;
     const stopFlip = () => { flipTok++; flipLock = 0; if (face.getAnimations) face.getAnimations().forEach(a => a.cancel()); };
-    const go = (d, jump) => { stopFlip(); N99_I = (N99_I + d + 99) % 99; flip = false; card.classList.remove("in-l", "in-r"); void card.offsetWidth; card.classList.add(d > 0 ? "in-r" : "in-l"); fill(); };
+    // листание: карточка идёт за пальцем (сдвиг раз в кадр, на своём слое); отпустили — улетает в сторону свайпа
+    // из того места, где была, и следующая въезжает с другой стороны; короткий жест — мягко возвращается
+    let anim = null, outD = 0;
+    const reduce = () => !card.animate || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const W = () => stage.clientWidth || 360;
+    const pose = x => `translateX(${x.toFixed(1)}px) rotate(${(x / 40).toFixed(2)}deg)`;
+    const swap = d => { stopFlip(); N99_I = (N99_I + d + 99) % 99; flip = false; fill(); };
+    const slideIn = dir => { if (reduce()) return; anim = card.animate([{ transform: `translateX(${dir * 0.45 * W()}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.2,.8,.25,1)" }); anim.onfinish = () => { anim = null; }; };
+    // прервать идущее листание сразу в конечное состояние (быстрые нажатия стрелок, новый жест)
+    const settle = () => { if (!anim) return; const a = anim; anim = null; a.onfinish = null; a.cancel(); if (outD) { const d = outD; outD = 0; swap(d); } };
+    const go = d => { settle(); swap(d); slideIn(d > 0 ? 1 : -1); };
+    const throwOut = (d, x) => {
+      card.style.transition = ""; card.style.transform = "";
+      if (reduce()) return go(d);
+      settle(); outD = d;
+      anim = card.animate([{ transform: pose(x), opacity: 1 }, { transform: pose((d > 0 ? -1 : 1) * W() * 1.1), opacity: 0 }], { duration: 170, easing: "cubic-bezier(.4,0,1,1)" });
+      anim.onfinish = () => { anim = null; outD = 0; swap(d); slideIn(d > 0 ? 1 : -1); };
+    };
     const doFlip = () => {
       const now = Date.now(); if (now < flipLock) return; flipLock = now + 660;
       const tok = ++flipTok;
@@ -5172,11 +5189,34 @@ async function pageNames(v) {
         face.animate([{ transform: P + "rotateY(-90deg) scale(.97)" }, { transform: P + "rotateY(0deg)" }], { duration: 340, easing: "cubic-bezier(.1,.4,.25,1)" }); };
     };
     card.onclick = () => { if (moved) return; doFlip(); };
-    let x0 = null, moved = false;
-    card.addEventListener("pointerdown", e => { x0 = e.clientX; moved = false; });
-    card.addEventListener("pointermove", e => { if (x0 == null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 8) { moved = true; card.style.transition = "none"; card.style.transform = `translateX(${dx}px) rotate(${dx / 40}deg)`; } });
-    const end = e => { if (x0 == null) return; const dx = (e.clientX ?? x0) - x0; x0 = null; card.style.transition = ""; card.style.transform = ""; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); setTimeout(() => { moved = false; }, 0); };
-    card.addEventListener("pointerup", end); card.addEventListener("pointercancel", end); card.addEventListener("pointerleave", e => { if (x0 != null) end(e); });
+    let x0 = null, y0 = 0, dx = 0, moved = false, lastX = 0, lastT = 0, v = 0, raf = 0, snapT = 0;
+    const paint = () => { raf = 0; card.style.transform = pose(dx); };
+    card.addEventListener("pointerdown", e => {
+      if (e.button > 0 || !e.isPrimary) return;
+      settle(); clearTimeout(snapT); card.style.transition = "none"; card.style.transform = "";
+      x0 = lastX = e.clientX; y0 = e.clientY; lastT = e.timeStamp; dx = 0; v = 0; moved = false;
+    });
+    card.addEventListener("pointermove", e => {
+      if (x0 == null || !e.isPrimary) return;
+      const ddx = e.clientX - x0, ddy = e.clientY - y0;
+      if (!moved) {
+        if (Math.abs(ddy) > 10 && Math.abs(ddy) > Math.abs(ddx)) { x0 = null; return; } // палец пошёл вверх-вниз — это прокрутка страницы
+        if (Math.abs(ddx) <= 8) return;
+        moved = true; try { card.setPointerCapture(e.pointerId); } catch (er) {}
+      }
+      dx = ddx; if (!raf) raf = requestAnimationFrame(paint);
+      const dt = e.timeStamp - lastT; if (dt > 0) v = 0.7 * ((e.clientX - lastX) / dt) + 0.3 * v; lastX = e.clientX; lastT = e.timeStamp;
+    });
+    const end = commit => e => {
+      if (x0 == null) return; x0 = null; if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (moved) {
+        if (commit && (Math.abs(dx) > W() * 0.25 || (Math.abs(v) > 0.45 && Math.abs(dx) > 24 && Math.sign(v) === Math.sign(dx)))) throwOut(dx < 0 ? 1 : -1, dx);
+        else { card.style.transition = "transform .26s cubic-bezier(.2,.8,.25,1)"; card.style.transform = ""; snapT = setTimeout(() => { card.style.transition = ""; }, 280); }
+      } else card.style.transition = "";
+      dx = 0; setTimeout(() => { moved = false; }, 0);
+    };
+    // отпустили — решаем; браузер забрал жест (прокрутка) — карточка просто возвращается, без случайного листания
+    card.addEventListener("pointerup", end(true)); card.addEventListener("pointercancel", end(false));
     const onKey = e => { if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
     document.addEventListener("keydown", onKey); onRouteLeave(() => document.removeEventListener("keydown", onKey));
     stage.append(card); fill();
