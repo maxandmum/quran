@@ -2941,7 +2941,7 @@ async function pageZikr(v, sub, id) {
     const a = h("a", { class: "zk-item" + (ok ? " done" : ""), href: `#/zikr/c/${x.id}${tab ? "?" + tab : ""}`, onclick: () => { ZK_SCROLL = globalThis.scrollY || 0; } },
       h("span", { class: "zk-h" }, h("b", {}, L(x.t)), favBtn(x.id, true)),
       h("span", { class: "zk-tl" }, L(x.tl)),
-      h("small", { class: "zk-n num", html: `${ok ? icon("check") : ""}${n} / ${g}<span>· ${esc(LX("всего", "барлығы", "toplam"))} ${fmtN(st.t[key] || 0)}</span>` }),
+      h("small", { class: "zk-n num", html: `${ok ? icon("check") : ""}${n} / ${g} <span>(${fmtN(st.t[key] || 0)})</span>` }),
       h("i", { class: "zk-p", style: `width:${Math.min(100, Math.round(n / g * 100))}%` }));
     box.append(a);
   });
@@ -4057,6 +4057,34 @@ function bindHintToggle(button, box, onFirstOpen) {
     if (open) box.classList.add("in"); else box.classList.remove("in");
   };
 }
+// плашка-изразец: ставим саму букву (её «чернила» с огласовками) точно в центр плашки, а не строку текста
+function inkCenter(plate) {
+  if (!plate) return;
+  let ink = plate.querySelector(":scope > .ink");
+  if (!ink) {
+    ink = h("span", { class: "ink" });
+    [...plate.childNodes].filter(n => !(n.nodeType === 1 && n.classList.contains("hint-b"))).forEach(n => ink.append(n));
+    plate.prepend(ink);
+  }
+  const text = ink.textContent.trim(); if (!text) return;
+  const fit = () => {
+    if (!ink.isConnected) return;
+    const cs = getComputedStyle(ink), c = inkCenter.c || (inkCenter.c = document.createElement("canvas").getContext("2d"));
+    c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; c.direction = "rtl"; c.textAlign = "start";
+    const m = c.measureText(text);
+    if (!m.actualBoundingBoxAscent && !m.actualBoundingBoxDescent) return;
+    const iw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, room = plate.clientWidth - 64;
+    if (iw > room && !ink.style.fontSize) { ink.style.fontSize = (parseFloat(cs.fontSize) * room / iw).toFixed(1) + "px"; return fit(); }
+    ink.style.transform = "";
+    let mk = ink.querySelector(":scope > i.bl"); if (!mk) { mk = h("i", { class: "bl", "aria-hidden": "true" }); ink.append(mk); }
+    const p = plate.getBoundingClientRect(), base = mk.getBoundingClientRect().top;
+    const dy = (p.top + p.height / 2) - (base + (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2);
+    const dx = -m.width / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+    ink.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`;
+  };
+  const go = () => requestAnimationFrame(fit);
+  if (document.fonts && document.fonts.load) document.fonts.load(`${getComputedStyle(plate).fontSize} "Iqra Naskh"`, text).then(go, go); else go();
+}
 function pageTrainer(v, id) {
   const tr = TRAINERS.find(t => t.id === id);
   if (!tr) return notFound(v);
@@ -4093,6 +4121,7 @@ function pageTrainer(v, id) {
       hintIntoPrompt(el);
       if (q.listen) { const lb = h("button", { class: "listen-btn", html: icon("sound"), title: T("play") }); lb.onclick = () => playURL(wordURL(q.listen), lb); el.querySelector(".q").after(lb); routeDelay(() => playURL(wordURL(q.listen), lb), 250); }
       box.append(el);
+      if (grp === 0 || grp === 1) inkCenter(el.querySelector(".prompt"));
     };
     step();
   };

@@ -1,5 +1,6 @@
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
+@font-face{font-family:"Iqra Naskh";src:url("fonts/iqra-naskh.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"Iqra Quran";src:url("fonts/iqra-quran.woff2") format("woff2"),url("fonts/iqra-quran.woff") format("woff");font-display:swap}
 /* Шрифты интерфейса (Commissioner, Spectral, Sora — SIL OFL 1.1) лежат на сайте, а не на Google Fonts:
    страница не ждёт чужой сервер и не передаёт Google IP-адрес посетителя. Подмножества: латиница, латиница+, кириллица, кириллица+. */
@@ -3289,12 +3290,12 @@ body:not(.booted)>footer.site{display:none}
 .ts-ring circle{fill:none;stroke-width:4}
 .ts-ring-bg{stroke:rgba(255,255,255,.14)}
 .ts-ring-fg{stroke:#E2B877;stroke-dasharray:100;stroke-linecap:round;transition:stroke-dashoffset .35s ease}
-.ts-count .ts-now{margin-bottom:36px;flex-direction:column;align-items:center;gap:0}
-.ts-count .ts-now b{font-size:56px}
-.ts-count .ts-now .ts-goal-n{font-size:15px;margin-top:2px}
-.zk-modal .ts-count .ts-now b,.ts-count.sm .ts-now b{font-size:48px}
-@media (max-height:760px) and (max-width:899px){.ts-count .ts-now{margin-bottom:30px}.ts-count .ts-now b{font-size:40px}.ts-count .ts-now .ts-goal-n{font-size:13px}}
-@media (min-width:900px){.ts-count .ts-now b{font-size:50px}}
+.ts-count .ts-now{position:absolute;left:0;right:0;top:8px;height:calc(100% - 44px);margin:0;padding-top:5px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.ts-count .ts-now b{font-size:52px;line-height:.86;letter-spacing:0}
+.ts-count .ts-now .ts-goal-n{font-size:15px;line-height:1}
+.zk-modal .ts-count .ts-now b{font-size:46px}
+@media (max-height:760px) and (max-width:899px){.ts-count .ts-now b{font-size:38px}.ts-count .ts-now .ts-goal-n{font-size:13px}.ts-count .ts-now{gap:3px}}
+@media (min-width:900px){.ts-count .ts-now b{font-size:46px}}
 /* список зикров: заметная полоска прогресса */
 .zk-item{position:relative;overflow:hidden}
 .zk-item::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line);opacity:.6}
@@ -3306,3 +3307,9 @@ body:not(.booted)>footer.site{display:none}
 .dir-plate .ar{color:#F4F1E8;text-shadow:0 2px 8px rgba(0,0,0,.3)}
 .dir-plate svg{color:#E2B877}
 .dir .cap{margin-top:10px}
+
+/* плашки: шрифт с огласовками ближе к букве; буква ставится в центр скриптом inkCenter */
+.session.tg-0 .prompt,.session.tg-1 .prompt{font-family:"Iqra Naskh","Iqra Quran",serif;display:block;height:186px;padding:0 12px;line-height:186px;box-sizing:border-box;overflow:hidden;white-space:nowrap}
+.session .prompt>.ink>i.bl{display:inline-block;width:0;height:0;vertical-align:baseline}
+.session .prompt>.ink{display:inline-block;line-height:normal;vertical-align:top;transition:transform .12s ease-out}
+.dir-plate .ar{font-family:"Iqra Naskh","Iqra Quran",serif;line-height:1.5}
