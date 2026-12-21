@@ -4073,7 +4073,7 @@ function inkCenter(plate) {
     c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; c.direction = "rtl"; c.textAlign = "start";
     const m = c.measureText(text);
     if (!m.actualBoundingBoxAscent && !m.actualBoundingBoxDescent) return;
-    const iw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, room = plate.clientWidth - 64;
+    const iw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, room = plate.clientWidth - 104;
     if (iw > room && !ink.style.fontSize) { ink.style.fontSize = (parseFloat(cs.fontSize) * room / iw).toFixed(1) + "px"; return fit(); }
     ink.style.transform = "";
     let mk = ink.querySelector(":scope > i.bl"); if (!mk) { mk = h("i", { class: "bl", "aria-hidden": "true" }); ink.append(mk); }
@@ -4114,7 +4114,7 @@ function pageTrainer(v, id) {
       if (q.hint) {
         const hintId = `trainer-hint-${tr.id}-${i}`;
         const hbox = h("div", { class: "hint-box", id: hintId, hidden: true, html: q.hint });
-        const hb = h("button", { class: "hint-b", type: "button", "aria-controls": hintId, html: icon("bulb") + `<span>${esc(LX("Подсказка", "Кеңес", "İpucu"))}</span>` });
+        const hb = h("button", { class: "hint-b", type: "button", title: LX("Подсказка", "Кеңес", "İpucu"), "aria-controls": hintId, html: icon("bulb") + `<span>${esc(LX("Подсказка", "Кеңес", "İpucu"))}</span>` });
         bindHintToggle(hb, hbox, () => el.mistakeHint()); el.querySelector(".q").append(hb); el.querySelector(".q").after(hbox);
       }
       if (q.promptHTML) el.querySelector(".q").after(h("div", { class: "prompt", style: "font-size:44px", html: q.promptHTML }));

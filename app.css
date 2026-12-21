@@ -3313,3 +3313,9 @@ body:not(.booted)>footer.site{display:none}
 .session .prompt>.ink>i.bl{display:inline-block;width:0;height:0;vertical-align:baseline}
 .session .prompt>.ink{display:inline-block;line-height:normal;vertical-align:top;transition:transform .12s ease-out}
 .dir-plate .ar{font-family:"Iqra Naskh","Iqra Quran",serif;line-height:1.5}
+/* подсказка на карточке-вопросе: только лампочка в углу, чтобы не закрывать длинные слова */
+.prompt.has-hint .hint-b{width:34px;height:34px;padding:0;gap:0;justify-content:center;border-radius:50%;top:9px;right:9px}
+.prompt.has-hint .hint-b>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.prompt.has-hint .hint-b svg{width:17px;height:17px}
+.prompt.has-hint .hint-b small{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;font-size:10px}
+.session.tg-0 .prompt.has-hint .hint-b,.session.tg-1 .prompt.has-hint .hint-b{background:rgba(244,241,232,.92);border-color:transparent;color:#7A4E12}
