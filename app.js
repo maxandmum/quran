@@ -990,6 +990,7 @@ async function route() {
     else if (p0 === "me") { markNav("me"); pageMe(view); }
     else if (p0 === "calendar") { markNav(""); await pageCalendar(view, p1, p2); }
     else if (p0 === "names") { markNav(""); await pageNames(view); }
+    else if (p0 === "quiz") { markNav(""); await pageQuiz(view, p1); }
     else notFound(view);
   } catch (e) { console.error(e); notFound(view); }
   if (seq === ROUTE_SEQ) { view.focus({ preventScroll: true }); syncTopBack(view); setTimeout(() => { if (seq === ROUTE_SEQ) maybeInstallStrip(); }, 1200); }
@@ -4831,6 +4832,7 @@ function mergeState(a, b) { // объединяем прогресс двух у
   m.mistakes = union(a.mistakes, b.mistakes);
   for (const k in (b.mistakes || {})) { const x = (a.mistakes || {})[k], y = b.mistakes[k]; if (x && y && String(y.last || "") > String(x.last || "")) m.mistakes[k] = y; }
   m.exams = union(a.exams, b.exams);
+  if (a.qz || b.qz) m.qz = { d: maxMap(a.qz?.d, b.qz?.d), b: maxMap(a.qz?.b, b.qz?.b), s: maxMap(a.qz?.s, b.qz?.s) };
   for (const k in (b.exams || {})) { const x = (a.exams || {})[k], y = b.exams[k]; if (x && y) m.exams[k] = Object.assign({}, x, { best: Math.max(x.best || 0, y.best || 0), passed: !!(x.passed || y.passed) }); }
   if (Array.isArray(a.zkFav) || Array.isArray(b.zkFav)) m.zkFav = [...new Set([...(a.zkFav || []), ...(b.zkFav || [])])];
   if (!m.place) m.place = a.place || b.place || null;
@@ -5576,10 +5578,11 @@ async function openMore() {
     h("span", { class: "mc-k" }, h("span", { class: "mc-ic ci", html: cic("star") }), h("b", {}, LX("99 имён", "99 есім", "99 İsim")), h("i", { class: "mc-go", html: icon("chev") })),
     h("span", { class: "mc-ar", lang: "ar" }, "…"), h("span", { class: "mc-nm" }, h("b", {}, "…"), h("small", {}, LX("имя дня", "күннің есімі", "günün ismi"))));
   loadNames().then(list => { const n = list[nameIdxOfDay()]; nameCard.querySelector(".mc-ar").textContent = n[0]; nameCard.querySelector(".mc-nm b").textContent = nameTl(n); }).catch(() => {});
-  const quizCard = h("div", { class: "mc mc-quiz soon", "aria-disabled": "true" },
-    h("span", { class: "mc-k" }, h("span", { class: "mc-ic ci", html: cic("quiz") }), h("b", {}, LX("Викторины", "Викториналар", "Bilgi yarışması"))),
-    h("span", { class: "mc-soon", html: cic("quiz") }), h("span", { class: "mc-pill" }, LX("Скоро", "Жақында", "Yakında")),
-    h("small", {}, LX("Проверяйте себя в игре", "Өзіңізді ойында тексеріңіз", "Kendinizi oyunla sınayın")));
+  const qd = S.qz?.d?.[today()];
+  const quizCard = h("a", { class: "mc mc-quiz", href: "#/quiz", "data-new": "quiz", onclick: () => close() },
+    h("span", { class: "mc-k" }, h("span", { class: "mc-ic ci", html: cic("quiz") }), h("b", {}, LX("Викторина", "Викторина", "Bilgi yarışması")), h("i", { class: "mc-go", html: icon("chev") })),
+    h("span", { class: "mc-soon mc-qz-pic", html: `<img src="img/quiz/menu.webp" alt="" decoding="async" draggable="false">` }), h("span", { class: "mc-pill" + (qd != null ? " done" : "") }, qd != null ? `${qd} / 10` : LX("Вопросы дня", "Күн сұрақтары", "Günün soruları")),
+    h("small", {}, qd != null ? LX("Завтра — новые вопросы", "Ертең — жаңа сұрақтар", "Yarın yeni sorular") : LX("Вопросы об исламе, новые каждый день", "Ислам туралы сұрақтар, күн сайын жаңа", "İslam üzerine sorular, her gün yeni")));
   // переключатели
   const themeName = () => S.theme === "dark" ? LX("тёмная", "қараңғы", "koyu") : S.theme === "system" ? LX("как в системе", "жүйедегідей", "sistem") : LX("светлая", "ашық", "açık");
   const tTheme = h("button", { type: "button", class: "mt-tog", html: cic(isDark() ? "moon" : "sun") + `<b>${esc(LX("Тема", "Тақырып", "Tema"))}</b><small>${esc(themeName())}</small>` });
@@ -6069,6 +6072,319 @@ async function pageLessonFlow(v, n, les, M) {
       h("a", { class: "flow-classic", href: `#/lesson/${n}/theory` }, LX("Открыть урок одной страницей", "Сабақты бір бетте ашу", "Dersi tek sayfada aç")));
   } });
   setCombo(); render();
+}
+
+/* ═════════════ викторина: вопросы по разделам сайта (Коран, 99 имён, намаз, зикры, праздники) ═════════════ */
+// Все вопросы собираются из данных, которые уже есть на сайте, — новых сведений викторина не придумывает.
+// Общие вопросы об исламе — в data/quiz.json, у каждого пояснение и источник (аят, хадис, ханафитский фикх).
+// Часть вопросов собирается из данных сайта (суры, 99 имён, намаз, зикры, календарь).
+// «Викторина дня» одинакова у всех в этот день (зерно — дата); темы — свои вопросы каждый раз.
+const QZ_N = 10;
+const qzRng = seed => { let a = 7; for (const c of String(seed)) a = (Math.imul(a, 31) + c.charCodeAt(0)) | 0;
+  return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const qzShuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const qzPick = (a, r) => a[Math.floor(r() * a.length)];
+// правильный вариант + до трёх других, все с разным текстом
+const qzOpts = (r, right, pool, key = x => x) => {
+  const out = [right], seen = new Set([key(right)]);
+  for (const x of qzShuffle(pool, r)) { if (out.length >= 4) break; const k = key(x); if (!seen.has(k)) { seen.add(k); out.push(x); } }
+  return qzShuffle(out, r);
+};
+const qzStore = () => { S.qz = S.qz || {}; S.qz.d = S.qz.d || {}; S.qz.b = S.qz.b || {}; return S.qz; };
+const qzDay = (d = new Date()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function qzStreak() {
+  const d = qzStore().d, x = new Date();
+  if (d[qzDay(x)] == null) x.setDate(x.getDate() - 1);
+  let n = 0; while (d[qzDay(x)] != null) { n++; x.setDate(x.getDate() - 1); }
+  return n;
+}
+const qzLi = () => ({ ru: 0, kk: 1, tr: 2 }[S.lang] || 0);
+const qzShort = s => String(s).replace(/\s*\(.*?\)\s*/g, "").trim();
+const QZ_KNOWN = n => n === 1 || n >= 78 || [2, 18, 36, 55, 56, 67].includes(n);
+const QZ_THEMES = [
+  { id: "iman", ar: "إِيمَان", t: () => LX("Основы веры", "Сенім негіздері", "İman esasları"), d: () => LX("Столпы ислама и имана", "Исламның және иманның шарттары", "İslam'ın ve imanın şartları") },
+  { id: "prophets", ar: "الأَنْبِيَاء", t: () => LX("Пророки", "Пайғамбарлар", "Peygamberler"), d: () => LX("От Адама до Мухаммада ﷺ", "Адамнан Мұхаммедке ﷺ дейін", "Âdem'den Hz. Muhammed'e ﷺ") },
+  { id: "quran", ar: "قُرْآن", t: () => LX("Коран", "Құран", "Kur'an"), d: () => LX("Суры, аяты и откровение", "Сүрелер, аяттар және уахи", "Sureler, âyetler ve vahiy") },
+  { id: "salah", ar: "صَلَاة", t: () => LX("Намаз и омовение", "Намаз және дәрет", "Namaz ve abdest"), d: () => LX("Ракааты, кибла, вуду", "Рәкағаттар, құбыла, дәрет", "Rekâtlar, kıble, abdest") },
+  { id: "pillars", ar: "صِيَام", t: () => LX("Пост, закят и хадж", "Ораза, зекет және қажылық", "Oruç, zekât ve hac"), d: () => LX("Рамадан, милостыня, паломничество", "Рамазан, садақа, қажылық", "Ramazan, sadaka, hac") },
+  { id: "sira", ar: "سِيرَة", t: () => LX("Жизнь Пророка ﷺ", "Пайғамбар ﷺ өмірі", "Peygamber'in ﷺ hayatı"), d: () => LX("Мекка, хиджра, Медина", "Мекке, һижрет, Мәдина", "Mekke, hicret, Medine") },
+  { id: "adab", ar: "أَدَب", t: () => LX("Нравы, халяль и харам", "Әдеп, халал мен харам", "Ahlak, helal ve haram"), d: () => LX("Что дозволено и что запрещено", "Не рұқсат, не тыйым", "Neler helal, neler haram") },
+  { id: "family", ar: "أُسْرَة", t: () => LX("Родители, семья, соседи", "Ата-ана, отбасы, көршілер", "Anne baba, aile, komşular"), d: () => LX("Права близких людей", "Жақындардың ақысы", "Yakınlarımızın hakları") },
+  { id: "dua", ar: "دُعَاء", t: () => LX("Дуа и азкары", "Дұға мен зікірлер", "Dua ve zikirler"), d: () => LX("Что говорить и когда", "Не айту керек және қашан", "Ne zaman ne denir") },
+  { id: "akhira", ar: "آخِرَة", t: () => LX("Смерть и ахират", "Өлім және ақырет", "Ölüm ve âhiret"), d: () => LX("Джаназа, могила, Судный день", "Жаназа, қабір, Қиямет", "Cenaze, kabir, kıyamet") },
+  { id: "names", ar: "الأَسْمَاء", t: () => LX("99 имён Аллаха", "Аллаһтың 99 есімі", "Allah'ın 99 ismi"), d: () => LX("Имя и его значение", "Есім және мағынасы", "İsim ve anlamı") },
+  { id: "holi", ar: "عِيد", t: () => LX("Праздники и календарь", "Мерекелер мен күнтізбе", "Bayramlar ve takvim"), d: () => LX("Святые дни и ночи", "Қасиетті күндер мен түндер", "Mübarek gün ve geceler") }
+];
+const qzTheme = id => QZ_THEMES.find(t => t.id === id);
+// арабское слово по центру плашки: выравниваем по самим буквам (с огласовками), а не по строке шрифта
+async function qzCenterAr(els) {
+  try { await document.fonts.load('46px "Iqra Naskh"'); } catch (e) {}
+  const c = document.createElement("canvas").getContext("2d");
+  els.forEach(el => {
+    if (!el.isConnected) return;
+    const fs = parseFloat(getComputedStyle(el).fontSize); c.font = `${fs}px "Iqra Naskh"`;
+    const m = c.measureText(el.textContent);
+    if (!m.fontBoundingBoxAscent || !m.actualBoundingBoxAscent) return;
+    const dy = ((m.fontBoundingBoxDescent - m.fontBoundingBoxAscent) - (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent)) / 2;
+    el.style.transform = `translateY(${(dy / fs).toFixed(3)}em)`;
+  });
+}
+const qzStars = n => `<span class="qz-stars" aria-label="${n} / 3">${[0, 1, 2].map(k => icon("star", k < n ? "on" : "")).join("")}</span>`;
+// источники: код → подпись (и ссылка, где она есть на сайте)
+const QZ_SRC = {
+  q: ["Коран", "Құран", "Kur'an"], b: ["аль-Бухари", "Бұхари", "Buhârî"], m: ["Муслим", "Муслим", "Müslim"], d: ["Абу Дауд", "Әбу Дәуіт", "Ebû Dâvûd"], t: ["ат-Тирмизи", "Тирмизи", "Tirmizî"],
+  k: ["аль-Кудури, «Мухтасар» (ханафитский фикх)", "Құдури, «Мұхтасар» (ханафи фиқһы)", "Kudûrî, Muhtasar (Hanefî fıkhı)"], s: ["Ибн Хишам, «Сира»", "Ибн Һишам, «Сира»", "İbn Hişâm, es-Sîre"], h: ["ат-Табари, «История»", "Табари, «Тарих»", "Taberî, Târih"]
+};
+const QZ_PAGES = { "#/namaz": ["раздел «Намаз»", "«Намаз» бөлімі", "Namaz bölümü"], "#/zikr": ["раздел «Зикр»", "«Зікір» бөлімі", "Zikir bölümü"], "#/names": ["раздел «99 имён»", "«99 есім» бөлімі", "99 İsim bölümü"], "#/calendar": ["календарь Iqra", "Iqra күнтізбесі", "Iqra takvimi"] };
+function qzSrcEl(src) {
+  const li = qzLi(), out = h("span", { class: "qz-src" });
+  (src || []).forEach(([k, v], i) => {
+    if (i) out.append("; ");
+    if (k === "q") { const [s, a] = String(v).split(":"); out.append(h("a", { href: `#/sura/${s}/${a}` }, `${QZ_SRC.q[li]}, ${v}`)); }
+    else if (k === "p") out.append(h("a", { href: v }, QZ_PAGES[v] ? QZ_PAGES[v][li] : v));
+    else out.append(QZ_SRC[k][li] + (v !== "" && v != null ? ", " + v : ""));
+  });
+  return out;
+}
+// генераторы: (r, D) → { th, q, prompt?, promptAr, options, ar, answer }
+const QZ_MAKE = {
+  quran: [
+    (r, D) => { const pool = CORE.suras.filter(s => QZ_KNOWN(s.n)), s = qzPick(pool, r), o = qzOpts(r, s, pool, x => L(x.name));
+      return { q: LX("Как называется эта сура?", "Бұл сүренің аты қалай?", "Bu surenin adı nedir?"), prompt: s.ar, promptAr: true, options: o.map(x => L(x.name)), answer: o.indexOf(s), src: [["q", `${s.n}:1`]] }; },
+    (r, D) => { const pool = CORE.suras.filter(s => QZ_KNOWN(s.n)), s = qzPick(pool, r), o = qzOpts(r, s, pool, x => x.n);
+      return { q: LX(`Какая по счёту сура «${L(s.name)}»?`, `«${L(s.name)}» сүресі нешінші?`, `«${L(s.name)}» suresi kaçıncı suredir?`), options: o.map(x => String(x.n)), answer: o.indexOf(s), src: [["q", `${s.n}:1`]] }; },
+    (r, D) => { const pool = CORE.suras.filter(s => QZ_KNOWN(s.n)), s = qzPick(pool, r), o = qzOpts(r, s, CORE.suras.filter(x => QZ_KNOWN(x.n) && Math.abs(x.c - s.c) <= Math.max(6, s.c * .6)), x => x.c);
+      if (o.length < 3) return null;
+      return { q: LX(`Сколько аятов в суре «${L(s.name)}»?`, `«${L(s.name)}» сүресінде неше аят бар?`, `«${L(s.name)}» suresinde kaç âyet var?`), options: o.map(x => String(x.c)), answer: o.indexOf(s), src: [["q", `${s.n}:1`]] }; },
+    (r, D) => { const s = qzPick(CORE.suras.filter(x => QZ_KNOWN(x.n)), r);
+      return { q: LX(`Где была ниспослана сура «${L(s.name)}»?`, `«${L(s.name)}» сүресі қайда түсті?`, `«${L(s.name)}» suresi nerede indi?`), options: [LX("В Мекке", "Меккеде", "Mekke'de"), LX("В Медине", "Мәдинада", "Medine'de")], answer: s.p === "m" ? 0 : 1, src: [["q", `${s.n}:1`]] }; },
+    (r, D) => { const pool = CORE.suras.filter(s => QZ_KNOWN(s.n)), s = qzPick(pool, r), o = qzOpts(r, s, pool, x => L(x.name));
+      return { q: LX(`Какая сура стоит в Коране под номером ${s.n}?`, `Құранда ${s.n}-сүре қайсы?`, `Kur'an'da ${s.n}. sure hangisidir?`), options: o.map(x => L(x.name)), answer: o.indexOf(s), src: [["q", `${s.n}:1`]] }; }
+  ],
+  names: [
+    (r, D) => { const li = qzLi(), x = qzPick(D.names.slice(1), r), o = qzOpts(r, x, D.names.slice(1), y => y[4 + li]);
+      return { q: LX(`Что означает имя «${x[1]}»?`, `«${x[2]}» есімі нені білдіреді?`, `«${x[3]}» isminin anlamı nedir?`), prompt: x[0], promptAr: true, options: o.map(y => y[4 + li]), answer: o.indexOf(x), src: [["t", 3507], ["p", "#/names"]] }; },
+    (r, D) => { const li = qzLi(), x = qzPick(D.names.slice(1), r), o = qzOpts(r, x, D.names.slice(1), y => y[0]);
+      return { q: LX(`Какое имя означает «${x[4]}»?`, `Қай есім «${x[5]}» дегенді білдіреді?`, `Hangi isim «${x[6]}» anlamına gelir?`), options: o.map(y => y[0]), ar: true, answer: o.indexOf(x), src: [["t", 3507], ["p", "#/names"]] }; }
+  ],
+  salah: [
+    (r, D) => { const p = qzPick(D.nz.prayers, r), f = (p.r.find(x => x[0] === "f") || [])[1];
+      return { q: LX(`Сколько ракаатов фарда в намазе «${qzShort(L(p.n))}»?`, `«${qzShort(L(p.n))}» намазында неше рәкағат парыз?`, `«${qzShort(L(p.n))}» namazının farzı kaç rekâttır?`), options: ["2", "3", "4"], answer: ["2", "3", "4"].indexOf(String(f)), src: [["p", "#/namaz"]] }; },
+    (r, D) => { const p = qzPick(D.nz.prayers, r), o = qzOpts(r, p, D.nz.prayers, x => L(x.n));
+      return { q: LX("Какой это намаз?", "Бұл қай намаз?", "Bu hangi namaz?"), prompt: p.ar, promptAr: true, options: o.map(x => qzShort(L(x.n))), answer: o.indexOf(p), src: [["p", "#/namaz"]] }; },
+    (r, D) => { const st = D.nz.steps, i = Math.floor(r() * (st.length - 1)), right = st[i + 1], o = qzOpts(r, right, st.filter((_, k) => k !== i), x => L(x.t));
+      return { q: LX(`Что идёт в намазе после шага «${qzShort(L(st[i].t))}»?`, `Намазда «${qzShort(L(st[i].t))}» қадамынан кейін не келеді?`, `Namazda «${qzShort(L(st[i].t))}» adımından sonra ne gelir?`), options: o.map(x => L(x.t)), answer: o.indexOf(right), src: [["p", "#/namaz"]] }; },
+    (r, D) => { const uniq = D.nz.prayers.filter(p => { const f = (p.r.find(x => x[0] === "f") || [])[1]; return D.nz.prayers.filter(q => (q.r.find(x => x[0] === "f") || [])[1] === f).length === 1; });
+      if (!uniq.length) return null; const p = qzPick(uniq, r), f = (p.r.find(x => x[0] === "f") || [])[1], o = qzOpts(r, p, D.nz.prayers, x => L(x.n));
+      return { q: LX(`В каком намазе ${f} ${plRu(f, "ракаат", "ракаата", "ракаатов")} фарда?`, `Қай намазда ${f} рәкағат парыз?`, `Hangi namazın farzı ${f} rekâttır?`), options: o.map(x => qzShort(L(x.n))), answer: o.indexOf(p), src: [["p", "#/namaz"]] }; }
+  ],
+  dua: [
+    (r, D) => { const pool = D.zk.filter(z => L(z.m).length <= 80), z = qzPick(pool, r), o = qzOpts(r, z, pool, x => L(x.m));
+      return { q: LX(`Что означают слова «${L(z.tl)}»?`, `«${L(z.tl)}» сөздері нені білдіреді?`, `«${L(z.tl)}» sözlerinin anlamı nedir?`), prompt: z.ar, promptAr: true, options: o.map(x => L(x.m)), answer: o.indexOf(z), src: [["p", "#/zikr"]] }; },
+    (r, D) => { const pool = D.zk.filter(z => L(z.tl).length <= 34), z = qzPick(pool, r), o = qzOpts(r, z, pool, x => L(x.tl));
+      return { q: LX("Как читаются эти слова?", "Бұл сөздер қалай оқылады?", "Bu sözler nasıl okunur?"), prompt: z.ar, promptAr: true, options: o.map(x => L(x.tl)), answer: o.indexOf(z), src: [["p", "#/zikr"]] }; }
+  ],
+  holi: [
+    (r, D) => { const li = qzLi(), pool = HOLI.filter(e => e.id !== "rajab"), e = qzPick(pool, r), o = qzOpts(r, e, pool, x => x.t[li]);
+      return { q: LX("О каком дне или ночи идёт речь?", "Қай күн не түн туралы айтылып тұр?", "Hangi gün ya da geceden söz ediliyor?"), prompt: (s => { const i = s.indexOf(". "); return i > 0 ? s.slice(0, i + 1) : s; })(String(e.x[li])), options: o.map(x => x.t[li]), answer: o.indexOf(e), src: [["p", "#/calendar"]] }; },
+    (r, D) => { const li = qzLi(), pool = HOLI.filter(e => e.ar && e.id !== "rajab"), e = qzPick(pool, r), o = qzOpts(r, e, pool, x => x.t[li]);
+      return { q: LX("Как это называется по-русски?", "Бұл қазақша қалай аталады?", "Bunun Türkçe adı nedir?"), prompt: e.ar, promptAr: true, options: o.map(x => x.t[li]), answer: o.indexOf(e), src: [["p", "#/calendar"]] }; }
+  ]
+};
+const qzT = x => typeof x === "string" ? x : L(x);
+// вопрос из банка: перемешиваем варианты, правильный — первый в данных
+function qzFromBank(x, r) {
+  const order = qzShuffle(x.o.map((_, i) => i), r);
+  return { th: x.th, q: qzT(x.q), options: order.map(i => qzT(x.o[i])), answer: order.indexOf(0), why: qzT(x.why), src: x.src, hf: !!x.hf, bank: true };
+}
+let QZB = null;
+const loadQZ = () => QZB || (QZB = fetchJSON("data/quiz.json").catch(e => { QZB = null; throw e; }));
+async function qzData() {
+  const [names, nz, zd, bank] = await Promise.all([loadNames(), loadNZ(), loadZD(), loadQZ()]);
+  // для вопросов о зикрах — короткие формулы, у которых название и есть сами слова
+  const zk = zd.items.filter(z => z.ar && z.tl && z.m && L(z.t) === L(z.tl) && L(z.m).length <= 120);
+  return { names, nz, zk, bank: bank.q };
+}
+// slots — темы по порядку; bankShare — доля вопросов из банка там, где есть и банк, и генераторы
+function qzBuild(slots, r, D, bankShare = .7) {
+  const out = [], seen = new Set(), used = new Set();
+  for (const th of slots) {
+    const pool = D.bank.filter(x => x.th === th && !used.has(x));
+    const gens = QZ_MAKE[th] || [];
+    for (let k = 0; k < 30; k++) {
+      let q;
+      if (pool.length && (!gens.length || r() < bankShare)) { const x = qzPick(pool.filter(y => !used.has(y)), r); if (!x) continue; used.add(x); q = qzFromBank(x, r); }
+      else if (gens.length) { q = qzPick(gens, r)(r, D); if (q) q.th = th; }
+      if (!q || q.answer < 0 || q.options.length < 2) continue;
+      const key = q.q + "|" + (q.prompt || "");
+      if (seen.has(key)) continue;
+      seen.add(key); out.push({ th, ...q }); break;
+    }
+  }
+  return out;
+}
+const QZ_DAY_MIX = r => ["iman", "prophets", "quran", "salah", "pillars", "sira", "adab", "family", "akhira", qzPick(["dua", "names", "holi"], r)];
+const qzThemeSize = (th, D) => QZ_MAKE[th] ? QZ_N : Math.min(QZ_N, D.bank.filter(x => x.th === th).length);
+
+const QZ_AWARD = ["award-start", "award-bronze", "award-silver", "award-gold"];
+const qzImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+// карточка «Поделиться»: фон из ChatGPT (img/quiz/share-bg.webp), счёт, клетки ответов и медаль, всё рисуется на холсте
+async function qzShareCard(ok, n, log, stars) {
+  const W = 1080, H = 1620, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), ff = getComputedStyle(document.body).fontFamily;
+  const [bg, md] = await Promise.all([qzImg("img/quiz/share-bg.webp"), qzImg(`img/quiz/${QZ_AWARD[stars]}.webp`)]);
+  x.drawImage(bg, 0, 0, W, H);
+  x.textAlign = "center";
+  x.fillStyle = "#F4F1E8"; x.font = `700 60px ${ff}`; x.fillText(LX("Викторина дня", "Күннің викторинасы", "Günün yarışması"), W / 2, 450);
+  x.fillStyle = "rgba(244,241,232,.75)"; x.font = `500 38px ${ff}`; x.fillText(dateLong(new Date()), W / 2, 510);
+  const mh = 380, mw = md.width / md.height * mh; x.drawImage(md, (W - mw) / 2, 560, mw, mh);
+  x.fillStyle = "#fff"; x.font = `800 150px ${ff}`; x.fillText(`${ok} / ${n}`, W / 2, 1100);
+  const sz = 62, gap = 14, row = log.length * sz + (log.length - 1) * gap; let px = (W - row) / 2;
+  log.forEach(l => { x.fillStyle = l.good ? "#3FB37F" : "#D9604C"; x.beginPath(); x.roundRect ? x.roundRect(px, 1160, sz, sz, 14) : x.rect(px, 1160, sz, sz); x.fill(); px += sz + gap; });
+  x.fillStyle = "rgba(244,241,232,.8)"; x.font = `600 36px ${ff}`; x.fillText(LX("А сколько ответите вы?", "Ал сіз қаншасына жауап бересіз?", "Peki siz kaçını bilirsiniz?"), W / 2, 1320);
+  x.fillStyle = "#E2B877"; x.font = `700 36px ${ff}`; x.fillText("Iqra · " + location.host + location.pathname.replace(/index\.html$/, "").replace(/\/$/, ""), W / 2, 1385);
+  return new Promise(r => c.toBlob(r, "image/png"));
+}
+
+async function pageQuiz(v, mode) {
+  markSeen("quiz");
+  if (mode) return qzPlay(v, mode);
+  const st = qzStore(), dayScore = st.d[qzDay()], streak = qzStreak();
+  v.append(h("div", { class: "qz-top" }, h("img", { class: "qz-top-art", src: "img/quiz/header.webp", alt: "", decoding: "async", draggable: "false", "aria-hidden": "true" }), pageHead(LX("Викторина", "Викторина", "Bilgi yarışması"), LX("То, что важно знать каждому мусульманину: вера, Коран, пророки, намаз, пост, семья и ахират.", "Әр мұсылман білуге тиіс нәрселер: иман, Құран, пайғамбарлар, намаз, ораза, отбасы және ақырет.", "Her Müslümanın bilmesi gerekenler: iman, Kur'an, peygamberler, namaz, oruç, aile ve âhiret."))));
+  // неделя: отмеченные дни
+  const wk = h("div", { class: "qz-week", "aria-label": LX("Последние 7 дней", "Соңғы 7 күн", "Son 7 gün") });
+  const dn = LX(["вс", "пн", "вт", "ср", "чт", "пт", "сб"], ["жс", "дс", "сс", "ср", "бс", "жм", "сн"], ["Pz", "Pt", "Sa", "Ça", "Pe", "Cu", "Ct"]);
+  for (let k = 6; k >= 0; k--) { const d = new Date(); d.setDate(d.getDate() - k); const sc = st.d[qzDay(d)];
+    wk.append(h("span", { class: "qz-wd" + (sc != null ? " on" : "") + (k === 0 ? " today" : "") }, h("small", {}, dn[d.getDay()]), h("b", { class: "num" }, sc != null ? String(sc) : "·"))); }
+  v.append(h("section", { class: "qz-hero" },
+    h("div", { class: "qz-hero-t" },
+      h("span", { class: "flow-kick" }, LX("Викторина дня", "Күннің викторинасы", "Günün yarışması") + " · " + dateLong(new Date())),
+      h("h2", {}, dayScore != null ? LX(`Сегодня: ${dayScore} из ${QZ_N}`, `Бүгін: ${QZ_N}-тен ${dayScore}`, `Bugün: ${QZ_N} soruda ${dayScore}`) : LX("10 вопросов на сегодня", "Бүгінгі 10 сұрақ", "Bugünün 10 sorusu")),
+      h("p", {}, dayScore != null ? LX("Завтра будут новые вопросы. Сегодняшние можно пройти ещё раз — без очков.", "Ертең жаңа сұрақтар болады. Бүгінгісін қайта өтуге болады — ұпайсыз.", "Yarın yeni sorular gelecek. Bugünküleri puansız tekrar çözebilirsiniz.") : LX("По одному вопросу из каждой темы. Вопросы одинаковые у всех сегодня — сравните результат с друзьями.", "Әр тақырыптан бір сұрақтан. Бүгін сұрақтар бәріне бірдей — нәтижені достарыңызбен салыстырыңыз.", "Her konudan bir soru. Sorular bugün herkes için aynı; sonucunuzu arkadaşlarınızla karşılaştırın.")),
+      h("div", { class: "qz-hero-acts" },
+        h("a", { class: "btn" + (dayScore != null ? " ghost" : ""), href: "#/quiz/day", html: esc(dayScore != null ? LX("Пройти ещё раз", "Қайта өту", "Tekrar çöz") : LX("Начать", "Бастау", "Başla")) + icon("arrow") }),
+        streak ? h("span", { class: "qz-streak", html: `<img src="img/quiz/streak.webp" alt="" decoding="async" draggable="false">` + `<b class="num">${streak}</b> ${esc(LX(plRu(streak, "день", "дня", "дней") + " подряд", "күн қатарынан", "gün üst üste"))}` }) : null)),
+    h("div", { class: "qz-emblem", "aria-hidden": "true", html: `<img src="img/quiz/day-emblem.webp" alt="" decoding="async" draggable="false"><b class="num">${new Date().getDate()}</b>` }),
+    wk));
+  v.append(h("h2", { class: "qz-sub" }, LX("Темы", "Тақырыптар", "Konular")));
+  v.append(h("div", { class: "qz-themes" }, QZ_THEMES.map(t => {
+    const b = st.b[t.id], stars = (st.s || {})[t.id] || 0;
+    return h("a", { class: "qz-tile qz-" + t.id, href: "#/quiz/" + t.id },
+      h("span", { class: "qz-cover pic", "aria-hidden": "true", style: `--cv:url("img/quiz/cover-${t.id}.webp")` },
+        h("span", { class: "qz-word", lang: "ar" }, t.ar),
+        b != null ? h("span", { html: qzStars(stars) }) : null),
+      h("span", { class: "qz-copy" }, h("b", {}, t.t()), h("small", {}, t.d())),
+      h("span", { class: "qz-best" + (b != null ? " on" : "") }, b != null ? LX(`Лучший результат: ${b}`, `Үздік нәтиже: ${b}`, `En iyi sonuç: ${b}`) : LX("Ещё не пройдено", "Әлі өтілмеген", "Henüz çözülmedi")));
+  })));
+  qzCenterAr([...v.querySelectorAll(".qz-word")]);
+}
+
+async function qzPlay(v, mode) {
+  const daily = mode === "day";
+  if (!daily && !qzTheme(mode)) return notFound(v);
+  let D; try { D = await qzData(); } catch (e) {
+    v.append(h("section", { class: "qz-off" }, h("img", { src: "img/quiz/offline.webp", alt: "", decoding: "async", draggable: "false" }),
+      h("h2", {}, LX("Нет связи", "Байланыс жоқ", "Bağlantı yok")), h("p", {}, LX("Вопросы не загрузились. Проверьте интернет и попробуйте ещё раз.", "Сұрақтар жүктелмеді. Интернетті тексеріп, қайта көріңіз.", "Sorular yüklenemedi. İnternetinizi kontrol edip tekrar deneyin.")),
+      h("button", { class: "btn", type: "button", onclick: () => { v.innerHTML = ""; qzPlay(v, mode); } }, LX("Попробовать снова", "Қайта көру", "Tekrar dene")))); return; }
+  if (!v.isConnected) return;
+  const r = daily ? qzRng("iqra-quiz-" + qzDay()) : qzRng(Date.now() + Math.random());
+  const qs = daily ? qzBuild(QZ_DAY_MIX(r), r, D) : qzBuild(Array(qzThemeSize(mode, D)).fill(mode), r, D);
+  const counted = daily ? qzStore().d[qzDay()] == null : true;
+  document.body.classList.add("flow-on", "qz-on"); onRouteLeave(() => document.body.classList.remove("flow-on", "qz-on"));
+
+  const st = { i: 0, ok: 0, combo: 0, best: 0, log: [] };
+  const bar = h("i"), combo = h("span", { class: "flow-combo", "aria-live": "polite", html: icon("flame") + "<b class=num>0</b>" });
+  const top = h("header", { class: "flow-top" }, h("a", { class: "iconbtn flow-x", href: "#/quiz", title: LX("Выйти", "Шығу", "Çık"), html: icon("close") }), h("span", { class: "flow-bar", "aria-hidden": "true" }, bar), combo);
+  const stage = h("div", { class: "flow-stage" }), msg = h("div", { class: "flow-msg", role: "status", "aria-live": "polite" });
+  const go = h("button", { class: "btn flow-go", type: "button" }), foot = h("footer", { class: "flow-foot" }, msg, h("div", { class: "flow-acts" }, go));
+  v.append(h("article", { class: "flow qz", lang: S.lang }, top, stage, foot));
+  const setCombo = () => { combo.querySelector("b").textContent = st.combo; combo.classList.toggle("hot", st.combo >= 3); };
+  const hanafi = () => h("span", { class: "qz-hf" }, LX("По ханафитскому мазхабу", "Ханафи мәзһабы бойынша", "Hanefî mezhebine göre"));
+
+  const ask = () => {
+    const q = qs[st.i], th = qzTheme(q.th);
+    bar.style.width = `${Math.round(st.i / qs.length * 100)}%`;
+    foot.className = "flow-foot"; msg.innerHTML = ""; go.disabled = true; go.innerHTML = esc(LX("Дальше", "Келесі", "Devam")) + icon("arrow");
+    const long = !q.ar && q.options.some(o => o.length > 22);
+    const box = h("div", { class: "opts flow-opts" + (q.ar ? "" : " txt") + (long ? " long" : q.options.length === 3 ? " three" : "") });
+    const why = h("div", { class: "qz-why", hidden: "" });
+    let over = false;
+    q.options.forEach((o, i) => {
+      const b = h("button", { type: "button", class: "opt" + (q.ar ? " ar-o" : ""), lang: q.ar ? "ar" : null }, o);
+      b.onclick = () => {
+        if (over) return; over = true;
+        const good = i === q.answer;
+        [...box.children].forEach((c, k) => { c.disabled = true; if (k === q.answer) c.classList.add("right"); });
+        if (good) { st.ok++; st.combo++; st.best = Math.max(st.best, st.combo); b.classList.add("right"); combo.classList.remove("pop"); void combo.offsetWidth; combo.classList.add("pop"); }
+        else { st.combo = 0; b.classList.add("wrong"); }
+        setCombo(); fxTone(good ? "ok" : "bad");
+        st.log.push({ q, pick: i, good });
+        if (q.why || q.src) { why.append(q.why ? h("p", {}, q.why) : null, q.src ? h("small", {}, LX("Источник: ", "Дереккөз: ", "Kaynak: "), qzSrcEl(q.src)) : null); why.hidden = false; }
+        foot.className = "flow-foot " + (good ? "ok" : "bad");
+        msg.innerHTML = `<span class="fm-ic">${icon(good ? "check" : "close")}</span><span>${good ? esc(st.combo >= 3 ? LX(`${st.combo} подряд!`, `Қатарынан ${st.combo}!`, `Üst üste ${st.combo}!`) : pick([LX("Верно!", "Дұрыс!", "Doğru!"), LX("Отлично!", "Керемет!", "Harika!"), LX("Точно!", "Дәл!", "Tam isabet!")])) : LX("Правильный ответ: ", "Дұрыс жауап: ", "Doğru cevap: ") + `<b class="${q.ar ? "ar" : ""}">${esc(q.options[q.answer])}</b>`}</span>`;
+        go.disabled = false; if (st.i === qs.length - 1) go.innerHTML = esc(LX("Результат", "Нәтиже", "Sonuç")) + icon("arrow");
+        go.focus({ preventScroll: true });
+      };
+      box.append(b);
+    });
+    stage.innerHTML = "";
+    const card = h("section", { class: "flow-card qz-card", tabindex: "-1" },
+      h("div", { class: "flow-head" }, h("span", { class: "flow-kick" }, `${st.i + 1} / ${qs.length} · ${th.t()}`), h("h2", {}, q.q), q.hf ? hanafi() : null),
+      q.prompt ? h("div", { class: "qz-prompt" + (q.promptAr ? " ar" : " txt"), lang: q.promptAr ? "ar" : null }, q.prompt) : null, box, why);
+    stage.append(card); window.scrollTo({ top: 0, behavior: "instant" }); card.focus({ preventScroll: true });
+  };
+  go.onclick = () => { if (go.disabled) return; st.i++; st.i < qs.length ? ask() : finish(); };
+  const onKey = e => { if (e.key === "Enter" && !go.disabled && !e.target.closest("button,a")) go.click(); else if (/^[1-4]$/.test(e.key)) stage.querySelectorAll(".opt")[+e.key - 1]?.click(); };
+  document.addEventListener("keydown", onKey); onRouteLeave(() => document.removeEventListener("keydown", onKey));
+
+  const finish = () => {
+    bar.style.width = "100%"; foot.remove();
+    const n = qs.length, ok = st.ok, stars = ok === n ? 3 : ok >= n * .8 ? 2 : ok >= n * .5 ? 1 : 0;
+    const s = qzStore();
+    if (daily && counted) { s.d[qzDay()] = ok; addXP(ok * 2, null); }
+    if (!daily) { s.b[mode] = Math.max(s.b[mode] || 0, ok); s.s = s.s || {}; s.s[mode] = Math.max(s.s[mode] || 0, stars); addXP(ok, null); }
+    save(); fxTone(stars ? "win" : "ok");
+    const marks = st.log.map(x => x.good ? "🟩" : "🟥").join("");
+    const share = async () => {
+      const url = location.origin + location.pathname + "#/quiz";
+      const text = `Iqra · ${LX("Викторина дня", "Күннің викторинасы", "Günün yarışması")} ${qzDay().split("-").reverse().slice(0, 2).join(".")}\n${ok}/${n} ${marks}\n${url}`;
+      if (isTouchDevice() && navigator.share) {
+        try {
+          const blob = await qzShareCard(ok, n, st.log, stars), file = blob && new File([blob], `iqra-quiz-${qzDay()}.png`, { type: "image/png" });
+          if (file && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
+        } catch (e) { if (e && e.name === "AbortError") return; }
+        try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+      }
+      try { await navigator.clipboard.writeText(text); toast(LX("Результат скопирован", "Нәтиже көшірілді", "Sonuç kopyalandı")); } catch (e) {}
+    };
+    const title = stars === 3 ? LX("Без единой ошибки!", "Бірде-бір қатесіз!", "Hiç hata yok!") : stars === 2 ? LX("Отличный результат!", "Керемет нәтиже!", "Harika sonuç!") : stars === 1 ? LX("Хорошо! Есть что повторить", "Жақсы! Қайталайтын бар", "İyi! Tekrar edilecekler var") : LX("Начало положено", "Бастама жасалды", "Bir başlangıç");
+    stage.innerHTML = "";
+    stage.append(h("section", { class: "flow-card flow-final qz-final", tabindex: "-1" },
+      h("div", { class: "qz-award", role: "img", "aria-label": LX(`${stars} из 3 звёзд`, `3 жұлдыздың ${stars}`, `3 yıldızdan ${stars}`) }, h("img", { src: `img/quiz/${QZ_AWARD[stars]}.webp`, alt: "", decoding: "async", draggable: "false" })),
+      h("h2", {}, title),
+      h("div", { class: "qz-marks", "aria-label": `${ok} / ${n}` }, st.log.map(x => h("i", { class: x.good ? "ok" : "bad" }))),
+      h("div", { class: "flow-stats" },
+        h("div", {}, h("b", { class: "num" }, `${ok}/${n}`), h("span", {}, LX("верных ответов", "дұрыс жауап", "doğru cevap"))),
+        h("div", {}, h("b", { class: "num" }, String(st.best)), h("span", {}, LX("лучшая серия", "ең ұзақ серия", "en uzun seri"))),
+        daily ? h("div", {}, h("b", { class: "num" }, String(qzStreak())), h("span", {}, LX("дней подряд", "күн қатарынан", "gün üst üste")))
+          : h("div", {}, h("b", { class: "num" }, `${qzStore().b[mode]}/${n}`), h("span", {}, LX("ваш рекорд", "рекордыңыз", "rekorunuz")))),
+      daily && !counted ? h("p", { class: "flow-note" }, LX("Повторное прохождение — в счёт идёт первая попытка.", "Қайта өту — есепке бірінші әрекет алынады.", "Tekrar çözüm: ilk deneme sayılır.")) : null,
+      daily ? h("button", { class: "btn qz-share", type: "button", onclick: share, html: cic("share") + esc(LX("Поделиться результатом", "Нәтижемен бөлісу", "Sonucu paylaş")) }) : null,
+      h("h3", { class: "qz-rv-h" }, LX("Разбор", "Талдау", "Değerlendirme")),
+      h("ol", { class: "qz-rv" }, st.log.map(x => h("li", { class: x.good ? "ok" : "bad" },
+        h("span", { class: "qz-rv-ic", html: icon(x.good ? "check" : "close") }),
+        h("div", {}, h("p", {}, x.q.q), x.q.prompt ? h("span", { class: "qz-rv-pr" + (x.q.promptAr ? " ar" : ""), lang: x.q.promptAr ? "ar" : null }, x.q.prompt) : null,
+          h("b", { class: x.q.ar ? "ar" : "", lang: x.q.ar ? "ar" : null }, x.q.options[x.q.answer]),
+          !x.good ? h("small", {}, LX("Ваш ответ: ", "Сіздің жауабыңыз: ", "Cevabınız: "), h("s", { class: x.q.ar ? "ar" : "" }, x.q.options[x.pick])) : null,
+          x.q.why ? h("p", { class: "qz-rv-why" }, x.q.why) : null,
+          x.q.src ? h("small", { class: "qz-rv-src" }, LX("Источник: ", "Дереккөз: ", "Kaynak: "), qzSrcEl(x.q.src)) : null)))),
+      h("div", { class: "qz-end-acts" },
+        h("a", { class: "btn", href: "#/quiz", html: esc(LX("К викторинам", "Викториналарға", "Yarışmalara")) + icon("arrow") }),
+        !daily ? h("button", { class: "btn ghost", type: "button", onclick: () => { v.innerHTML = ""; qzPlay(v, mode); } }, LX("Сыграть ещё", "Тағы ойнау", "Tekrar oyna")) : null)));
+    window.scrollTo({ top: 0, behavior: "instant" });
+    checkBadges();
+  };
+  setCombo(); ask();
 }
 
 })();

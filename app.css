@@ -1,5 +1,6 @@
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
+@font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
 @font-face{font-family:"Iqra Naskh";src:url("fonts/iqra-naskh.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"Iqra Quran";src:url("fonts/iqra-quran.woff2") format("woff2"),url("fonts/iqra-quran.woff") format("woff");font-display:swap}
 /* Шрифты интерфейса (Commissioner, Spectral, Sora — SIL OFL 1.1) лежат на сайте, а не на Google Fonts:
@@ -54,9 +55,9 @@
   --pose:#0f5a47; --tile:#e8efe9; --on-rc:#ffffff;
   --shadow:0 1px 2px rgba(15,90,71,.05),0 10px 30px rgba(15,90,71,.08);
   color-scheme:light;
-  --ui:"Commissioner","Noto Sans","Segoe UI",system-ui,sans-serif;
-  --display:"Commissioner","Noto Sans","Segoe UI",system-ui,sans-serif;
-  --serif:"Spectral","PT Serif",Georgia,serif;
+  --ui:"Iqra SAW","Commissioner","Noto Sans","Segoe UI",system-ui,sans-serif;
+  --display:"Iqra SAW","Commissioner","Noto Sans","Segoe UI",system-ui,sans-serif;
+  --serif:"Iqra SAW","Spectral","PT Serif",Georgia,serif;
   --ar:"Iqra Quran","Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;
   --r-s:10px; --r-m:18px; --r-l:24px;
 }
@@ -3216,8 +3217,9 @@ table.mt{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;fo
 .wd-hint-ic.ci{width:24px;height:24px}
 .ex-hint>svg{width:16px;height:16px;vertical-align:-3px;color:var(--gold)}
 /* «Викторины — скоро»: спокойное состояние вместо голого вопроса */
-.mc-quiz.soon{display:grid;justify-items:center;align-content:start;gap:6px;text-align:center}
-.mc-quiz.soon .mc-k{justify-self:stretch}
+.mc-quiz{display:grid;justify-items:center;align-content:start;gap:6px;text-align:center}
+.mc-quiz .mc-k{justify-self:stretch}
+.mc-pill.done{background:var(--ok-soft);color:var(--ok)}
 .mc-soon{display:block;width:58px;height:58px;margin-top:8px;opacity:.95}
 .mc-soon svg{width:100%;height:100%}
 .mc-pill{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--gold-soft);color:var(--warm-ink);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
@@ -3522,3 +3524,125 @@ body.flow-on .tabbar,body.flow-on footer.site{display:none!important}
 .dk-under{position:absolute;inset:0;pointer-events:none;opacity:0;transform-origin:50% 100%;will-change:transform,opacity;border-radius:32px}
 .dk-under .dk-face{box-shadow:0 14px 34px rgba(0,0,0,.28)}
 .dk-under.u2 .dk-face{background:linear-gradient(165deg,#1a5f4b,#0f372c)}
+
+/* ═════ викторина ═════ */
+.qz-hero{display:grid;grid-template-columns:1fr;gap:18px;padding:22px;border-radius:26px;color:#F4F1E8;background:radial-gradient(120% 140% at 10% 0%,#1E7A5E,#0F5A47 70%);box-shadow:0 18px 40px -22px rgba(15,90,71,.7);position:relative;overflow:hidden;isolation:isolate}
+.qz-hero::after{content:"";position:absolute;inset:8px;border:1px solid rgba(226,184,119,.45);border-radius:20px;pointer-events:none}
+.qz-hero .flow-kick{color:#E2B877}
+.qz-hero h2{margin:0 0 6px;font-size:28px;line-height:1.2;color:#fff}
+.qz-hero p{margin:0 0 16px;color:rgba(244,241,232,.82);line-height:1.5;max-width:520px}
+.qz-hero-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.qz-hero .btn{background:#E2B877;border-color:#E2B877;color:#3B2A10}
+.qz-hero .btn.ghost{background:rgba(255,255,255,.1);border-color:rgba(226,184,119,.7);color:#F4F1E8}
+.qz-streak{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.1);font-weight:700}
+.qz-streak svg{width:18px;height:18px;color:#E2B877}
+.qz-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;position:relative;z-index:1}
+.qz-wd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:14px;background:rgba(255,255,255,.07)}
+.qz-wd small{font-size:11px;opacity:.7}.qz-wd b{font-size:17px}
+.qz-wd.on{background:#E2B877;color:#3B2A10}
+.qz-wd.today{outline:2px solid rgba(226,184,119,.8);outline-offset:-2px}
+@media (min-width:900px){.qz-hero{grid-template-columns:1.4fr 1fr;align-items:end;padding:30px}}
+.qz-sub{margin:28px 0 12px;font-size:20px}
+.qz-themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.qz-tile{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:22px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;box-shadow:0 4px 0 var(--line);transition:transform .15s,box-shadow .15s}
+.qz-tile:hover{transform:translateY(-2px)}.qz-tile:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.qz-copy{display:flex;flex-direction:column;gap:2px}.qz-copy b{font-size:16.5px}.qz-copy small{color:var(--muted);font-size:13.5px}
+.qz-best{font-size:12.5px;font-weight:700;color:var(--muted)}.qz-best.on{color:var(--ok)}
+.qz-foot{margin:22px 0 0}
+.qz-prompt{margin:0 auto 18px;padding:18px 16px;border-radius:22px;text-align:center}
+.qz-prompt.ar{font:46px/1.6 "Iqra Naskh","Iqra Quran",serif;direction:rtl;color:#F4F1E8;background:radial-gradient(120% 140% at 20% 0%,#1E7A5E,#0F5A47 70%);box-shadow:0 14px 30px -18px rgba(15,90,71,.7)}
+.qz-prompt.txt{font-size:18px;line-height:1.55;background:var(--gold-soft);color:var(--ink);font-style:italic}
+.qz .flow-opts.long{grid-template-columns:1fr}
+.qz .flow-opts.long .opt{min-height:58px;text-align:left;justify-content:flex-start}
+.qz .flow-opts .opt.ar-o{font-size:34px}
+.qz .flow-opts .opt:disabled{cursor:default}
+.qz-marks{display:flex;justify-content:center;gap:6px;margin:0 0 18px}
+.qz-marks i{width:22px;height:22px;border-radius:7px;background:var(--ok)}.qz-marks i.bad{background:var(--bad)}
+.qz-share{width:100%;justify-content:center;gap:8px;margin:0 0 8px}
+.qz-share svg{width:20px;height:20px}
+.qz-rv-h{text-align:left;margin:22px 0 8px;font-size:18px}
+.qz-rv{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px;text-align:left}
+.qz-rv li{display:flex;gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.qz-rv-ic{flex:0 0 26px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ok-soft);color:var(--ok)}
+.qz-rv li.bad .qz-rv-ic{background:var(--bad-soft);color:var(--bad)}
+.qz-rv-ic svg{width:16px;height:16px}
+.qz-rv p{margin:0 0 4px;color:var(--muted);font-size:14px;line-height:1.4}
+.qz-rv-pr{display:block;margin:0 0 4px;color:var(--muted);font-size:14px;line-height:1.45}.qz-rv-pr.ar{direction:rtl;text-align:right;font:26px/1.6 "Iqra Naskh","Iqra Quran",serif;color:var(--ink)}
+.qz .flow-opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.qz-rv b{display:block;font-size:16px}.qz-rv b.ar{font-size:26px;line-height:1.5}
+.qz-rv small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.qz-rv small s.ar{font-size:1.3em}
+.qz-rv a{display:inline-block;margin-top:4px;font-size:13.5px;font-weight:700;color:var(--primary)}
+.qz-end-acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.qz-hf{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:99px;background:var(--gold-soft);color:var(--warm-ink);font-size:12.5px;font-weight:700}
+.qz-why{margin:16px 0 0;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);animation:flowIn .3s ease both}
+.qz-why p{margin:0 0 6px;line-height:1.55}
+.qz-why small,.qz-rv-src{display:block;color:var(--muted);font-size:13px;line-height:1.5}
+.qz-src a{color:var(--primary);font-weight:700}
+.qz-rv-why{margin:6px 0 2px!important;color:var(--ink)!important}
+.qz-sources{margin:22px 0 0;padding:14px 18px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.qz-sources summary{cursor:pointer;font-weight:800}
+.qz-sources p{color:var(--muted);line-height:1.55}.qz-sources ul{margin:0;padding-left:20px;line-height:1.7}
+@media (max-width:599px){.qz-themes{grid-template-columns:1fr 1fr;gap:10px}.qz-tile{padding:10px;gap:8px;border-radius:18px}.qz-copy b{font-size:14.5px;line-height:1.25}.qz-copy small{font-size:12.5px}.qz-best{font-size:11.5px}}
+
+/* ═════ викторина: обложки тем и карточка дня ═════ */
+.qz-tile{--qa:#0F5A47;--qb:#1E7A5E;padding:8px 8px 14px;gap:12px;border-radius:24px;overflow:hidden}
+.qz-tile>.qz-copy,.qz-tile>.qz-best{padding:0 8px}
+.qz-prophets,.qz-sira,.qz-dua{--qa:#17495A;--qb:#2A6E80}
+.qz-pillars,.qz-family,.qz-names,.qz-holi{--qa:#5E3A1C;--qb:#8A5A2B}
+.qz-akhira{--qa:#24363F;--qb:#3F5A66}
+.qz-quran{--qa:#0B4A3A;--qb:#1F7A5C}
+.qz-cover{position:relative;isolation:isolate;display:grid;place-items:center;height:132px;border-radius:18px;overflow:hidden;color:#F4F1E8;background:radial-gradient(120% 140% at 15% 0%,var(--qb),var(--qa) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 22px -14px rgba(0,0,0,.6)}
+.qz-cover::before{content:"";position:absolute;inset:0;z-index:-2;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2244%22%20height%3D%2244%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F4F1E8%22%20stroke-width%3D%221%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M22%208%20L26%2018%20L36%2022%20L26%2026%20L22%2036%20L18%2026%20L8%2022%20L18%2018%20Z%22/%3E%3Cpath%20d%3D%22M12%2012%20L32%2012%20L32%2032%20L12%2032%20Z%22%20transform%3D%22rotate%2845%2022%2022%29%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3C/g%3E%3C/svg%3E") center/38px 38px;opacity:.16}
+.qz-cover::after{content:"";position:absolute;inset:7px;border:1px solid rgba(226,184,119,.55);border-radius:13px;pointer-events:none}
+.qz-motif{position:absolute;z-index:-1;right:-16px;bottom:-18px;width:104px;height:104px;color:#E2B877;opacity:.5;transform:rotate(-8deg);transition:transform .5s ease,opacity .3s}
+.qz-motif svg{width:100%;height:100%}
+.qz-word{font:46px/1.5 "Iqra Naskh","Iqra Quran",serif;direction:rtl;color:#F4F1E8;text-shadow:0 3px 10px rgba(0,0,0,.35)}
+.qz-cover .qz-stars{position:absolute;top:12px;left:14px;display:flex;gap:2px}
+.qz-stars svg{width:16px;height:16px;color:rgba(244,241,232,.35)}
+.qz-stars svg.on{color:#E2B877;fill:#E2B877}
+.qz-tile:hover .qz-motif{transform:rotate(0) scale(1.06);opacity:.7}
+@media (hover:hover){.qz-tile:hover{box-shadow:0 10px 26px -14px rgba(15,90,71,.5),0 4px 0 var(--line)}}
+@media (max-width:599px){.qz-tile{padding:6px 6px 12px;gap:9px;border-radius:20px}.qz-tile>.qz-copy,.qz-tile>.qz-best{padding:0 6px}.qz-cover{height:96px;border-radius:15px}.qz-cover::after{inset:5px;border-radius:11px}.qz-motif{width:78px;height:78px;right:-10px;bottom:-12px}.qz-word{font-size:32px}.qz-cover .qz-stars{top:9px;left:10px}.qz-stars svg{width:13px;height:13px}}
+/* карточка дня */
+.qz-hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t e" "w w";align-items:start}
+.qz-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2244%22%20height%3D%2244%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F4F1E8%22%20stroke-width%3D%221%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M22%208%20L26%2018%20L36%2022%20L26%2026%20L22%2036%20L18%2026%20L8%2022%20L18%2018%20Z%22/%3E%3Cpath%20d%3D%22M12%2012%20L32%2012%20L32%2032%20L12%2032%20Z%22%20transform%3D%22rotate%2845%2022%2022%29%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3C/g%3E%3C/svg%3E") center/44px 44px;opacity:.12}
+.qz-hero-t{grid-area:t}.qz-week{grid-area:w}
+.qz-emblem{grid-area:e;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:118px;height:118px;color:#E2B877;margin:-4px -4px 0 0}
+.qz-emblem svg{position:absolute;inset:0;width:100%;height:100%;animation:qzSpin 60s linear infinite}
+.qz-emblem b{position:relative;font-size:32px;line-height:1;color:#fff}
+.qz-emblem small{position:relative;margin-top:2px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#E2B877}
+@keyframes qzSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.qz-emblem svg{animation:none}.qz-motif{transition:none}}
+@media (max-width:599px){.qz-emblem{width:92px;height:92px;margin:-6px -8px 0 0}.qz-emblem b{font-size:22px}.qz-emblem small{font-size:9px}.qz-hero h2{font-size:24px}}
+@media (min-width:900px){.qz-hero{grid-template-columns:minmax(0,1fr) auto minmax(0,.9fr);grid-template-areas:"t e w";align-items:center}.qz-emblem{width:150px;height:150px;margin:0 10px}.qz-emblem b{font-size:44px}.qz-emblem small{font-size:13px}}
+
+/* Викторина: картинки из ChatGPT (img/quiz). Если картинка не загрузилась, остаётся прежний градиент. */
+.qz-cover.pic{height:auto;aspect-ratio:3/2;place-items:stretch;background-image:var(--cv),radial-gradient(120% 140% at 15% 0%,var(--qb),var(--qa) 72%);background-size:cover;background-position:center}
+.qz-cover.pic::before,.qz-cover.pic::after{content:none}
+.qz-cover.pic .qz-word{position:absolute;inset:0 38% 0 0;display:grid;place-items:center;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.qz-names .qz-cover.pic .qz-word{inset:0}
+.qz-cover.pic .qz-stars{top:10%;left:6%}
+.qz-tile:hover .qz-cover.pic{filter:brightness(1.06)}
+@media (max-width:599px){.qz-cover.pic{height:auto}.qz-cover.pic .qz-word{font-size:30px}}
+.qz-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+.qz-top .phead{grid-row:1;grid-column:1}
+.qz-top-art{grid-row:1;grid-column:2;width:200px;height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.18))}
+@media (max-width:599px){.qz-top-art{width:104px;align-self:start;margin-top:6px}}
+.qz-hero{background:url("img/quiz/day-bg.webp") center/cover,radial-gradient(120% 140% at 10% 0%,#1E7A5E,#0F5A47 70%)}
+.qz-hero::before{content:none}
+.qz-emblem img{position:absolute;inset:0;width:100%;height:100%;animation:qzSpin 90s linear infinite;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+.qz-emblem b{color:#5A3A10;font-weight:800;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+@media (prefers-reduced-motion:reduce){.qz-emblem img{animation:none}}
+.qz-streak img{width:22px;height:auto}
+.mc-qz-pic{width:72px;height:72px;margin-top:4px}
+.mc-qz-pic img{width:100%;height:100%;object-fit:contain}
+body.qz-on{background-image:url("img/quiz/bg-light.webp");background-size:360px;background-attachment:fixed}
+:root[data-theme="dark"] body.qz-on{background-image:url("img/quiz/bg-dark.webp")}
+@media (prefers-color-scheme:dark){:root[data-theme="system"] body.qz-on{background-image:url("img/quiz/bg-dark.webp")}}
+.qz-award{display:flex;justify-content:center;margin:4px 0 8px}
+.qz-award img{height:190px;width:auto;filter:drop-shadow(0 12px 22px rgba(0,0,0,.22));animation:qzAward .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes qzAward{from{transform:scale(.5) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.qz-award img{animation:none}}
+.qz-off{max-width:420px;margin:40px auto;text-align:center}
+.qz-off img{width:180px;height:auto}
+.qz-off h2{margin:12px 0 6px}.qz-off p{color:var(--muted);margin:0 0 18px;line-height:1.5}
