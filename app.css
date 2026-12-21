@@ -2769,7 +2769,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .more-list svg{width:19px;height:19px;color:var(--muted);flex:none}
 .more-soc{display:flex;justify-content:center;margin-top:16px}
 .more-ig{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:var(--gl-in);border:1px solid var(--gl-line)}.more-ig svg{width:24px;height:24px}
-.seg-col{display:grid;gap:8px}.seg-col button{min-height:48px}
+.seg-col{display:grid;gap:4px;border-radius:20px;padding:4px}.seg-col button{min-height:52px;border-radius:16px;font-size:16px}
 .inst-steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 .inst-steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45}
 .inst-steps .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-weight:800;font-size:13px}
@@ -2798,10 +2798,6 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .cal-d.fri b{color:var(--warm-ink)}
 .cal-d.today{background:var(--primary);color:var(--primary-ink)}.cal-d.today small,.cal-d.today.fri b{color:var(--primary-ink)}
 .cal-d.sel:not(.today){border-color:var(--brass)}
-.cal-dots{position:absolute;bottom:4px;left:0;right:0;display:flex;justify-content:center;gap:3px}
-.cal-dots i,.cal-leg i{width:5px;height:5px;border-radius:50%;display:inline-block}
-.cal-dots .ev,.cal-leg .ev{background:var(--primary)}.cal-dots .fs,.cal-leg .fs{background:var(--brass)}
-.cal-d.today .cal-dots .ev{background:var(--primary-ink)}
 .cal-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12px;color:var(--muted)}.cal-leg span{display:inline-flex;align-items:center;gap:6px}
 .cal-side{display:grid;gap:12px}
 .cal-day{background:var(--surface);border-radius:var(--r-l);padding:16px;box-shadow:var(--shadow);display:grid;gap:10px}
@@ -3646,3 +3642,130 @@ body.qz-on{background-image:url("img/quiz/bg-light.webp");background-size:360px;
 .qz-off{max-width:420px;margin:40px auto;text-align:center}
 .qz-off img{width:180px;height:auto}
 .qz-off h2{margin:12px 0 6px}.qz-off p{color:var(--muted);margin:0 0 18px;line-height:1.5}
+
+/* ═════════════ календарь: шапка-плашка и значки дней (v140) ═════════════ */
+.cal-main{padding:0;overflow:hidden}
+.cal-mh{position:relative;isolation:isolate;margin:0;padding:18px 18px 16px;color:#F4F1E8;background:radial-gradient(130% 160% at 8% 0%,#1E7A5E,#0F5A47 62%,#0B4537);align-items:flex-start}
+.cal-mh::before{content:"";position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2244%22%20height%3D%2244%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F4F1E8%22%20stroke-width%3D%221%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M22%208%20L26%2018%20L36%2022%20L26%2026%20L22%2036%20L18%2026%20L8%2022%20L18%2018%20Z%22/%3E%3Cpath%20d%3D%22M12%2012%20L32%2012%20L32%2032%20L12%2032%20Z%22%20transform%3D%22rotate%2845%2022%2022%29%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3C/g%3E%3C/svg%3E") center/44px 44px;opacity:.12}
+.cal-mh::after{content:"";position:absolute;inset:7px;border:1px solid rgba(226,184,119,.42);border-radius:calc(var(--r-l) - 6px) calc(var(--r-l) - 6px) 14px 14px;pointer-events:none}
+.cal-mt{min-width:0}
+.cal-mh b{color:#fff;font-size:22px;letter-spacing:-.01em}
+.cal-mh small{display:block;color:#E2B877;font-size:13px;font-weight:600;margin-top:2px}
+.cal-ar{display:block;font-family:"Iqra Naskh","Iqra Quran",var(--ar),serif;font-size:21px;line-height:1.5;color:rgba(244,241,232,.78);margin-top:2px;text-align:left}
+.cal-nav{flex:none}
+.cal-mh .iconbtn{background:rgba(255,255,255,.08);border-color:rgba(226,184,119,.45);color:#F4F1E8}
+.cal-mh .iconbtn.cal-tbl-ic{background:#E2B877;border-color:#E2B877;color:#3B2A10}
+.cal-grid,.cal-leg{margin-left:14px;margin-right:14px}
+.cal-grid{margin-top:12px}
+.cal-leg{margin-bottom:14px;gap:6px 14px}
+.cal-d{overflow:hidden}
+.cal-d.fri{background:linear-gradient(180deg,var(--gold-soft),var(--surface-2))}
+.cal-d.today{background:radial-gradient(120% 120% at 30% 0%,#1E7A5E,#0F5A47);color:#fff;box-shadow:inset 0 0 0 1.5px #E2B877,0 6px 14px -8px rgba(15,90,71,.8)}
+.cal-d.today small,.cal-d.today.fri b{color:#E2B877}
+.cm{position:absolute;display:block;width:11px;height:11px;line-height:0;pointer-events:none}
+.cm svg{width:100%;height:100%;display:block}
+.cal-d{padding-bottom:13px}
+.cm-row{position:absolute;left:0;right:0;bottom:4px;display:flex;align-items:center;justify-content:center;gap:3px;line-height:0;height:11px}
+.cm-row .cm{position:static}
+.cal-d .cm-ev{color:var(--primary)}
+.cal-d .cm-fs{color:var(--brass)}
+.cal-d .cm-fs.cm-white{filter:drop-shadow(0 0 3px rgba(226,184,119,.55))}
+.cal-d.today .cm-ev{color:#7FD1AE}.cal-d.today .cm-fs{color:#E2B877}
+.cal-leg .cm{position:static;width:12px;height:12px;flex:none}
+.cal-leg .cm-ev{color:var(--primary)}.cal-leg .cm-fs{color:var(--brass)}
+:root[data-theme="dark"] .cal-d .cm-ev,:root[data-theme="dark"] .cal-leg .cm-ev{color:#7FD1AE}
+@media (max-width:599px){.cal-mh{padding:16px 14px 14px}.cal-mh b{font-size:20px}.cal-ar{font-size:19px}.cal-grid,.cal-leg{margin-left:10px;margin-right:10px}.cm{width:9px;height:9px}.cal-d{min-height:52px;padding-bottom:12px}.cm-row{bottom:3px}}
+.more-bg.now,.more-bg.now .more{transition:none!important}
+/* ближайшие события: большая плашка + строки с датой-«листком» */
+.cal-up{gap:10px}
+.cal-up-h h2{font-size:18px}
+.up-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:24px;padding:20px 18px 18px 20px;color:#F4F1E8;font:inherit;cursor:pointer;background:radial-gradient(130% 150% at 0% 0%,#1E7A5E,#0F5A47 60%,#0B4537);box-shadow:0 18px 36px -22px rgba(15,90,71,.75)}
+.up-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2244%22%20height%3D%2244%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F4F1E8%22%20stroke-width%3D%221%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M22%208%20L26%2018%20L36%2022%20L26%2026%20L22%2036%20L18%2026%20L8%2022%20L18%2018%20Z%22/%3E%3Cpath%20d%3D%22M12%2012%20L32%2012%20L32%2032%20L12%2032%20Z%22%20transform%3D%22rotate%2845%2022%2022%29%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3C/g%3E%3C/svg%3E") center/44px 44px;opacity:.12}
+.up-hero::after{content:"";position:absolute;inset:7px;border:1px solid rgba(226,184,119,.45);border-radius:18px;pointer-events:none}
+.up-hero-t{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.up-k{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#E2B877}
+.up-hero b{font-size:21px;line-height:1.2;color:#fff}
+.up-hero small{font-size:13px;color:rgba(244,241,232,.8)}
+.up-pill{margin-top:8px;font-style:normal;font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px;background:#E2B877;color:#3B2A10}
+.up-hero-ar{font-family:"Iqra Naskh","Iqra Quran",var(--ar),serif;font-size:24px;line-height:1.6;color:#E2B877;max-width:44%;text-align:center;opacity:.95}
+.up-art{display:block;width:120px;height:120px}
+.up-list{display:grid;gap:8px}
+.up-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);border-radius:20px;padding:10px 14px 10px 10px;background:var(--surface);box-shadow:var(--shadow);color:var(--ink);font:inherit;cursor:pointer}
+.up-leaf{display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:56px;border-radius:14px;background:linear-gradient(180deg,var(--gold-soft),var(--surface-2));box-shadow:inset 0 0 0 1px rgba(196,145,78,.45);position:relative}
+.up-leaf::before{content:"";position:absolute;top:0;left:10px;right:10px;height:4px;border-radius:0 0 4px 4px;background:var(--brass)}
+.up-leaf b{font-size:20px;line-height:1.1;color:var(--warm-ink)}.up-leaf small{font-size:11px;font-weight:700;color:var(--muted);text-transform:lowercase}
+.up-r-t{display:flex;flex-direction:column;min-width:0}
+.up-r-t b{font-size:15px}.up-r-t small{font-size:12.5px;color:var(--muted)}
+.up-r-ar{font-family:"Iqra Naskh","Iqra Quran",var(--ar),serif;font-size:15px;line-height:1.7;color:var(--gold);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up-r em{font-style:normal;font-weight:800;font-size:12px;color:var(--gold);white-space:nowrap;padding:4px 9px;border-radius:999px;background:var(--gold-soft)}
+@media (max-width:380px){.up-r em{display:none}}
+/* плитка «99 имён» в меню «Ещё»: маленькая карточка имени дня, как плитка викторины */
+.mc-name{display:grid;justify-items:center;align-content:start;gap:6px;text-align:center}
+.mc-name .mc-k{justify-self:stretch}
+.mc-n99{position:relative;display:block;width:72px;height:72px;margin-top:4px}
+.mc-n99-back{position:absolute;left:6px;top:4px;width:50px;height:62px;border-radius:9px;background:linear-gradient(160deg,#B07444,#7A4A26);box-shadow:inset 0 0 0 1.5px rgba(226,184,119,.55),0 6px 12px -8px rgba(0,0,0,.6);transform:rotate(-12deg)}
+.mc-n99-card{position:absolute;right:6px;top:4px;width:52px;height:64px;border-radius:9px;display:grid;place-items:center;padding:0 4px;overflow:hidden;background:var(--n99-mini,linear-gradient(165deg,#1f6b55,#123f33));background-size:cover;box-shadow:inset 0 0 0 1.5px #E2B877,inset 0 0 0 3.5px #0F5A47,inset 0 0 0 4.5px rgba(226,184,119,.55),0 8px 14px -8px rgba(0,0,0,.7);transform:rotate(5deg)}
+.mc-n99-card .mc-ar{margin:0;display:block;width:100%;font-family:"Iqra Naskh","Iqra Quran",var(--ar),serif;font-size:17px;line-height:1.5;color:#F2E2B8;text-align:center;white-space:nowrap;overflow:hidden}
+.mc-n99-pill{text-transform:none;letter-spacing:0;font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-name>small{font-size:12px;color:var(--muted);line-height:1.3}
+.cal-d small.h1{color:var(--gold);font-weight:800}.cal-d.today small.h1{color:#E2B877}
+.fast-sh-h{display:flex;align-items:center;gap:12px}.fast-sh-h b{display:block;font-size:16px}.fast-sh-h small{color:var(--muted);font-size:13px}
+.fast-sh-ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#E2B877;background:radial-gradient(120% 120% at 30% 0%,#1E7A5E,#0F5A47)}.fast-sh-ic svg{width:22px;height:22px}
+.fast-sh p{margin:0;line-height:1.55}
+.mc-pill{text-transform:none;letter-spacing:0;font-size:12.5px;padding:3px 11px}
+.mc-pill{font-weight:700}
+/* «Имя дня» над списком «Все имена»: имя опущено от подписи, ровные поля сверху и снизу */
+.n99-day{padding:22px 18px 24px}
+.n99-k{display:block;margin-bottom:14px}
+.n99-ar{line-height:1.45;padding-top:.28em;margin-bottom:8px}
+/* картинки-значки меню «Ещё» и профиля */
+.mic{display:block;width:100%;height:100%}
+.mic>.pic{width:100%;height:100%;object-fit:contain}
+.mic>.pic-fb{display:none}.mic.pic-fail>.pic{display:none}.mic.pic-fail>.pic-fb{display:contents}
+.mc-ic.mc-pic{background:none;width:36px;height:36px;border-radius:0}
+.mt-tog>.mic{width:38px;height:38px;flex:none}
+.more-list>*>.mic{width:30px;height:30px;flex:none}
+.mi-ic .mic{width:30px;height:30px}
+.pf-row .ic.pf-mic{background:none}.pf-row .ic.pf-mic .mic{width:30px;height:30px}
+.menu-fold-icon.mf-pic{background:none!important;padding:0}.menu-fold-icon.mf-pic .mic{width:34px;height:34px}
+/* окно «Язык и вид»: плашки сохранения и удаления прогресса стоят рядом, обычным отступом */
+.as-card .stack>.menu-fold{margin:0}.as-card .stack>.menu-fold+.menu-fold{margin-top:-6px}
+/* ═════ 99 имён: макеты карточек из ChatGPT (v140) ═════ */
+/* основная карточка (колода): картинка 4:5, текст поверх */
+.deck{height:auto;aspect-ratio:4/5;max-width:min(380px,100%);max-height:none}
+.dk,.dk-face,.dk-under{border-radius:20px}
+.dk-face,.dk-under .dk-face,.dk-under.u2 .dk-face{background:#145c46 url("img/ui/n99-karta.webp") center/100% 100% no-repeat}
+.dk-under.u2 .dk-face{filter:brightness(.85)}
+.dk-face:before{display:none}
+.dk-face{padding:14% 14% 16%}
+.dk-h{bottom:9%;left:14%;right:14%;border-top:0;padding-top:0}
+.dk-n{color:#cfe0d5}
+/* карточки списка «Все имена»: углы с орнаментом не растягиваются (border-image), середина тянется */
+.n99-c{border:0;border-radius:16px;background:#145c46;box-shadow:0 10px 24px -16px rgba(0,0,0,.55);padding:30px 18px 24px;isolation:isolate;overflow:hidden}
+.n99-c:before{inset:0;border:solid transparent;border-radius:0;border-width:44px 40px;border-image:url("img/ui/n99-spisok.webp") 26% 22% fill / 44px 40px stretch;z-index:-1}
+.n99-c:hover{border-color:transparent;filter:brightness(1.06)}
+.n99-c.today{box-shadow:0 0 0 2px #E2B877,0 10px 24px -14px rgba(0,0,0,.6)}
+.n99-c>i{top:10px;left:0;right:0;text-align:center;color:#E2B877}
+.n99-c .n99-a{color:#F2E2B8}
+.n99-c b{color:#fff}.n99-c small{color:rgba(244,241,232,.78)}
+/* окошко «Имя дня» над списком */
+.n99-day{position:relative;isolation:isolate;overflow:hidden;background:#145c46;border-radius:20px;padding:30px 22px 30px}
+.n99-day:before{content:"";position:absolute;inset:0;border:solid transparent;border-width:56px 54px;border-image:url("img/ui/n99-den.webp") 26% 14% fill / 56px 54px stretch;z-index:-1}
+/* маленькая карточка имени дня в меню «Ещё» */
+.mc-n99-card{background:#145c46 url("img/ui/n99-karta.webp") center/100% 100% no-repeat;box-shadow:0 8px 14px -8px rgba(0,0,0,.7)}
+.n99-c{padding:30px 24px 32px}
+/* картинки праздников и луна в шапке календаря */
+.cal-luna{position:absolute;right:14px;bottom:10px;width:74px;height:78px;z-index:-1;opacity:.95;pointer-events:none}
+.cal-luna .pic{width:100%;height:100%;object-fit:contain}
+.cal-mh .cal-nav{position:relative;z-index:1}
+.up-hero.with-art{grid-template-columns:minmax(0,1fr) minmax(0,46%)}
+.up-hero-r{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.up-art{display:block;width:100%;height:110px}.up-art .pic{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.25))}
+.up-hero-ar2{font-family:"Iqra Naskh","Iqra Quran",var(--ar),serif;font-size:17px;line-height:1.6;color:#E2B877;text-align:center;max-width:100%}
+.holi-art{height:150px;margin:-4px 0 12px;border-radius:20px;padding:12px;background:radial-gradient(130% 150% at 20% 0%,#1E7A5E,#0F5A47 60%,#0B4537);display:grid;place-items:center}
+.holi-art .pic{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
+@media (max-width:599px){.cal-luna{width:60px;height:64px;right:10px;bottom:8px}}
+.holi-art{display:flex;align-items:center;justify-content:center;overflow:hidden}.holi-art .pic{height:126px!important;width:100%;max-width:100%;object-fit:contain;display:block}
+/* окно праздника: кнопка закрытия не наезжает на плашку с картинкой */
+.as-top{margin-bottom:12px}.as-top .as-x{flex:none}
+.holi-art{margin:0 0 12px}
