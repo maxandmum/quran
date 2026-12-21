@@ -441,7 +441,7 @@ const READERS = [
     img: [WM + "7/70/Hussary.jpg/250px-Hussary.jpg", "Zubairkhan1", "Public domain", "https://commons.wikimedia.org/wiki/File:Hussary.jpg"],
     b: ["Мысыр қарилерінің басшысы болған. Құранды толық «мураттал» оқуымен алғаш жазғандардың бірі. Оқуы өте анық — тәжуидтің үлгісі.", "Был главой чтецов Египта, одним из первых записал весь Коран чтением муратталь. Очень чёткое чтение — образец таджвида.", "Mısır kurralarının başkanıydı, Kur'an'ın tamamını murattal olarak ilk kaydedenlerden. Okuyuşu çok net — tecvidin örneği."] },
   { id: "basit", f: [52, 44, 1.6], n: ["Абдулбасит Абдуссамад", "Абдул-Басит Абдус-Самад", "Abdülbâsıt Abdüssamed"], c: ["Мысыр, 1927–1988", "Египет, 1927–1988", "Mısır, 1927–1988"], v: [["abdulbasit-abdulsamad/r3", "m"], ["abdulbasit-abdulsamad/r1", "j"]],
-    img: [WM + "b/b9/Abdul_Basit_Abd_us-Samad_in_South_Africa_in_1966_%283%29_%28cropped%29.jpg/250px-Abdul_Basit_Abd_us-Samad_in_South_Africa_in_1966_%283%29_%28cropped%29.jpg", "", "Public domain", "https://commons.wikimedia.org/wiki/File:Abdul_Basit_Abd_us-Samad_in_South_Africa_in_1966_(3)_(cropped).jpg"],
+    img: [WM + "2/2c/Abdel_Basit_Abdel_Samad_1955.png/250px-Abdel_Basit_Abdel_Samad_1955.png", "", "Public domain", "https://commons.wikimedia.org/wiki/File:Abdel_Basit_Abdel_Samad_1955.png"],
     b: ["Құранның «алтын дауысы»: әуенді мужәууад оқуы мен өте ұзақ тынысымен әйгілі.", "«Золотой голос» Корана: знаменит мелодичным чтением муджаввад и необычайно долгим дыханием.", "Kur'an'ın «altın sesi»: makamlı mücevved okuyuşu ve olağanüstü uzun nefesiyle tanınır."] },
   { id: "ghamdi", f: [50, 36, 1], n: ["Сағд әл-Ғамиди", "Саад аль-Гамиди", "Sa'd el-Gâmidî"], c: ["Сауд Арабиясы", "Саудовская Аравия", "Suudi Arabistan"], v: [["saad-ghamdi/r1", "m"]],
     img: [WM + "4/43/Saad_al_Ghamdi.jpg/250px-Saad_al_Ghamdi.jpg", "الشيخ هيثم الدخين", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Saad_al_Ghamdi.jpg"],
@@ -474,7 +474,7 @@ const initials = n => String(n).replace(/(^|\s)(әл|аль|аш|әш|ад|әд|
 // anchored explicitly so a head cannot be shifted out of the frame.
 const PORTRAIT_FRAME = {
   afasy: [50, 0, 1, 50, 0], minshawi: [52, 0, 1.15, 52, 15],
-  husary: [50, 30, 1, 50, 0], basit: [60, 20, 1.9, 69, 48],
+  husary: [50, 30, 1, 50, 0], basit: [50, 0, 1.1, 50, 0],
   ghamdi: [50, 0, 1, 50, 0], maher: [50, 0, 1.15, 50, 10],
   shuraim: [50, 0, 2, 50, 0], dosari: [44, 0, 1.15, 45, 10],
   qatami: [50, 0, 1.3, 50, 10], ajmi: [52, 0, 1, 50, 0],
@@ -1466,7 +1466,7 @@ function renderBlock(b, key, ctx) {
       const ic = { rule: "rule", tip: "bulb", warn: "alert", kz: "bridge" }[b.kind] || "rule";
       return h("div", { class: "box " + b.kind }, h("h4", { html: icon(ic) + "<span>" + md(b.title).replace(/<\/?p>/g, "") + "</span>" }), mdEl(b.body));
     }
-    case "direction": return h("div", { class: "dir", html: `<div class="ar">بِسْمِ ٱللَّهِ</div><svg viewBox="0 0 300 28" preserveAspectRatio="none"><path d="M280 14H24M36 4L22 14l14 10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="cap">${esc(LX("Читаем и пишем справа налево", "Оңнан солға оқимыз және жазамыз", "Sağdan sola okur ve yazarız"))}</div>` });
+    case "direction": return h("div", { class: "dir", html: `<div class="dir-plate"><div class="ar">بِسْمِ ٱللَّهِ</div><svg viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true"><path d="M276 14H30" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/><circle cx="282" cy="14" r="5" fill="currentColor"/><path d="M40 5L24 14l16 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="cap">${esc(LX("Читаем и пишем справа налево", "Оңнан солға оқимыз және жазамыз", "Sağdan sola okur ve yazarız"))}</div>` });
     case "forms": return formsEl(letterBy(b.ar));
     case "letter": { const Lt = letterBy(b.ar); return h("div", { class: "stack", style: "gap:10px" }, letterCard(Lt), sayBtns(Lt)); }
     case "makhraj": return makhrajEl(b.keys);
@@ -2941,7 +2941,7 @@ async function pageZikr(v, sub, id) {
     const a = h("a", { class: "zk-item" + (ok ? " done" : ""), href: `#/zikr/c/${x.id}${tab ? "?" + tab : ""}`, onclick: () => { ZK_SCROLL = globalThis.scrollY || 0; } },
       h("span", { class: "zk-h" }, h("b", {}, L(x.t)), favBtn(x.id, true)),
       h("span", { class: "zk-tl" }, L(x.tl)),
-      h("small", { class: "zk-n num", html: `${ok ? icon("check") : ""}${n} / ${g} <span>(${fmtN(st.t[key] || 0)})</span>` }),
+      h("small", { class: "zk-n num", html: `${ok ? icon("check") : ""}${n} / ${g}<span>· ${esc(LX("всего", "барлығы", "toplam"))} ${fmtN(st.t[key] || 0)}</span>` }),
       h("i", { class: "zk-p", style: `width:${Math.min(100, Math.round(n / g * 100))}%` }));
     box.append(a);
   });
@@ -3042,7 +3042,7 @@ async function zkCounter(v, id) {
     const x = list[k], key = zkKey(ctx, x.id), n = st.d[key] || 0, g = zkGoal(d, ctx, x);
     ttl.innerHTML = `<b>${esc(L(x.t))}</b><small class="num">${k + 1} / ${list.length}</small>`;
     bar.firstChild.style.width = `${(k + 1) / list.length * 100}%`;
-    btn.innerHTML = `<span class="ts-now"><b class="num">${n}</b><span class="ts-goal-n num">/ ${g}</span></span><small class="ts-total num">${fmtN(st.t[key] || 0)}</small><span class="ts-chk" aria-hidden="true">${icon("check")}</span>`;
+    btn.innerHTML = `<svg class="ts-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" class="ts-ring-bg"/><circle cx="50" cy="50" r="45" pathLength="100" class="ts-ring-fg" style="stroke-dashoffset:${100 - Math.min(100, Math.round(n / g * 100))};opacity:${n ? 1 : 0}"/></svg><span class="ts-now"><b class="num">${n}</b><span class="ts-goal-n num">/ ${g}</span></span><small class="ts-total num">${fmtN(st.t[key] || 0)}</small><span class="ts-chk" aria-hidden="true">${icon("check")}</span>`;
     btn.classList.toggle("done", n >= g);
     btn.setAttribute("aria-label", `${LX("Посчитать", "Санау", "Say")}: ${n} / ${g} · ${LX("за всё время", "барлығы", "toplam")} ${fmtN(st.t[key] || 0)}`);
     card.setAttribute("aria-label", LX("Нажмите, чтобы перевернуть карточку. Листайте влево и вправо, чтобы сменить зикр.", "Карточканы аудару үшін басыңыз. Зікірді ауыстыру үшін солға-оңға сырғытыңыз.", "Kartı çevirmek için dokunun. Zikri değiştirmek için sağa sola kaydırın."));
@@ -4060,7 +4060,8 @@ function bindHintToggle(button, box, onFirstOpen) {
 function pageTrainer(v, id) {
   const tr = TRAINERS.find(t => t.id === id);
   if (!tr) return notFound(v);
-  const wrap = h("div", { class: "session" });
+  const grp = practiceGroups().findIndex(g => g.ids.includes(id));
+  const wrap = h("div", { class: "session tg-" + grp });
   wrap.append(h("div", { class: "crumbs", html: `<a href="#/practice">${esc(T("trainers"))}</a><span>·</span><span>${esc(L({ kk: tr.t[0], ru: tr.t[1], tr: tr.t[2] }))}</span>` }),
     h("h1", { style: "margin-bottom:14px" }, L({ kk: tr.t[0], ru: tr.t[1], tr: tr.t[2] })));
   const box = h("div");

@@ -3272,3 +3272,37 @@ body:not(.booted)>footer.site{display:none}
   .exercise-sample .build-pieces [lang="ar"]{font-size:18px;min-width:22px}.exercise-sample .build-word[lang="ar"]{font-size:22px}
   .exercise-sample svg{width:40px;height:40px}
 }
+/* тренажёры: вопрос на «изразце», как на карточках практики */
+.session.tg-0,.session.tg-1{--plate-a:#0F5A47;--plate-b:#1E7A5E}
+.session.tg-1{--plate-a:#5E3A1C;--plate-b:#8A5A2B}
+.session.tg-0 .prompt,.session.tg-1 .prompt,.session.tg-0 .prompt.has-hint,.session.tg-1 .prompt.has-hint{position:relative;isolation:isolate;color:#F4F1E8;background:radial-gradient(120% 140% at 20% 0%,var(--plate-b),var(--plate-a) 70%);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px -14px rgba(0,0,0,.55);text-shadow:0 2px 8px rgba(0,0,0,.3)}
+.session.tg-0 .prompt::before,.session.tg-1 .prompt::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2244%22%20height%3D%2244%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F4F1E8%22%20stroke-width%3D%221%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M22%208%20L26%2018%20L36%2022%20L26%2026%20L22%2036%20L18%2026%20L8%2022%20L18%2018%20Z%22/%3E%3Cpath%20d%3D%22M12%2012%20L32%2012%20L32%2032%20L12%2032%20Z%22%20transform%3D%22rotate%2845%2022%2022%29%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3C/g%3E%3C/svg%3E") center/44px 44px;opacity:.13}
+.session.tg-0 .prompt::after,.session.tg-1 .prompt::after{content:"";position:absolute;inset:7px;border:1px solid rgba(226,184,119,.55);border-radius:16px;pointer-events:none}
+.session.tg-0 .prompt .hint-b,.session.tg-1 .prompt .hint-b{z-index:1;text-shadow:none}
+.session .opt{border-width:1.5px;border-radius:16px;font-weight:650;min-height:54px;box-shadow:0 3px 10px -8px rgba(0,0,0,.35);transition:border-color .15s,transform .15s,box-shadow .15s}
+.session .opt:hover{transform:translateY(-1px);box-shadow:0 8px 18px -12px rgba(0,0,0,.45)}
+.session .opt.ar-o{font-size:34px}
+/* счётчик зикра: золотое кольцо прогресса и узор */
+.ts-count{position:relative;isolation:isolate;overflow:hidden}
+.ts-count::before{content:"";position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2244%22%20height%3D%2244%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F4F1E8%22%20stroke-width%3D%221%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M22%208%20L26%2018%20L36%2022%20L26%2026%20L22%2036%20L18%2026%20L8%2022%20L18%2018%20Z%22/%3E%3Cpath%20d%3D%22M12%2012%20L32%2012%20L32%2032%20L12%2032%20Z%22%20transform%3D%22rotate%2845%2022%2022%29%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3C/g%3E%3C/svg%3E") center/44px 44px;opacity:.08;pointer-events:none}
+.ts-ring{position:absolute;left:50%;top:8px;height:calc(100% - 44px);aspect-ratio:1;transform:translateX(-50%) rotate(-90deg);z-index:-1;pointer-events:none}
+.ts-ring circle{fill:none;stroke-width:4}
+.ts-ring-bg{stroke:rgba(255,255,255,.14)}
+.ts-ring-fg{stroke:#E2B877;stroke-dasharray:100;stroke-linecap:round;transition:stroke-dashoffset .35s ease}
+.ts-count .ts-now{margin-bottom:36px;flex-direction:column;align-items:center;gap:0}
+.ts-count .ts-now b{font-size:56px}
+.ts-count .ts-now .ts-goal-n{font-size:15px;margin-top:2px}
+.zk-modal .ts-count .ts-now b,.ts-count.sm .ts-now b{font-size:48px}
+@media (max-height:760px) and (max-width:899px){.ts-count .ts-now{margin-bottom:30px}.ts-count .ts-now b{font-size:40px}.ts-count .ts-now .ts-goal-n{font-size:13px}}
+@media (min-width:900px){.ts-count .ts-now b{font-size:50px}}
+/* список зикров: заметная полоска прогресса */
+.zk-item{position:relative;overflow:hidden}
+.zk-item::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line);opacity:.6}
+.zk-p{z-index:1;background:linear-gradient(90deg,var(--accent),#E2B877)}
+/* урок: «Читаем справа налево» на изразце */
+.dir-plate{position:relative;isolation:isolate;padding:14px 18px 16px;border-radius:18px;color:#E2B877;background:radial-gradient(120% 140% at 20% 0%,#1E7A5E,#0F5A47 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px -14px rgba(0,0,0,.5)}
+.dir-plate::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2244%22%20height%3D%2244%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F4F1E8%22%20stroke-width%3D%221%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M22%208%20L26%2018%20L36%2022%20L26%2026%20L22%2036%20L18%2026%20L8%2022%20L18%2018%20Z%22/%3E%3Cpath%20d%3D%22M12%2012%20L32%2012%20L32%2032%20L12%2032%20Z%22%20transform%3D%22rotate%2845%2022%2022%29%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3C/g%3E%3C/svg%3E") center/44px 44px;opacity:.13}
+.dir-plate::after{content:"";position:absolute;inset:6px;border:1px solid rgba(226,184,119,.5);border-radius:13px;pointer-events:none}
+.dir-plate .ar{color:#F4F1E8;text-shadow:0 2px 8px rgba(0,0,0,.3)}
+.dir-plate svg{color:#E2B877}
+.dir .cap{margin-top:10px}
