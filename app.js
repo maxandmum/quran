@@ -1583,131 +1583,63 @@ function ruleCards(keys) {
 // Зона губ, зубов и кончика языка показана во вставке с увеличением.
 let MK_UID = 0;
 function makhrajSVG(lang, hl) {
+  // Рисунок — картинка img/ui/mk-golova.webp (1254×1254, лицом влево), вставка губ и зубов — img/ui/mk-guby.webp.
+  // Точки и подписи кладём поверх в координатах этих картинок (пиксели исходника).
   hl = new Set(hl || []);
-  const u = "mk" + (++MK_UID);
-  const OX = 34, OY = 4;
-  const ru = lang === "ru";
+  const u = "mk" + (++MK_UID), id = s => `${u}${s}`;
   const A = lang === "tr"
     ? { nose: "burun boşluğu", conch: "burun kemikçikleri", hard: "sert damak", soft: "yumuşak damak", uvula: "küçük dil", tongue: "dil",
         alv: "diş eti", teeth: "kesici dişler", lips: "dudaklar", phar: "yutak", epi: "gırtlak kapağı", lar: "gırtlak", folds: "ses telleri",
         trach: "soluk borusu", eso: "yemek borusu", zoom: "büyütülmüş" }
-    : ru
+    : lang === "ru"
     ? { nose: "носовая полость", conch: "носовые раковины", hard: "твёрдое нёбо", soft: "мягкое нёбо", uvula: "язычок", tongue: "язык",
         alv: "альвеолы", teeth: "резцы", lips: "губы", phar: "глотка", epi: "надгортанник", lar: "гортань", folds: "голосовые связки",
         trach: "трахея", eso: "пищевод", zoom: "увеличено" }
     : { nose: "мұрын қуысы", conch: "мұрын қалқандары", hard: "қатты таңдай", soft: "жұмсақ таңдай", uvula: "тілшік", tongue: "тіл",
         alv: "қызыл иек", teeth: "күрек тістер", lips: "ерін", phar: "жұтқыншақ", epi: "көмей қақпағы", lar: "көмей", folds: "дауыс желбезектері",
         trach: "кеңірдек", eso: "өңеш", zoom: "үлкейтілген" };
-
-  // точки в координатах головы; z — показывать номер во вставке
-  const P = {
-    jawf: [214, 308], halq_far: [355, 440], halq_mid: [399, 386], halq_near: [401, 318],
-    aqsa_lisan_q: [336, 291], aqsa_lisan_k: [294, 281], wasat: [250, 278], hafa: [205, 282], lam: [160, 288],
-    ra: [118, 289], nun: [110, 292], nitaa: [101, 299], lith: [88, 318], shafa_b: [74, 318], shafa_f: [81, 326], safir: [98, 330],
-    khayshum: [236, 222],
-  };
-  const ZOOM = new Set(["ra", "nun", "nitaa", "lith", "shafa_b", "shafa_f", "safir"]);
+  const K = 620 / 1254, OY = 6;                       // главная картинка: 620×620 в начале координат
+  const M = (x, y) => [x * K, y * K + OY];
+  const IX = 532, IY = 214, IS = 254, KI = IS / 1254; // вставка
+  const Z = (x, y) => [IX + x * KI, IY + y * KI];
+  const ZR = [78, 655, 228];                          // какая часть главной картинки показана во вставке (x, y, сторона)
+  const P = { jawf: [360, 750], halq_far: [525, 1005], halq_mid: [630, 885], halq_near: [638, 780], aqsa_lisan_q: [562, 693],
+    aqsa_lisan_k: [480, 670], wasat: [368, 665], hafa: [285, 670], lam: [210, 672], khayshum: [525, 572] };
+  const PZ = { shafa_b: [150, 622], shafa_f: [268, 660], lith: [425, 585], safir: [462, 735], nitaa: [522, 382], nun: [602, 326], ra: [684, 284] };
   const NUM = { jawf: 1, halq_far: 2, halq_mid: 3, halq_near: 4, aqsa_lisan_q: 5, aqsa_lisan_k: 6, wasat: 7, hafa: 8, lam: 9, nun: 10,
     ra: 11, nitaa: 12, safir: 13, lith: 14, shafa_f: 15, shafa_b: 16, khayshum: 17 };
   const any = hl.size > 0;
-  const id = s => `${u}${s}`;
-
-  const head = `
-  <g id="${id("H")}">
-    <path fill="url(#${id("skin")})" stroke="#cf9576" stroke-width="1.6" d="M262,10 C380,4 492,52 530,150 C552,206 548,262 522,304
-      C500,336 488,366 486,410 L486,606 L300,606 C302,560 304,520 306,486 C300,462 292,450 280,442 C230,434 150,428 112,414
-      C88,406 78,392 78,376 C78,364 84,356 86,350 C82,346 74,342 72,336 C68,328 70,322 76,318 C70,314 66,306 70,298
-      C74,290 82,282 86,278 C72,276 50,270 40,258 C34,250 38,240 50,228 C66,212 82,186 92,160 C98,140 100,118 104,98
-      C116,52 170,16 262,10 Z"/>
-    ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${428 + i * 2}" y="${238 + i * 62}" width="48" height="52" rx="10" fill="url(#${id("spine")})" stroke="#cdb994" stroke-width="1.2"/>`).join("")}
-    <path fill="url(#${id("cav")})" d="M62,262 C70,236 92,200 120,180 C160,156 240,148 320,164 C360,172 390,190 404,214 C412,230 414,250 414,272
-      L414,500 L386,503 L382,606 L330,606 L328,524 L342,500 L342,458 C350,452 360,450 366,448 C368,430 370,412 372,398
-      C360,406 334,412 300,414 C240,416 168,404 130,382 C112,370 102,352 98,336 L90,330 L84,324 L90,312
-      C84,300 80,290 86,278 C78,272 68,268 62,262 Z"/>
-    <g fill="#b04f5c" opacity=".85">
-      <path d="M150,190 C200,176 280,176 330,190 C318,200 284,206 236,206 C196,206 166,200 150,190 Z"/>
-      <path d="M128,222 C190,208 290,208 344,220 C330,232 290,238 236,238 C184,238 148,232 128,222 Z"/>
-      <path d="M110,252 C180,240 290,240 352,252 C336,262 290,266 236,266 C178,266 136,262 110,252 Z"/></g>
-    <path fill="url(#${id("tooth")})" stroke="#c4b899" stroke-width="1.1" d="M97,293 C95,301 92,310 89,319 L94,320 C99,312 104,304 107,296 C109,287 110,278 108,270 C103,273 99,282 97,293 Z"/>
-    <path fill="url(#${id("tooth")})" stroke="#c4b899" stroke-width="1.1" d="M91,322 L96,321 C98,328 100,334 101,341 C103,350 103,360 101,368 C98,360 96,350 94,342 C92,336 91,329 91,322 Z"/>
-    <path fill="url(#${id("bone")})" stroke="#c8b38c" stroke-width="1.3" d="M86,276 C96,272 112,270 130,268 L322,264 L326,276
-      C300,274 262,272 226,272 C190,272 158,276 136,282 C126,286 118,290 112,294 L105,298 L99,292 C96,286 91,280 86,276 Z"/>
-    <path fill="#e59aa0" d="M100,300 C106,292 116,286 130,284 C136,286 138,290 132,294 C124,298 114,300 106,304 Z"/>
-    <path fill="url(#${id("soft")})" stroke="#a24f5a" stroke-width="1" d="M322,264 C350,262 372,276 382,296 C388,308 388,322 384,332
-      C380,338 375,336 375,328 C374,314 366,300 352,292 C342,286 332,282 324,278 Z"/>
-    <path fill="url(#${id("flesh")})" d="M108,368 C130,396 180,414 240,420 C280,423 310,422 330,420 L338,434 C300,440 230,438 176,430 C136,422 108,404 98,382 Z"/>
-    <path fill="url(#${id("bone")})" stroke="#c8b38c" stroke-width="1.3" d="M95,342 C91,358 90,378 96,396 C102,410 118,414 132,408 C126,386 118,362 108,340 Z"/>
-    <path fill="url(#${id("tongue")})" stroke="#a5444f" stroke-width="1.4" d="M101,327 C104,312 116,302 136,296 C170,288 220,286 262,288
-      C300,290 330,298 350,314 C366,328 372,350 372,372 C372,386 369,398 364,406 C350,414 336,418 322,418
-      C270,420 200,414 150,398 C126,388 112,372 106,358 C103,348 101,338 101,327 Z"/>
-    <path d="M150,300 C200,292 270,292 330,304" fill="none" stroke="#f7c4c7" stroke-width="2" opacity=".6"/>
-    <path d="M200,402 C220,370 250,330 290,300 M160,388 C180,360 210,326 250,296 M240,410 C255,380 285,340 330,308" fill="none" stroke="#c2606b" stroke-width="1" opacity=".35"/>
-    <ellipse cx="330" cy="424" rx="12" ry="6" fill="url(#${id("bone")})" stroke="#c8b38c" stroke-width="1.2"/>
-    <path fill="#eaa8ad" stroke="#b25c66" stroke-width="1" d="M366,446 C368,426 372,404 382,384 C387,384 387,394 384,408 C380,424 376,438 372,450 Z"/>
-    <path fill="url(#${id("bone")})" stroke="#c8b38c" stroke-width="1.2" d="M316,430 C330,428 340,440 342,458 L342,500 C336,506 322,508 314,504 C310,480 310,452 316,430 Z"/>
-    <path fill="#c46a75" stroke="#a24f5a" stroke-width=".8" d="M342,452 L380,458 L380,462 L342,463 Z"/>
-    <path fill="url(#${id("bone")})" stroke="#c8b38c" stroke-width="1" d="M330,504 C350,502 372,500 386,498 L388,518 C366,520 346,522 330,522 Z"/>
-    <g stroke="#ead7bd" stroke-width="4">${[0, 1, 2, 3, 4].map(i => `<line x1="334" y1="${536 + i * 15}" x2="380" y2="${534 + i * 15}"/>`).join("")}</g>
-    <path fill="#9c4d58" d="M386,503 L414,500 L416,606 L384,606 Z"/>
-    <path fill="#fbf7ee" stroke="#cfc3a4" stroke-width="1" opacity=".8" d="M190,272 C194,266 214,266 218,272 L220,282 C212,287 196,287 190,282 Z"/>
-    <path fill="url(#${id("lip")})" stroke="#a24e55" stroke-width="1" d="M86,278 C76,286 68,298 70,306 C71,313 74,317 78,318 L90,318 C92,306 92,292 90,282 Z"/>
-    <path fill="url(#${id("lip")})" stroke="#a24e55" stroke-width="1" d="M78,320 C70,322 66,330 70,338 C74,346 86,348 94,340 C98,334 98,328 96,322 Z"/>
-  </g>`;
-
-  const defs = `<defs>
-    <linearGradient id="${id("skin")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset=".55" stop-color="#eebf9f"/><stop offset="1" stop-color="#dfa686"/></linearGradient>
-    <linearGradient id="${id("flesh")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5ab92"/><stop offset="1" stop-color="#d8987e"/></linearGradient>
-    <linearGradient id="${id("cav")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a2a35"/><stop offset="1" stop-color="#4f1820"/></linearGradient>
-    <radialGradient id="${id("tongue")}" cx=".42" cy=".22" r=".85"><stop offset="0" stop-color="#f3a3a8"/><stop offset=".5" stop-color="#dd7680"/><stop offset="1" stop-color="#b9505c"/></radialGradient>
-    <linearGradient id="${id("bone")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcf6ea"/><stop offset="1" stop-color="#e6d6b6"/></linearGradient>
-    <linearGradient id="${id("soft")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3949b"/><stop offset="1" stop-color="#c0606c"/></linearGradient>
-    <linearGradient id="${id("tooth")}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e7dfca"/></linearGradient>
-    <linearGradient id="${id("lip")}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8787a"/><stop offset="1" stop-color="#bb5a60"/></linearGradient>
-    <radialGradient id="${id("spine")}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fbf3e2"/><stop offset="1" stop-color="#e2d0ad"/></radialGradient>
-    <clipPath id="${id("clip")}"><rect x="12" y="430" width="196" height="186" rx="16"/></clipPath>
-  </defs>`;
-
-  const ann = [];
-  const T = (x, y) => [x + OX, y + OY];
-  const note = (pt, x2, y2, s) => { const [x1, y1] = T(...pt); ann.push(`<path d="M${x1},${y1} L${x2 - 4},${y2 - 4}" class="mk-lead"/><text x="${x2}" y="${y2}" class="mk-a">${s}</text>`); };
-  const inside = (x, y, s) => { const [a, b] = T(x, y); ann.push(`<text x="${a}" y="${b}" text-anchor="middle" class="mk-in">${s}</text>`); };
-  inside(236, 178, A.nose); inside(236, 350, A.tongue);
-  note([300, 198], 566, 70, A.conch); note([250, 270], 566, 100, A.hard); note([356, 282], 566, 130, A.soft);
-  note([382, 330], 566, 160, A.uvula); note([414, 352], 566, 352, A.phar); note([381, 404], 566, 404, A.epi);
-  note([376, 461], 566, 456, A.folds); note([316, 480], 566, 492, A.lar); note([360, 572], 566, 548, A.trach); note([400, 590], 566, 590, A.eso);
-
-  // вставка: область губ и зубов, масштаб S
-  const RX = 62, RY = 270, RW = 74, RH = 72, S = 2.5, IX = 16, IY = 436;
-  const inset = (x, y) => [IX + (x - RX) * S, IY + (y - RY) * S];
-  const [bx, by] = T(RX, RY);
-  let pts = "";
-  const circle = (x, y, n, r, k) => {
+  const circle = ([x, y], k, r) => {
     const on = hl.has(k), cls = "mk-pt" + (on ? " on" : "") + (any && !on ? " dim" : "");
-    return `<g class="${cls}"><circle cx="${x}" cy="${y}" r="${r}" class="mk-c"/><text x="${x}" y="${y + r * 0.36}" text-anchor="middle" class="mk-n" style="font-size:${r * 1.1}px">${n}</text></g>`;
+    return `<g class="${cls}"><circle cx="${x}" cy="${y}" r="${r}" class="mk-c"/><text x="${x}" y="${y + r * 0.36}" text-anchor="middle" class="mk-n" style="font-size:${r * 1.1}px">${NUM[k]}</text></g>`;
   };
-  for (const [k, p] of Object.entries(P)) {
-    const [x, y] = T(...p);
-    if (ZOOM.has(k)) {
-      const on = hl.has(k);
-      pts += `<circle cx="${x}" cy="${y}" r="${on ? 3.2 : 2.2}" class="mk-mini${on ? " on" : ""}"/>`;
-      const [ix, iy] = inset(...p);
-      pts += circle(ix, iy, NUM[k], 10, k);
-    } else pts += circle(x, y, NUM[k], 10.5, k);
+  // подписи справа, линия идёт от места на рисунке
+  const LBX = 522, ann = [];
+  const note = (pt, y, s) => { const [x1, y1] = M(...pt); ann.push(`<path d="M${x1},${y1} L${LBX - 6},${y - 4}" class="mk-lead"/><circle cx="${x1}" cy="${y1}" r="1.8" class="mk-tip"/><text x="${LBX}" y="${y}" class="mk-a">${s}</text>`); };
+  note([150, 600], 36, A.nose); note([345, 480], 60, A.conch); note([375, 642], 84, A.hard); note([570, 660], 108, A.soft);
+  note([612, 742], 132, A.uvula); note([420, 800], 156, A.tongue);
+  note([630, 960], 492, A.phar); note([578, 900], 516, A.epi); note([525, 1065], 540, A.lar); note([510, 1000], 564, A.folds);
+  note([525, 1140], 588, A.trach); note([612, 1140], 612, A.eso);
+  let pts = "";
+  for (const [k, p] of Object.entries(P)) pts += circle(M(...p), k, 10.5);
+  let mini = "";
+  for (const [k, p] of Object.entries(PZ)) {
+    const on = hl.has(k), [x, y] = M(ZR[0] + p[0] * ZR[2] / 1254, ZR[1] + p[1] * ZR[2] / 1254);
+    mini += `<circle cx="${x}" cy="${y}" r="${on ? 3 : 2}" class="mk-mini${on ? " on" : ""}"/>`;
+    pts += circle(Z(...p), k, 10);
   }
-  const insetEl = `<g class="mk-inset">
-    <rect x="${bx}" y="${by}" width="${RW}" height="${RH}" rx="6" class="mk-zoomrect"/>
-    <path d="M${bx + 10},${by + RH} L${IX + 60},${IY - 6}" class="mk-lead"/>
-    <g clip-path="url(#${id("clip")})"><rect x="12" y="430" width="196" height="186" fill="#f3d2bb"/>
-      <use href="#${id("H")}" transform="translate(${IX + OX * 0 - RX * S},${IY - RY * S}) scale(${S})"/></g>
-    <rect x="12" y="430" width="196" height="186" rx="16" class="mk-zoomframe"/>
-    <text x="22" y="608" class="mk-z">${A.zoom} ×${S}</text>
-    ${[[78, 300, A.lips], [104, 284, A.teeth], [124, 300, A.alv]].map(([x, y, s]) => { const [a, b] = inset(x, y); return ""; }).join("")}
-  </g>`;
-  // подписи внутри вставки
-  const il = [[A.lips, 22, 452], [A.teeth, 118, 452], [A.alv, 140, 520]];
-  const insetLabels = il.map(([s, x, y]) => `<text x="${x}" y="${y}" class="mk-z">${s}</text>`).join("");
-
-  return `<svg viewBox="0 0 708 624" role="img" class="mk-svg">${defs}<g transform="translate(${OX},${OY})">${head}</g>${insetEl}${insetLabels}<g>${ann.join("")}</g>${pts}</svg>`;
+  const [zx, zy] = M(ZR[0], ZR[1]), zs = ZR[2] * K;
+  const lab = (x, y, s) => { const [a, b] = Z(x, y); return `<text x="${a}" y="${b}" class="mk-z">${s}</text>`; };
+  const inset = `<g class="mk-inset">
+    <clipPath id="${id("clip")}"><rect x="${IX}" y="${IY}" width="${IS}" height="${IS}" rx="16"/></clipPath>
+    <rect x="${zx}" y="${zy}" width="${zs}" height="${zs}" rx="6" class="mk-zoomrect"/>
+    <path d="M${zx + zs},${zy + zs * .35} L${IX - 4},${IY + 40}" class="mk-lead"/>
+    <g clip-path="url(#${id("clip")})"><rect x="${IX}" y="${IY}" width="${IS}" height="${IS}" class="mk-zbg"/>
+      <image href="img/ui/mk-guby.webp" x="${IX}" y="${IY}" width="${IS}" height="${IS}"/></g>
+    <rect x="${IX}" y="${IY}" width="${IS}" height="${IS}" rx="16" class="mk-zoomframe"/>
+    ${lab(40, 370, A.lips)}${lab(330, 60, A.teeth)}${lab(690, 120, A.alv)}
+    <text x="${IX + 8}" y="${IY + IS - 9}" class="mk-z">${A.zoom}</text></g>`;
+  return `<svg viewBox="0 0 800 624" role="img" class="mk-svg mk-pic"><image href="img/ui/mk-golova.webp" x="0" y="${OY}" width="620" height="620"/>${mini}${inset}<g>${ann.join("")}</g>${pts}</svg>`;
 }
 const MK_ORDER = ["jawf", "halq_far", "halq_mid", "halq_near", "aqsa_lisan_q", "aqsa_lisan_k", "wasat", "hafa", "lam", "nun", "ra", "nitaa", "safir", "lith", "shafa_f", "shafa_b", "khayshum"];
 const MK_LETTERS = { jawf: "ا و ي", halq_far: "ء ه", halq_mid: "ع ح", halq_near: "غ خ", aqsa_lisan_q: "ق", aqsa_lisan_k: "ك", wasat: "ج ش ي",

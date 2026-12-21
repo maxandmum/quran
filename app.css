@@ -3234,3 +3234,10 @@ body:not(.booted)>footer.site{display:none}
    затемнение не даёт сдвинутому окну раздвигать страницу и двигать адресную строку */
 .auth-sheet,.more-bg,.sheet-bg{overflow:hidden;overscroll-behavior:none}
 .as-card.dragging,.more.dragging,.sheet.dragging{will-change:translate;background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* схема махраджей — картинка: подписи справа, вставка губ и зубов */
+.mk-pic .mk-a{font:600 13px var(--ui);fill:var(--ink);opacity:.82}
+.mk-pic .mk-lead{stroke:var(--ink);opacity:.35;stroke-width:.8}
+.mk-tip{fill:var(--ink);opacity:.55}
+.mk-zbg{fill:var(--surface-2)}
+.mk-pic .mk-z{font:700 11.5px var(--ui);fill:#4a2228;paint-order:stroke;stroke:rgba(255,248,240,.85);stroke-width:3px;stroke-linejoin:round}
+.mk-pic .mk-zoomrect{stroke:var(--ink);opacity:.6}
