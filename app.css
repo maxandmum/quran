@@ -3319,3 +3319,120 @@ body:not(.booted)>footer.site{display:none}
 .prompt.has-hint .hint-b svg{width:17px;height:17px}
 .prompt.has-hint .hint-b small{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;font-size:10px}
 .session.tg-0 .prompt.has-hint .hint-b,.session.tg-1 .prompt.has-hint .hint-b{background:rgba(244,241,232,.92);border-color:transparent;color:#7A4E12}
+
+/* ═════ пошаговый урок ═════ */
+body.flow-on .tabbar,body.flow-on footer.site{display:none!important}
+.flow{max-width:640px;margin:0 auto;padding:0 0 150px;min-height:70vh}
+.flow-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 2px;background:var(--bg)}
+.flow-x{flex:0 0 auto}
+.flow-bar{flex:1;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.flow-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--accent),#E2B877);transition:width .45s cubic-bezier(.3,1.3,.5,1)}
+.flow-combo{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:99px;background:var(--surface-2);color:var(--muted);font-weight:800}
+.flow-combo svg{width:18px;height:18px}
+.flow-combo.hot{background:var(--gold-soft);color:var(--brass)}
+.flow-combo.hot svg{fill:currentColor;fill-opacity:.25}
+.flow-combo.pop{animation:flowPop .45s ease}
+@keyframes flowPop{40%{transform:scale(1.25)}}
+.flow-stage{padding-top:6px}
+.flow-card{animation:flowIn .32s ease both;outline:none}
+@keyframes flowIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.flow-head{margin:6px 0 18px}
+.flow-kick{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin-bottom:6px}
+.flow-head h2{font-size:24px;line-height:1.25;margin:0}
+.flow-head h2 .ar{font-size:1.15em}
+/* изразец с буквой */
+.flow-plate{position:relative;isolation:isolate;display:grid;place-items:center;margin:0 auto 18px;border-radius:26px;color:#F4F1E8;background:radial-gradient(120% 140% at 20% 0%,#1E7A5E,#0F5A47 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 30px -16px rgba(0,0,0,.6)}
+.flow-plate::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2244%22%20height%3D%2244%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F4F1E8%22%20stroke-width%3D%221%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M22%208%20L26%2018%20L36%2022%20L26%2026%20L22%2036%20L18%2026%20L8%2022%20L18%2018%20Z%22/%3E%3Cpath%20d%3D%22M12%2012%20L32%2012%20L32%2032%20L12%2032%20Z%22%20transform%3D%22rotate%2845%2022%2022%29%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3C/g%3E%3C/svg%3E") center/44px 44px;opacity:.13}
+.flow-plate::after{content:"";position:absolute;inset:8px;border:1px solid rgba(226,184,119,.55);border-radius:19px;pointer-events:none}
+.flow-plate.xl{width:min(260px,70vw);aspect-ratio:1}
+.flow-plate.sm{width:150px;aspect-ratio:1;border-radius:22px}
+.flow-plate .fp-g{display:grid;place-items:center;width:62%;height:62%;font:120px/1 "Iqra Naskh","Iqra Quran",serif;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
+.flow-plate .fp-g svg{width:100%;height:100%}
+.flow-plate.xl .fp-g{animation:flowGlyph .7s .1s ease both}
+@keyframes flowGlyph{from{opacity:0;transform:scale(.6) rotate(-6deg)}to{opacity:1;transform:none}}
+.flow-facts{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:4px 12px;max-width:420px;margin:0 auto 16px;padding:14px 18px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.flow-facts span{color:var(--muted);font-size:14px}.flow-facts b{font-size:26px;color:var(--brass)}
+.flow-facts small{grid-column:1/-1;color:var(--ink);font-size:15px}
+.fc-intro .saybtn.big{display:flex;margin:0 auto}
+.flow-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.flow-opts .opt{min-height:96px;border-radius:20px;border-width:2px;box-shadow:0 4px 0 var(--line);transition:transform .12s,box-shadow .12s}
+.flow-opts .opt.ar-o{font-family:"Iqra Naskh","Iqra Quran",serif;font-size:46px;line-height:1.3}
+.flow-opts .opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.flow-opts .opt.right{box-shadow:0 4px 0 var(--ok);animation:flowYes .4s ease}
+.flow-opts .opt.wrong{box-shadow:0 4px 0 var(--bad)}
+@keyframes flowYes{50%{transform:scale(1.06)}}
+.fc-ex .ex{background:none;border:0;padding:0;box-shadow:none}
+.fc-ex .ex>.q{display:none}
+.fc-ex .opts .opt{min-height:64px;border-radius:18px;box-shadow:0 4px 0 var(--line)}
+.fc-ex .opts .opt.ar-o{font-size:40px}
+.fc-ex .tapgrid button{min-height:52px;font-size:30px;border-radius:14px}
+.fc-ex .fb{display:none}
+/* формы — карточки, открываются нажатием */
+.flow-forms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;direction:rtl}
+.ff{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px 12px;border-radius:18px;border:2px dashed rgba(226,184,119,.6);background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--line);transition:transform .15s}
+.ff-a{font:52px/1.3 "Iqra Naskh","Iqra Quran",serif}
+.ff-n{direction:ltr;font-size:13px;font-weight:700;color:var(--muted);min-height:18px}
+.ff.open{border-style:solid;border-color:var(--ok);animation:flowFlip .45s ease}
+.ff.open .ff-n{color:var(--ok)}
+@keyframes flowFlip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+/* слоги */
+.flow-syl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;direction:rtl}
+.fs{position:relative;display:flex;flex-direction:column;align-items:center;padding:14px 6px 12px;border-radius:20px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.fs span{font:58px/1.45 "Iqra Naskh","Iqra Quran",serif}
+.fs small{direction:ltr;font-size:15px;font-weight:800;color:var(--muted)}
+.fs.heard{border-color:var(--brass)}.fs.heard small{color:var(--brass)}
+.fs.playing{animation:flowPulse 1s ease infinite}
+@keyframes flowPulse{50%{box-shadow:0 0 0 8px rgba(226,184,119,.18),0 4px 0 var(--line)}}
+.flow-note{margin:16px 0 0;color:var(--muted);font-size:14.5px;line-height:1.6;text-align:center}
+.flow-try{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:var(--gold-soft);color:var(--ink);line-height:1.55}
+.fc-words .words{margin:0}
+/* перерыв и итог */
+.flow-break{text-align:center;padding:30px 8px}
+.flow-break h2{font-size:26px;margin:4px 0 10px}.flow-break p{color:var(--muted);max-width:420px;margin:0 auto;line-height:1.6}
+.flow-big-ic{display:inline-grid;place-items:center;width:84px;height:84px;margin-bottom:12px;border-radius:50%;background:var(--gold-soft);color:var(--brass)}
+.flow-big-ic.ok{background:var(--ok-soft);color:var(--ok)}
+.flow-big-ic svg{width:42px;height:42px}
+.flow-final{text-align:center;padding:10px 0}
+.flow-stars{display:flex;justify-content:center;gap:10px;margin:10px 0 6px}
+.flow-stars span{color:var(--line);animation:flowStar .6s ease both}
+.flow-stars span svg{width:64px;height:64px;stroke-width:1.4}
+.flow-stars span:nth-child(2) svg{width:84px;height:84px;margin-top:-14px}
+.flow-stars span.on{color:#E2B877}.flow-stars span.on svg{fill:currentColor;filter:drop-shadow(0 6px 14px rgba(226,184,119,.45))}
+@keyframes flowStar{from{opacity:0;transform:scale(.3) rotate(-40deg)}to{opacity:1;transform:none}}
+.flow-final h2{font-size:28px;margin:6px 0 16px}
+.flow-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 18px}
+.flow-stats div{padding:14px 6px;border-radius:18px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.flow-stats b{font-size:26px;color:var(--brass)}.flow-stats span{font-size:12.5px;color:var(--muted)}
+.flow-can{list-style:none;margin:0 0 18px;padding:14px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-align:left}
+.flow-can li{display:flex;gap:10px;align-items:flex-start;padding:5px 0}
+.flow-can li svg{flex:0 0 20px;width:20px;height:20px;color:var(--ok)}
+.flow-can .fc-t{font-weight:800;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.flow-next{width:100%;justify-content:center}
+.linkbtn{background:none;border:0;padding:0;color:var(--primary);font-weight:700;text-decoration:underline;cursor:pointer}
+/* нижняя плашка ответа */
+.flow-foot{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:14px max(16px,calc((100vw - 640px)/2)) calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);transition:background-color .2s}
+.flow-msg{display:flex;align-items:center;gap:10px;min-height:0;font-weight:750;font-size:16.5px}
+.flow-msg:empty{display:none}
+.flow-foot.ok,.flow-foot.bad{animation:flowUp .25s ease}
+.flow-foot.ok .flow-msg,.flow-foot.bad .flow-msg{margin-bottom:12px}
+.flow-foot.ok{background:var(--ok-soft);border-color:transparent}.flow-foot.ok .flow-msg{color:var(--ok)}
+.flow-foot.bad{background:var(--bad-soft);border-color:transparent}.flow-foot.bad .flow-msg{color:var(--bad)}
+.flow-msg .ar{font-size:1.4em}
+.fm-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:currentColor;flex:0 0 32px}
+.fm-ic svg{width:20px;height:20px;stroke:var(--bg);stroke-width:2.6}
+@keyframes flowUp{from{transform:translateY(14px)}to{transform:none}}
+.flow-acts{display:flex;gap:10px;align-items:center}
+.flow-go{flex:1;min-height:54px;font-size:17px;justify-content:center;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.flow-go:disabled{opacity:.45;box-shadow:none}
+.flow-foot.ok .flow-go{background:var(--ok);border-color:var(--ok)}
+.flow-foot.bad .flow-go{background:var(--bad);border-color:var(--bad)}
+.flow-skip{background:none;border:0;color:var(--muted);font-weight:700;padding:0 8px;cursor:pointer}
+@media(min-width:900px){.flow{padding-top:8px}.flow-head h2{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.flow *{animation:none!important;transition:none!important}}
+.fc-ex .ex>.prompt{position:relative;isolation:isolate;width:170px;height:170px;margin:0 auto 18px;display:grid;place-items:center;border-radius:24px;color:#F4F1E8;font:84px/1 "Iqra Naskh","Iqra Quran",serif;background:radial-gradient(120% 140% at 20% 0%,#1E7A5E,#0F5A47 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 30px -16px rgba(0,0,0,.6);text-shadow:0 3px 8px rgba(0,0,0,.35)}
+.fc-ex .ex>.prompt::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2244%22%20height%3D%2244%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F4F1E8%22%20stroke-width%3D%221%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M22%208%20L26%2018%20L36%2022%20L26%2026%20L22%2036%20L18%2026%20L8%2022%20L18%2018%20Z%22/%3E%3Cpath%20d%3D%22M12%2012%20L32%2012%20L32%2032%20L12%2032%20Z%22%20transform%3D%22rotate%2845%2022%2022%29%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%220%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%223%22/%3E%3C/g%3E%3C/svg%3E") center/44px 44px;opacity:.13}
+.fc-ex .ex>.prompt::after{content:"";position:absolute;inset:8px;border:1px solid rgba(226,184,119,.55);border-radius:17px}
+.fc-ex .opts .opt:not(.ar-o){font-size:21px;font-weight:750}
+.fc-ex .ordr .slots{min-height:84px;border-radius:18px;font:44px/1.6 "Iqra Naskh","Iqra Quran",serif}
+.fc-ex .ordr .pieces button{min-width:64px;min-height:64px;border-radius:16px;font:36px/1.2 "Iqra Naskh","Iqra Quran",serif;box-shadow:0 4px 0 var(--line)}
+@media(min-width:900px){.flow-foot{left:236px;padding-left:max(24px,calc((100vw - 236px - 640px)/2));padding-right:max(24px,calc((100vw - 236px - 640px)/2))}}

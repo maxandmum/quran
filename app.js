@@ -1367,6 +1367,8 @@ async function pageLesson(v, n, initialStep) {
   les.blocks.forEach(b => { if (b.type === "ayah") need.add(b.s); if (b.type === "sura") need.add(b.n); });
   await Promise.all([...need].map(loadSura));
   if (!v.isConnected) return;
+  // уроки с буквами — пошаговый «живой» урок; классический вид открывается по ссылке с шагом (#/lesson/N/theory)
+  if (!initialStep && les.blocks.some(b => b.type === "letter")) return pageLessonFlow(v, n, les, M);
   exCounter = 0;
   const wrap = h("article", { class: "read lesson-view", "data-audio-rate": "1" });
   const required = les.blocks.flatMap((b, i) => {
@@ -5509,4 +5511,249 @@ async function boot() {
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 boot();
+/* ═════════════ пошаговый урок: одна мысль — один экран, сразу действие и ответ ═════════════ */
+// короткие тоны ответа (WebAudio, без файлов) и лёгкая вибрация
+let FX_CTX = null;
+function fxTone(kind) {
+  try {
+    FX_CTX = FX_CTX || new (window.AudioContext || window.webkitAudioContext)();
+    const t = FX_CTX.currentTime, notes = kind === "ok" ? [660, 880] : kind === "win" ? [523, 659, 784, 1046] : [233, 196];
+    notes.forEach((f, i) => {
+      const o = FX_CTX.createOscillator(), g = FX_CTX.createGain(), at = t + i * (kind === "win" ? .11 : .09);
+      o.type = kind === "bad" ? "triangle" : "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.11, at + .02); g.gain.exponentialRampToValueAtTime(.0001, at + .24);
+      o.connect(g).connect(FX_CTX.destination); o.start(at); o.stop(at + .26);
+    });
+  } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate(kind === "bad" ? [25, 40, 25] : 12); } catch (e) {}
+}
+const VOWEL_TL = { "َ": ["а", "а", "a"], "ِ": ["и", "і", "i"], "ُ": ["у", "ұ", "u"] };
+const sylTl = (syl, Lt) => { const v = [...syl].find(c => VOWEL_TL[c]); return v ? L(Lt.sound) + LX(...VOWEL_TL[v]) : syl; };
+// изразец с буквой: тёмная пластина с узором и золотой рамкой, буква рисуется контуром
+function flowPlate(ch, cls = "") {
+  const g = h("span", { class: "fp-g", lang: "ar", role: "img", "aria-label": ch });
+  paintGlyph(g, ch);
+  return h("div", { class: "flow-plate " + cls }, g);
+}
+async function pageLessonFlow(v, n, les, M) {
+  const required = les.blocks.flatMap((b, i) => { const p = { ex: "e", trace: "t", test: "test" }[b.type]; return p ? [p + n + "." + i] : []; });
+  const st = { miss: 0, asked: 0, combo: 0, best: 0, xp0: S.xp, replay: [] };
+  const ctx = { n, solved: new Set(required.filter(k => S.ex[k])), total: required.length, onSolve(key, el, xp = 5) {
+    if (!required.includes(key)) return;
+    if (!ctx.solved.has(key)) { ctx.solved.add(key); if (!S.ex[key]) { S.ex[key] = 1; addXP(xp, el); } save(); }
+  } };
+  document.body.classList.add("flow-on"); onRouteLeave(() => document.body.classList.remove("flow-on"));
+
+  /* ── каркас: сверху выход, полоса и серия; снизу — ответ и кнопка ── */
+  const bar = h("i"), combo = h("span", { class: "flow-combo", "aria-live": "polite", html: icon("flame") + "<b class=num>0</b>" });
+  const top = h("header", { class: "flow-top" },
+    h("a", { class: "iconbtn flow-x", href: "#/course", title: LX("Выйти из урока", "Сабақтан шығу", "Dersten çık"), html: icon("close") }),
+    h("span", { class: "flow-bar", "aria-hidden": "true" }, bar), combo);
+  const stage = h("div", { class: "flow-stage" });
+  const msg = h("div", { class: "flow-msg", role: "status", "aria-live": "polite" });
+  const go = h("button", { class: "btn flow-go", type: "button" });
+  const skip = h("button", { class: "flow-skip", type: "button", hidden: "" }, LX("Пропустить", "Өткізу", "Atla"));
+  const foot = h("footer", { class: "flow-foot" }, msg, h("div", { class: "flow-acts" }, skip, go));
+  const wrap = h("article", { class: "flow", lang: S.lang }, top, stage, foot);
+  v.append(wrap);
+
+  /* ── ответы: серия, ошибки, нижняя плашка ── */
+  const setCombo = () => { combo.querySelector("b").textContent = st.combo; combo.classList.toggle("hot", st.combo >= 3); };
+  const praise = () => st.combo >= 3 ? LX(`${st.combo} подряд без ошибок!`, `Қатесіз ${st.combo} рет қатарынан!`, `Üst üste ${st.combo} doğru!`) : pick([LX("Верно!", "Дұрыс!", "Doğru!"), LX("Отлично!", "Керемет!", "Harika!"), LX("Так держать!", "Жарайсыз!", "Aynen böyle!")]);
+  const feel = (ok, text) => {
+    foot.className = "flow-foot " + (ok ? "ok" : "bad");
+    msg.innerHTML = `<span class="fm-ic">${icon(ok ? "check" : "close")}</span><span>${text}</span>`;
+    if (ok) { combo.classList.remove("pop"); void combo.offsetWidth; combo.classList.add("pop"); }
+    fxTone(ok ? "ok" : "bad");
+  };
+  const hit = () => { st.asked++; st.combo++; st.best = Math.max(st.best, st.combo); setCombo(); };
+  const missed = replayCard => { st.asked++; st.miss++; st.combo = 0; setCombo(); if (replayCard) st.replay.push(replayCard); };
+
+  /* ── карточки ── */
+  const cards = [];
+  let idx = 0, unlockCur = () => {};
+  const add = c => cards.push(c);
+  // c: { make(card) → element, gate: ждать действия, goLabel, skippable }
+  const render = () => {
+    const c = cards[idx];
+    bar.style.width = `${Math.round(idx / cards.length * 100)}%`;
+    foot.className = "flow-foot"; msg.innerHTML = ""; skip.hidden = !c.skippable;
+    go.disabled = !!c.gate; go.innerHTML = esc(c.goLabel || LX("Дальше", "Келесі", "Devam")) + icon("arrow");
+    let opened = !c.gate;
+    unlockCur = (label) => { if (opened && !label) return; opened = true; go.disabled = false; if (label) go.innerHTML = esc(label) + icon("arrow"); };
+    stage.innerHTML = "";
+    const el = h("section", { class: "flow-card " + (c.cls || ""), tabindex: "-1" });
+    el.append(c.make(el));
+    stage.append(el); stopAudio();
+    window.scrollTo({ top: 0, behavior: "instant" }); el.focus({ preventScroll: true });
+  };
+  const next = () => { if (go.disabled) return; if (idx < cards.length - 1) { idx++; render(); } };
+  go.onclick = next; skip.onclick = () => { go.disabled = false; next(); };
+  const onKey = e => { if (e.key === "Enter" && !e.target.closest("button,a,input")) next(); };
+  document.addEventListener("keydown", onKey); onRouteLeave(() => document.removeEventListener("keydown", onKey));
+
+  const head = (kicker, title) => h("div", { class: "flow-head" }, kicker ? h("span", { class: "flow-kick" }, kicker) : null, h("h2", { html: title }));
+  // вопрос с одним ответом: ошибка → правильный вариант подсвечен, вопрос вернётся в конце
+  const quiz = ({ kicker, q, prompt, options, answer, ar = true, again = true }) => {
+    const card = { gate: true, cls: "fc-quiz", make(el) {
+      const box = h("div", { class: "opts flow-opts" + (options.length === 3 ? " three" : "") });
+      let over = false;
+      options.forEach((o, i) => {
+        const b = h("button", { type: "button", class: "opt" + (ar ? " ar-o" : "") }, o);
+        b.onclick = () => {
+          if (over) return; over = true;
+          if (i === answer) { b.classList.add("right"); hit(); feel(true, praise()); }
+          else { b.classList.add("wrong"); box.children[answer].classList.add("right"); missed(again ? mixQuiz({ kicker: LX("Ещё раз", "Тағы бір рет", "Bir daha"), q, prompt, options, answer, ar, again: false }) : null);
+            feel(false, LX("Правильный ответ: ", "Дұрыс жауап: ", "Doğru cevap: ") + `<b class="${ar ? "ar" : ""}">${esc(options[answer])}</b>`); }
+          unlockCur();
+        };
+        box.append(b);
+      });
+      return h("div", {}, head(kicker || LX("Проверим", "Тексерейік", "Deneyelim"), q), prompt ? flowPlate(prompt, "sm") : null, box);
+    } };
+    return card;
+  };
+  const mixQuiz = o => { const order = shuffle(o.options.map((_, i) => i)); return quiz({ ...o, options: order.map(i => o.options[i]), answer: order.indexOf(o.answer) }); };
+  // задание курса (с теми же ключами прогресса), ошибки ловим по классам
+  const exCard = (b, i) => ({ gate: !S.ex["e" + n + "." + i], cls: "fc-ex", make(el) {
+    let first = true;
+    const node = exEl(b, `${n}.${i}`, ctx, { noTag: true, onDone: ok => { if (ok) { if (first) hit(); first = false; feel(true, praise()); unlockCur(); } } });
+    const seen = new WeakSet();
+    new MutationObserver(ms => {
+      for (const m of ms) {
+        const t = m.target; if (!t.classList) continue;
+        const bad = t.classList.contains("wrong") || t.classList.contains("miss") || (t.classList.contains("fb") && t.classList.contains("bad"));
+        if (bad && !seen.has(t)) { seen.add(t); if (first) { first = false; missed(b.kind === "mcq" ? exReplay(b) : null); }
+          feel(false, LX("Почти. Попробуйте ещё раз.", "Сәл қалды. Тағы байқап көріңіз.", "Az kaldı. Tekrar deneyin."));
+          setTimeout(() => { if (foot.classList.contains("bad")) { foot.className = "flow-foot"; msg.innerHTML = ""; } }, 1400); }
+      }
+    }).observe(node, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    return h("div", {}, head(LX("Задание", "Тапсырма", "Görev"), mdInline(b.q)), node);
+  } });
+  const exReplay = b => ({ gate: true, cls: "fc-ex", make(el) {
+    const node = exEl(b, "rp" + n, null, { noTag: true, single: true, onDone: ok => { if (ok) { hit(); feel(true, praise()); } else { missed(); feel(false, LX("Посмотрите верный ответ и идём дальше.", "Дұрыс жауапты қарап, әрі қарай жүрейік.", "Doğru cevaba bakın ve devam edelim.")); } unlockCur(); } });
+    return h("div", {}, head(LX("Ещё раз", "Тағы бір рет", "Bir daha"), mdInline(b.q)), node);
+  } });
+
+  /* ── урок → экраны: по разделам между разделителями ── */
+  const sections = [[]];
+  les.blocks.forEach((b, i) => { if (b.type === "sep") sections.push([]); else sections[sections.length - 1].push([b, i]); });
+  for (const sec of sections) {
+    const lb = sec.find(([b]) => b.type === "letter"), Lt = lb && letterBy(lb[0].ar);
+    const pool = [...new Set(sec.flatMap(([b]) => b.kind === "tap" ? b.grid : b.kind === "mcq" ? b.options.map(o => o.ar).filter(Boolean) : []))].filter(x => Lt && x !== Lt.ar && [...x].length === 1);
+    const exs = [];
+    let readBuf = [];
+    const flushRead = () => { if (!readBuf.length) return; const blocks = readBuf; readBuf = [];
+      add({ make: () => h("div", { class: "blocks", lang: S.lang }, blocks.map(([b, i]) => renderBlock(b, `${n}.${i}`, ctx))) }); };
+    for (const [b, i] of sec) {
+      if (b.type === "h" || b.type === "check") continue;
+      if (b.type === "letter") {
+        flushRead();
+        add({ cls: "fc-intro", make: () => {
+          const say = h("button", { class: "saybtn big", type: "button", html: icon("sound") + `<span>${esc(LX("Послушать название", "Атын тыңдау", "Adını dinle"))}</span><span class="ar">${AR_NAMES[Lt.ar] || Lt.ar}</span>` });
+          say.onclick = () => speakAr(AR_NAMES[Lt.ar] || Lt.ar, say, Lt.words?.[0]?.loc);
+          return h("div", {}, head(LX("Новая буква", "Жаңа әріп", "Yeni harf"), LX(`Знакомьтесь: «${esc(L(Lt.name))}»`, `Танысыңыз: «${esc(L(Lt.name))}»`, `Tanışın: «${esc(L(Lt.name))}»`)),
+            flowPlate(Lt.ar, "xl"),
+            h("div", { class: "flow-facts" }, h("span", {}, LX("Звук", "Дыбыс", "Ses")), h("b", {}, L(Lt.sound)), h("small", {}, L(Lt.cmp))), say);
+        } });
+        if (pool.length >= 3) { const opts = shuffle([Lt.ar, ...shuffle(pool).slice(0, 3)]);
+          add(quiz({ kicker: LX("Узнайте букву", "Әріпті табыңыз", "Harfi bulun"), q: LX(`Где буква «${esc(L(Lt.name))}»?`, `«${esc(L(Lt.name))}» әрпі қайсы?`, `«${esc(L(Lt.name))}» harfi hangisi?`), options: opts, answer: opts.indexOf(Lt.ar) })); }
+      } else if (b.type === "makhraj") {
+        flushRead();
+        add({ cls: "fc-mk", make: () => h("div", {}, head(LX("Где рождается звук", "Дыбыс қайдан шығады", "Ses nereden çıkar"), esc(L(CORE.makhraj[b.keys[0]].name))), makhrajEl(b.keys),
+          h("p", { class: "flow-try" }, LX("Попробуйте сами: ", "Өзіңіз байқап көріңіз: ", "Kendiniz deneyin: "), h("b", {}, L(CORE.makhraj[b.keys[0]].desc)), " ", LX("Скажите звук вслух.", "Дыбысты дауыстап айтыңыз.", "Sesi yüksek sesle söyleyin."))) });
+      } else if (b.type === "forms") {
+        flushRead();
+        const F = letterBy(b.ar), names = S.lang === "ru" ? UI.forms4ru : S.lang === "tr" ? UI.formsTr : UI.forms4;
+        add({ gate: true, cls: "fc-forms", make: () => {
+          let open = 0;
+          const grid = h("div", { class: "flow-forms" }, F.forms.map((f, k) => {
+            const t = h("button", { type: "button", class: "ff" }, h("span", { class: "ff-a", lang: "ar" }, f), h("span", { class: "ff-n" }, "?"));
+            t.onclick = () => { if (t.classList.contains("open")) return; t.classList.add("open"); t.lastChild.textContent = names[k]; fxTone("ok"); if (++open === 4) { feel(true, LX("Все четыре формы открыты. Звук везде один.", "Төрт форма да ашылды. Дыбыс бәрінде бірдей.", "Dört şeklin hepsi açıldı. Ses hep aynı.")); unlockCur(); } };
+            return t;
+          }));
+          return h("div", {}, head(LX("Одна буква — четыре формы", "Бір әріп — төрт форма", "Bir harf — dört şekil"), LX("Нажмите на каждую: где она стоит в слове?", "Әрқайсысын басыңыз: сөзде қай жерде тұрады?", "Her birine dokunun: kelimenin neresinde durur?")), grid);
+        } });
+        const ord = [1, 3, 2, 0][Math.floor(Math.random() * 4)];
+        add(mixQuiz({ kicker: LX("Формы", "Формалар", "Şekiller"), q: LX(`Какая форма стоит ${["отдельно", "в начале слова", "в середине слова", "в конце слова"][ord]}?`, `Қай форма ${["жеке", "сөз басында", "сөз ортасында", "сөз соңында"][ord]} тұрады?`, `Hangi şekil ${["tek başına", "kelime başında", "kelime ortasında", "kelime sonunda"][ord]}?`), options: F.forms, answer: ord }));
+      } else if (b.type === "grid" && Lt) {
+        readBuf = readBuf.filter(([x]) => x.type !== "p"); // «прочитайте 3 раза» — уже на карточке слогов
+        flushRead();
+        add({ gate: true, cls: "fc-syl", make: () => {
+          let heard = 0;
+          const row = h("div", { class: "flow-syl" }, b.items.map(x => { const t = h("button", { type: "button", class: "fs" }, h("span", { lang: "ar" }, x), h("small", {}, sylTl(x, Lt)));
+            t.onclick = () => { speakAr(x, t, Lt.words?.[0]?.loc); if (!t.classList.contains("heard")) { t.classList.add("heard"); if (++heard === b.items.length) { feel(true, LX("Теперь скажите каждый слог вслух 3 раза.", "Енді әр буынды дауыстап 3 рет айтыңыз.", "Şimdi her heceyi 3 kez sesli söyleyin.")); unlockCur(); } } };
+            return t; }));
+          return h("div", {}, head(LX("Слушаем и повторяем", "Тыңдап, қайталаймыз", "Dinle ve tekrar et"), LX("Нажмите на каждый слог и повторите за ним", "Әр буынды басып, артынан қайталаңыз", "Her heceye dokunun ve tekrar edin")), row,
+            h("p", { class: "flow-note" }, LX("Значок над буквой — «а», под буквой — «и», завиток сверху — «у».", "Әріп үстіндегі белгі — «а», астындағы — «і», үстіндегі ирек — «ұ».", "Harfin üstündeki işaret «a», altındaki «i», üstteki kıvrım «u».")));
+        } });
+        const k = Math.floor(Math.random() * b.items.length);
+        add(mixQuiz({ kicker: LX("На слух и на глаз", "Құлақпен және көзбен", "Kulak ve göz"), q: LX(`Какой слог читается «${sylTl(b.items[k], Lt)}»?`, `Қай буын «${sylTl(b.items[k], Lt)}» деп оқылады?`, `Hangi hece «${sylTl(b.items[k], Lt)}» okunur?`), options: b.items, answer: k }));
+      } else if (b.type === "words" || b.type === "wordlist") {
+        flushRead();
+        const W = b.type === "words" ? letterBy(b.ar).words : b.items;
+        add({ cls: "fc-words", make: () => h("div", {}, head(LX("Из Корана", "Құраннан", "Kur'an'dan"), LX("Эта буква — в настоящих словах Корана. Нажмите и послушайте", "Бұл әріп — Құранның нағыз сөздерінде. Басып, тыңдаңыз", "Bu harf Kur'an'ın gerçek kelimelerinde. Dokunun ve dinleyin")), wordsEl(W)) });
+        const wm = W.filter(w => w.m);
+        if (wm.length >= 3) { const k = Math.floor(Math.random() * 3), three = wm.slice(0, 3);
+          add(mixQuiz({ kicker: LX("Запомнили?", "Есте қалды ма?", "Hatırladınız mı?"), q: LX(`Какое слово значит «${esc(L(three[k].m))}»?`, `Қай сөздің мағынасы «${esc(L(three[k].m))}»?`, `Hangi kelime «${esc(L(three[k].m))}» demek?`), options: three.map(w => w.w), answer: k })); }
+      } else if (b.type === "box" && b.kind === "kz") { continue; // сравнение уже на карточке знакомства
+      } else if (b.type === "box" && b.kind === "warn" && Lt) {
+        if (sec.tipShown) continue; sec.tipShown = true; // ошибка и исправление буквы — одна карточка
+        flushRead();
+        add({ cls: "fc-tip", make: () => h("div", {}, head(LX("Секрет произношения", "Айтылым құпиясы", "Telaffuz sırrı"), LX("Так ошибаются многие", "Көп адам осылай қателеседі", "Çoğu kişi böyle yanılır")),
+          h("div", { class: "box warn" }, h("h4", { html: icon("alert") + "<span>" + esc(LX("Частая ошибка", "Жиі қате", "Sık hata")) + "</span>" }), h("p", {}, L(Lt.err))),
+          h("div", { class: "box tip" }, h("h4", { html: icon("bulb") + "<span>" + esc(LX("Как правильно", "Қалай дұрыс", "Doğrusu")) + "</span>" }), h("p", {}, L(Lt.fix)))) });
+      } else if (b.type === "trace") {
+        flushRead();
+        add({ gate: !S.ex["t" + n + "." + i], skippable: true, cls: "fc-trace", make: () => {
+          const node = traceEl(b.ar, `${n}.${i}`, { onSolve: (k, el, xp) => { ctx.onSolve(k, el, xp); hit(); feel(true, LX("Красиво написано!", "Әдемі жаздыңыз!", "Güzel yazdınız!")); unlockCur(); } });
+          return h("div", {}, head(LX("Напишите пальцем", "Саусақпен жазыңыз", "Parmağınızla yazın"), LX("Обведите букву справа налево, затем нажмите «Проверить»", "Әріпті оңнан солға қарай айналдырып, «Тексеру» басыңыз", "Harfi sağdan sola çizin, sonra «Kontrol»e basın")), node);
+        } });
+      } else if (b.type === "ex") { exs.push([b, i]);
+      } else readBuf.push([b, i]);
+    }
+    flushRead();
+    if (exs.length) add({ cls: "fc-break", make: () => h("div", { class: "flow-break" }, flowPlate(Lt ? Lt.ar : "ا", "sm"),
+      h("h2", {}, LX("Теперь закрепим", "Енді бекітейік", "Şimdi pekiştirelim")), h("p", {}, LX(`${exs.length} ${plRu(exs.length, "задание", "задания", "заданий")}. Ошибки не страшны: они вернутся в конце, чтобы вы их исправили.`, `${exs.length} тапсырма. Қате қорқынышты емес: соңында қайта шығады.`, `${exs.length} görev. Hatalar sorun değil: sonda tekrar gelecek.`))) });
+    for (const [b, i] of exs) add(exCard(b, i));
+  }
+
+  /* ── повтор ошибок и итог ── */
+  add({ cls: "fc-replay-gate", make: el => {
+    // повтор ошибок вставляется перед итогом в момент показа
+    if (st.replay.length) {
+      const extra = st.replay.splice(0); cards.splice(idx + 1, 0, ...extra);
+      return h("div", { class: "flow-break" }, h("span", { class: "flow-big-ic", html: icon("repeat") }), h("h2", {}, LX("Исправим ошибки", "Қателерді түзетейік", "Hataları düzeltelim")),
+        h("p", {}, LX(`${extra.length} ${plRu(extra.length, "вопрос", "вопроса", "вопросов")}, где вы ошиблись. Второй раз всегда легче.`, `Қате кеткен ${extra.length} сұрақ. Екінші рет әрқашан оңай.`, `Hata yaptığınız ${extra.length} soru. İkinci sefer hep daha kolay.`)));
+    }
+    return h("div", { class: "flow-break" }, h("span", { class: "flow-big-ic ok", html: icon("check") }), h("h2", {}, LX("Без ошибок!", "Қатесіз!", "Hatasız!")), h("p", {}, LX("Повторять нечего. Смотрим итог.", "Қайталайтын ештеңе жоқ. Қорытындыны көрейік.", "Tekrar edilecek bir şey yok. Sonuca bakalım.")));
+  } });
+  const checks = les.blocks.find(b => b.type === "check");
+  add({ cls: "fc-final", goLabel: LX("Карта курса", "Курс картасы", "Kurs haritası"), make: () => {
+    const missing = required.filter(k => !ctx.solved.has(k));
+    const fresh = !missing.length && !isDone(n);
+    if (fresh) { S.lessons[n] = { done: true, at: today() }; addXP(20); checkBadges(); }
+    const acc = st.asked ? Math.round((st.asked - st.miss) / st.asked * 100) : 100;
+    const stars = missing.length ? 0 : st.miss === 0 ? 3 : st.miss <= 2 ? 2 : 1;
+    if (stars) { S.stars = S.stars || {}; S.stars[n] = Math.max(S.stars[n] || 0, stars); save(); }
+    fxTone(missing.length ? "ok" : "win");
+    go.onclick = () => { location.hash = "#/course"; };
+    const nextL = COURSE.lessons[n];
+    const starRow = h("div", { class: "flow-stars", "aria-label": LX(`${stars} из 3 звёзд`, `3 жұлдыздың ${stars}`, `3 yıldızdan ${stars}`) },
+      [0, 1, 2].map(k => h("span", { class: k < stars ? "on" : "", style: `animation-delay:${.15 + k * .18}s`, html: icon("star") })));
+    return h("div", { class: "flow-final" },
+      starRow,
+      h("h2", {}, missing.length ? LX("Почти готово", "Аз қалды", "Neredeyse bitti") : LX("Урок пройден!", "Сабақ өтілді!", "Ders tamamlandı!")),
+      h("div", { class: "flow-stats" },
+        h("div", {}, h("b", { class: "num" }, "+" + (S.xp - st.xp0)), h("span", {}, LX("очков", "ұпай", "puan"))),
+        h("div", {}, h("b", { class: "num" }, acc + "%"), h("span", {}, LX("точность", "дәлдік", "doğruluk"))),
+        h("div", {}, h("b", { class: "num" }, st.best), h("span", {}, LX("лучшая серия", "ең ұзақ серия", "en uzun seri")))),
+      missing.length ? h("p", { class: "flow-note" }, LX(`Чтобы закрыть урок, осталось: ${missing.length} ${plRu(missing.length, "задание", "задания", "заданий")}. `, `Сабақты жабу үшін тағы ${missing.length} тапсырма қалды. `, `Dersi bitirmek için ${missing.length} görev kaldı. `),
+        h("button", { class: "linkbtn", type: "button", onclick: () => { const k = cards.findIndex(c => c.gate !== undefined && c.cls === "fc-trace"); idx = Math.max(0, k); render(); } }, LX("Вернуться к письму", "Жазуға оралу", "Yazmaya dön"))) : null,
+      checks ? h("ul", { class: "flow-can" }, h("li", { class: "fc-t" }, LX("Теперь вы умеете", "Енді сіз білесіз", "Artık biliyorsunuz")), checks.items.map(it => h("li", { html: icon("check") + `<span>${mdInline(it)}</span>` }))) : null,
+      nextL?.ready && !missing.length ? h("a", { class: "btn flow-next", href: `#/lesson/${n + 1}`, html: esc(LX(`Урок ${n + 1}: `, `${n + 1}-сабақ: `, `Ders ${n + 1}: `)) + mdInline(nextL.title) + icon("arrow") }) : null);
+  } });
+  setCombo(); render();
+}
+
 })();
