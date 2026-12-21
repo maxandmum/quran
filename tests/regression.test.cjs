@@ -829,3 +829,10 @@ test('names: a manual swipe follows the finger once per frame, throws the card o
   assert.match(src, /pointercancel", end\(false\)/); assert.doesNotMatch(src, /pointerleave/);
   assert.match(src, /transform: pose\(x\)/); assert.doesNotMatch(src, /classList\.add\(d > 0 \? "in-r"/);
 });
+test('names: a stack shows under the card only while it is dragged or dealt, and the next card comes out of it', () => {
+  const src = section('async function pageNames(', '/* ───── исламский календарь');
+  assert.match(src, /stage\.append\(u2, u1, card\); fill\(\); hideStack\(\)/);
+  assert.match(src, /setUnder\(\(N99_I \+ \(dx < 0 \? 1 : -1\) \+ 99\) % 99\)/);
+  assert.match(src, /stack\(1, ms\)/); assert.match(src, /swap\(d\); hideStack\(\)/);
+  assert.match(src, /stack\(0, 260\)/);
+});

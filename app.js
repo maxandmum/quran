@@ -5140,45 +5140,30 @@ async function pageNames(v) {
           h("i", { class: "num" }, String(i + 1)), h("span", { class: "n99-a", lang: "ar" }, n[0]), h("b", {}, nameTl(n)), h("small", {}, nameMean(n)))))));
       return;
     }
-    // колода: по одной карточке; нажатие — плавный переворот, как у карточек зикров; свайп или стрелки — листать
-    // одна карточка без «стопки» позади: при перевороте за ней ничего не видно
+    // колода — настоящая стопка: нажатие — плавный переворот, как у карточек зикров; свайп или стрелки — листать.
+    // Пока карточку тянут в сторону, под ней видна стопка, и следующая карточка (уже с нужным именем) поднимается;
+    // отпустили — верхняя улетает, а следующая достаётся из-под неё. В покое и при перевороте стопка спрятана.
     const stage = h("div", { class: "deck" });
     let flip = false;
+    const faceKids = (i, fl) => { const n = list[i]; return [h("span", { class: "dk-n" }, `${i + 1} ${LX("из", "/", "/")} 99` + (i === di ? " · " + LX("имя дня", "күннің есімі", "günün ismi") : "")),
+      fl ? h("p", { class: "dk-m" }, nameMean(n)) : h("span", { class: "dk-a", lang: "ar" }, n[0]),
+      h("b", {}, nameTl(n)),
+      h("span", { class: "dk-h", html: icon("flip") + esc(fl ? LX("Нажмите — вернуть имя", "Басыңыз — есімге оралу", "Dokunun — isme dön") : LX("Нажмите — значение", "Басыңыз — мағынасы", "Dokunun — anlamı")) })]; };
     const face = h("span", { class: "dk-face" });
     const card = h("button", { type: "button", class: "dk", "aria-live": "polite" }, face);
+    const uFace = h("span", { class: "dk-face" });
+    const u1 = h("div", { class: "dk-under", "aria-hidden": "true" }, uFace), u2 = h("div", { class: "dk-under u2", "aria-hidden": "true" }, h("span", { class: "dk-face" }));
     const counter = h("em", { class: "num" });
     const todayBtn = h("button", { type: "button", class: "linkbtn dk-today", onclick: () => { if (N99_I !== di) go(di - N99_I); } }, LX("К имени дня", "Күннің есіміне", "Günün ismine"));
     const fill = () => {
-      const n = list[N99_I];
       card.classList.toggle("flip", flip);
-      face.replaceChildren(h("span", { class: "dk-n" }, `${N99_I + 1} ${LX("из", "/", "/")} 99` + (N99_I === di ? " · " + LX("имя дня", "күннің есімі", "günün ismi") : "")),
-        flip ? h("p", { class: "dk-m" }, nameMean(n)) : h("span", { class: "dk-a", lang: "ar" }, n[0]),
-        h("b", {}, nameTl(n)),
-        h("span", { class: "dk-h", html: icon("flip") + esc(flip ? LX("Нажмите — вернуть имя", "Басыңыз — есімге оралу", "Dokunun — isme dön") : LX("Нажмите — значение", "Басыңыз — мағынасы", "Dokunun — anlamı")) }));
+      face.replaceChildren(...faceKids(N99_I, flip));
       counter.textContent = `${N99_I + 1} / 99`; todayBtn.hidden = N99_I === di;
     };
     // переворот в две половины, как у зикров: карточка поворачивается до ребра, меняется сторона, и доворачивается обратно;
     // пока идёт поворот, новые нажатия не принимаются
     let flipLock = 0, flipTok = 0;
     const stopFlip = () => { flipTok++; flipLock = 0; if (face.getAnimations) face.getAnimations().forEach(a => a.cancel()); };
-    // листание: карточка идёт за пальцем (сдвиг раз в кадр, на своём слое); отпустили — улетает в сторону свайпа
-    // из того места, где была, и следующая въезжает с другой стороны; короткий жест — мягко возвращается
-    let anim = null, outD = 0;
-    const reduce = () => !card.animate || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const W = () => stage.clientWidth || 360;
-    const pose = x => `translateX(${x.toFixed(1)}px) rotate(${(x / 40).toFixed(2)}deg)`;
-    const swap = d => { stopFlip(); N99_I = (N99_I + d + 99) % 99; flip = false; fill(); };
-    const slideIn = dir => { if (reduce()) return; anim = card.animate([{ transform: `translateX(${dir * 0.45 * W()}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.2,.8,.25,1)" }); anim.onfinish = () => { anim = null; }; };
-    // прервать идущее листание сразу в конечное состояние (быстрые нажатия стрелок, новый жест)
-    const settle = () => { if (!anim) return; const a = anim; anim = null; a.onfinish = null; a.cancel(); if (outD) { const d = outD; outD = 0; swap(d); } };
-    const go = d => { settle(); swap(d); slideIn(d > 0 ? 1 : -1); };
-    const throwOut = (d, x) => {
-      card.style.transition = ""; card.style.transform = "";
-      if (reduce()) return go(d);
-      settle(); outD = d;
-      anim = card.animate([{ transform: pose(x), opacity: 1 }, { transform: pose((d > 0 ? -1 : 1) * W() * 1.1), opacity: 0 }], { duration: 170, easing: "cubic-bezier(.4,0,1,1)" });
-      anim.onfinish = () => { anim = null; outD = 0; swap(d); slideIn(d > 0 ? 1 : -1); };
-    };
     const doFlip = () => {
       const now = Date.now(); if (now < flipLock) return; flipLock = now + 660;
       const tok = ++flipTok;
@@ -5188,9 +5173,40 @@ async function pageNames(v) {
       a1.onfinish = () => { if (tok !== flipTok) return; flip = !flip; fill();
         face.animate([{ transform: P + "rotateY(-90deg) scale(.97)" }, { transform: P + "rotateY(0deg)" }], { duration: 340, easing: "cubic-bezier(.1,.4,.25,1)" }); };
     };
+    // стопка: p от 0 (спрятана) до 1 (следующая карточка поднялась полностью)
+    const reduce = () => !card.animate || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const W = () => stage.clientWidth || 360;
+    const pose = x => `translateX(${x.toFixed(1)}px) rotate(${(x / 40).toFixed(2)}deg)`;
+    let underI = -1;
+    const setUnder = i => { if (underI === i) return; underI = i; uFace.replaceChildren(...faceKids(i, false)); };
+    const stack = (p, ms = 0) => {
+      const tr = ms ? `transform ${ms}ms cubic-bezier(.2,.8,.25,1),opacity ${Math.min(ms, 160)}ms` : "none";
+      u1.style.transition = u2.style.transition = tr;
+      const o = Math.min(1, p * 5);
+      u1.style.opacity = o; u1.style.transform = `translateY(${(14 * (1 - p)).toFixed(1)}px) scale(${(0.93 + 0.07 * p).toFixed(3)})`;
+      u2.style.opacity = (o * 0.55).toFixed(3); u2.style.transform = `translateY(${(26 - 12 * p).toFixed(1)}px) scale(${(0.86 + 0.07 * p).toFixed(3)})`;
+    };
+    const hideStack = () => stack(0);
+    let anim = null, outD = 0, outT = 0;
+    const swap = d => { stopFlip(); N99_I = (N99_I + d + 99) % 99; flip = false; fill(); };
+    // закончить идущее листание сразу (быстрые нажатия стрелок, новый жест)
+    const settle = () => { clearTimeout(outT); if (anim) { const a = anim; anim = null; a.onfinish = null; a.cancel(); } if (outD) { const d = outD; outD = 0; swap(d); } hideStack(); };
+    // верхняя карточка улетает из места x, следующая (уже под ней) поднимается и становится верхней
+    const deal = (d, x) => {
+      if (anim || outD) settle(); // стопку, которую палец уже показал, не прячем — из неё и достаётся следующая
+      card.style.transition = ""; card.style.transform = "";
+      if (reduce()) { swap(d); hideStack(); return; }
+      setUnder((N99_I + d + 99) % 99); outD = d;
+      const ms = 210;
+      anim = card.animate([{ transform: pose(x), opacity: 1 }, { transform: pose((d > 0 ? -1 : 1) * W() * 1.15), opacity: 0.4 }], { duration: ms, easing: "cubic-bezier(.4,0,.9,.6)" });
+      requestAnimationFrame(() => stack(1, ms));
+      const done = () => { if (!outD) return; anim = null; outD = 0; swap(d); hideStack(); };
+      anim.onfinish = done; outT = setTimeout(done, ms + 80);
+    };
+    const go = d => { settle(); if (reduce()) { swap(d); return; } deal(d, 0); };
     card.onclick = () => { if (moved) return; doFlip(); };
     let x0 = null, y0 = 0, dx = 0, moved = false, lastX = 0, lastT = 0, v = 0, raf = 0, snapT = 0;
-    const paint = () => { raf = 0; card.style.transform = pose(dx); };
+    const paint = () => { raf = 0; card.style.transform = pose(dx); setUnder((N99_I + (dx < 0 ? 1 : -1) + 99) % 99); stack(Math.min(1, Math.abs(dx) / (W() * 0.6))); };
     card.addEventListener("pointerdown", e => {
       if (e.button > 0 || !e.isPrimary) return;
       settle(); clearTimeout(snapT); card.style.transition = "none"; card.style.transform = "";
@@ -5202,16 +5218,16 @@ async function pageNames(v) {
       if (!moved) {
         if (Math.abs(ddy) > 10 && Math.abs(ddy) > Math.abs(ddx)) { x0 = null; return; } // палец пошёл вверх-вниз — это прокрутка страницы
         if (Math.abs(ddx) <= 8) return;
-        moved = true; try { card.setPointerCapture(e.pointerId); } catch (er) {}
+        moved = true; stopFlip(); try { card.setPointerCapture(e.pointerId); } catch (er) {}
       }
       dx = ddx; if (!raf) raf = requestAnimationFrame(paint);
       const dt = e.timeStamp - lastT; if (dt > 0) v = 0.7 * ((e.clientX - lastX) / dt) + 0.3 * v; lastX = e.clientX; lastT = e.timeStamp;
     });
-    const end = commit => e => {
-      if (x0 == null) return; x0 = null; if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    const end = commit => () => {
+      if (x0 == null) return; x0 = null; if (raf) { cancelAnimationFrame(raf); raf = 0; paint(); }
       if (moved) {
-        if (commit && (Math.abs(dx) > W() * 0.25 || (Math.abs(v) > 0.45 && Math.abs(dx) > 24 && Math.sign(v) === Math.sign(dx)))) throwOut(dx < 0 ? 1 : -1, dx);
-        else { card.style.transition = "transform .26s cubic-bezier(.2,.8,.25,1)"; card.style.transform = ""; snapT = setTimeout(() => { card.style.transition = ""; }, 280); }
+        if (commit && (Math.abs(dx) > W() * 0.25 || (Math.abs(v) > 0.45 && Math.abs(dx) > 24 && Math.sign(v) === Math.sign(dx)))) deal(dx < 0 ? 1 : -1, dx);
+        else { card.style.transition = "transform .26s cubic-bezier(.2,.8,.25,1)"; card.style.transform = ""; stack(0, 260); snapT = setTimeout(() => { card.style.transition = ""; }, 280); }
       } else card.style.transition = "";
       dx = 0; setTimeout(() => { moved = false; }, 0);
     };
@@ -5219,7 +5235,7 @@ async function pageNames(v) {
     card.addEventListener("pointerup", end(true)); card.addEventListener("pointercancel", end(false));
     const onKey = e => { if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
     document.addEventListener("keydown", onKey); onRouteLeave(() => document.removeEventListener("keydown", onKey));
-    stage.append(card); fill();
+    stage.append(u2, u1, card); fill(); hideStack();
     body.replaceChildren(stage, h("div", { class: "dk-ctl" },
       h("button", { type: "button", class: "dk-b", "aria-label": LX("Предыдущее имя", "Алдыңғы есім", "Önceki isim"), html: icon("chevl"), onclick: () => go(-1) }), counter,
       h("button", { type: "button", class: "dk-b", "aria-label": LX("Следующее имя", "Келесі есім", "Sonraki isim"), html: icon("chev"), onclick: () => go(1) })),

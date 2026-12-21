@@ -3517,3 +3517,8 @@ body.flow-on .tabbar,body.flow-on footer.site{display:none!important}
 .t-miss .t-a{font-size:13.5px;color:var(--bad)}.t-miss .t-a i{font-style:normal;text-decoration:underline}
 .t-miss.open .t-a i{color:var(--ok);text-decoration:none;font-weight:700}
 .test.strict .result .btn:disabled{opacity:.55}
+
+/* v138: 99 имён — стопка под верхней карточкой: видна, только пока карточку тянут или листают */
+.dk-under{position:absolute;inset:0;pointer-events:none;opacity:0;transform-origin:50% 100%;will-change:transform,opacity;border-radius:32px}
+.dk-under .dk-face{box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.dk-under.u2 .dk-face{background:linear-gradient(165deg,#1a5f4b,#0f372c)}
