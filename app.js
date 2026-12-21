@@ -5378,6 +5378,13 @@ let CAL_MONTH = null, CAL_SEL = null;
 const ymKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 // значки дней календаря: особый день — восьмиконечная звезда, пост по пн/чт — полумесяц, «белые дни» — полная луна
 // картинки праздников (img/cal/<id>.webp) — добавляются, когда готовы; пока нет — на плашке арабское название
+// переносит уже показанные <img> (с тем же src) из старой разметки в новую, чтобы при перерисовке не было мигания
+function keepImgs(oldRoot, fresh) {
+  const pool = new Map();
+  oldRoot.querySelectorAll("img").forEach(im => { const k = im.getAttribute("src"); if (!pool.has(k)) pool.set(k, []); pool.get(k).push(im); });
+  if (!pool.size) return;
+  fresh.forEach(n => n.querySelectorAll("img").forEach(im => { const list = pool.get(im.getAttribute("src")); const old = list && list.shift(); if (old && old.complete && old.naturalWidth) im.replaceWith(old); }));
+}
 const HOLI_PIC = new Set(["miraj", "baraat", "ramadan", "qadr", "fitr", "arafa", "adha", "newyear", "ashura"]);
 const holiImg = id => `<img class="pic" src="img/cal/${id}.webp" alt="" decoding="async" draggable="false">`;
 const HIJRI_AR = ["مُحَرَّم", "صَفَر", "رَبِيع الأَوَّل", "رَبِيع الآخِر", "جُمَادَى الأُولَى", "جُمَادَى الآخِرَة", "رَجَب", "شَعْبَان", "رَمَضَان", "شَوَّال", "ذُو القَعْدَة", "ذُو الحِجَّة"];
@@ -5446,13 +5453,17 @@ async function pageCalendar(v, sub, arg) {
         upAll.length > 5 ? h("button", { class: "linkbtn", type: "button", onclick: () => { showAll = !showAll; draw(); } }, showAll ? LX("свернуть", "жию", "kapat") : LX(`все ${upAll.length} →`, `барлығы ${upAll.length} →`, `tümü ${upAll.length} →`)) : null),
       up[0] ? heroCard(up[0]) : null,
       up.length > 1 ? h("div", { class: "up-list" }, up.slice(1).map(rowCard)) : null);
-    box.replaceChildren(h("div", { class: "cal-main" },
+    const fresh = [h("div", { class: "cal-main" },
       h("div", { class: "cal-mh" }, h("span", { class: "cal-luna has-pic", "aria-hidden": "true", html: holiImg("luna") }), h("div", { class: "cal-mt" }, h("b", {}, capFirst(monthYear(first))), h("small", {}, hs), ha ? h("span", { class: "cal-ar", lang: "ar", dir: "rtl" }, ha) : null), h("div", { class: "cal-nav" }, tbl, prev, next)),
       grid, h("div", { class: "cal-leg" },
         h("span", {}, h("i", { class: "cm cm-ev", html: CAL_IC.ev }), LX("особый день", "ерекше күн", "özel gün")),
         h("span", {}, h("i", { class: "cm cm-fs cm-week", html: CAL_IC.week }), LX("пост: пн и чт", "ораза: дс пен бс", "oruç: pzt ve prş")),
         h("span", {}, h("i", { class: "cm cm-fs cm-white", html: CAL_IC.white }), LX("пост 13–15 по хиджре", "ораза: һижра бойынша 13–15", "oruç: hicrî 13–15")))),
-      h("div", { class: "cal-side" }, upcoming));
+      h("div", { class: "cal-side" }, upcoming)];
+    // перерисовка (свернуть/развернуть, смена дня или месяца) берёт уже загруженные картинки из старой разметки,
+    // иначе новые <img> декодируются заново и картинка праздника на мгновение пропадает
+    keepImgs(box, fresh);
+    box.replaceChildren(...fresh);
   };
   draw();
 }
