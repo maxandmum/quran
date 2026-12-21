@@ -291,7 +291,8 @@ test('lesson: restored completion includes exercises, tracing and tests and gate
     lessonAudioSamples: () => [], focusLessonContent() {}, stopAudio() {}, lessonLanguageNotice: () => null, renderBlock: (b, k, context) => { lessonContext = context; return h('div'); },
     save() {}, addXP: xp => { if (xp === 20) lessonAwards++; }, checkBadges() {}, today: () => '2026-11-05', exCounter: 0
   });
-  await ctx.pageLesson(v, 1);
+  // без шага в адресе открывается пошаговый урок; страница с шагами — по ссылке «одной страницей»
+  await ctx.pageLesson(v, 1, 'practice');
   const practice = v.all().find(x => x.attrs.id === 'lesson-1-practice');
   assert.equal(practice.hidden, false);
   v.all().find(x => x.tag === 'button' && x.textContent === '1Объяснение').onclick();

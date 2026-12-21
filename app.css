@@ -3436,3 +3436,72 @@ body.flow-on .tabbar,body.flow-on footer.site{display:none!important}
 .fc-ex .ordr .slots{min-height:84px;border-radius:18px;font:44px/1.6 "Iqra Naskh","Iqra Quran",serif}
 .fc-ex .ordr .pieces button{min-width:64px;min-height:64px;border-radius:16px;font:36px/1.2 "Iqra Naskh","Iqra Quran",serif;box-shadow:0 4px 0 var(--line)}
 @media(min-width:900px){.flow-foot{left:236px;padding-left:max(24px,calc((100vw - 236px - 640px)/2));padding-right:max(24px,calc((100vw - 236px - 640px)/2))}}
+/* пошаговый урок: первый экран, теория, игры */
+.flow-open{text-align:center;padding:6px 0}
+.flow-open h1{font-size:28px;line-height:1.2;margin:6px 0 10px}
+.flow-open>p{color:var(--muted);max-width:460px;margin:0 auto 16px;line-height:1.55}
+.flow-open>p b{color:var(--ink)}
+.flow-plan{display:grid;gap:8px;max-width:400px;margin:0 auto;text-align:left}
+.flow-plan span{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-weight:600;font-size:15px}
+.flow-plan svg{width:20px;height:20px;color:var(--brass);flex:0 0 20px}
+.flow-plate.md{width:150px;aspect-ratio:1;border-radius:24px}
+.flow-plate .fp-g.txt{width:auto;height:auto;font:56px/1.5 "Iqra Naskh","Iqra Quran",serif;direction:rtl;white-space:nowrap}
+.flow-plate.sm .fp-g.txt{font-size:44px}
+.flow-sub{display:flex;align-items:center;gap:8px;color:var(--muted);margin:-8px 0 14px;font-size:15px}
+.flow-sub.tl{display:block;font-style:italic;text-align:center}
+.rule-dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:0 0 12px}
+.fc-read .blocks{display:grid;gap:14px}
+.fc-read .blocks>.md p{font-size:16.5px;line-height:1.7}
+.flow-key{text-align:center;padding:16px 4px}
+.flow-key h2{font-size:24px;margin:6px 0 12px}
+.flow-key .md{max-width:480px;margin:0 auto;padding:16px 18px;border-radius:18px;background:var(--gold-soft);text-align:left;line-height:1.65}
+.flow-opts.txt .opt{min-height:64px;font-size:17px;font-weight:700;padding:10px 12px;line-height:1.3}
+.flow-syl.many{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.flow-syl.many .fs span{font-size:40px}
+.flow-syl.long{grid-template-columns:repeat(2,minmax(0,1fr))}
+.flow-syl.long .fs span{font-size:36px}
+/* найди пару */
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mg-col{display:grid;gap:10px;align-content:start}
+.mg-t{min-height:64px;padding:8px 10px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 4px 0 var(--line);transition:transform .12s,opacity .3s}
+.mg-t.ar{font:38px/1.25 "Iqra Naskh","Iqra Quran",serif;direction:rtl}
+.mg-t.sel{border-color:var(--brass);background:var(--gold-soft);transform:translateY(-2px)}
+.mg-t.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);opacity:.55;box-shadow:none;cursor:default}
+.mg-t.no{border-color:var(--bad);background:var(--bad-soft);animation:shake .3s}
+/* на скорость */
+.sp-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding:10px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.sp-c{display:inline-flex;align-items:center;gap:6px;font-size:22px;color:var(--brass);min-width:56px}
+.sp-c:last-child{justify-content:flex-end}
+.sp-c svg{width:20px;height:20px}
+.sp-ask{font-size:16px;text-align:center}.sp-ask b{font-size:22px;color:var(--ink)}
+.sp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;direction:rtl}
+.sp-grid button{min-height:86px;border-radius:18px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:46px/1.2 "Iqra Naskh","Iqra Quran",serif;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.sp-grid button.ok{border-color:var(--ok);background:var(--ok-soft)}
+.sp-grid button.no{border-color:var(--bad);background:var(--bad-soft);animation:shake .3s}
+.sp-grid.wait{filter:blur(6px);pointer-events:none;opacity:.6}
+.sp-grid.over{opacity:.45;pointer-events:none}
+.sp-start{display:flex;margin:16px auto 0;min-height:52px;padding:0 34px;font-size:17px}
+/* найди правило */
+.hunt{display:grid;gap:12px}
+.hunt-r{padding:16px 14px 12px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-align:center}
+.hunt-l{direction:rtl;font:36px/2 "Iqra Quran","Iqra Naskh",serif;color:var(--ink)}
+.hunt-l .hs{cursor:pointer;border-radius:8px;transition:background-color .2s}
+.hunt-l .hs:hover{background:rgba(226,184,119,.12)}
+.hunt-l .hs.ok{background:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:10px}
+.hunt-l .hs.no{background:var(--bad-soft)}
+/* собери аят */
+.bd-slots{direction:rtl;min-height:96px;padding:14px;border-radius:18px;border:2px dashed var(--line);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:center;font:34px/1.8 "Iqra Quran","Iqra Naskh",serif;margin-bottom:14px}
+.bd-slots span{animation:flowIn .25s ease both}
+.bd-pool{direction:rtl;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.bd-pool button{padding:6px 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:30px/1.7 "Iqra Quran","Iqra Naskh",serif;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.bd-pool button:disabled{opacity:.25;box-shadow:none}
+.bd-pool button.no{border-color:var(--bad);background:var(--bad-soft);animation:shake .3s}
+/* итог */
+.flow-gres{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 16px}
+.flow-gres span{display:flex;flex-direction:column;padding:8px 14px;border-radius:14px;background:var(--gold-soft)}
+.flow-gres small{color:var(--muted);font-size:12px}.flow-gres b{color:var(--brass)}
+.flow-classic{display:inline-block;margin-top:14px;color:var(--muted);font-size:14px}
+/* звёзды на карте курса */
+.path .lstars{display:inline-flex;gap:1px;margin-left:6px;vertical-align:middle}
+.path .lstars svg{width:13px;height:13px;color:var(--line);stroke-width:1.6}
+.path .lstars svg.on{color:#E2B877;fill:currentColor}
