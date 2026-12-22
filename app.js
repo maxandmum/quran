@@ -1024,14 +1024,14 @@ async function route() {
     else if (p0 === "course") { markNav("learn"); pageCourse(view); }
     else if (p0 === "lesson") { markNav("learn"); await pageLesson(view, +p1, p2); }
     else if (p0 === "ref") { markNav("learn"); await pageRef(view, p1, p2); }
-    else if (p0 === "suras") { markNav("suras"); pageSuras(view, p1); }
+    else if (p0 === "suras") { markNav("suras"); KN ? pageKoran(view) : pageSuras(view, p1); }
     else if (p0 === "sura") { markNav("suras"); await pageSura(view, +p1, p2 === "hifz", /^\d+$/.test(p2 || "") ? +p2 : 0); }
-    else if (p0 === "listen") { markNav("suras"); pageReaders(view); }
+    else if (p0 === "listen") { markNav("suras"); KN ? pageKoran(view) : pageReaders(view); }
     else if (p0 === "reader") { markNav("suras"); pageReader(view, p1); }
     else if (p0 === "namaz") { markNav("namaz"); await pageNamaz(view, p1); namazWarm(); }
     else if (p0 === "tasbih") { location.replace("#/zikr"); return; }
     else if (p0 === "zikr") { markNav("namaz"); await pageZikr(view, p1, p2); }
-    else if (p0 === "bookmarks") { markNav("suras"); await pageBookmarks(view); }
+    else if (p0 === "bookmarks") { markNav("suras"); await pageBookmarks(view); if (KN) knBack(view); }
     else if (p0 === "exam") { markNav("learn"); pageExam(view, +p1); }
     else if (p0 === "mistakes") { markNav("learn"); await pageMistakes(view, p1, p2); }
     else if (p0 === "review") { markNav("learn"); await pageReview(view); }
@@ -2589,6 +2589,102 @@ async function pageSura(v, n, hifz, goto) {
   if (goto && cards[goto - 1]) routeDelay(() => jumpTo(goto), 60);
 }
 
+/* ═════════════ «Коран», скрытая проба ═════════════
+   Новый экран раздела видит только тот, кто открыл ссылку «?koran=new»; «?koran=old» или кнопка в «Моё» возвращают прежний.
+   Отметка лежит отдельно от прогресса и в облако не уходит. Прежние экраны не изменены: выбор делает route(). */
+const KN_KEY = "iqra.koran-proba";
+let KN = (() => {
+  let on = false, q = null; try { on = localStorage.getItem(KN_KEY) === "1"; } catch (e) {}
+  try { q = new URLSearchParams(location.search).get("koran"); } catch (e) {}
+  if (q !== "new" && q !== "old") return on;
+  on = q === "new"; try { on ? localStorage.setItem(KN_KEY, "1") : localStorage.removeItem(KN_KEY); } catch (e) {}
+  try { const u = new URL(location.href); u.searchParams.delete("koran"); history.replaceState(history.state, "", u.pathname + u.search + (u.hash || "#/suras")); } catch (e) {}
+  return on;
+})();
+const KN_SK = { // рисунки в окне суры: книга с закладкой, наушники, дощечка для заучивания
+  read: '<path fill="#C4914E" d="M12 88 60 98l48-10v7L60 105 12 95z"/><path fill="#0F5A47" d="M10 30c18-6 36-5 50 4 14-9 32-10 50-4v60c-18-5-36-3-50 6-14-9-32-11-50-6z"/><path fill="#F4F1E8" d="M16 28c16-5 31-3 44 6v56c-13-8-28-10-44-6z"/><path fill="#E9E3D2" d="M104 28c-16-5-31-3-44 6v56c13-8 28-10 44-6z"/><g fill="none" stroke="#E2B877" stroke-width="1.6"><path d="M23 37c10-2 20-1 30 4v40c-10-4-20-5-30-3zM97 37c-10-2-20-1-30 4v40c10-4 20-5 30-3z"/></g><path fill="#E2B877" d="M74 31h10v44l-5-5-5 5z"/>',
+  listen: '<path fill="none" stroke="#0F5A47" stroke-width="10" d="M24 70V60a36 36 0 0 1 72 0v10"/><path fill="none" stroke="#E2B877" stroke-width="2" d="M31 62a29 29 0 0 1 58 0"/><rect x="13" y="64" width="24" height="38" rx="11" fill="#C4914E"/><rect x="83" y="64" width="24" height="38" rx="11" fill="#C4914E"/><rect x="31" y="67" width="9" height="32" rx="4.5" fill="#F4F1E8"/><rect x="80" y="67" width="9" height="32" rx="4.5" fill="#F4F1E8"/><g stroke="#7FD1AE" stroke-width="5" stroke-linecap="round"><path d="M52 78v10M60 70v26M68 76v14"/></g>',
+  learn: '<path fill="#C4914E" d="M50 6h20v10h-4v8h22a6 6 0 0 1 6 6v44c0 18-14 32-34 38-20-6-34-20-34-38V30a6 6 0 0 1 6-6h22v-8h-4z"/><path fill="#E9D3AC" d="M34 32h52v41c0 13-10 23-26 28.5C44 96 34 86 34 73z"/><g stroke="#C4914E" stroke-width="2" opacity=".7"><path d="M42 45h36M42 57h36M42 69h36M48 81h24"/></g><path fill="#0F5A47" d="m84 111 21-51 7 3-21 51-8 6z"/><path fill="#7FD1AE" d="m105 60 7 3 4-9-7-3z"/>' };
+const knPic = k => `<span class="kn-pic"><svg viewBox="0 0 120 120" aria-hidden="true">${KN_SK[k]}</svg></span>`;
+const knName = r => L({ kk: r.n[0], ru: r.n[1], tr: r.n[2] });
+const knClose = () => document.querySelector(".auth-sheet .as-x")?.click();
+const knListen = () => LX("Слушать", "Тыңдау", "Dinle");
+const knAct = (t, sub, { href, fn, pic: k } = {}) => h(href ? "a" : "button", { class: "kn-act", href: href || null, type: href ? null : "button", onclick: () => { knClose(); if (fn) fn(); }, html: `${k ? knPic(k) : ""}<span><b>${esc(t)}</b><small>${esc(sub)}</small></span>${icon("chev")}` });
+const knMarks = n => Object.values(S.hifz[n] || {}).filter(Boolean).length;
+function knLearn() { // сура, которую учат: начатая (сначала та, где читал), иначе первая невыученная из коротких
+  const going = CORE.suras.filter(s => knMarks(s.n) && !suraMemorized(s.n)).sort((a, b) => knMarks(b.n) / b.c - knMarks(a.n) / a.c), cur = (S.last && going.find(s => s.n === S.last.s)) || going[0];
+  const short = CORE.suras.filter(s => s.n === 1 || (s.n >= 93 && s.c <= 11)), s = cur || short.find(s => !suraMemorized(s.n)) || short[0];
+  const st = S.hifz[s.n] || {}; let next = 1; while (st[next] && next < s.c) next++;
+  return { s, next, cur: !!cur };
+}
+function knSura(s, X) { // нажали на суру: что с ней сделать
+  const here = S.last && S.last.s === s.n && S.last.a, m = knMarks(s.n);
+  openSheet(L(s.name), h("div", { class: "kn-sheet" }, h("p", { class: "ar", lang: "ar" }, s.ar), h("p", { class: "muted" }, `${ayatN(s.c)} · ${T(s.p === "m" ? "mecca" : "medina")}`),
+    knAct(LX("Читать", "Оқу", "Oku"), here ? LX(`с ${S.last.a}-го аята`, `${S.last.a}-аяттан`, `${S.last.a}. ayetten`) : LX("с переводом и цветами таджвида", "аудармасымен, тәжуид түстерімен", "meal ve tecvid renkleriyle"), { href: `#/sura/${s.n}${here ? "/" + S.last.a : ""}`, pic: "read" }),
+    knAct(knListen(), knName(readerOf(X.rid)), { fn: () => listenPlay(s.n, X.rid), pic: "listen" }),
+    knAct(LX("Учить наизусть", "Жаттау", "Ezberle"), suraMemorized(s.n) ? LX("выучена", "жатталды", "ezberlendi") : m ? LX(`выучено ${m} из ${s.c}`, `жатталғаны ${m} / ${s.c}`, `${m} / ${s.c} ezberlendi`) : LX("по одному аяту", "бір аяттан", "ayet ayet"), { href: `#/sura/${s.n}/hifz`, pic: "learn" })));
+}
+function knMine() { // «Моё»: заучивание, повторение и сохранённые аяты в одном месте
+  const l = knLearn(), rev = reviewInfo(), bm = Object.keys(S.bm || {}).length;
+  openSheet(LX("Моё", "Менікі", "Benim"), h("div", { class: "kn-sheet kn-mine" },
+    knAct(l.cur ? LX("Продолжить заучивание", "Жаттауды жалғастыру", "Ezbere devam et") : LX("Начать заучивание", "Жаттауды бастау", "Ezbere başla"), L(l.s.name) + (l.cur ? LX(`, дальше ${l.next}-й аят`, `, келесі: ${l.next}-аят`, `, sırada ${l.next}. ayet`) : ""), { href: `#/sura/${l.s.n}/hifz` }),
+    rev ? knAct(LX("Повторить", "Қайталау", "Tekrar et"), rev.text, { href: rev.href }) : null,
+    knAct(LX("Сохранённые аяты", "Сақталған аяттар", "Kaydedilen ayetler"), bm ? ayatN(bm) : LX("пока пусто", "әзірге бос", "henüz boş"), { href: "#/bookmarks" }),
+    knAct(LX("Вернуть прежний вид", "Бұрынғы түрін қайтару", "Eski görünüme dön"), LX("новый пробный, он виден только на этом устройстве", "жаңасы сынақ, тек осы құрылғыда көрінеді", "yenisi deneme, yalnızca bu cihazda görünür"), { fn: () => { KN = false; try { localStorage.removeItem(KN_KEY); } catch (e) {} route(); } })));
+}
+/* чтецы. На узком экране — карусель, крупнее тот, кто в середине; на широком — ряд, оживающий под мышкой.
+   Нажали на выбранного — звучит, нажали на его имя — рассказ о чтеце и стиль чтения. */
+function knVoices(X) {
+  let r = readerOf(X.rid), raf = 0, idle = 0;
+  const label = h("h2", { class: "kn-label", "aria-live": "polite" }), rail = h("div", { class: "kn-rail", role: "group", "aria-label": T("readers") });
+  const loaded = () => LP && LP.a.src, playing = () => loaded() && !LP.a.paused && S.listen.r === X.rid, track = () => suraBy(S.listen.s);
+  const toggle = () => { if (playing()) LP.a.pause(); else if (loaded() && S.listen.r === X.rid && LP.a.currentTime > 0 && !LP.a.ended) LP.a.play().catch(() => {}); else listenPlay(S.listen.s, X.rid); };
+  const items = READERS.map(x => h("div", { class: "kn-v" },
+    h("button", { type: "button", class: "kn-face", html: `<i class="kn-wave"></i><i class="kn-wave"></i>${readerAva(x, "circle")}<svg class="kn-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/></svg><span class="kn-play"></span>`, onclick: () => { if (x === r) toggle(); else { pick(x); center(x, true); } } }),
+    h("button", { type: "button", class: "kn-name", html: `<span>${esc(knName(x).split(" ").pop())}</span>${icon("chev")}`, onclick: () => { if (x === r) about(); else { pick(x); center(x, true); } } })));
+  rail.append(...items);
+  const wide = () => rail.scrollWidth <= rail.clientWidth + 2, at = x => items[READERS.indexOf(x)], calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const mid = b => b.offsetLeft + b.offsetWidth / 2, view = () => rail.scrollLeft + rail.clientWidth / 2;
+  const center = (x, smooth) => { if (!wide()) rail.scrollTo({ left: mid(at(x)) - rail.clientWidth / 2, behavior: smooth && !calm ? "smooth" : "instant" }); };
+  // пока что-то звучит, выбор не записываем: иначе плеер подпишет чужой голос
+  const keep = () => { if (!loaded() && S.listen.r !== X.rid) { S.listen.r = X.rid; save(); } };
+  const pick = x => { if (x === r) return; r = x; X.rid = x.v[0][0]; keep(); draw(); };
+  const draw = () => {
+    const live = playing(), n = L(track().name); rail.classList.toggle("live", !!live);
+    label.innerHTML = `${esc(live ? LX("Звучит", "Ойнап тұр", "Çalıyor") : knListen())} <b>${esc(n)}</b>`;
+    items.forEach((b, i) => { const x = READERS[i], on = x === r, [f, nm] = b.children; b.classList.toggle("on", on); f.setAttribute("aria-pressed", String(on));
+      f.setAttribute("aria-label", on ? `${live ? LX("Пауза", "Кідірту", "Duraklat") : knListen()}: ${n}, ${knName(x)}` : knName(x)); f.querySelector(".kn-play").innerHTML = on ? icon(live ? "pause" : "play") : "";
+      nm.setAttribute("aria-label", on ? LX("О чтеце: ", "Қари туралы: ", "Kâri hakkında: ") + knName(x) : knName(x)); nm.tabIndex = on ? 0 : -1; });
+  };
+  const about = () => {
+    const seg = h("div", { class: "kn-styles" }), paint = () => seg.replaceChildren(...r.v.map(([id, st]) => h("button", { type: "button", "aria-pressed": String(id === X.rid), onclick: () => { X.rid = id; keep(); draw(); paint(); } }, L({ kk: STYLE[st][0], ru: STYLE[st][1], tr: STYLE[st][2] }).split(" — ")[0])));
+    if (r.v.length > 1) paint();
+    openSheet(knName(r), h("div", { class: "kn-about" }, h("div", { html: readerAva(r, "circle") }), h("p", {}, L({ kk: r.b[0], ru: r.b[1], tr: r.b[2] })), r.v.length > 1 ? seg : null,
+      h("button", { type: "button", class: "kn-go", html: icon("play") + esc(`${knListen()} · ${L(track().name)}`), onclick: () => { knClose(); listenPlay(S.listen.s, X.rid); } })));
+  };
+  // --k: 1 у того, кто в середине, 0 у дальних; размер и яркость считаются из него в стилях
+  const paint = () => { raf = 0; if (wide()) { items.forEach(b => b.style.removeProperty("--k")); return; } const c = view();
+    items.forEach(b => b.style.setProperty("--k", Math.max(0, 1 - Math.abs(mid(b) - c) / (b.offsetWidth * 1.7)).toFixed(3))); };
+  rail.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(paint); clearTimeout(idle); if (wide()) return;
+    idle = setTimeout(() => { if (!rail.isConnected) return; const c = view(); pick(READERS[items.reduce((a, b, i) => Math.abs(mid(b) - c) < Math.abs(mid(items[a]) - c) ? i : a, 0)]); }, 110); }, { passive: true });
+  const fit = () => { if (!rail.isConnected) return; center(r); paint(); };
+  addEventListener("resize", fit); onRouteLeave(() => { removeEventListener("resize", fit); clearTimeout(idle); });
+  onListenChange = () => { if (loaded() && !LP.a.paused && S.listen.r !== X.rid) { X.rid = S.listen.r; if (readerOf(X.rid) !== r) { r = readerOf(X.rid); center(r, true); } } draw(); };
+  draw(); return { el: h("section", { class: "kn-voices" }, label, rail), fit };
+}
+function pageKoran(v) {
+  const last = S.last && suraBy(S.last.s), s = last || suraBy(1), a = last ? S.last.a : 0, X = { rid: S.listen.r }, V = knVoices(X), box = h("div", { class: "kn" });
+  const list = h("div", { class: "slist kn-list" }), fill = (q, m) => { suraFilter(list, q, m); const ids = $$("a.sitem .rn", list).map(x => +x.textContent); if (ids.length) list.replaceChildren(...ids.map(n => row(suraBy(n)))); };
+  const row = s => h("button", { class: "kn-row", type: "button", "aria-haspopup": "dialog", onclick: () => knSura(s, X), html: `<i>${s.n}</i><b>${esc(L(s.name))}</b><span class="ar" lang="ar">${s.ar}</span>` });
+  const find = suraSearch(fill); find.hidden = true; fill("", "all");
+  const loupe = h("button", { type: "button", class: "kn-loupe", "aria-expanded": "false", "aria-label": LX("Найти суру", "Сүре іздеу", "Sure ara"), html: icon("search"), onclick: () => { find.hidden = !find.hidden; loupe.setAttribute("aria-expanded", String(!find.hidden)); if (!find.hidden) find.querySelector("input")?.focus(); } });
+  v.append(h("header", { class: "phead kn-head" }, h("h1", { class: "sr-only" }, T("suras")), h("button", { type: "button", "aria-haspopup": "dialog", onclick: knMine }, LX("Моё", "Менікі", "Benim"))), box);
+  box.append(h("a", { class: "kn-read", href: `#/sura/${s.n}${a ? "/" + a : ""}`, html: `<span class="ar" lang="ar">${s.ar}</span><b>${esc(L(s.name))}</b><small>${esc(a ? LX(`${a}-й аят`, `${a}-аят`, `${a}. ayet`) : LX("Начните отсюда", "Осыдан бастаңыз", "Buradan başlayın"))}</small><span class="kn-go">${esc(a ? LX("Читать дальше", "Әрі қарай оқу", "Okumaya devam et") : LX("Открыть суру", "Сүрені ашу", "Sureyi aç"))}</span>` }),
+    V.el, h("div", { class: "kn-lh" }, h("h2", { class: "kn-label" }, LX("Все суры", "Барлық сүрелер", "Tüm sureler")), loupe), find, list);
+  V.fit(); routeDelay(V.fit, 0); routeDelay(V.fit, 400);
+}
+// на странице сохранённых аятов вместо прежних вкладок — ссылка назад в раздел
+const knBack = v => v.querySelector(".quran-tabs")?.replaceWith(h("a", { class: "kn-back", href: "#/suras", html: icon("back") + esc(T("suras")) }));
 /* ═════════════ чтецы ═════════════ */
 function pageReaders(v) {
   const ru = S.lang === "ru";
@@ -5820,7 +5916,7 @@ async function boot() {
   window.addEventListener("hashchange", route);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (S.theme === "system") setTheme("system"); });
   // подвал показываем после первой страницы: иначе он мелькает наверху и «прыгает» вниз при загрузке
-  Promise.resolve(route()).finally(() => { document.body.classList.add("booted"); warmPics(); });
+  Promise.resolve(route()).finally(() => { document.body.classList.add("booted"); warmPics(); if (KN) READERS.forEach(r => r.img && picDecode(r.img[0])); });
   checkBadges();
   initAuth();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});

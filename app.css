@@ -3762,6 +3762,62 @@ body.qz-on{background-image:url("img/quiz/bg-light.webp");background-size:360px;
 /* окошко «Имя дня» над списком */
 .n99-day{position:relative;isolation:isolate;overflow:hidden;background:#145c46;border-radius:20px;padding:30px 22px 30px}
 .n99-day:before{content:"";position:absolute;inset:0;border:solid transparent;border-width:56px 54px;border-image:url("img/ui/n99-den.webp") 26% 14% fill / 56px 54px stretch;z-index:-1}
+/* ═════════════ «Коран», скрытая проба (видна только после ссылки ?koran=new) ═════════════ */
+.kn{container-type:inline-size}
+.kn-head{position:relative;z-index:2;height:1px;margin:0!important;padding:0!important}
+.kn-head button{position:absolute;right:-10px;top:-4px;min-height:44px;padding:0 10px;border:0;background:none;color:var(--muted);font:600 16px/1 var(--ui);cursor:pointer}.kn-head button:hover{color:var(--ink)}
+.kn-read{display:grid;justify-items:center;text-align:center;padding:14px 0 0;color:var(--ink);text-decoration:none}
+.kn-read .ar{font-size:clamp(58px,8cqw,84px);line-height:1.45;color:var(--brass)}
+.kn-read b{font-size:clamp(34px,4.6cqw,46px);line-height:1.15;font-weight:700;letter-spacing:-.01em}
+.kn-read small{font-size:16px;color:var(--muted);margin-top:6px}
+.kn-go{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 20px;border:0;border-radius:999px;background:var(--hero);color:var(--hero-ink);font:650 15.5px/1.2 var(--ui);cursor:pointer}.kn-go svg{width:18px;height:18px;flex:none}.kn-read .kn-go{margin-top:22px}
+.kn-label{font:500 16px/1.4 var(--ui);color:var(--muted);margin:0;letter-spacing:0}.kn-label b{color:var(--ink);font-weight:600}
+.kn-voices{margin-top:52px;text-align:center}
+.kn-rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:24px calc(50% - 58px) 10px;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.kn-rail::-webkit-scrollbar{display:none}
+.kn-v{--k:0;flex:0 0 116px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.kn-face{position:relative;width:104px;height:104px;display:grid;place-items:center;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:scale(calc(.6 + .45*var(--k)));opacity:calc(.42 + .58*var(--k))}
+.kn-face .rava{width:100%;height:100%;border-radius:50%;font-size:28px;box-shadow:none}
+.kn-ring{position:absolute;inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px);transform:rotate(-90deg);overflow:visible;pointer-events:none}
+.kn-ring circle{fill:none;stroke:var(--brass);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:302;stroke-dashoffset:302;transition:stroke-dashoffset .5s cubic-bezier(.3,.7,.2,1)}
+.kn-v.on .kn-ring circle{stroke-dashoffset:0}
+.kn-wave{position:absolute;inset:0;border-radius:50%;border:2px solid var(--brass);opacity:0;pointer-events:none}
+@keyframes knWave{0%{transform:scale(1);opacity:.65}100%{transform:scale(1.55);opacity:0}}
+.kn-rail.live .kn-v.on .kn-wave{animation:knWave 2s ease-out infinite}.kn-rail.live .kn-v.on .kn-wave:nth-child(2){animation-delay:1s}
+.kn-play{position:absolute;right:-4px;bottom:-4px;z-index:2;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--hero);color:var(--hero-ink);box-shadow:0 0 0 4px var(--bg);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}.kn-v.on .kn-play{transform:none}.kn-play svg{width:17px;height:17px}
+.kn-name{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin-top:-8px;padding:0 6px;border:0;background:none;color:var(--ink);font:600 15px/1.3 var(--ui);white-space:nowrap;cursor:pointer;opacity:calc(.35 + .65*var(--k));transform:translateY(calc((1 - var(--k))*-14px))}
+.kn-name svg{width:0;height:15px;opacity:0;color:var(--muted)}.kn-v.on .kn-name svg{width:15px;opacity:1}
+@container(min-width:900px){
+  .kn-voices{margin-top:60px}
+  .kn-rail{overflow:visible;margin:0;padding:34px 0 14px;-webkit-mask-image:none;mask-image:none;scroll-snap-type:none}
+  .kn-v{flex:1 1 0;min-width:0;gap:16px}
+  .kn-face{width:70px;height:70px;transform:none;opacity:1;transition:transform .32s cubic-bezier(.3,1.5,.5,1)}
+  .kn-face .rava{font-size:21px;opacity:.55;transition:opacity .25s}.kn-v.on .rava{opacity:1}.kn-ring{inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px)}
+  .kn-play{width:30px;height:30px;right:-7px;bottom:-7px;box-shadow:0 0 0 3px var(--bg)}.kn-play svg{width:14px;height:14px}
+  .kn-name{opacity:1;transform:none;font-size:13.5px;color:var(--muted);margin-top:-6px;padding:0;transition:color .2s,transform .32s cubic-bezier(.3,1.5,.5,1)}.kn-v.on .kn-name{color:var(--ink)}
+}
+@media(hover:hover){@container(min-width:900px){
+  .kn-v:hover .kn-face,.kn-face:focus-visible{transform:translateY(-9px) scale(1.3)}
+  .kn-v:has(+.kn-v:hover) .kn-face,.kn-v:hover+.kn-v .kn-face{transform:translateY(-3px) scale(1.1)}
+  .kn-v:hover .rava,.kn-face:focus-visible .rava{opacity:1}.kn-v:hover .kn-ring circle{stroke-dashoffset:0}
+  .kn-v:hover .kn-wave{animation:knWave 1.5s ease-out infinite}.kn-v:hover .kn-wave:nth-child(2){animation-delay:.75s}
+  .kn-v:hover .kn-name{color:var(--ink);transform:translateY(5px)}
+}}
+.kn-lh{display:flex;align-items:center;justify-content:space-between;margin-top:44px;padding-bottom:4px}
+.kn-loupe{width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;border:0;background:none;color:var(--muted);cursor:pointer}.kn-loupe svg{width:21px;height:21px}.kn-loupe[aria-expanded=true]{color:var(--ink)}
+.kn .sfind{margin:4px 0 10px}.kn .sfind[hidden]{display:none}.kn .sfind .seg{background:none;padding:0;gap:6px}
+.kn-list{gap:0 72px;grid-template-columns:minmax(0,1fr)}.kn-list>.muted{grid-column:1/-1;padding:20px 0}
+@container(min-width:600px){.kn-list{grid-template-columns:repeat(2,minmax(0,1fr))}.kn .sfind{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
+.kn-row{display:flex;align-items:center;gap:14px;min-width:0;min-height:62px;padding:8px 2px;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.kn-row i{flex:none;width:30px;font-style:normal;font-size:14.5px;color:var(--muted)}.kn-row b{flex:1;min-width:0;font-size:17.5px;line-height:1.3;font-weight:600}.kn-row .ar{font-size:25px;line-height:1.5;color:var(--muted);white-space:nowrap}.kn-row:hover .ar{color:var(--brass)}
+.kn-sheet{text-align:center}.kn-sheet>.ar{font-size:52px;line-height:1.6;color:var(--brass)}.kn-sheet>.muted{margin-bottom:14px}
+.kn-act{display:flex;align-items:center;gap:16px;width:100%;padding:12px 4px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;text-decoration:none;font:inherit;cursor:pointer}.kn-act>span:not(.kn-pic){flex:1;min-width:0}.kn-act b{display:block;font-size:18px;line-height:1.3}.kn-act small{font-size:14px;color:var(--muted)}.kn-act>svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.kn-mine .kn-act:first-child{border-top:0}.kn-mine .kn-act:last-child b{font-size:16px;font-weight:600;color:var(--muted)}
+.kn-pic{flex:none;width:50px;height:50px}.kn-pic svg{width:100%;height:100%;display:block}
+.kn-about{display:grid;justify-items:center;gap:16px;text-align:center}.kn-about .rava{width:128px;height:128px;border-radius:50%;font-size:34px}.kn-about p{color:var(--muted);font-size:16px;line-height:1.5}
+.kn-styles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px}.kn-styles button{border:0;background:none;padding:6px 0;color:var(--muted);font:600 15px/1.3 var(--ui);cursor:pointer;border-bottom:2px solid transparent}.kn-styles [aria-pressed=true]{color:var(--ink);border-color:var(--brass)}
+.kn-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;justify-self:start;color:var(--ink);text-decoration:none;font-weight:600}.kn-back svg{width:18px;height:18px}
+@media(prefers-reduced-motion:reduce){.kn-face,.kn-ring circle,.kn-name,.kn-play{transition:none!important}.kn-wave{display:none}}
 /* маленькая карточка имени дня в меню «Ещё» */
 .mc-n99-card{background:#145c46 url("img/ui/n99-karta.webp") center/100% 100% no-repeat;box-shadow:0 8px 14px -8px rgba(0,0,0,.7)}
 .n99-c{padding:30px 24px 32px}
