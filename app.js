@@ -272,7 +272,7 @@ const I = {
 };
 const GOOGLE_G = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 // картинки из img/ui (ChatGPT, обработанные): если файл не загрузился, показывается прежняя иконка (см. .pic-fail в app.css)
-const pic = (n, fb, cls = "") => `<img class="pic ${cls}" src="img/ui/${n}.webp" alt="" decoding="async" draggable="false">` + (fb ? icon(fb, "pic-fb") : "");
+const pic = (n, fb, cls = "") => `<img class="pic ${cls}" src="img/ui/${n}.webp" alt="" decoding="sync" draggable="false">` + (fb ? icon(fb, "pic-fb") : "");
 document.addEventListener("error", e => { const t = e.target; if (t && t.classList && t.classList.contains("pic")) t.parentElement?.classList.add("pic-fail"); }, true);
 const icon = (n, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 // восьмиконечная розетка (как знак конца аята / руб-уль-хизб)
@@ -5388,7 +5388,7 @@ function keepImgs(oldRoot, fresh) {
   fresh.forEach(n => n.querySelectorAll("img").forEach(im => { const list = pool.get(im.getAttribute("src")); const old = list && list.shift(); if (old && old.complete && old.naturalWidth) im.replaceWith(old); }));
 }
 const HOLI_PIC = new Set(["miraj", "baraat", "ramadan", "qadr", "fitr", "arafa", "adha", "newyear", "ashura"]);
-const holiImg = id => `<img class="pic" src="img/cal/${id}.webp" alt="" decoding="async" draggable="false">`;
+const holiImg = id => `<img class="pic" src="img/cal/${id}.webp" alt="" decoding="sync" draggable="false">`;
 const HIJRI_AR = ["مُحَرَّم", "صَفَر", "رَبِيع الأَوَّل", "رَبِيع الآخِر", "جُمَادَى الأُولَى", "جُمَادَى الآخِرَة", "رَجَب", "شَعْبَان", "رَمَضَان", "شَوَّال", "ذُو القَعْدَة", "ذُو الحِجَّة"];
 const CAL_IC = {
   ev: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .8l1.7 3.1 3.4-1-1 3.4L15.2 8l-3.1 1.7 1 3.4-3.4-1L8 15.2l-1.7-3.1-3.4 1 1-3.4L.8 8l3.1-1.7-1-3.4 3.4 1z"/></svg>',
@@ -5645,7 +5645,7 @@ async function openMore(instant = false) {
   const qd = S.qz?.d?.[today()];
   const quizCard = h("a", { class: "mc mc-quiz", href: "#/quiz", "data-new": "quiz", onclick: () => close() },
     h("span", { class: "mc-k" }, h("span", { class: "mc-ic ci mc-pic", html: mic("quiz") }), h("b", {}, LX("Викторина", "Викторина", "Bilgi yarışması")), h("i", { class: "mc-go", html: icon("chev") })),
-    h("span", { class: "mc-soon mc-qz-pic", html: `<img src="img/quiz/menu.webp" alt="" decoding="async" draggable="false">` }), h("span", { class: "mc-pill" + (qd != null ? " done" : "") }, qd != null ? `${qd} / 10` : LX("Вопросы дня", "Күн сұрақтары", "Günün soruları")),
+    h("span", { class: "mc-soon mc-qz-pic", html: `<img src="img/quiz/menu.webp" alt="" decoding="sync" draggable="false">` }), h("span", { class: "mc-pill" + (qd != null ? " done" : "") }, qd != null ? `${qd} / 10` : LX("Вопросы дня", "Күн сұрақтары", "Günün soruları")),
     h("small", {}, qd != null ? LX("Завтра — новые вопросы", "Ертең — жаңа сұрақтар", "Yarın yeni sorular") : LX("Вопросы о религии", "Дін туралы сұрақтар", "Din üzerine sorular")));
   // переключатели
   const themeName = () => S.theme === "dark" ? LX("Тёмная", "Қараңғы", "Koyu") : S.theme === "system" ? LX("Системная", "Жүйелік", "Sistem") : LX("Светлая", "Ашық", "Açık");
@@ -5674,6 +5674,21 @@ async function openMore(instant = false) {
   setTimeout(() => x.focus({ preventScroll: true }), 60);
 }
 
+// прогрев картинок оформления: после первой страницы, в свободное время, картинки рамок, иконок меню,
+// праздников и обложек викторины загружаются и расшифровываются заранее. Объекты держим в WARM, чтобы браузер
+// не выбросил их из памяти: тогда при открытии экрана рамка рисуется в первом же кадре, без пустого мгновения.
+// Главная страница их не ждёт. При «экономии трафика» и медленной сети — только первый набор (≈0,4 МБ; второй — праздники и обложки — ≈0,6 МБ).
+const WARM = [];
+const WARM_1 = ["ui/n99-spisok", "ui/n99-den", "ui/n99-karta", ...Object.values(MN_PIC).map(n => "ui/" + n), "cal/luna", "quiz/menu", "quiz/header", "quiz/day-bg", "quiz/day-emblem", "quiz/bg-light", "quiz/bg-dark"];
+const WARM_2 = () => [...[...HOLI_PIC].map(id => "cal/" + id), ...QZ_THEMES.map(t => "quiz/cover-" + t.id)];
+function warmPics() {
+  const c = navigator.connection || {}, lite = c.saveData || /2g/.test(c.effectiveType || "");
+  const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 800));
+  const load = (list, k = 0) => { if (k >= list.length) return Promise.resolve();
+    const im = new Image(); im.src = `img/${list[k]}.webp`; WARM.push(im);
+    return im.decode().catch(() => {}).then(() => load(list, k + 1)); }; // по одной, чтобы не забивать сеть
+  idle(() => load([...new Set(WARM_1)]).then(() => { if (!lite) idle(() => load(WARM_2())); }));
+}
 async function boot() {
   // защита от «кликджекинга»: сайт не работает внутри чужой рамки (iframe) — GitHub Pages не умеет запрещать это заголовком
   if (window.top !== window.self) { try { window.top.location.replace(window.self.location.href); } catch (e) { document.body.textContent = ""; } return; }
@@ -5689,7 +5704,7 @@ async function boot() {
   window.addEventListener("hashchange", route);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (S.theme === "system") setTheme("system"); });
   // подвал показываем после первой страницы: иначе он мелькает наверху и «прыгает» вниз при загрузке
-  Promise.resolve(route()).finally(() => document.body.classList.add("booted"));
+  Promise.resolve(route()).finally(() => { document.body.classList.add("booted"); warmPics(); });
   checkBadges();
   initAuth();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -6321,7 +6336,7 @@ async function pageQuiz(v, mode) {
   if (mode) return qzPlay(v, mode);
   const st = qzStore(), dayScore = st.d[qzDay()], streak = qzStreak();
   // верх: заголовок, короткое описание в две строки и картинка; низ карточек на картинке вровень с последней строкой текста
-  v.append(h("div", { class: "qz-top" }, h("img", { class: "qz-top-art", src: "img/quiz/header.webp", alt: "", decoding: "async", draggable: "false", "aria-hidden": "true" }), pageHead(LX("Викторина", "Викторина", "Bilgi yarışması"), LX("Главное для мусульманина: вера, Коран, намаз, пост.", "Мұсылманға ең маңыздысы: иман, Құран, намаз, ораза.", "Müslüman için temel konular: iman, Kur'an, namaz, oruç."))));
+  v.append(h("div", { class: "qz-top" }, h("img", { class: "qz-top-art", src: "img/quiz/header.webp", alt: "", decoding: "sync", draggable: "false", "aria-hidden": "true" }), pageHead(LX("Викторина", "Викторина", "Bilgi yarışması"), LX("Главное для мусульманина: вера, Коран, намаз, пост.", "Мұсылманға ең маңыздысы: иман, Құран, намаз, ораза.", "Müslüman için temel konular: iman, Kur'an, namaz, oruç."))));
   // неделя: отмеченные дни
   const wk = h("div", { class: "qz-week", "aria-label": LX("Последние 7 дней", "Соңғы 7 күн", "Son 7 gün") });
   const dn = LX(["вс", "пн", "вт", "ср", "чт", "пт", "сб"], ["жс", "дс", "сс", "ср", "бс", "жм", "сн"], ["Pz", "Pt", "Sa", "Ça", "Pe", "Cu", "Ct"]);
@@ -6334,8 +6349,8 @@ async function pageQuiz(v, mode) {
       h("p", {}, dayScore != null ? LX("Завтра будут новые вопросы. Сегодняшние можно пройти ещё раз — без очков.", "Ертең жаңа сұрақтар болады. Бүгінгісін қайта өтуге болады — ұпайсыз.", "Yarın yeni sorular gelecek. Bugünküleri puansız tekrar çözebilirsiniz.") : LX("По одному вопросу из каждой темы. Вопросы одинаковые у всех сегодня — сравните результат с друзьями.", "Әр тақырыптан бір сұрақтан. Бүгін сұрақтар бәріне бірдей — нәтижені достарыңызбен салыстырыңыз.", "Her konudan bir soru. Sorular bugün herkes için aynı; sonucunuzu arkadaşlarınızla karşılaştırın.")),
       h("div", { class: "qz-hero-acts" },
         h("a", { class: "btn" + (dayScore != null ? " ghost" : ""), href: "#/quiz/day", html: esc(dayScore != null ? LX("Пройти ещё раз", "Қайта өту", "Tekrar çöz") : LX("Начать", "Бастау", "Başla")) + icon("arrow") }),
-        streak ? h("span", { class: "qz-streak", html: `<img src="img/quiz/streak.webp" alt="" decoding="async" draggable="false">` + `<b class="num">${streak}</b> ${esc(LX(plRu(streak, "день", "дня", "дней") + " подряд", "күн қатарынан", "gün üst üste"))}` }) : null)),
-    h("div", { class: "qz-emblem", "aria-hidden": "true", html: `<img src="img/quiz/day-emblem.webp" alt="" decoding="async" draggable="false"><b class="num">${new Date().getDate()}</b>` }),
+        streak ? h("span", { class: "qz-streak", html: `<img src="img/quiz/streak.webp" alt="" decoding="sync" draggable="false">` + `<b class="num">${streak}</b> ${esc(LX(plRu(streak, "день", "дня", "дней") + " подряд", "күн қатарынан", "gün üst üste"))}` }) : null)),
+    h("div", { class: "qz-emblem", "aria-hidden": "true", html: `<img src="img/quiz/day-emblem.webp" alt="" decoding="sync" draggable="false"><b class="num">${new Date().getDate()}</b>` }),
     wk));
   // темы: сразу видны первые 4, остальные открывает «Показать все». Плитки не перерисовываются —
   // переключается только класс, поэтому обложки не мигают
@@ -6355,7 +6370,7 @@ async function pageQuiz(v, mode) {
       h("span", { class: "qz-best" + (b != null ? " on" : "") }, b != null ? LX(`Лучший результат: ${b}`, `Үздік нәтиже: ${b}`, `En iyi sonuç: ${b}`) : LX("Ещё не пройдено", "Әлі өтілмеген", "Henüz çözülmedi")));
   }));
   // обложки скрытых тем грузим заранее, чтобы при «Показать все» они появились сразу
-  if (!QZ_ALL) setTimeout(() => QZ_THEMES.slice(QZ_FIRST).forEach(t => { const im = new Image(); im.decoding = "async"; im.src = `img/quiz/cover-${t.id}.webp`; }), 600);
+  if (!QZ_ALL) setTimeout(() => QZ_THEMES.slice(QZ_FIRST).forEach(t => { const im = new Image(); im.src = `img/quiz/cover-${t.id}.webp`; im.decode().catch(() => {}); WARM.push(im); }), 600);
   qzCenterAr([...v.querySelectorAll(".qz-word")]);
 }
 
@@ -6363,7 +6378,7 @@ async function qzPlay(v, mode) {
   const daily = mode === "day";
   if (!daily && !qzTheme(mode)) return notFound(v);
   let D; try { D = await qzData(); } catch (e) {
-    v.append(h("section", { class: "qz-off" }, h("img", { src: "img/quiz/offline.webp", alt: "", decoding: "async", draggable: "false" }),
+    v.append(h("section", { class: "qz-off" }, h("img", { src: "img/quiz/offline.webp", alt: "", decoding: "sync", draggable: "false" }),
       h("h2", {}, LX("Нет связи", "Байланыс жоқ", "Bağlantı yok")), h("p", {}, LX("Вопросы не загрузились. Проверьте интернет и попробуйте ещё раз.", "Сұрақтар жүктелмеді. Интернетті тексеріп, қайта көріңіз.", "Sorular yüklenemedi. İnternetinizi kontrol edip tekrar deneyin.")),
       h("button", { class: "btn", type: "button", onclick: () => { v.innerHTML = ""; qzPlay(v, mode); } }, LX("Попробовать снова", "Қайта көру", "Tekrar dene")))); return; }
   if (!v.isConnected) return;

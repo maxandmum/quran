@@ -1,10 +1,19 @@
 /* Iqra: офлайн-кэш. Свои файлы — «сначала сеть», тексты сур — «сначала кэш».
    Суры, сохранённые пользователем (текст, перевод, аудио), лежат в отдельном кэше iqra-off — его обновления не удаляют;
    аудио и перевод оттуда берёт само приложение, текст суры находит caches.match ниже. */
-const V = "iqra-v143", OFF = "iqra-off";
-const SHELL = ["./", "index.html", "app.js?v=143", "app.css?v=143", "icon.svg", "icon-192.png", "fonts/iqra-quran.woff2", "fonts/iqra-naskh.woff2", "manifest.webmanifest", "data/core.json", "data/course.json", "data/namaz.json", "data/adhkar.json", "data/zikr.json", "data/glyphs.json", "data/names99.json", "data/aod.json", "data/quiz.json"];
+const V = "iqra-v144", OFF = "iqra-off", IMG = "iqra-img";
+// картинки и шрифты — «сначала кэш»: показываются сразу, без похода в сеть (раньше каждая новая картинка ждала ответа
+// сервера, и рамки на мгновение пропадали). Свежесть: в фоне сверяемся с сервером раз за запуск; кэш IMG переживает
+// обновления версии, чтобы после обновления сайта картинки не грузились заново.
+const fresh = new Set();
+const isPic = p => /\/(img|fonts)\//.test(p) || /\.(webp|png|jpg|svg|woff2?)$/.test(p);
+const SHELL = ["./", "index.html", "app.js?v=144", "app.css?v=144", "icon.svg", "icon-192.png", "fonts/iqra-quran.woff2", "fonts/iqra-naskh.woff2", "manifest.webmanifest", "data/core.json", "data/course.json", "data/namaz.json", "data/adhkar.json", "data/zikr.json", "data/glyphs.json", "data/names99.json", "data/aod.json", "data/quiz.json"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== OFF).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+// при обновлении картинки из старых кэшей переносим в IMG, а не удаляем вместе с ними — иначе после обновления
+// сайта каждую картинку пришлось бы снова ждать из сети
+const keepPics = async k => { const from = await caches.open(k), to = await caches.open(IMG);
+  for (const r of await from.keys()) if (isPic(new URL(r.url).pathname) && !(await to.match(r))) { const res = await from.match(r); if (res) await to.put(r, res); } };
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== OFF && k !== IMG).map(k => keepPics(k).catch(() => {}).then(() => caches.delete(k))))).then(() => self.clients.claim())); });
 
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
@@ -14,6 +23,15 @@ self.addEventListener("fetch", e => {
   if (!own && !fonts) return;
   if (fonts || /\/quran\/\d{3}\.json$/.test(u.pathname)) {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => { if (res.ok || res.type === "opaque") { const cp = res.clone(); caches.open(V).then(c => c.put(e.request, cp)); } return res; })));
+    return;
+  }
+  if (own && isPic(u.pathname)) {
+    e.respondWith(caches.match(e.request).then(hit => {
+      const key = u.pathname + u.search;
+      const net = () => fetch(e.request).then(res => { if (res.ok) { const cp = res.clone(); caches.open(IMG).then(c => c.put(e.request, cp)); } return res; });
+      if (hit) { if (!fresh.has(key)) { fresh.add(key); e.waitUntil(net().catch(() => {})); } return hit; }
+      fresh.add(key); return net();
+    }));
     return;
   }
   // «сначала сеть», но при слабом интернете (степь, трасса) не ждём дольше 4 секунд — берём сохранённую копию
