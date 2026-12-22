@@ -951,6 +951,44 @@ function replaceRouteHash(hash) {
   history.replaceState({ ...(history.state || {}), iqraNav: { hash, from, more: !!cur.more, id: cur.id } }, "", hash);
   ROUTE_HASH = hash;
 }
+/* ───── картинки без опоздания ─────
+   Экран (и любая перерисовка внутри экрана) показывается только тогда, когда его картинки уже загружены и расшифрованы:
+   <img>, картинки в SVG, фоны и рамки из CSS (background-image, border-image, mask) у элементов и их ::before/::after.
+   Пока новый экран готовится невидимым, на месте остаётся старый — пустого шага нет. Расшифрованные картинки держим
+   в PICMEM, чтобы браузер не выбросил их из памяти. Ждём не дольше cap: при очень медленной сети экран всё же откроется. */
+const PICMEM = new Map();
+const picDecode = u => { let im = PICMEM.get(u); if (!im) { im = new Image(); im.src = u; PICMEM.set(u, im); } return im.decode().catch(() => {}); };
+function cssPicURLs(root, limit = 2500) {
+  const out = new Set(), els = [root, ...root.querySelectorAll("*")].slice(0, limit);
+  for (const el of els) for (const ps of [null, "::before", "::after"]) {
+    const cs = getComputedStyle(el, ps);
+    if (ps && (cs.content === "none" || cs.content === "normal")) continue;
+    for (const v of [cs.backgroundImage, cs.borderImageSource, cs.maskImage || cs.webkitMaskImage, cs.listStyleImage])
+      if (v && v !== "none") for (const m of v.matchAll(/url\(["']?([^"')]+)["']?\)/g)) if (!m[1].startsWith("data:")) out.add(m[1]);
+  }
+  return out;
+}
+function picsReady(root, cap = 1200) {
+  if (!root || !root.querySelectorAll) return Promise.resolve();
+  const jobs = [];
+  root.querySelectorAll("img").forEach(im => { if (im.loading === "lazy" && im.src.startsWith(location.origin)) im.loading = "eager"; jobs.push(im.decode().catch(() => {})); });
+  root.querySelectorAll("image").forEach(im => { const u = im.href && im.href.baseVal; if (u) jobs.push(picDecode(new URL(u, location.href).href)); });
+  for (const u of cssPicURLs(root)) jobs.push(picDecode(u));
+  if (!jobs.length) return Promise.resolve();
+  return Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, cap))]);
+}
+// заменить содержимое target на nodes, когда их картинки готовы: собираем во временном невидимом двойнике target
+// (те же классы и место в разметке — значит, те же стили), ждём картинки, потом переносим одним движением
+async function swapIn(target, ...nodes) {
+  const kids = nodes.flat().filter(c => c != null && c !== false);
+  // экран ещё собирается (не на странице) — его картинки дождётся сам переход между экранами
+  if (!target.isConnected || target.closest("main.v-next")) { target.replaceChildren(...kids); return; }
+  const hold = target.cloneNode(false); hold.removeAttribute("id"); hold.classList.add("pic-hold"); hold.setAttribute("aria-hidden", "true");
+  hold.style.width = target.getBoundingClientRect().width + "px";
+  hold.append(...kids); target.after(hold);
+  await picsReady(hold, 900);
+  target.replaceChildren(...hold.childNodes); hold.remove();
+}
 let ROUTE_SEQ = 0;
 const ROUTE_CLEANUPS = [];
 const onRouteLeave = cleanup => ROUTE_CLEANUPS.push(cleanup);
@@ -969,13 +1007,17 @@ async function route() {
   if (RTIP) { RTIP.el.remove(); RTIP = null; }
   stopAudio(); onListenChange = null;
   if ("speechSynthesis" in window) speechSynthesis.cancel();
-  const previous = $("#view"), view = previous.cloneNode(false);
-  previous.replaceWith(view);
+  const previous = $("#view"), view = previous.cloneNode(false), box = previous.getBoundingClientRect();
+  // новый экран собирается невидимым поверх того же места; старый виден, пока у нового не готовы картинки
+  view.removeAttribute("style"); view.classList.remove("v-next", "v-old");
+  previous.removeAttribute("id"); previous.classList.add("v-old");
+  view.classList.add("v-next"); view.inert = true;
+  view.style.left = box.left + "px"; view.style.width = box.width + "px";
+  previous.after(view);
   try {
   const parts = (location.hash.replace(/^#\/?/, "").split("#")[0].split("?")[0] || "").split("/").map(decodeURIComponent); // «#/course#m1» → course
   const [p0, p1, p2] = parts;
   view.innerHTML = "";
-  view.classList.remove("vin"); void view.offsetWidth; view.classList.add("vin");
   document.body.dataset.page = p0 || "home";
   window.scrollTo(0, 0);
     if (!p0) { markNav("today"); await pageHome(view); }
@@ -986,7 +1028,7 @@ async function route() {
     else if (p0 === "sura") { markNav("suras"); await pageSura(view, +p1, p2 === "hifz", /^\d+$/.test(p2 || "") ? +p2 : 0); }
     else if (p0 === "listen") { markNav("suras"); pageReaders(view); }
     else if (p0 === "reader") { markNav("suras"); pageReader(view, p1); }
-    else if (p0 === "namaz") { markNav("namaz"); await pageNamaz(view, p1); }
+    else if (p0 === "namaz") { markNav("namaz"); await pageNamaz(view, p1); namazWarm(); }
     else if (p0 === "tasbih") { location.replace("#/zikr"); return; }
     else if (p0 === "zikr") { markNav("namaz"); await pageZikr(view, p1, p2); }
     else if (p0 === "bookmarks") { markNav("suras"); await pageBookmarks(view); }
@@ -1006,7 +1048,12 @@ async function route() {
     else if (p0 === "quiz") { markNav(""); await pageQuiz(view, p1); }
     else notFound(view);
   } catch (e) { console.error(e); notFound(view); }
-  if (seq === ROUTE_SEQ && nav.y > 0) requestAnimationFrame(() => { if (seq === ROUTE_SEQ) window.scrollTo(0, nav.y); });
+  if (seq === ROUTE_SEQ) await picsReady(view);
+  if (seq !== ROUTE_SEQ) return; // пока ждали, открыли другой экран: он сам уберёт этот
+  document.querySelectorAll("main.v-old").forEach(el => el.remove());
+  view.classList.remove("v-next"); view.removeAttribute("style"); view.inert = false;
+  view.classList.remove("vin"); void view.offsetWidth; view.classList.add("vin");
+  if (nav.y > 0) requestAnimationFrame(() => { if (seq === ROUTE_SEQ) window.scrollTo(0, nav.y); });
   if (seq === ROUTE_SEQ && nav.reopenMore) openMore(true);
   if (seq === ROUTE_SEQ) { view.focus({ preventScroll: true }); syncTopBack(view); setTimeout(() => { if (seq === ROUTE_SEQ) maybeInstallStrip(); }, 1200); }
 }
@@ -2609,12 +2656,23 @@ const POSE_ALT = {
 const posePic = (name, mini) => {
   const g = S.nzg === "f" ? "f" : "m", f = `img/namaz/${g}-${name}${mini ? "-mini" : ""}`;
   return h("picture", {}, h("source", { type: "image/webp", srcset: f + ".webp" }),
-    h("img", { src: f + ".png", alt: mini ? "" : (g === "f" ? LX("Женщина", "Әйел", "Kadın") : LX("Мужчина", "Ер адам", "Erkek")) + " " + LX(...POSE_ALT[name]), width: mini ? "360" : "960", height: mini ? "313" : "660", loading: "lazy", decoding: "async" }));
+    h("img", { src: f + ".png", alt: mini ? "" : (g === "f" ? LX("Женщина", "Әйел", "Kadın") : LX("Мужчина", "Ер адам", "Erkek")) + " " + LX(...POSE_ALT[name]), width: mini ? "360" : "960", height: mini ? "313" : "660", decoding: "sync", decoding: "async" }));
 };
 function stepPics(i) {
   const L = STEP_IMG[i] || ["kiyam"];
   if (typeof L[0] === "string") return h("div", { class: "nz-pic" }, posePic(L[0]));
   return h("div", { class: "nz-pics2" }, L.map(([n, cap]) => h("figure", {}, h("div", { class: "nz-pic" }, posePic(n)), h("figcaption", {}, LX(...cap)))));
+}
+// раздел «Намаз»: при входе заранее готовим картинки поз и омовения для выбранного пола (≈0,5 МБ),
+// чтобы шаги и переключатели показывали их сразу
+function namazWarm() {
+  const g = S.nzg === "f" ? "f" : "m", u = [];
+  Object.values(POSE_TILE).forEach(n => u.push(`img/namaz/${g}-${n}-mini.webp`));
+  STEP_IMG.flat(2).filter(x => typeof x === "string" && /^[a-z-]+$/.test(x)).forEach(n => u.push(`img/namaz/${g}-${n}.webp`));
+  Object.values(g === "f" ? WD_IMG_F : WD_IMG).forEach(L => (L || []).forEach(x => u.push(`img/wudu/${x[0]}.webp`)));
+  const list = [...new Set(u)].map(x => new URL(x, location.href).href);
+  const next = k => { if (k < list.length) picDecode(list[k]).then(() => next(k + 1)); };
+  (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => next(0));
 }
 function genderSeg(onChange, cls = "") {
   const ru = S.lang === "ru";
@@ -2647,7 +2705,7 @@ async function pageNamaz(v, sub) {
   v.append(h("div", { class: "nz-grid" }, main, aside));
   nzAside(aside, d);
   const poses = h("span", { class: "nz-poses" });
-  const drawP = () => { poses.innerHTML = ""; poses.append(...["qiyam", "ruku", "sujud", "julus"].map(k => h("span", { class: "nz-pose" }, h("span", { class: "pz" }, posePic(POSE_TILE[k], true)), h("small", {}, L({ kk: POSE_NAMES[k][0], ru: POSE_NAMES[k][1], tr: POSE_NAMES[k][2] }))))); };
+  const drawP = () => { swapIn(poses, ["qiyam", "ruku", "sujud", "julus"].map(k => h("span", { class: "nz-pose" }, h("span", { class: "pz" }, posePic(POSE_TILE[k], true)), h("small", {}, L({ kk: POSE_NAMES[k][0], ru: POSE_NAMES[k][1], tr: POSE_NAMES[k][2] }))))); };
   drawP();
   main.append(h("div", { class: "nz-hero" },
     h("a", { class: "nz-hero-h", href: "#/namaz/how", html: `<span><b>${esc(LX("Как совершать намаз?", "Намаз қалай оқылады?", "Namaz nasıl kılınır?"))}</b><small>${d.steps.length} ${esc(LX("шагов: что читать и когда", "қадам: не және қашан оқылады", "adım: ne ve ne zaman okunur"))}</small></span><span class="go">${icon("chev")}</span>` }),
@@ -2717,7 +2775,7 @@ function nzHow(v, d) {
   const figs = [];
   v.append(backHead("#/namaz", LX("Как совершать намаз?", "Намаз қалай оқылады?", "Namaz nasıl kılınır?"), LX("Намаз из 2 ракаатов — по порядку", "2 рәкағатты намаз — ретімен", "2 rekâtlı namaz — sırasıyla"), wuduBtn()),
     wuduHint(),
-    genderSeg(() => figs.forEach(([el, i]) => el.replaceChildren(stepPics(i))), "light"));
+    genderSeg(() => figs.forEach(([el, i]) => swapIn(el, stepPics(i))), "light"));
   const ol = h("ol", { class: "nz-steps car" });
   d.steps.forEach((st, i) => {
     const k = POSE_OF[i] || "qiyam";
@@ -2770,7 +2828,7 @@ const WD_IMG_F = {
   dua: [["zh-11", "Женщина в платке стоит с поднятыми ладонями и читает дуа"]],
 };
 const wdPic = ([f, alt]) => h("picture", {}, h("source", { type: "image/webp", srcset: `img/wudu/${f}.webp` }),
-  h("img", { src: `img/wudu/${f}.png`, alt, width: "960", height: "660", loading: "lazy", decoding: "async" }));
+  h("img", { src: `img/wudu/${f}.png`, alt, width: "960", height: "660", decoding: "sync" }));
 function wdPics(k, g) {
   const L = (g === "f" ? WD_IMG_F : WD_IMG)[k];
   if (!L) return h("div", { class: "wd-pic-box wd-pic-ph", role: "img", "aria-label": "Картинка к этому шагу скоро появится", html: icon("drop") + "<span>Картинка скоро появится</span>" });
@@ -2805,8 +2863,8 @@ function nzWudu(v) {
   // переключатель «Мужчины / Женщины» общий с главным экраном намаза (S.nzg): картинки и пояснения по выбору
   const draw = () => {
     const g = S.nzg === "f" ? "f" : "m";
-    box.innerHTML = "";
-    box.append(h("div", { class: "wd-legend" }, h("span", {}, h("span", { class: "pill gold" }, "Фард"), h("small", {}, "без этого омовение не засчитывается")), h("span", {}, h("span", { class: "pill" }, "Сунна"), h("small", {}, "так делал Пророк ﷺ")), h("span", {}, h("span", { class: "wd-x num" }, "×3"), h("small", {}, "по сунне; обязательное — промыть один раз полностью"))));
+    const out = [];
+    out.push(h("div", { class: "wd-legend" }, h("span", {}, h("span", { class: "pill gold" }, "Фард"), h("small", {}, "без этого омовение не засчитывается")), h("span", {}, h("span", { class: "pill" }, "Сунна"), h("small", {}, "так делал Пророк ﷺ")), h("span", {}, h("span", { class: "wd-x num" }, "×3"), h("small", {}, "по сунне; обязательное — промыть один раз полностью"))));
     const ol = h("ol", { class: "wd-steps" });
     WUDU.forEach((st, i) => {
       const li = h("li", { class: st.k === "f" ? "wd-fard" : "" },
@@ -2820,7 +2878,7 @@ function nzWudu(v) {
         st[g === "f" ? "w" : "m"] ? h("p", { class: "wd-note " + (g === "f" ? "w" : "m"), html: icon("user") + `<span><b>${g === "f" ? "Для женщин" : "Для мужчин"}:</b> ${esc(st[g === "f" ? "w" : "m"])}</span>` }) : null);
       ol.append(li);
     });
-    box.append(ol,
+    out.push(ol,
       h("p", { class: "wd-order muted small", html: icon("bulb") + esc("Порядок, как здесь, — сунна. Каждую часть мойте сразу после предыдущей, пока та не высохла.") }),
       h("div", { class: "wd-more" },
         h("section", { class: "wd-card" }, h("h2", {}, "Что нарушает омовение"),
@@ -2835,6 +2893,7 @@ function nzWudu(v) {
             "Мизинец левой руки между пальцами ног — «Радд аль-Мухтар» (1/238)",
             "Ханафитский фикх: «Мухтасар аль-Кудури», «Нур аль-Идах», «Мараки аль-Фалях», «аль-Фатава аль-Хиндийя»",
           ].map(t => h("li", {}, t))))));
+    swapIn(box, out);
   };
   v.append(backHead(routeOrigin() || "#/namaz/how", LX("Омовение", "Дәрет", "Abdest"), LX("Малое омовение (тахарат) — по порядку", "Кіші дәрет — ретімен", "Abdest — sırasıyla")),
     genderSeg(draw, "light"), box);
@@ -4756,7 +4815,8 @@ function sheetSwipe(back, card, close, ok = () => true) {
 }
 // нижнее окно (на компьютере — по центру): заголовок, крестик, содержимое
 function openSheet(title, body, instant = false) {
-  document.querySelector(".auth-sheet")?.remove();
+  // прежнее окно убираем, когда новое готово к показу: иначе при замене окна мелькнёт страница
+  const oldSheet = document.querySelector(".auth-sheet");
   const back = h("div", { class: "auth-sheet", role: "dialog", "aria-modal": "true", "aria-label": title });
   const x = h("button", { class: "as-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("close") });
   const card = h("div", { class: "as-card" }, h("div", { class: "as-grip", "aria-hidden": "true" }), h("div", { class: "as-top" }, h("h2", { class: "as-title" }, title), x), body);
@@ -4771,10 +4831,17 @@ function openSheet(title, body, instant = false) {
   onRouteLeave(close);
   sheetSwipe(back, card, close);
   if (instant) back.classList.add("in", "now");
+  // окно появляется, когда его картинки (иконки меню, картинки праздников) готовы — без пустых мест
+  back.style.visibility = "hidden";
   document.body.append(back);
   document.documentElement.classList.add("sheet-open");
-  if (instant) setTimeout(() => back.classList.remove("now"), 60); else requestAnimationFrame(() => back.classList.add("in"));
-  setTimeout(() => x.focus({ preventScroll: true }), 50);
+  picsReady(card, 700).then(() => {
+    if (oldSheet && oldSheet !== back) oldSheet.remove();
+    if (closed) return;
+    back.style.visibility = "";
+    if (instant) setTimeout(() => back.classList.remove("now"), 60); else requestAnimationFrame(() => back.classList.add("in"));
+    setTimeout(() => x.focus({ preventScroll: true }), 50);
+  });
   return close;
 }
 
@@ -5152,7 +5219,7 @@ async function pageNames(v) {
   const draw = () => {
     if (N99_MODE === "all") {
       const d = list[di];
-      body.replaceChildren(
+      swapIn(body, 
         h("section", { class: "n99-day" }, h("span", { class: "n99-k" }, LX("Имя дня", "Күннің есімі", "Günün ismi") + ` · ${di + 1} / 99`), h("div", { class: "n99-ar", lang: "ar" }, d[0]), h("b", {}, nameTl(d)), h("p", {}, nameMean(d))),
         h("ol", { class: "n99-grid" }, list.map((n, i) => h("li", {}, h("button", { type: "button", class: "n99-c" + (i === di ? " today" : ""), onclick: () => { N99_I = i; setMode("deck"); scrollTo(0, 0); } },
           h("i", { class: "num" }, String(i + 1)), h("span", { class: "n99-a", lang: "ar" }, n[0]), h("b", {}, nameTl(n)), h("small", {}, nameMean(n)))))));
@@ -5254,7 +5321,7 @@ async function pageNames(v) {
     const onKey = e => { if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
     document.addEventListener("keydown", onKey); onRouteLeave(() => document.removeEventListener("keydown", onKey));
     stage.append(u2, u1, card); fill(); hideStack();
-    body.replaceChildren(stage, h("div", { class: "dk-ctl" },
+    swapIn(body, stage, h("div", { class: "dk-ctl" },
       h("button", { type: "button", class: "dk-b", "aria-label": LX("Предыдущее имя", "Алдыңғы есім", "Önceki isim"), html: icon("chevl"), onclick: () => go(-1) }), counter,
       h("button", { type: "button", class: "dk-b", "aria-label": LX("Следующее имя", "Келесі есім", "Sonraki isim"), html: icon("chev"), onclick: () => go(1) })),
       todayBtn);
