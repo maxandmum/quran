@@ -2159,6 +2159,51 @@ async function showGloss(sp, s, a, i, arText) {
   routeDelay(() => document.addEventListener("pointerdown", off, true), 0);
   onRouteLeave(() => { tip.remove(); document.removeEventListener("pointerdown", off, true); });
 }
+/* «Скрыть»: плитка отклеивается от слова, как наклейка, и ложится обратно при повторном нажатии.
+   Двигается только слой поверх слова, внутри границ плитки: сам текст и соседние слова не меняются. */
+const peelNow = new WeakMap();
+function peelFrames(w, h) {
+  const a = Math.min(.95, Math.atan2(h, w) * .75), dx = -Math.cos(a), dy = -Math.sin(a), N = 20, L = w + h;
+  const max = w * -dx + h * -dy, box = [[0, 0], [w, 0], [w, h], [0, h]];
+  const poly = p => `polygon(${p.map(q => q[0].toFixed(1) + "px " + q[1].toFixed(1) + "px").join(",")})`;
+  // часть плитки по одну сторону сгиба: всегда 8 точек, чтобы кадры переходили друг в друга
+  const part = (s, side) => {
+    const out = [];
+    box.forEach((p, i) => {
+      const q = box[(i + 1) % 4], sp = s(p) * side, sq = s(q) * side, k = sp / (sp - sq), x = [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
+      out.push(sp >= 0 ? p : sq >= 0 ? x : null, sq >= 0 ? q : sp >= 0 ? x : null);
+    });
+    let last = out.filter(Boolean).pop() || (side > 0 ? box[0] : box[2]);
+    return out.map(p => last = p || last);
+  };
+  const rest = [], shade = [], back = [], fold = [];
+  for (let i = 0; i <= N; i++) {
+    const t = max * i / N, s = p => (p[0] - w) * dx + (p[1] - h) * dy - t;
+    const flap = part(s, -1).map(p => { const k = -2 * s(p); return [p[0] + k * dx, p[1] + k * dy]; });
+    const at = (u, v) => [w + t * dx - dy * u + dx * v, h + t * dy + dx * u + dy * v];
+    rest.push({ clipPath: poly(part(s, 1)) }); back.push({ clipPath: poly(flap) });
+    shade.push({ clipPath: poly(flap.map(p => [p[0] + dx * 5, p[1] + dy * 5])) });
+    fold.push({ clipPath: poly([at(-L, 0), at(L, 0), at(L, 1.6), at(-L, 1.6)]) });
+  }
+  return { rest, shade, back, fold };
+}
+function peelWord(sp, open) {
+  const now = peelNow.get(sp);
+  if (now) { if (now.open !== open) { now.open = open; now.anims.forEach(a => a.reverse()); } return; } // нажали на ходу — разворачиваем с того же места
+  if (sp.classList.contains("peek") === open) return;
+  const r = sp.getBoundingClientRect(), z = sp.offsetWidth ? r.width / sp.offsetWidth : 1, w = r.width / z, h2 = r.height / z;
+  if (!sp.animate || !w) { sp.classList.toggle("peek", open); return; }
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, ms = reduce ? 140 : open ? 420 : 320;
+  const frames = reduce ? { rest: [{ opacity: 1 }, { opacity: 0 }] } : peelFrames(w, h2);
+  const layer = h("i", { class: "peel", "aria-hidden": "true", style: `width:${w}px;height:${h2}px` });
+  const st = { open, anims: Object.entries(frames).map(([k, f]) => {
+    const e = h("i", { class: "peel-" + k }); layer.append(e);
+    return e.animate(f, { duration: ms, easing: reduce ? "linear" : "cubic-bezier(.4,.3,.25,1)", fill: "both" });
+  }) };
+  peelNow.set(sp, st); sp.append(layer); sp.classList.add("peek");
+  if (!open) st.anims.forEach(a => a.reverse());
+  st.anims[0].onfinish = () => { if (!st.open) sp.classList.remove("peek"); layer.remove(); peelNow.delete(sp); };
+}
 function ayahLine(sura, ay, mode = 0, peek, listen = false) {
   // listen: в уроках нажатие на слово сразу включает запись чтеца (на любом языке)
   const at = h("div", { class: "at", lang: "ar" });
@@ -2173,7 +2218,11 @@ function ayahLine(sura, ay, mode = 0, peek, listen = false) {
     if (hide) sp.classList.add("hidew");
     if (mode === 2) { const plain = w.map(x => x[0]).join(""); const first = plain.match(/^[\u0621-\u064A\u0671][\u064B-\u0670\u06D6-\u06ED\u08F0-\u08F2]*/u); sp.innerHTML = `<span>${esc(first ? first[0] : plain[0])}</span><span class="rest">${esc(plain.slice(first ? first[0].length : 1))}</span>`; sp.classList.add("firstl"); }
     sp.onclick = () => {
-      if (sp.classList.contains("hidew")) { sp.classList.add("peek"); }
+      if (sp.classList.contains("hidew")) {
+        const open = !(peelNow.get(sp)?.open ?? sp.classList.contains("peek"));
+        peelWord(sp, open);
+        if (!open) { if (audioEl === sp) stopAudio(); return; } // повторное нажатие закрывает слово
+      }
       if (sp.classList.contains("firstl")) { sp.classList.remove("firstl"); sp.innerHTML = html; }
       if (mode !== 0 || listen) playURL(wordURL(`${sura.n}:${ay.n}:${i + 1}`), sp);
       if (mode === 0 && S.lang === "tr") showGloss(sp, sura.n, ay.n, i, w.map(x => x[0]).join(""));

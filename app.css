@@ -447,6 +447,15 @@ main{max-width:1080px;margin:0 auto;
 .hz-levels{display:flex;gap:6px;flex-wrap:wrap}
 .hidew{color:transparent!important;background:var(--surface-2);border-radius:6px;cursor:pointer}
 .hidew.peek{color:var(--ink)!important;background:var(--gold-soft)}
+/* слой-наклейка поверх слова (peelWord): ровно по плитке, наружу ничего не выходит */
+.hidew{position:relative;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ay .at .hidew.peek:hover{background:var(--gold-soft)}
+.ay .at .hidew.playing:not(.peek){background:var(--surface-2)}
+.peel{--pl:#cfded5;--pl-b:#b3cabd;--pl-l:#a9824a;position:absolute;left:0;top:0;overflow:hidden;border-radius:6px;clip-path:inset(0 round 6px);pointer-events:none;font-size:0;line-height:0}
+:root[data-theme="dark"] .peel{--pl:#2f483d;--pl-b:#45665a;--pl-l:#d6ad6d}
+@media (prefers-color-scheme:dark){:root[data-theme="system"] .peel{--pl:#2f483d;--pl-b:#45665a;--pl-l:#d6ad6d}}
+.peel>i{position:absolute;inset:0;background:var(--pl)}
+.peel>.peel-shade{background:rgba(0,0,0,.2)}.peel>.peel-back{background:var(--pl-b)}.peel>.peel-fold{background:var(--pl-l)}
 .firstl .rest{color:transparent;background:repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px 6px) bottom/100% 2px no-repeat}
 .ay .mem{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);
   background:var(--surface);cursor:pointer;font-weight:650;font-size:13.5px;color:var(--muted)}
