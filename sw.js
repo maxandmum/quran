@@ -1,13 +1,13 @@
 /* Iqra: офлайн-кэш. Свои файлы — «сначала сеть», тексты сур — «сначала кэш».
    Суры, сохранённые пользователем (текст, перевод, аудио), лежат в отдельном кэше iqra-off — его обновления не удаляют;
    аудио и перевод оттуда берёт само приложение, текст суры находит caches.match ниже. */
-const V = "iqra-v159", OFF = "iqra-off", IMG = "iqra-img";
+const V = "iqra-v160", OFF = "iqra-off", IMG = "iqra-img";
 // картинки и шрифты — «сначала кэш»: показываются сразу, без похода в сеть (раньше каждая новая картинка ждала ответа
 // сервера, и рамки на мгновение пропадали). Свежесть: в фоне сверяемся с сервером раз за запуск; кэш IMG переживает
 // обновления версии, чтобы после обновления сайта картинки не грузились заново.
 const fresh = new Set();
 const isPic = p => /\/(img|fonts)\//.test(p) || /\.(webp|png|jpg|svg|woff2?)$/.test(p);
-const SHELL = ["./", "index.html", "app.js?v=159", "app.css?v=159", "icon.svg", "icon-192.png", "fonts/iqra-quran.woff2", "fonts/iqra-naskh.woff2", "manifest.webmanifest", "data/core.json", "data/course.json", "data/namaz.json", "data/adhkar.json", "data/zikr.json", "data/glyphs.json", "data/names99.json", "data/aod.json", "data/quiz.json", "img/koran/kr-glavnaya.webp"];
+const SHELL = ["./", "index.html", "app.js?v=160", "app.css?v=160", "icon.svg", "icon-192.png", "fonts/iqra-quran.woff2", "fonts/iqra-naskh.woff2", "manifest.webmanifest", "data/core.json", "data/course.json", "data/namaz.json", "data/adhkar.json", "data/zikr.json", "data/glyphs.json", "data/names99.json", "data/aod.json", "data/quiz.json", "img/koran/kr-glavnaya.webp"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 // при обновлении картинки из старых кэшей переносим в IMG, а не удаляем вместе с ними — иначе после обновления
 // сайта каждую картинку пришлось бы снова ждать из сети
