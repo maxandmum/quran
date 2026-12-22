@@ -3704,8 +3704,16 @@ body.qz-on{background-image:url("img/quiz/bg-light.webp");background-size:360px;
 .mi-ic .mic{width:30px;height:30px}
 .pf-row .ic.pf-mic{background:none}.pf-row .ic.pf-mic .mic{width:30px;height:30px}
 .menu-fold-icon.mf-pic{background:none!important;padding:0}.menu-fold-icon.mf-pic .mic{width:34px;height:34px}
-/* окно «Язык и вид»: плашки сохранения и удаления прогресса стоят рядом, обычным отступом */
-.as-card .stack>.menu-fold{margin:0}.as-card .stack>.menu-fold+.menu-fold{margin-top:-6px}
+/* окно «Оформление» (меню «Ещё»): тема и размер арабского текста */
+.look{gap:22px}.look-t{display:grid;gap:10px}.look-t>span,.look .arz .setrow>span:first-child{font-weight:600;font-size:15.5px}
+.look .seg{display:grid;grid-template-columns:repeat(3,1fr);border-radius:18px;padding:4px}.look .seg button{min-height:46px;border-radius:14px;padding:8px 4px;font-size:14.5px}
+.look .arz-demo{margin:6px 0 0}
+/* профиль: пояснения у сохранения и удаления — только где строки стоят в ряд; окно удаления */
+@media (max-width:699px){.pf-w{display:none}}
+@media (min-width:700px) and (max-width:1099px){.pf-set .pf-list{grid-template-columns:1fr}.pf-set .pf-row+.pf-row{border-left:none;border-top:1px solid var(--line)}.pf-set .pf-row .t{flex-direction:row;align-items:baseline}}
+@media (min-width:1100px){.pf-set .pf-list{grid-template-columns:repeat(3,minmax(0,1fr))}.pf-set .pf-row .ch{display:none}.pf-set .pf-row{padding:14px 12px;gap:10px}}
+.progress-backup.bare{padding:0;background:none;border:0;box-shadow:none;margin-top:16px}
+.pf-del-ask{margin:0;font-size:16px;line-height:1.5}.pf-del-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 /* ═════ 99 имён: макеты карточек из ChatGPT (v140) ═════ */
 /* основная карточка (колода): картинка 4:5, текст поверх */
 .deck{height:auto;aspect-ratio:4/5;max-width:min(380px,100%);max-height:none}
