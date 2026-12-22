@@ -6,7 +6,7 @@ const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8');
 const section = (start, end) => source.slice(source.indexOf(start), source.indexOf(end, source.indexOf(start)));
 function load(code, dependencies) {
-  const context = vm.createContext(dependencies);
+  const context = vm.createContext({ fitOpts: box => box, ...dependencies });
   vm.runInContext(code, context);
   return context;
 }
@@ -383,6 +383,21 @@ test('lesson quiz: feedback waits for manual advance and repeated answer events 
   assert.equal(S.tests['1.0'], 100); assert.equal(passed, 1);
 });
 
+test('answer grids: the option count picks an even layout (2 and 4 by two, 3 in one row, 6 by three)', () => {
+  const ctx = load(section('// варианты ответа — ровной сеткой', 'const BADGES'), {});
+  for (const n of [2, 3, 4, 6]) {
+    const cls = new Set(), box = { children: Array.from({ length: n }, () => ({})), dataset: {}, classList: { add: c => cls.add(c) } };
+    assert.equal(ctx.fitOpts(box), box); assert.equal(box.dataset.n, n); assert.ok(cls.has('ogrid'));
+  }
+});
+test('lesson practice: points fly up from the pressed option, not from the whole exercise', () => {
+  const S = { ex: {} }; const at = [];
+  const ctx = load(section('let exCounter =', '/* ───── контрольная'), { ...ui, S });
+  const box = ctx.exEl({ kind: 'mcq', q: 'Question', options: [{ t: 'A' }, { t: 'B' }, { t: 'C' }], answer: 2 }, '1.0', { onSolve: (key, el) => at.push(el) });
+  const right = box.all().find(x => x.tag === 'button' && x.textContent === 'C');
+  right.isConnected = true; right.onclick();
+  assert.equal(at.length, 1); assert.equal(at[0], right); assert.equal(box.hitAt, right);
+});
 test('lesson practice: an error reveals the authored explanation and a correction solves once', () => {
   const S = { ex: {} }; let solved = 0;
   const ctx = load(section('let exCounter =', '/* ───── контрольная'), { ...ui, S });

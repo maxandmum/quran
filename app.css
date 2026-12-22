@@ -3956,3 +3956,16 @@ body.qz-on{background-image:url("img/quiz/bg-light.webp");background-size:360px;
 /* картинки без опоздания: новый экран и перерисовки собираются невидимыми, пока не готовы их картинки */
 main.v-next{position:fixed!important;top:0;margin:0!important;visibility:hidden!important;pointer-events:none;z-index:-1;animation:none!important}
 .pic-hold{position:absolute!important;visibility:hidden!important;pointer-events:none;z-index:-1;left:0}
+
+/* ── ровные сетки вариантов ответа: 2 и 4 — по два в ряд, 3 — в один ряд, 6 — по три; не влезает в ряд — столбиком ── */
+.ogrid[data-n="2"],.ogrid[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ogrid[data-n="3"],.ogrid[data-n="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ogrid[data-n="3"]:not(.stack)>.opt{white-space:nowrap;padding-left:6px;padding-right:6px}
+.ogrid[data-n="3"].stack{grid-template-columns:1fr}
+@media (max-width:520px){.ogrid[data-n="6"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sp-grid[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.xpfly{translate:-100% 0;white-space:nowrap;font-size:19px;line-height:26px;animation:xpUp 1s ease-out forwards}
+@keyframes xpUp{0%{transform:translateY(6px) scale(.8);opacity:0}25%{transform:none;opacity:1}100%{transform:translateY(-8px);opacity:0}}
+/* «Правильный ответ: …» в плашке — тот же шрифт, что на кнопках: огласовки сидят на буквах, строка не раздувается */
+.flow-msg .ar,.fb .ar{font-family:"Iqra Naskh","Iqra Quran",serif;line-height:1.25;vertical-align:middle}
+.flow-msg .ar{font-size:1.6em}

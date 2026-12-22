@@ -556,12 +556,28 @@ function streak() {
 function addXP(n, at) {
   if (!n) return;
   S.xp += n; S.days[today()] = (S.days[today()] || 0) + n; save();
+  // «+очки» всплывают в правом верхнем углу того, что нажали (не над соседним вариантом и не поверх подписи); координаты окна — прокрутка не сбивает
   if (at && at.getBoundingClientRect) {
     const r = at.getBoundingClientRect();
-    const f = h("div", { class: "xpfly", style: `left:${Math.round(r.left + r.width / 2 - 14)}px;top:${Math.round(r.top - 4)}px` }, "+" + n);
-    document.body.append(f); setTimeout(() => f.remove(), 950);
+    if (r.width || r.height) {
+      const f = h("div", { class: "xpfly", style: `left:${Math.round(r.right - 10)}px;top:${Math.round(r.top + 4)}px` }, "+" + n);
+      document.body.append(f); setTimeout(() => f.remove(), 950);
+    }
   }
   checkBadges(); renderTopStats();
+}
+// варианты ответа — ровной сеткой: 2 и 4 по два в ряд, 3 в один ряд (не влезают подписи — столбиком), 6 по три
+const optRO = typeof ResizeObserver === "function" ? new ResizeObserver(es => es.forEach(e => fitRow(e.target))) : null;
+function fitRow(box) {
+  if (!box.isConnected || box.dataset.n !== "3") return;
+  box.classList.remove("stack");
+  box.classList.toggle("stack", [...box.children].some(b => b.scrollWidth > b.clientWidth + 1));
+}
+function fitOpts(box) {
+  const n = box.children.length;
+  box.classList.add("ogrid"); box.dataset.n = n;
+  if (n === 3 && optRO) { optRO.observe(box); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitRow(box)); }
+  return box;
 }
 const BADGES = [ // от простого к сложному — в таком порядке и показываем
   ["first", "١", ["Алғашқы қадам", "Первый шаг", "İlk adım"], ["Бірінші сабақты аяқтадыңыз", "Завершили первый урок", "İlk dersi bitirdiniz"], () => doneCount() >= 1],
@@ -1908,12 +1924,13 @@ function exEl(b, key, ctx, opts = {}) {
   el.append(head);
   const fb = h("div", { class: "fb" + (restored ? " ok" : ""), role: "status", "aria-live": "polite" }, restored ? LX("Уже выполнено. Можно повторить.", "Орындалды. Қайталауға болады.", "Tamamlandı. Tekrar edebilirsiniz.") : "");
   const mistakeRef = opts.mistakeRef || (ctx?.n && /^\d+\.\d+$/.test(key) ? "l:" + key.replace(".", ":") : null);
-  let hadMistake = false, settled = false, hinted = false;
+  let hadMistake = false, settled = false, hinted = false, hitAt = null;
   el.mistakeHint = () => { hinted = true; };
+  const pin = x => { hitAt = x; el.hitAt = x; }; // откуда взлетят «+очки»
   const wrong = () => { if (!settled && !hadMistake) { hadMistake = true; if (mistakeRef) { recordMistake(S, mistakeRef, false, today()); save(); } } };
   const done = (xp = 5) => { if (settled) return; settled = true;
     if (mistakeRef && !hadMistake && !hinted && recordMistake(S, mistakeRef, true, today())) save();
-    el.classList.add("solved"); if (ctx && ctx.onSolve) ctx.onSolve("e" + key, el, xp); if (opts.onDone) opts.onDone(true); };
+    el.classList.add("solved"); if (ctx && ctx.onSolve) ctx.onSolve("e" + key, hitAt && hitAt.isConnected ? hitAt : el, xp); if (opts.onDone) opts.onDone(true); };
   const fail = () => { if (settled) return; settled = true; if (opts.onDone) opts.onDone(false); };
   if (b.kind === "mcq") {
     if (b.prompt) el.append(h("div", { class: "prompt" }, b.prompt));
@@ -1925,7 +1942,7 @@ function exEl(b, key, ctx, opts = {}) {
       btn.onclick = () => {
         if (over) return;
         if (i === b.answer) {
-          over = true; btn.classList.add("right"); fb.className = "fb ok"; fb.innerHTML = esc(T("right")) + (b.explain ? " " + md(b.explain).replace(/<\/?p>/g, "") : "");
+          over = true; pin(btn); btn.classList.add("right"); fb.className = "fb ok"; fb.innerHTML = esc(T("right")) + (b.explain ? " " + md(b.explain).replace(/<\/?p>/g, "") : "");
           done(tries ? 2 : 5);
         } else {
           wrong(); tries++; btn.classList.add("wrong"); fb.className = "fb bad"; fb.textContent = opts.single ? LX("Неверно. Правильный ответ выделен.", "Қате. Дұрыс жауап белгіленді.", "Yanlış. Doğru cevap işaretlendi.") : T("wrongTry");
@@ -1949,7 +1966,7 @@ function exEl(b, key, ctx, opts = {}) {
       };
       box.append(btn);
     });
-    el.append(box, fb);
+    el.append(fitOpts(box), fb);
   } else if (b.kind === "tap") {
     const tg = b.targets || [b.target];
     const need = b.grid.filter(x => tg.includes(x)).length;
@@ -1960,7 +1977,7 @@ function exEl(b, key, ctx, opts = {}) {
       const bt = h("button", { type: "button" }, x);
       bt.onclick = () => {
         if (settled || bt.classList.contains("hit")) return;
-        if (tg.includes(x)) { bt.classList.add("hit"); got++; cnt.textContent = `${T("found")}: ${got} / ${need}`; if (got === need) { fb.className = "fb ok"; fb.textContent = T("allFound"); done(); } }
+        if (tg.includes(x)) { pin(bt); bt.classList.add("hit"); got++; cnt.textContent = `${T("found")}: ${got} / ${need}`; if (got === need) { fb.className = "fb ok"; fb.textContent = T("allFound"); done(); } }
         else { wrong(); bt.classList.add("miss"); setTimeout(() => bt.classList.remove("miss"), 500); if (opts.single) { fb.className = "fb bad"; fb.textContent = T("wrongTry"); fail(); } }
       };
       g.append(bt);
@@ -1978,7 +1995,7 @@ function exEl(b, key, ctx, opts = {}) {
       bt.onclick = () => {
         if (settled || i >= items.length) return;
         if (items[i].cat === ci) {
-          doneRow.append(h("span", { title: L(c) }, items[i].ar)); i++; fb.className = "fb"; fb.textContent = "";
+          const sp = h("span", { title: L(c) }, items[i].ar); doneRow.append(sp); pin(sp); i++; fb.className = "fb"; fb.textContent = "";
           show();
           if (i >= items.length) { fb.className = "fb ok"; fb.textContent = T("right"); cats.hidden = true; done(errors ? 3 : 5); }
         } else { wrong(); errors++; bt.classList.add("wrong"); setTimeout(() => bt.classList.remove("wrong"), 400); fb.className = "fb bad"; fb.textContent = T("wrongTry"); if (opts.single) { cats.hidden = true; fail(); } }
@@ -1986,7 +2003,7 @@ function exEl(b, key, ctx, opts = {}) {
       cats.append(bt);
     });
     show();
-    el.append(h("div", { class: "sortq" }, cur, cats, doneRow), fb);
+    el.append(h("div", { class: "sortq" }, cur, fitOpts(cats), doneRow), fb);
   } else if (b.kind === "order") {
     const box = h("div", { class: "ordr" });
     const slots = h("div", { class: "slots" });
@@ -2007,7 +2024,7 @@ function exEl(b, key, ctx, opts = {}) {
         if (settled) return; bt.disabled = true; built.push(i); slots.append(h("span", {}, p));
         if (built.length === b.pieces.length) {
           const ok = built.every((v, k) => b.pieces[v] === b.pieces[k]);
-          if (ok) { slots.textContent = b.answer; fb.className = "fb ok"; fb.textContent = T("right"); pieces.hidden = true; done(); }
+          if (ok) { slots.textContent = b.answer; pin(slots); fb.className = "fb ok"; fb.textContent = T("right"); pieces.hidden = true; done(); }
           else { wrong(); fb.className = "fb bad"; fb.textContent = T("wrongTry"); if (!opts.single) routeDelay(reset, 700); if (opts.single) fail(); }
         }
       };
@@ -4364,7 +4381,7 @@ function pagePlacement(v) {
         if (i === -1) R.s++; else if (i === q.answer) { R.r++; R.t.push(Date.now() - t0); } else R.w++;
         [...opts.children].forEach((b, j) => b.classList.toggle("picked", j === i)); opts.classList.add("locked");
         routeDelay(step, 260); };
-      const opts = h("div", { class: "opts" }, q.options.map((o, i) => { const b = h("button", { class: "opt" + (o.ar ? " ar-o" : ""), type: "button" }); if (o.ar) b.textContent = o.ar; else b.innerHTML = md(o.t).replace(/^<p>|<\/p>$/g, ""); b.onclick = () => answer(i); return b; }));
+      const opts = fitOpts(h("div", { class: "opts" }, q.options.map((o, i) => { const b = h("button", { class: "opt" + (o.ar ? " ar-o" : ""), type: "button" }); if (o.ar) b.textContent = o.ar; else b.innerHTML = md(o.t).replace(/^<p>|<\/p>$/g, ""); b.onclick = () => answer(i); return b; })));
       card.append(opts, h("button", { class: "btn ghost pl-idk", type: "button", onclick: () => answer(-1) }, LX("Не знаю", "Білмеймін", "Bilmiyorum")));
       box.append(card);
     };
@@ -4462,7 +4479,7 @@ function pageTrainer(v, id) {
       box.append(h("div", { class: "tprog", style: "display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-bottom:6px" }, h("span", {}, `${T("question")} ${i + 1} / ${N}`), h("span", { class: "num" }, `${ok} ✓`)),
         h("div", { class: "bar", style: "margin-bottom:12px" }, h("i", { style: `width:${i / N * 100}%` })));
       const el = exEl(q, "tr", null, { noTag: true, single: true, mistakeRef: "t:" + tr.id, onDone: good => {
-        buzz(good); S.tr.n++; if (good) { S.tr.ok++; ok++; addXP(2, el); } save(); i++; routeDelay(step, good ? 450 : 1400);
+        buzz(good); S.tr.n++; if (good) { S.tr.ok++; ok++; addXP(2, el.hitAt || el); } save(); i++; routeDelay(step, good ? 450 : 1400);
       } });
       el.classList.add("trainer-question");
       if (q.hint) {
@@ -6115,7 +6132,7 @@ async function pageLessonFlow(v, n, les, M) {
       };
       box.append(b);
     });
-    return h("div", {}, head(kicker || LX("Практика", "Тәжірибе", "Pratik"), q), prompt ? flowPlate(prompt, "sm") : null, box);
+    return h("div", {}, head(kicker || LX("Практика", "Тәжірибе", "Pratik"), q), prompt ? flowPlate(prompt, "sm") : null, fitOpts(box));
   } });
   const mixQuiz = o => { const order = shuffle(o.options.map((_, i) => i)); return quiz({ ...o, options: order.map(i => o.options[i]), answer: order.indexOf(o.answer) }); };
   // задание курса (с теми же ключами прогресса), ошибки ловим по классам
@@ -6166,8 +6183,8 @@ async function pageLessonFlow(v, n, les, M) {
     const deal = () => {
       cur = pick(asks || pool);
       ask.innerHTML = `${esc(LX("Найдите", "Табыңыз", "Bulun"))} <b>${esc(label(cur))}</b>`;
-      const opts = shuffle([cur, ...shuffle(pool.filter(x => x !== cur)).slice(0, 5)]);
-      grid.innerHTML = ""; opts.forEach(o => { const b = h("button", { type: "button", lang: "ar" }, o);
+      const opts = shuffle([cur, ...shuffle(pool.filter(x => x !== cur)).slice(0, pool.length >= 6 ? 5 : 3)]); // 6 — три в ряд, иначе 4 — два в ряд
+      grid.innerHTML = ""; grid.dataset.n = opts.length; opts.forEach(o => { const b = h("button", { type: "button", lang: "ar" }, o);
         b.onclick = () => { if (!started || left <= 0) return; if (o === cur) { score++; scoreEl.textContent = score; fxTone("tick"); b.classList.add("ok"); setTimeout(() => { if (left > 0) deal(); }, 140); } else { left = Math.max(0, left - 2); clock.textContent = left; b.classList.add("no"); fxTone("bad"); setTimeout(() => b.classList.remove("no"), 300); if (left <= 0) finish(); } };
         grid.append(b); });
     };
@@ -6277,6 +6294,8 @@ async function pageLessonFlow(v, n, les, M) {
           b.keys.length === 1 ? h("p", { class: "flow-try" }, LX("Попробуйте сами: ", "Өзіңіз байқап көріңіз: ", "Kendiniz deneyin: "), h("b", {}, L(CORE.makhraj[b.keys[0]].desc)), " ", LX("Скажите звук вслух.", "Дыбысты дауыстап айтыңыз.", "Sesi yüksek sesle söyleyin.")) : null) });
         const ks = b.keys.filter(k => MK_LETTERS[k]);
         if (ks.length >= 2) { const four = shuffle(ks).slice(0, 4), k = Math.floor(Math.random() * four.length);
+          // три длинных названия не встают в один ряд — четвёртым берём другой махрадж (заведомо неверный)
+          if (four.length === 3) four.push(pick(Object.keys(MK_LETTERS).filter(x => !four.includes(x))));
           step(mixQuiz({ q: LX("Где образуются эти буквы?", "Бұл әріптер қайдан шығады?", "Bu harfler nereden çıkar?"), prompt: MK_LETTERS[four[k]], options: four.map(x => L(CORE.makhraj[x].name)), answer: k, ar: false })); }
       } else if (b.type === "forms") {
         const F = letterBy(b.ar), names = F.ar === "ء" ? HAMZA_N.map(x => L({ kk: x[0], ru: x[1], tr: x[2] })) : S.lang === "ru" ? UI.forms4ru : S.lang === "tr" ? UI.formsTr : UI.forms4;
@@ -6311,10 +6330,17 @@ async function pageLessonFlow(v, n, les, M) {
         const W = b.type === "words" ? letterBy(b.ar).words : b.items, label = title;
         step({ cls: "fc-words", make: () => h("div", {}, head(LX("Теория: слова из Корана", "Теория: Құран сөздері", "Teori: Kur'an kelimeleri"), esc(label || LX("Нажмите на слово и послушайте", "Сөзді басып, тыңдаңыз", "Kelimeye dokunun ve dinleyin"))), wordsEl(W)) });
         const wm = W.filter(w => w.m), wt = W.filter(w => w.tr);
-        if (wm.length >= 3) { const three = shuffle(wm).slice(0, 3), k = Math.floor(Math.random() * 3);
-          step(mixQuiz({ q: LX(`Какое слово значит «${esc(L(three[k].m))}»?`, `Қай сөздің мағынасы «${esc(L(three[k].m))}»?`, `Hangi kelime «${esc(L(three[k].m))}» demek?`), options: three.map(w => w.w), answer: k })); }
-        else if (wt.length >= 3) { const three = shuffle(wt).slice(0, 3), k = Math.floor(Math.random() * 3);
-          step(mixQuiz({ q: LX(`Какое слово читается «${esc(L(three[k].tr))}»?`, `Қай сөз «${esc(L(three[k].tr))}» деп оқылады?`, `Hangi kelime «${esc(L(three[k].tr))}» okunur?`), options: three.map(w => w.w), answer: k })); }
+        // четыре слова — ровно два ряда; не хватает своих — добираем слово другой буквы с другим значением
+        const four = (list, f) => { const same = (x, y) => plainAr(x.w) === plainAr(y.w) || L(f(x)) === L(f(y)), a = [];
+          for (const w of shuffle(list)) if (a.length < 4 && !a.some(y => same(y, w))) a.push(w);
+          const k = Math.floor(Math.random() * a.length);
+          if (a.length === 3) { const extra = shuffle(known.flatMap(x => letterBy(x)?.words || []).concat(CORE.words || [])).find(w => w.w && f(w) && !a.some(y => same(y, w))); if (extra) a.push(extra); }
+          return [a, k]; };
+        const [wsM, kM] = four(wm, w => w.m), [wsT, kT] = four(wt, w => w.tr);
+        if (wsM.length >= 3) { const ws = wsM, k = kM;
+          step(mixQuiz({ q: LX(`Какое слово значит «${esc(L(ws[k].m))}»?`, `Қай сөздің мағынасы «${esc(L(ws[k].m))}»?`, `Hangi kelime «${esc(L(ws[k].m))}» demek?`), options: ws.map(w => w.w), answer: k })); }
+        else if (wsT.length >= 3) { const ws = wsT, k = kT;
+          step(mixQuiz({ q: LX(`Какое слово читается «${esc(L(ws[k].tr))}»?`, `Қай сөз «${esc(L(ws[k].tr))}» деп оқылады?`, `Hangi kelime «${esc(L(ws[k].tr))}» okunur?`), options: ws.map(w => w.w), answer: k })); }
         if (wt.length >= 3) gamesWanted.unshift({ t: "match", pairs: wt.map(w => ({ a: w.w, b: L(w.tr) })), title: LX("Слово и его чтение", "Сөз және оның оқылуы", "Kelime ve okunuşu") });
       } else if (b.type === "box" && b.kind === "kz" && Lt) { continue; // сравнение уже на карточке знакомства
       } else if (b.type === "box" && b.kind === "warn" && Lt) {
