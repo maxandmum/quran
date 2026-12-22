@@ -213,6 +213,16 @@ test('backup: a beginner backup is valid and includes empty optional progress se
   const parsed = ctx.parseProgressBackup(JSON.stringify(ctx.makeProgressBackup({ xp: 0, lessons: {} })));
   assert.equal(parsed.progress.xp, 0); assert.equal(Object.keys(parsed.progress.bm).length, 0);
 });
+test('backup: the reading time stamp and the current zikr counter format do not block saving or restoring', () => {
+  const ctx = backupHarness(), live = backupFixture();
+  live.last = { s: 36, a: 12, t: 1793894400000 }; delete live.tsb.k;
+  const file = JSON.parse(JSON.stringify(ctx.makeProgressBackup(live)));
+  assert.deepEqual(file.progress.last, { s: 36, a: 12 }); assert.equal(file.progress.tsb.k, 0); assert.equal(file.progress.tsb.t.sub, 99);
+  file.progress.last.t = 1793894400000; delete file.progress.tsb.k;
+  assert.deepEqual(plain(ctx.parseProgressBackup(JSON.stringify(file)).progress.last), { s: 36, a: 12 });
+  const next = ctx.restoreProgressBackup({ setItem() {} }, live, ctx.makeProgressBackup({ xp: 5, lessons: {} }).progress);
+  assert.equal(next.xp, 5);
+});
 test('backup: wrong files, future versions, invalid dates, scores and verse references are rejected', () => {
   const ctx = backupHarness(), valid = plain(ctx.makeProgressBackup(backupFixture()));
   assert.throws(() => ctx.parseProgressBackup('{bad'));

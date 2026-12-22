@@ -4584,7 +4584,8 @@ function validateBackupProgress(progress) {
     tr: v => { const x = backupRecord(v, { n: count, ok: count }, ["n", "ok"]); backupAssert(x.ok <= x.n); return x; },
     last: v => {
       if (v === null) return null;
-      const x = backupRecord(v, { s: n => backupInt(n, 1, 114), a: n => backupInt(n, 1, 286) }, ["s", "a"]);
+      // t — время последнего чтения: читалка его пишет, в копию не берём, чтобы файл открывался и в прежних версиях
+      const { t, ...x } = backupRecord(v, { s: n => backupInt(n, 1, 114), a: n => backupInt(n, 1, 286), t: n => backupInt(n, 0, 1e15) }, ["s", "a"]);
       backupAssert(verseKey(`${x.s}:${x.a}`)); return x;
     },
     bm: v => backupMap(v, verseKey, x => backupInt(x, 1, 1e15)),
@@ -4595,7 +4596,8 @@ function validateBackupProgress(progress) {
     place: v => v === null ? null : backupRecord(v, { lv: n => backupInt(n, 0, 5), at: backupDate, sc: a => { backupAssert(Array.isArray(a) && a.length <= 5); return a.map(n => n === null ? null : backupInt(n, 0, 100)); } }, ["lv", "at", "sc"]),
     placeFrom: v => { backupAssert(COURSE.modules.some(m => m.from === v)); return v; },
     goal: v => backupEnum(v, [15, 30, 60]),
-    tsb: v => backupRecord(v, { k: n => backupInt(n, 0, 2000), day: backupDay, d: counts, t: counts, vib: backupBool, goal: backupDay }, ["k", "day", "d", "t", "vib"]),
+    // k — из старого формата: счётчик его больше не хранит, но прежние версии без него файл не откроют
+    tsb: v => ({ k: 0, ...backupRecord(v, { k: n => backupInt(n, 0, 2000), day: backupDay, d: counts, t: counts, vib: backupBool, goal: backupDay }, ["day", "d", "t", "vib"]) }),
     zkFav: v => { backupAssert(Array.isArray(v) && v.length <= 2000 && v.every(smallKey)); return [...new Set(v)]; },
     azk: v => backupRecord(v, { day: backupDay, c: x => backupMap(x, smallKey, n => n === "done" ? n : count(n), 2000) }, ["day", "c"]),
     duaG: v => backupInt(v, 0, 2000)
