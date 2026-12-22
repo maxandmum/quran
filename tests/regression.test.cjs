@@ -545,27 +545,30 @@ test('organization: all nine existing trainers belong to exactly one labelled gr
   assert.deepEqual([...ids].sort(), actual.sort()); assert.equal(new Set(ids).size, ids.length);
   assert.equal(c.practiceGroups().length, 3);
 });
-test('organization: Quran memorization route reaches its selector and unknown modes remain 404', () => {
-  let opened = 0, missing = 0;
-  const c = load(section('function pageSuras(', 'function ayahBlock('), { pageHifz: () => opened++, notFound: () => missing++ });
-  c.pageSuras({}, 'hifz'); c.pageSuras({}, 'unknown');
-  assert.equal(opened, 1); assert.equal(missing, 1);
-});
-test('organization: memorization selector preserves all short surahs and prioritizes started ones', () => {
-  const CORE = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/core.json')));
-  const c = load(menuHelpers() + section('function pageHifz(', '/* ═════════════ повторение:'), {
-    ...ui, S: { hifz: { 112: { 1: '2026-11-06' } } }, CORE,
-    pageHead: title => h('h1', {}, title), quranTabs: () => null,
-    suraItem: (s, href) => h('a', { href }, s.n),
-    suraSearch: () => h('input'), suraFilter: (g, q, m, hrefOf) => CORE.suras.forEach(s => g.append(h('a', { class: 'all', href: hrefOf(s) }, s.n)))
+test('organization: Quran tabs open their own content and unknown modes remain 404', () => {
+  const seen = []; let missing = 0;
+  const box = () => ({ classList: { add() {} } }), el = () => ({ insertAdjacentHTML() {} });
+  const c = load('let onListenChange; const KN_ON = new Set();' + section('function pageKoran(', '/* ═════════════ намаз') .split('// «Главная», скрытая проба')[0], {
+    ...ui, h: (tag, props, ...rest) => Object.assign(h(tag, props, ...rest), { get lastChild() { return box(); } }), READERS: [], picDecode() {}, notFound: () => missing++,
+    knState: () => ({ read: { n: 1, name: {} } }), knHead2: cur => { seen.push(cur); return h('header'); }, knTop: () => h('section'), $: el,
+    knLong: () => '', knReadHref: () => '#/sura/1', knAt: () => '', knGoRead: () => '', knBar: () => '', knAr: () => '', knList: () => [h('div')], knLine: () => h('a'),
+    knVoices: (only, start) => { seen.push(start || 'last'); return { el: h('section') }; }, knPlayList: () => [h('div')], knPlan: () => ({ today: h('ol'), rest: [] }), knToday: () => h('h2')
   });
-  const v = h('main'); c.pageHifz(v);
-  const links = v.all().filter(x => x.tag === 'a' && x.attrs.class !== 'all' && /#\/sura\/\d+\/hifz/.test(x.attrs.href));
+  const view = () => Object.assign(h('main'), { classList: { add() {} } });
+  for (const args of [[], ['hifz'], ['listen'], ['listen', 'basit']]) c.pageKoran(view(), ...args);
+  assert.deepEqual(seen, ['read', 'learn', 'listen', 'last', 'listen', 'basit']);
+  c.pageKoran(view(), 'unknown'); assert.equal(missing, 1);
+});
+test('organization: memorization tab preserves all short surahs and prioritizes started ones', () => {
+  const CORE = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/core.json')));
+  const S = { hifz: { 112: { 1: '2026-11-06' } } }, short = CORE.suras.filter(s => s.n === 1 || s.n >= 93 && s.c <= 11);
+  const marks = n => Object.values(S.hifz[n] || {}).filter(Boolean).length, sura = CORE.suras.find(s => s.n === 112);
+  const c = load(section('function knPlan(', 'const knToday ='), { ...ui, S, CORE, ayatN: String, suraMemorized: () => false, knMarks: marks, knCount: () => '', knDots: () => '',
+    knState: () => ({ learn: sura, cur: sura, next: 2, due: 0, short }), knLine: (s, sub, end, props) => h('a', props, s.n), knRowLearn: s => h('a', { href: `#/sura/${s.n}/hifz` }, s.n),
+    knList: row => CORE.suras.map(row) });
+  const P = c.knPlan(), links = P.rest[1].children;
   assert.equal(links[0].attrs.href, '#/sura/112/hifz');
-  assert.equal(links.length, CORE.suras.filter(s => s.n === 1 || s.n >= 93 && s.c <= 11).length);
-  const all = v.all().filter(x => x.tag === 'a' && x.attrs.class === 'all');
-  assert.equal(all.length, 114);
-  assert.ok(all.every(x => /^#\/sura\/\d+\/hifz$/.test(x.attrs.href)));
+  assert.deepEqual(links.map(x => x.attrs.href).sort(), short.map(s => `#/sura/${s.n}/hifz`).sort());
 });
 test('design: home preserves next lesson and progress with open destinations', async () => {
   for (const [n, completed, allDone] of [[1, 0, false], [2, 1, false], [110, 110, true]]) {
@@ -589,7 +592,7 @@ test('design: home preserves next lesson and progress with open destinations', a
 test('design: all nine exercise choices stay open and recall only appears when available', () => {
   const ids = ['letters', 'lookalike', 'forms', 'harakat', 'listen', 'read', 'build', 'tajweed', 'madd'];
   for (const hasRecall of [false, true]) {
-    const c = load(section('function practiceGroups()', 'function pageHifz('), {
+    const c = load(section('function practiceGroups()', '/* ═════════════ повторение:'), {
       ...ui, S: {}, arNum: n => String(n), TRAINERS: ids.map(id => ({ id, t: [id, id, id], d: ['description', 'description', 'description'] })),
       rvDue: () => hasRecall ? ['a', 'b'] : [], mistakeEntries: () => hasRecall ? ['x'] : [],
       pageHead: title => h('h1', {}, title), learnTabs: () => null
