@@ -6320,9 +6320,8 @@ async function pageQuiz(v, mode) {
   markSeen("quiz");
   if (mode) return qzPlay(v, mode);
   const st = qzStore(), dayScore = st.d[qzDay()], streak = qzStreak();
-  // верхний блок (заголовок, описание, картинка) убран по выбору пользователя: страница начинается с «Викторины дня»;
-  // заголовок страницы оставлен для экранного диктора
-  v.append(h("h1", { class: "sr-only" }, LX("Викторина", "Викторина", "Bilgi yarışması")));
+  // верх: заголовок, короткое описание в две строки и картинка; низ карточек на картинке вровень с последней строкой текста
+  v.append(h("div", { class: "qz-top" }, h("img", { class: "qz-top-art", src: "img/quiz/header.webp", alt: "", decoding: "async", draggable: "false", "aria-hidden": "true" }), pageHead(LX("Викторина", "Викторина", "Bilgi yarışması"), LX("Главное для мусульманина: вера, Коран, намаз, пост.", "Мұсылманға ең маңыздысы: иман, Құран, намаз, ораза.", "Müslüman için temel konular: iman, Kur'an, namaz, oruç."))));
   // неделя: отмеченные дни
   const wk = h("div", { class: "qz-week", "aria-label": LX("Последние 7 дней", "Соңғы 7 күн", "Son 7 gün") });
   const dn = LX(["вс", "пн", "вт", "ср", "чт", "пт", "сб"], ["жс", "дс", "сс", "ср", "бс", "жм", "сн"], ["Pz", "Pt", "Sa", "Ça", "Pe", "Cu", "Ct"]);
