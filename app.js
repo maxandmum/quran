@@ -1009,7 +1009,7 @@ async function route() {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   const previous = $("#view"), view = previous.cloneNode(false), box = previous.getBoundingClientRect();
   // новый экран собирается невидимым поверх того же места; старый виден, пока у нового не готовы картинки
-  view.removeAttribute("style"); view.classList.remove("v-next", "v-old");
+  view.removeAttribute("style"); view.classList.remove("v-next", "v-old", ...[...view.classList].filter(c => c.startsWith("kn-"))); // kn-… — оформление пробы «Корана», на другой экран не переходит
   previous.removeAttribute("id"); previous.classList.add("v-old");
   view.classList.add("v-next"); view.inert = true;
   view.style.left = box.left + "px"; view.style.width = box.width + "px";
