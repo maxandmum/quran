@@ -2745,7 +2745,7 @@ function knRows(open, press) { // три строки «Одного экран�
 function knOne(v, page) {
   const press = k => k === "listen" ? knHear() : knLearnSheet(), R = knRows(false, press), [find, g] = knList(knRowSheet);
   const voice = h("button", { class: "kn-voice", type: "button", "aria-haspopup": "dialog", onclick: () => knHear() });
-  knWatch(() => { const r = readerOf(S.listen.r); voice.innerHTML = `${readerAva(r, "circle")}<span>${esc(LX("Голос: ", "Дауыс: ", "Ses: "))}<b>${knW(knName(r))}</b></span>${icon("chev")}`; });
+  knWatch(() => { const r = readerOf(S.listen.r); voice.classList.toggle("lng", knName(r).length > 18); voice.innerHTML = `${readerAva(r, "circle")}<span><i>${esc(LX("Голос: ", "Дауыс: ", "Ses: "))}</i><b>${knW(knName(r))}</b></span>${icon("chev")}`; });
   knBox(v, "kn-1", knHead()).append(R.box, h("div", { class: "kn-ebar" }, h("h2", { class: "kn-h" }, T("surasT")), voice), find, g);
   if (page === "listen" || page === "learn") routeDelay(() => press(page), 350);
 }
