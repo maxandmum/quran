@@ -1029,7 +1029,7 @@ async function route() {
   view.innerHTML = "";
   document.body.dataset.page = p0 || "home";
   window.scrollTo(0, 0);
-    if (!p0) { markNav("today"); await pageHome(view); if (HOME_NEW) homeArt(view); }
+    if (!p0) { markNav("today"); await pageHome(view); }
     else if (p0 === "course") { markNav("learn"); pageCourse(view); }
     else if (p0 === "lesson") { markNav("learn"); await pageLesson(view, +p1, p2); }
     else if (p0 === "ref") { markNav("learn"); await pageRef(view, p1, p2); }
@@ -1228,6 +1228,7 @@ function homePath(d) {
       h("a", { href: "#/me", class: "hp-today", html: icon("flame") + `<span>${esc(LX("Сегодня", "Бүгін", "Bugün"))}</span><b class="num">${d.points} / ${d.goal}</b>` })),
     h("div", { class: "hp-mods" }, mods));
 }
+const HOME_PIC = "img/koran/kr-glavnaya.webp"; // лёгкий фон карточки урока
 async function pageHome(v) {
   const d = homeLearningState(), lesson = COURSE.lessons[d.n - 1], rev = reviewInfo();
   v.append(h("header", { class: "home-head" }, h("span", { class: "atelier-kicker" }, "IQRA · " + LX("учиться каждый день", "күн сайын үйрену", "her gün öğren")),
@@ -1235,7 +1236,7 @@ async function pageHome(v) {
   const glyph = h("span", { class: "lesson-glyph", lang: "ar", "aria-hidden": "true" });
   paintGlyph(glyph, heroGlyph(lesson));
   const start = h("a", { class: "hh-start", href: d.allDone ? "#/practice" : `#/lesson/${d.n}`, html: icon("play") + esc(d.allDone ? LX("Повторить", "Қайталау", "Tekrar et") : d.started ? LX("Продолжить", "Жалғастыру", "Devam et") : LX("Начать учиться", "Үйренуді бастау", "Öğrenmeye başla")) });
-  const hero = h("section", { class: "home-hero" },
+  const hero = h("section", { class: "home-hero art", html: `<span class="hh-bg" aria-hidden="true"><img src="${HOME_PIC}" alt="" width="1536" height="1024" decoding="async"></span>` },
     h("div", { class: "hh-copy" },
       h("span", { class: "hh-eyebrow" }, d.allDone ? LX("Курс пройден", "Курс аяқталды", "Kurs tamamlandı") : (d.started ? LX("Продолжить", "Жалғастыру", "Devam") : LX("Первый шаг", "Алғашқы қадам", "İlk adım")) + " · " + LX(`урок ${d.n} из ${d.total}`, `${d.n}/${d.total} сабақ`, `ders ${d.n} / ${d.total}`)),
       d.allDone ? h("h2", {}, LX("Сохраним навык чтения", "Оқу дағдысын сақтайық", "Okuma becerini koru")) : lessonTitleEl("h2", L(lesson.title)),
@@ -2591,18 +2592,12 @@ async function pageSura(v, n, hifz, goto) {
 
 /* ═════════════ «Коран» ═════════════
    Вкладки «Читать / Слушать / Учить / Мои аяты», наверху каждой своя картинка; сура открывает окно с тремя действиями. */
-// скрытая проба карточки урока на «Главной»: «?glavnaya=new» включает, «?glavnaya=old» выключает; остальные её не видят
-const HOME_NEW = (() => {
-  const KEY = "iqra.glavnaya-proba"; let on = false, q = null;
-  try { q = new URLSearchParams(location.search); } catch (e) { return on; }
-  const was = q.get("glavnaya");
-  try { ["proba", "variant", "stroka", "vid", "oform"].forEach(k => localStorage.removeItem("iqra.koran-" + k)); // отметки прежней пробы «Корана»
-    if (was === "new") localStorage.setItem(KEY, "1"); else if (was === "old") localStorage.removeItem(KEY);
-    on = localStorage.getItem(KEY) === "1"; } catch (e) { on = was === "new"; }
-  // адрес без служебных слов; прежняя ссылка «?koran=…» ведёт в раздел
-  if (was || q.has("koran")) try { const u = new URL(location.href); u.searchParams.delete("glavnaya"); u.searchParams.delete("koran"); history.replaceState(history.state, "", u.pathname + u.search + (u.hash || (q.has("koran") ? "#/suras" : "#/"))); } catch (e) {}
-  return on;
-})();
+// отметки и ссылки прежних скрытых проб («?koran=…», «?glavnaya=…»): убираем, ссылки ведут на обычные экраны
+try {
+  ["koran-proba", "koran-variant", "koran-stroka", "koran-vid", "koran-oform", "glavnaya-proba"].forEach(k => localStorage.removeItem("iqra." + k));
+  const u = new URL(location.href), koran = u.searchParams.has("koran");
+  if (koran || u.searchParams.has("glavnaya")) { u.searchParams.delete("koran"); u.searchParams.delete("glavnaya"); history.replaceState(history.state, "", u.pathname + u.search + (u.hash || (koran ? "#/suras" : "#/"))); }
+} catch (e) {}
 const knName = r => L({ kk: r.n[0], ru: r.n[1], tr: r.n[2] });
 const knW = t => String(t).split(" ").map(w => `<span class="kn-nw">${esc(w)}</span>`).join(" "); // «аль-Афаси» не рвётся на дефисе
 const knLoaded = () => LP && LP.a.src, knLive = () => knLoaded() && !LP.a.paused;
@@ -2734,9 +2729,6 @@ function pageKoran(v, page, reader) {
   } else if (cur === "listen") { const V = knVoices(0, reader); box.append(knTop(cur, V.el), ...knPlayList(V)); box.lastChild.classList.add("kn-3col"); }
   else { const P = knPlan(); box.append(knTop(cur, knToday(), P.today), ...P.rest); }
 }
-// «Главная», скрытая проба: картинка лёгким фоном в карточке урока, карточка чуть ниже
-const homeArt = v => { const hero = $(".home-hero", v); if (!hero) return; v.classList.add("kn-home"); hero.insertAdjacentHTML("afterbegin", `<span class="kn-hbg" aria-hidden="true"><img src="img/koran/kr-glavnaya.webp" alt="" width="1536" height="1024" decoding="async"></span>`); };
-
 /* ═════════════ намаз ═════════════ */
 let NZ = null;
 const loadNZ = () => NZ || (NZ = fetchJSON("data/namaz.json").catch(e => { NZ = null; throw e; }));
@@ -5881,7 +5873,7 @@ async function openMore(instant = false) {
 // не выбросил их из памяти: тогда при открытии экрана рамка рисуется в первом же кадре, без пустого мгновения.
 // Главная страница их не ждёт. При «экономии трафика» и медленной сети — только первый набор (≈0,4 МБ; второй — праздники и обложки — ≈0,6 МБ).
 const WARM = [];
-const WARM_1 = [...["okno", "barhany", "lauh-vecher", "granat", "okno-m", "barhany-m", "lauh-vecher-m"].map(n => "koran/kr-" + n), "ui/n99-spisok", "ui/n99-den", "ui/n99-karta", ...Object.values(MN_PIC).map(n => "ui/" + n), "cal/luna", "quiz/menu", "quiz/header", "quiz/day-bg", "quiz/day-emblem", "quiz/bg-light", "quiz/bg-dark"];
+const WARM_1 = [...["glavnaya", "okno", "barhany", "lauh-vecher", "granat", "okno-m", "barhany-m", "lauh-vecher-m"].map(n => "koran/kr-" + n), "ui/n99-spisok", "ui/n99-den", "ui/n99-karta", ...Object.values(MN_PIC).map(n => "ui/" + n), "cal/luna", "quiz/menu", "quiz/header", "quiz/day-bg", "quiz/day-emblem", "quiz/bg-light", "quiz/bg-dark"];
 const WARM_2 = () => [...[...HOLI_PIC].map(id => "cal/" + id), ...QZ_THEMES.map(t => "quiz/cover-" + t.id)];
 function warmPics() {
   const c = navigator.connection || {}, lite = c.saveData || /2g/.test(c.effectiveType || "");
@@ -5895,6 +5887,7 @@ async function boot() {
   // защита от «кликджекинга»: сайт не работает внутри чужой рамки (iframe) — GitHub Pages не умеет запрещать это заголовком
   if (window.top !== window.self) { try { window.top.location.replace(window.self.location.href); } catch (e) { document.body.textContent = ""; } return; }
   loadGlyphs().catch(() => {});
+  if (/^(#\/?)?$/.test(location.hash)) picDecode(HOME_PIC); // первый экран: картинка грузится вместе с данными
   shell();
   $("#view").append(h("div", { class: "loading" }, "…"));
   try {

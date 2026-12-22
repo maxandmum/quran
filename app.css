@@ -3832,14 +3832,14 @@ body.qz-on{background-image:url("img/quiz/bg-light.webp");background-size:360px;
 /* мои аяты */
 .kn-top-mine{--ah:196px;--at:-8px}.kn-mine{min-height:78px;display:grid;align-content:center;gap:3px;padding-right:118px}.kn-mine b{font-size:21px;line-height:1.2}.kn-mine p{color:var(--muted);margin:0;max-width:52ch;font-size:13.5px;line-height:1.38}
 .kn-page>.stack{margin-top:14px}.kn-page .bm-a small{margin-bottom:16px}
-/* «Главная», скрытая проба (?glavnaya=new): лёгкий фон в карточке урока, слева под текстом темнее; карточка чуть ниже обычной */
-.kn-home .home-hero{background:#0a3d30;--hero-mut:#d3e2d8}.kn-hbg{position:absolute;inset:0;z-index:-1;pointer-events:none}.kn-hbg img{display:block;width:100%;height:100%;object-fit:cover;object-position:100% 46%}
-.kn-hbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,42,32,.78) 34%,rgba(6,42,32,0) 86%)}
-.kn-home .home-hero{padding-top:14px;padding-bottom:14px}.kn-home .hh-copy{gap:5px}.kn-home .home-hero p{line-height:1.36}.kn-home .hero-bar{height:5px;margin:3px 0 2px}.kn-home .hero-actions{margin-top:2px}.kn-home .hh-start,.kn-home .hero-rev{min-height:40px}
-@media(max-width:599px){.kn-home .home-hero h2{font-size:22px}.kn-home .home-hero .lesson-glyph{width:76px;height:76px}}
-@media(min-width:600px) and (min-height:501px){.kn-home .home-hero{padding-top:22px;padding-bottom:22px}.kn-home .hh-copy{gap:7px}.kn-home .home-hero h2{font-size:28px}.kn-home .home-hero .lesson-glyph{width:108px;height:108px}}
-.kn-home .home-hero .lesson-glyph{background:rgba(5,38,29,.5);box-shadow:inset 0 0 0 1px rgba(240,205,141,.5)}
-.kn-home .home-hero h2,.kn-home .hh-eyebrow,.kn-home .home-hero p{text-shadow:0 1px 10px rgba(4,32,24,.75)}
+/* «Главная»: лёгкий фон в карточке урока, слева под текстом темнее */
+.home-hero.art{background:#0a3d30;--hero-mut:#d3e2d8}.hh-bg{position:absolute;inset:0;z-index:-1;pointer-events:none}.hh-bg img{display:block;width:100%;height:100%;object-fit:cover;object-position:100% 46%}
+.hh-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,42,32,.78) 34%,rgba(6,42,32,0) 86%)}
+.home-hero.art{padding-top:14px;padding-bottom:14px}.home-hero.art .hh-copy{gap:5px}.home-hero.art p{line-height:1.36}.home-hero.art .hero-bar{height:5px;margin:3px 0 2px}.home-hero.art .hero-actions{margin-top:2px}.home-hero.art .hh-start,.home-hero.art .hero-rev{min-height:40px}
+@media(max-width:599px){.home-hero.art h2{font-size:22px}.home-hero.art .lesson-glyph{width:76px;height:76px}}
+@media(min-width:600px) and (min-height:501px){.home-hero.art{padding-top:22px;padding-bottom:22px}.home-hero.art .hh-copy{gap:7px}.home-hero.art h2{font-size:28px}.home-hero.art .lesson-glyph{width:108px;height:108px}}
+.home-hero.art .lesson-glyph{background:rgba(5,38,29,.5);box-shadow:inset 0 0 0 1px rgba(240,205,141,.5)}
+.home-hero.art h2,.home-hero.art .hh-eyebrow,.home-hero.art p{text-shadow:0 1px 10px rgba(4,32,24,.75)}
 @container(min-width:600px){.kn-top{padding:16px 26px}
 .kn-top-read{--ah:214px;padding:0}.kn-resume{min-height:158px;padding:14px 150px 16px 26px}.kn-resume div>b{font-size:30px}
 .kn-top-listen{padding:4px 26px 14px}.kn-top-listen .kn-art img{object-position:50% 56%}.kn-top-listen .kn-rail{margin:0 -26px}.kn-top-listen .kn-who{align-items:center;padding-top:8px;gap:2px 28px;grid-template-columns:minmax(0,1fr) auto auto}.kn-top-listen .kn-who h2{grid-column:1;font-size:22px}.kn-top-listen .kn-who p{display:block;grid-row:2;grid-column:1;margin:0;font-size:14.5px;line-height:1.35;max-width:none}.kn-top-listen .kn-big{grid-row:1/3;grid-column:3}.kn-top-listen .kn-styles{grid-row:1/3;grid-column:2}
