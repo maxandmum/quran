@@ -193,6 +193,8 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(c));
   return el;
 };
+// el.append(...) без «null»/«undefined» на экране: нативный append печатает их как текст, пустые части пропускаем
+const appendAll = (el, ...kids) => { el.append(...kids.flat().filter(c => c != null && c !== false)); return el; };
 const AR_RUN = /[\u0600-\u06FF\u0750-\u077F\u08F0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF](?:[\u0600-\u06FF\u0750-\u077F\u08F0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\s\-+=]*[\u0600-\u06FF\u0750-\u077F\u08F0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF])?/g;
 const md = s => {
   s = esc(L(s));
@@ -699,7 +701,7 @@ function pageConsent(v, inSheet = false) {
   const wrap = infoHead(v, ["Согласие на обработку персональных данных", "Дербес деректерді өңдеуге келісім", "Kişisel verilerin işlenmesine onay"],
     ["Отдельный документ. Его дают отметкой в окне входа — только для входа в ранее созданный аккаунт. Регистрация новых аккаунтов закрыта с 19 декабря 2026 г.", "Жеке құжат. Ол кіру терезесінде белгі қою арқылы беріледі — тек бұрын ашылған аккаунтқа кіру үшін. Жаңа аккаунттарды тіркеу 2026 жылғы 19 желтоқсаннан бастап жабық.", "Ayrı bir belgedir. Giriş penceresindeki işaretle verilir — yalnızca daha önce oluşturulmuş bir hesaba giriş için. Yeni hesap kaydı 19 Aralık 2026'dan itibaren kapalıdır."]);
   const sec = (title, items) => h("section", { class: "info-section" }, h("h2", {}, FT(title)), h("ul", { class: "info-list" }, items.map(x => h("li", {}, FT(x)))));
-  wrap.append(h("p", { class: "muted small" }, FT(["Действует с ", "Күшіне енген күні: ", "Yürürlük tarihi: "]) + FT(CONSENT_DATE)),
+  appendAll(wrap, h("p", { class: "muted small" }, FT(["Действует с ", "Күшіне енген күні: ", "Yürürlük tarihi: "]) + FT(CONSENT_DATE)),
     h("p", {}, FT(["Отмечая «Я даю согласие на обработку персональных данных», я свободно, своей волей и в своём интересе даю согласие на обработку моих персональных данных на условиях ниже.", "«Дербес деректерімді өңдеуге келісім беремін» деген белгіні қоя отырып, мен өз еркіммен және өз мүддем үшін дербес деректерімді төмендегі шарттармен өңдеуге келісім беремін.", "«Kişisel verilerimin işlenmesine onay veriyorum» kutusunu işaretleyerek kişisel verilerimin aşağıdaki koşullarla işlenmesine özgür irademle ve kendi yararıma onay veririm."])),
     sec(["Кто обрабатывает данные", "Деректерді кім өңдейді", "Verileri kim işler"], [
       ["Проект Iqra — сайт maxandmum.github.io/quran и приложение Iqra (далее — оператор). Связь: iqra.quran.help@gmail.com.", "Iqra жобасы — maxandmum.github.io/quran сайты және Iqra қосымшасы (бұдан әрі — оператор). Байланыс: iqra.quran.help@gmail.com.", "Iqra projesi — maxandmum.github.io/quran sitesi ve Iqra uygulaması (bundan sonra «veri sorumlusu»). İletişim: iqra.quran.help@gmail.com."]]),
@@ -3998,7 +4000,7 @@ async function pageReview(v) {
     } else if (kind === "r") {
       const r = CORE.rules[a], ex = pick(CORE.quiz.filter(q => q.r === a));
       front.append(h("small", { class: "rv-k" }, LX("Правило таджвида", "Тәжуид ережесі", "Tecvid kuralı")), h("h3", {}, L(r.name)), h("p", {}, LX("Когда оно применяется и как читать?", "Қашан қолданылады және қалай оқылады?", "Ne zaman uygulanır ve nasıl okunur?")));
-      back.append(h("div", { class: "rv-ans" }, h("b", {}, L(r.short))), ex ? h("div", { class: "ex-ar ar", lang: "ar", html: spansHTML(ex.sp) }) : null, h("a", { class: "small", href: `#/ref/rule/${a}` }, LX("Правило подробно →", "Ереже толығырақ →", "Kural ayrıntılı →")));
+      appendAll(back, h("div", { class: "rv-ans" }, h("b", {}, L(r.short))), ex ? h("div", { class: "ex-ar ar", lang: "ar", html: spansHTML(ex.sp) }) : null, h("a", { class: "small", href: `#/ref/rule/${a}` }, LX("Правило подробно →", "Ереже толығырақ →", "Kural ayrıntılı →")));
     } else {
       const s = +a, n = +b, sd = await loadSura(s), ay = sd.ayat[n - 1], words = ay.sp.map(x => x[0]).join("").split(" ");
       front.append(h("small", { class: "rv-k" }, `${LX("Сура", "Сүре", "Sure")} ${L(suraBy(s).name)} · ${LX("аят", "аят", "ayet")} ${n}`),
@@ -5019,7 +5021,7 @@ function openAuth() {
       backBtn.onclick = shut;
       if (okBtn) okBtn.onclick = () => { cbox.checked = true; cbox.onchange(); shut(); };
       const body = h("div", { class: "as-doc-body" }); pageConsent(body, true);
-      doc.append(h("div", { class: "as-doc-bar" }, backBtn), body, okBtn ? h("div", { class: "as-doc-foot" }, okBtn) : null);
+      appendAll(doc, h("div", { class: "as-doc-bar" }, backBtn), body, okBtn ? h("div", { class: "as-doc-foot" }, okBtn) : null);
       card.append(doc); doc.scrollTop = 0;
     });
     let cbox = null, cons;
@@ -6168,6 +6170,7 @@ function qzStreak() {
 const qzLi = () => ({ ru: 0, kk: 1, tr: 2 }[S.lang] || 0);
 const qzShort = s => String(s).replace(/\s*\(.*?\)\s*/g, "").trim();
 const QZ_KNOWN = n => n === 1 || n >= 78 || [2, 18, 36, 55, 56, 67].includes(n);
+const QZ_FIRST = 4; let QZ_ALL = false; // сколько тем видно сразу; раскрыт ли список (запоминается, пока открыт сайт)
 const QZ_THEMES = [
   { id: "iman", ar: "إِيمَان", t: () => LX("Основы веры", "Сенім негіздері", "İman esasları"), d: () => LX("Столпы ислама и имана", "Исламның және иманның шарттары", "İslam'ın ve imanın şartları") },
   { id: "prophets", ar: "الأَنْبِيَاء", t: () => LX("Пророки", "Пайғамбарлар", "Peygamberler"), d: () => LX("От Адама до Мухаммада ﷺ", "Адамнан Мұхаммедке ﷺ дейін", "Âdem'den Hz. Muhammed'e ﷺ") },
@@ -6317,7 +6320,9 @@ async function pageQuiz(v, mode) {
   markSeen("quiz");
   if (mode) return qzPlay(v, mode);
   const st = qzStore(), dayScore = st.d[qzDay()], streak = qzStreak();
-  v.append(h("div", { class: "qz-top" }, h("img", { class: "qz-top-art", src: "img/quiz/header.webp", alt: "", decoding: "async", draggable: "false", "aria-hidden": "true" }), pageHead(LX("Викторина", "Викторина", "Bilgi yarışması"), LX("То, что важно знать каждому мусульманину: вера, Коран, пророки, намаз, пост, семья и ахират.", "Әр мұсылман білуге тиіс нәрселер: иман, Құран, пайғамбарлар, намаз, ораза, отбасы және ақырет.", "Her Müslümanın bilmesi gerekenler: iman, Kur'an, peygamberler, namaz, oruç, aile ve âhiret."))));
+  // верхний блок (заголовок, описание, картинка) убран по выбору пользователя: страница начинается с «Викторины дня»;
+  // заголовок страницы оставлен для экранного диктора
+  v.append(h("h1", { class: "sr-only" }, LX("Викторина", "Викторина", "Bilgi yarışması")));
   // неделя: отмеченные дни
   const wk = h("div", { class: "qz-week", "aria-label": LX("Последние 7 дней", "Соңғы 7 күн", "Son 7 gün") });
   const dn = LX(["вс", "пн", "вт", "ср", "чт", "пт", "сб"], ["жс", "дс", "сс", "ср", "бс", "жм", "сн"], ["Pz", "Pt", "Sa", "Ça", "Pe", "Cu", "Ct"]);
@@ -6333,16 +6338,25 @@ async function pageQuiz(v, mode) {
         streak ? h("span", { class: "qz-streak", html: `<img src="img/quiz/streak.webp" alt="" decoding="async" draggable="false">` + `<b class="num">${streak}</b> ${esc(LX(plRu(streak, "день", "дня", "дней") + " подряд", "күн қатарынан", "gün üst üste"))}` }) : null)),
     h("div", { class: "qz-emblem", "aria-hidden": "true", html: `<img src="img/quiz/day-emblem.webp" alt="" decoding="async" draggable="false"><b class="num">${new Date().getDate()}</b>` }),
     wk));
-  v.append(h("h2", { class: "qz-sub" }, LX("Темы", "Тақырыптар", "Konular")));
-  v.append(h("div", { class: "qz-themes" }, QZ_THEMES.map(t => {
+  // темы: сразу видны первые 4, остальные открывает «Показать все». Плитки не перерисовываются —
+  // переключается только класс, поэтому обложки не мигают
+  const themes = h("div", { class: "qz-themes" + (QZ_ALL ? " all" : "") });
+  const more = QZ_THEMES.length > QZ_FIRST ? h("button", { class: "linkbtn", type: "button", "aria-expanded": String(QZ_ALL) }) : null;
+  const moreLbl = () => { more.textContent = QZ_ALL ? LX("Свернуть", "Жию", "Daralt") : LX("Показать все", "Барлығын көрсету", "Tümünü göster"); more.setAttribute("aria-expanded", String(QZ_ALL)); };
+  if (more) { moreLbl(); more.onclick = () => { QZ_ALL = !QZ_ALL; themes.classList.toggle("all", QZ_ALL); moreLbl(); }; }
+  v.append(h("div", { class: "qz-sub-h" }, h("h2", { class: "qz-sub" }, LX("Темы", "Тақырыптар", "Konular")), more));
+  v.append(themes);
+  themes.append(...QZ_THEMES.map((t, i) => {
     const b = st.b[t.id], stars = (st.s || {})[t.id] || 0;
-    return h("a", { class: "qz-tile qz-" + t.id, href: "#/quiz/" + t.id },
+    return h("a", { class: "qz-tile qz-" + t.id + (i >= QZ_FIRST ? " qz-more" : ""), href: "#/quiz/" + t.id },
       h("span", { class: "qz-cover pic", "aria-hidden": "true", style: `--cv:url("img/quiz/cover-${t.id}.webp")` },
         h("span", { class: "qz-word", lang: "ar" }, t.ar),
         b != null ? h("span", { html: qzStars(stars) }) : null),
       h("span", { class: "qz-copy" }, h("b", {}, t.t()), h("small", {}, t.d())),
       h("span", { class: "qz-best" + (b != null ? " on" : "") }, b != null ? LX(`Лучший результат: ${b}`, `Үздік нәтиже: ${b}`, `En iyi sonuç: ${b}`) : LX("Ещё не пройдено", "Әлі өтілмеген", "Henüz çözülmedi")));
-  })));
+  }));
+  // обложки скрытых тем грузим заранее, чтобы при «Показать все» они появились сразу
+  if (!QZ_ALL) setTimeout(() => QZ_THEMES.slice(QZ_FIRST).forEach(t => { const im = new Image(); im.decoding = "async"; im.src = `img/quiz/cover-${t.id}.webp`; }), 600);
   qzCenterAr([...v.querySelectorAll(".qz-word")]);
 }
 
@@ -6386,7 +6400,7 @@ async function qzPlay(v, mode) {
         else { st.combo = 0; b.classList.add("wrong"); }
         setCombo(); fxTone(good ? "ok" : "bad");
         st.log.push({ q, pick: i, good });
-        if (q.why || q.src) { why.append(q.why ? h("p", {}, q.why) : null, q.src ? h("small", {}, LX("Источник: ", "Дереккөз: ", "Kaynak: "), qzSrcEl(q.src)) : null); why.hidden = false; }
+        if (q.why || q.src) { appendAll(why, q.why ? h("p", {}, q.why) : null, q.src ? h("small", {}, LX("Источник: ", "Дереккөз: ", "Kaynak: "), qzSrcEl(q.src)) : null); why.hidden = false; }
         foot.className = "flow-foot " + (good ? "ok" : "bad");
         msg.innerHTML = `<span class="fm-ic">${icon(good ? "check" : "close")}</span><span>${good ? esc(st.combo >= 3 ? LX(`${st.combo} подряд!`, `Қатарынан ${st.combo}!`, `Üst üste ${st.combo}!`) : pick([LX("Верно!", "Дұрыс!", "Doğru!"), LX("Отлично!", "Керемет!", "Harika!"), LX("Точно!", "Дәл!", "Tam isabet!")])) : LX("Правильный ответ: ", "Дұрыс жауап: ", "Doğru cevap: ") + `<b class="${q.ar ? "ar" : ""}">${esc(q.options[q.answer])}</b>`}</span>`;
         go.disabled = false; if (st.i === qs.length - 1) go.innerHTML = esc(LX("Результат", "Нәтиже", "Sonuç")) + icon("arrow");
