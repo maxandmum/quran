@@ -1036,7 +1036,7 @@ async function route() {
   view.innerHTML = "";
   document.body.dataset.page = p0 || "home";
   window.scrollTo(0, 0);
-    if (!p0) { markNav("today"); await pageHome(view); }
+    if (!p0) { markNav("today"); await pageHome(view); if (KN) knHome(view); }
     else if (p0 === "course") { markNav("learn"); pageCourse(view); }
     else if (p0 === "lesson") { markNav("learn"); await pageLesson(view, +p1, p2); }
     else if (p0 === "ref") { markNav("learn"); await pageRef(view, p1, p2); }
@@ -2627,7 +2627,7 @@ const knMarks = n => Object.values(S.hifz[n] || {}).filter(Boolean).length;
 const knRing = '<svg class="kn-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/></svg>';
 const knT = { read: () => LX("Читать", "Оқу", "Oku"), listen: () => LX("Слушать", "Тыңдау", "Dinle"), learn: () => LX("Учить наизусть", "Жаттау", "Ezberle"), mine: () => LX("Мои аяты", "Аяттарым", "Ayetlerim") };
 // картинки 1536×1024 наверху вкладок; «-m» — вырезки из них для строк в окне суры
-const KN_PIC = { read: "kr-okno", listen: "kr-barhany", learn: "kr-lauh-vecher", mine: "kr-granat" };
+const KN_PIC = { read: "kr-okno", listen: "kr-barhany", learn: "kr-lauh-vecher", mine: "kr-granat", home: "kr-glavnaya" };
 const knSk = k => `<span class="kn-sk"><img src="img/koran/${KN_PIC[k]}-m.webp" alt="" width="168" height="168" decoding="async"></span>`;
 const knWarm = () => { [...Object.values(KN_PIC), ...["read", "listen", "learn"].map(k => KN_PIC[k] + "-m")].forEach(n => picDecode(`img/koran/${n}.webp`)); READERS.forEach(r => r.img && picDecode(r.img[0])); };
 function knState() { // всё, что сайт уже знает о человеке
@@ -2758,6 +2758,9 @@ const knBack = v => {
   head.replaceWith(knHead2("mine"), h("div", { class: "kn-box" }, knTop("mine", h("div", { class: "kn-mine" }, h("b", {}, n ? LX(`Сохранено: ${n}`, `Сақталған: ${n}`, `Kayıtlı: ${n}`) : knT.mine()), text || ""))));
   v.append(knOff());
 };
+// «Главная» в пробе: картинка лёгким фоном в карточке урока, расположение прежнее
+const knHome = v => { const hero = $(".home-hero", v); if (!hero) return; v.classList.add("kn-home"); hero.insertAdjacentHTML("afterbegin", `<span class="kn-hbg" aria-hidden="true"><img src="img/koran/${KN_PIC.home}.webp" alt="" width="1536" height="1024" decoding="async"></span>`); };
+
 /* ═════════════ чтецы ═════════════ */
 function pageReaders(v) {
   const ru = S.lang === "ru";
