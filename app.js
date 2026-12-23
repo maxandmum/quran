@@ -1272,7 +1272,7 @@ function homePath(d) {
       h("a", { href: "#/me", class: "hp-today", html: icon("flame") + `<span>${esc(LX("Сегодня", "Бүгін", "Bugün"))}</span><b class="num">${d.points} / ${d.goal}</b>` })),
     h("div", { class: "hp-mods" }, mods));
 }
-const HOME_PIC = "img/koran/kr-glavnaya.webp"; // лёгкий фон карточки урока
+const HOME_PIC = "img/koran/kr-glavnaya-2.webp"; // лёгкий фон карточки урока
 async function pageHome(v) {
   const d = homeLearningState(), lesson = COURSE.lessons[d.n - 1], rev = reviewInfo();
   v.append(h("header", { class: "home-head" }, h("span", { class: "atelier-kicker" }, "IQRA · " + LX("учиться каждый день", "күн сайын үйрену", "her gün öğren")),
@@ -3246,7 +3246,7 @@ function nzPrayers(v, d) {
       `<div><h2>${esc(x.name)}${x.sub ? ` <small>${esc(x.sub)}</small>` : ""}</h2><p>${x.r.map(([k, n]) => part(k, n)).join("")}</p></div><em class="num" role="img" aria-label="${x.all} ${esc(rak(x.all))}">${x.all}</em></li>`).join("") }),
     h("button", { class: "np-more", type: "button", "aria-haspopup": "dialog", onclick: npExplain, html: `<span>${esc(LX("Что такое фард, сунна и витр?", "Парыз, сүннет, үтір деген не?", "Farz, sünnet ve vitir nedir?"))}</span>${icon("chev")}` })));
 }
-const NR_PIC = "kr-okno"; // картинка в шапке списка (временно та же, что у «Корана»)
+const NR_PIC = "kr-namaz"; // картинка в шапке списка
 /* «Что читать в намазе?»: короткий список, текст открывается окном снизу, там же «предыдущий / следующий» */
 const nrWords = t => String(t).trim().split(/\s+/);
 // «Руку (поясной поклон)» → название и пояснение отдельно
@@ -6227,7 +6227,7 @@ async function openMore(instant = false) {
 // прогрев: после первой страницы, в свободное время, картинки разделов нижней панели, рамок, иконок меню, праздников и
 // обложек викторины загружаются и расшифровываются заранее (picDecode хранит их в PICMEM) — тогда экран рисуется сразу
 // целиком. Главная страница их не ждёт. При «экономии трафика» и медленной сети — без последнего набора (≈0,6 МБ).
-const WARM_0 = () => [...["glavnaya", "okno", "barhany", "lauh-vecher", "granat", "okno-m", "barhany-m", "lauh-vecher-m"].map(n => "koran/kr-" + n), ...["koran", "namaz", "zikr", "praktika", "vremya-namazov", "ramadan", "moi-ayaty", "oshibki"].map(n => "ui/ic-" + n),
+const WARM_0 = () => [...["glavnaya-2", "namaz", "okno", "barhany", "lauh-vecher", "granat", "okno-m", "barhany-m", "lauh-vecher-m"].map(n => "koran/kr-" + n), ...["koran", "namaz", "zikr", "praktika", "vremya-namazov", "ramadan", "moi-ayaty", "oshibki"].map(n => "ui/ic-" + n),
   ...Object.values(POSE_TILE).map(n => `namaz/${S.nzg === "f" ? "f" : "m"}-${n}-mini`), ...NP_PIC.map(n => "namaz/" + n), ...["cel", "sohranenie", "udalenie"].map(n => "ui/pf-" + n), ...["pervyy-shag", "tri-dnya", "nedelya", "alfavit", "fatiha", "trenirovka", "bez-oshibok", "chtec", "mesyac", "tadzhvid", "pyat-sur", "put-chteca"].map(n => "ui/nagrada-" + n)]; // разделы нижней панели
 const WARM_1 = ["ui/kibla-kolco", "ui/kibla-kaaba", "ui/ramadan-zastavka", "ui/vhodnoy-test-zastavka", "ui/ekzamen-zastavka", "ui/pusto-zikr", "ui/pusto-oshibki", "ui/pusto-moi-ayaty", "ui/n99-spisok", "ui/n99-den", "ui/n99-karta", ...Object.values(MN_PIC).map(n => "ui/" + n), "cal/luna", "quiz/menu", "quiz/header", "quiz/day-bg", "quiz/day-emblem", "quiz/bg-light", "quiz/bg-dark"];
 const WARM_2 = () => [...[...HOLI_PIC].map(id => "cal/" + id), ...QZ_THEMES.map(t => "quiz/cover-" + t.id)];

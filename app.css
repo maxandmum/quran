@@ -3784,7 +3784,14 @@ body.qz-on{background-image:url("img/quiz/bg-light.webp");background-size:360px;
 .kn-top-mine{--ah:196px;--at:-8px}.kn-mine{min-height:78px;display:grid;align-content:center;gap:3px;padding-right:118px}.kn-mine b{font-size:21px;line-height:1.2}.kn-mine p{color:var(--muted);margin:0;max-width:52ch;font-size:13.5px;line-height:1.38}
 .kn-pane>.stack{margin-top:14px}.kn-page .bm-a small{margin-bottom:16px}
 /* «Главная»: лёгкий фон в карточке урока, слева под текстом темнее */
-.home-hero.art{background:#0a3d30;--hero-mut:#d3e2d8}.hh-bg{position:absolute;inset:0;z-index:-1;pointer-events:none}.hh-bg img{display:block;width:100%;height:100%;object-fit:cover;object-position:100% 46%}
+.home-hero.art{background:#0a3d30;--hero-mut:#d3e2d8}.hh-bg{position:absolute;inset:0;z-index:-1;pointer-events:none}.hh-bg img{display:block;width:100%;height:100%;object-fit:cover;object-position:100% 70%}
+/* горизонт и мечеть держатся на своих местах при любой высоте карточки: --hz от нижнего края, --md от правого */
+@supports(width:1cqw){.hh-bg{container-type:size;overflow:hidden;border-radius:inherit}
+.hh-bg img{--hz:35px;--md:70px;--w:max(var(--min,0px),108cqw,calc((100cqw - var(--md))*1.3),calc((100cqh - var(--hz))*2.43));position:absolute;right:min(0px,calc(var(--md) - var(--w)*.2253));bottom:var(--hz);width:var(--w);max-width:none;height:auto;transform:translateY(38.1%)}
+@container(max-width:300px){.hh-bg img{--md:56px}}
+@container(max-height:180px){.hh-bg img{--hz:26px}}
+@container(max-height:180px) and (min-width:301px){.hh-bg img{--hz:32px;--md:118px;--min:524px}}
+@container(min-width:460px){.hh-bg img{--hz:36px;--md:172px;--min:0px}}}
 .hh-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,42,32,.78) 34%,rgba(6,42,32,0) 86%)}
 .home-hero.art{padding-top:14px;padding-bottom:14px}.home-hero.art .hh-copy{gap:5px}.home-hero.art p{line-height:1.36}.home-hero.art .hero-bar{height:5px;margin:3px 0 2px}.home-hero.art .hero-actions{margin-top:2px}.home-hero.art .hh-start,.home-hero.art .hero-rev{min-height:40px}
 @media(max-width:599px){.home-hero.art h2{font-size:22px}.home-hero.art .lesson-glyph{width:76px;height:76px}}
@@ -3868,12 +3875,13 @@ html.route-wait::after{content:"";position:fixed;z-index:60;left:0;top:calc(56px
 /* ═══ «Что читать в намазе?»: список в один экран и окно с текстом ═══ */
 @media(min-width:375px) and (max-width:899px) and (min-height:501px){.bhead:has(+.nr-page){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}}
 .nr-page{container-type:inline-size;max-width:960px}
-.nr-top{--ah:150px;--at:-12px;margin-top:2px;padding:0}.nr-top>div{min-height:112px;display:grid;align-content:center;gap:4px;padding:14px 116px 14px 18px}
+.nr-top{--ah:168px;--at:-17px;margin-top:2px;padding:0;background:linear-gradient(#012920,#012b22 29%,#002920 49%,#00241c 56.6%,#022a21 57%,#063128 64.5%,#053127 72%,#022d24 80%,#012820 92%,#01261f) 0 var(--at)/100% var(--ah) no-repeat #01261f}
+.nr-top>div{min-height:112px;display:grid;align-content:center;gap:4px;padding:14px 100px 14px 18px}
 .nr-top b{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.01em}.nr-top p{font-size:14.5px;color:var(--muted);margin:0}
 .nr-list{display:grid;gap:0 44px;margin-top:6px}
 .nr-list .kn-line{width:100%;min-height:60px;padding:6px 2px;gap:12px}.nr-list .kn-line>i{width:22px}.nr-list .kn-line .ar{flex:none;font-size:22px}
 .nr-list>:last-child{border-bottom-color:transparent}
-@container(min-width:600px){.nr-top{--ah:180px;--at:-20px;padding:0}.nr-top>div{min-height:128px;padding:16px 170px 16px 26px}.nr-top b{font-size:27px}.nr-top p{font-size:16px}}
+@container(min-width:600px){.nr-top{--ah:192px;--at:-19px;padding:0}.nr-top>div{min-height:128px;padding:16px 170px 16px 26px}.nr-top b{font-size:27px}.nr-top p{font-size:16px}}
 @container(min-width:700px){.nr-list{grid-template-rows:repeat(5,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.nr-list>:nth-child(5){border-bottom-color:transparent}}
 .nr-sheet .nr-d{color:var(--muted);font-size:15.5px;line-height:1.5;margin:-8px 0 6px}
 .nr-t{text-align:center;padding:14px 0 20px}.nr-t+.nr-t{border-top:1px solid var(--line)}
