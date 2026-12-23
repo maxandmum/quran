@@ -2668,11 +2668,11 @@ const knDots = s => { const st = S.hifz[s.n] || {}; return `<span class="kn-dots
 const KN_ON = new Set(); // кто перерисовывается, когда звук включили или остановили
 const knWatch = f => { KN_ON.add(f); f(); };
 let knShut = null;
-function knSheet(title, body) {
+function knSheet(title, body, onClose) {
   const again = !!knShut, close = openSheet(title, body), box = [...document.querySelectorAll(".auth-sheet")].pop();
   if (!again) history.pushState({ ...(history.state || {}), knSheet: 1 }, "");
   knShut = close;
-  new MutationObserver((_, o) => { if (!box.classList.contains("out")) return; o.disconnect(); if (knShut !== close) return; knShut = null; if (history.state?.knSheet) history.back(); }).observe(box, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver((_, o) => { if (!box.classList.contains("out")) return; o.disconnect(); onClose?.(); if (knShut !== close) return; knShut = null; if (history.state?.knSheet) history.back(); }).observe(box, { attributes: true, attributeFilter: ["class"] });
 }
 addEventListener("popstate", () => { if (knShut && !history.state?.knSheet) knShut(); });
 // переход из окна заменяет его запись в истории: «Назад» с суры ведёт сразу в раздел
@@ -3238,26 +3238,68 @@ function nzPrayers(v, d) {
   v.append(h("div", { class: "rk-leg" }, leg.map(([k, t]) => h("p", { html: `<i class="rk-dot rk-${k === "s" ? "sb" : k}"></i><span>${esc(t)}</span>` }))),
     h("a", { class: "nz-row", href: "#/namaz/witr", html: `<b>${esc(LX("Как читать витр и «Кунут»?", "Үтір мен «Құнутты» қалай оқу керек?", "Vitir ve Kunut nasıl kılınır?"))}</b>${icon("chev")}` }));
 }
-function nzRead(v, d) {
-  const ru = S.lang === "ru";
-  v.append(backHead("#/namaz", LX("Что читать в намазе?", "Намазда не оқылады?", "Namazda ne okunur?"), LX("Все тексты по порядку, с озвучкой", "Барлық мәтін ретімен, дыбысымен", "Tüm metinler sırasıyla, sesli")));
-  // аккордеон: по шагам, каждый раскрывается отдельно
-  const wrap = h("div", { class: "acco" });
-  let n = 0;
-  d.steps.forEach(st => {
-    if (!st.items.length && !st.sura) return;
-    n++;
-    const names = st.items.map(k => L(d.texts[k].t)).filter(Boolean);
-    if (st.sura) names.unshift(LX("Аль-Фатиха", "Әл-Фатиха", "Fâtiha"));
-    const det = h("details", { class: "acc-i" }, h("summary", { html: `<i class="num">${n}</i><span><b>${esc(L(st.t))}</b><small>${esc(names.join(" · "))}</small></span>${icon("chev")}` }));
-    const body = h("div", { class: "stack acc-b" });
-    if (st.sura) body.append(h("a", { class: "nz-row", href: `#/sura/${st.sura}`, html: `<b>${esc(LX("Сура «Аль-Фатиха» — с аудио и переводом", "«Фатиха» сүресі — аудиосы және аудармасымен", "Fâtiha suresi — ses ve meal ile"))}</b>${icon("chev")}` }));
-    st.items.forEach(key => body.append(duaCard(d.texts[key])));
-    det.append(body);
-    det.addEventListener("toggle", () => { if (det.open) wrap.querySelectorAll("details[open]").forEach(o => { if (o !== det) o.open = false; }); });
-    wrap.append(det);
+const NR_PIC = "kr-okno"; // картинка в шапке списка (временно та же, что у «Корана»)
+/* «Что читать в намазе?»: короткий список, текст открывается окном снизу, там же «предыдущий / следующий» */
+const nrWords = t => String(t).trim().split(/\s+/);
+// «Руку (поясной поклон)» → название и пояснение отдельно
+const nrName = x => { const m = /^(.*?)\s*\((.*)\)\s*$/.exec(x); return m ? [m[1], m[2]] : [x, ""]; };
+function nrSteps(d, fat) {
+  return d.steps.filter(st => st.items.length || st.sura).map((st, i) => {
+    const items = st.items.map(k => d.texts[k]), many = items.length > 2, ar = nrWords(st.sura ? fat.arl[1] : items[0].ar);
+    const [name, sub] = nrName(L(st.t));
+    // справа — первые слова текста; короткий текст (до четырёх слов) виден целиком
+    return { st, n: i + 1, name, sub: many ? items.map(t => nrName(L(t.t))[0]).join(" · ") : sub, items,
+      ar: (many ? ar.slice(0, 1) : !st.sura && ar.length <= 4 ? ar : ar.slice(0, 2)).join(" ").replace(/[،,]$/, "") };
   });
-  v.append(wrap);
+}
+// круглая кнопка звука: одна запись или несколько подряд; повторное нажатие останавливает
+function nrPlay(urls, onItem) {
+  const b = h("button", { class: "nr-pl", type: "button" });
+  let run = 0;
+  const draw = on => { b.classList.toggle("on", on); b.innerHTML = icon(on ? "pause" : "play"); b.setAttribute("aria-label", on ? LX("Остановить", "Тоқтату", "Durdur") : LX("Слушать", "Тыңдау", "Dinle")); };
+  b.onclick = async () => {
+    if (b.classList.contains("on")) { run++; stopAudio(); draw(false); onItem?.(-1); return; }
+    const my = ++run; stopAudio(); draw(true);
+    for (let i = 0; i < urls.length; i++) { onItem?.(i); if (!await playURL(urls[i], b) || my !== run) break; }
+    if (my === run) { draw(false); onItem?.(-1); }
+  };
+  draw(false); return b;
+}
+function nrText(t, title) {
+  const [nm, who] = nrName(L(t.t)), src = t.au ? ayahURL(t.au.s, t.au.a) : t.hm ? hisnURL(t.hm) : null;
+  return h("section", { class: "nr-t" }, title ? h("h3", {}, nm, who ? h("small", {}, who) : null) : null,
+    h("p", { class: "nr-ar", lang: "ar" }, t.ar), h("p", { class: "nr-tr" }, TLC(t.tl || t.tr)), h("p", { class: "nr-m" }, L(t.m)),
+    src || t.x ? h("div", { class: "nr-f" }, src ? nrPlay([src]) : null, t.x ? h("span", { class: "nr-x" }, t.x) : null) : null);
+}
+// «Аль-Фатиха» целиком: семь аятов звучат подряд, звучащий подсвечен
+function nrFatiha(fat) {
+  const ay = fat.arl.map((t, i) => h("span", {}, t + " ", h("i", {}, String(i + 1).replace(/\d/g, x => "٠١٢٣٤٥٦٧٨٩"[x]) + " ")));
+  return h("section", { class: "nr-t" }, h("p", { class: "nr-ar", lang: "ar" }, ay), h("p", { class: "nr-tr" }, L(fat.tl)), h("p", { class: "nr-m" }, L(fat.m)),
+    h("div", { class: "nr-f" }, nrPlay(fat.arl.map((_, i) => ayahURL(1, i + 1)), k => ay.forEach((e, i) => e.classList.toggle("on", i === k))),
+      h("a", { class: "nr-a", href: "#/sura/1" }, LX("Открыть суру", "Сүрені ашу", "Sureyi aç"))));
+}
+function nrOpen(steps, k, fat) {
+  const box = h("div", { class: "nr-sheet" });
+  const near = (i, next) => { const y = steps[i]; if (!y) return null;
+    return h("button", { type: "button", class: next ? "r" : "l", "aria-label": (next ? LX("Дальше", "Келесі", "Sonraki") : LX("Назад", "Алдыңғы", "Önceki")) + ": " + y.name, html: (next ? "" : icon("back")) + `<span>${esc(y.name)}</span>` + (next ? icon("arrow") : ""), onclick: () => show(i) }); };
+  const fill = i => { const x = steps[i];
+    box.replaceChildren(mdEl(L(x.st.d), "md nr-d"), ...(x.st.sura ? [nrFatiha(fat)] : []), ...x.items.map(t => nrText(t, x.items.length > 1 || !!x.st.sura)),
+      h("nav", { class: "nr-near", "aria-label": LX("Соседние тексты", "Көрші мәтіндер", "Komşu metinler") }, ...[near(i - 1, false), near(i + 1, true)].filter(Boolean))); };
+  const show = i => {
+    stopAudio(); fill(i);
+    const card = box.closest(".as-card"), t = card.querySelector(".as-title");
+    t.textContent = steps[i].name; card.parentElement.setAttribute("aria-label", steps[i].name);
+    card.scrollTop = 0; card.querySelector(".as-x").focus({ preventScroll: true });
+  };
+  fill(k); knSheet(steps[k].name, box, stopAudio);
+}
+async function nzRead(v, d) {
+  const fat = (await loadZD()).by.fatiha, steps = nrSteps(d, fat);
+  const top = h("section", { class: "kn-top kn-top-read nr-top", html: `<span class="kn-art" aria-hidden="true"><img src="img/koran/${NR_PIC}.webp" alt="" width="1536" height="1024" decoding="sync"></span>` });
+  top.append(h("div", {}, h("b", {}, LX("От такбира до саляма", "Тәкбірден сәлемге дейін", "Tekbirden selama")), h("p", {}, LX("Все тексты по порядку", "Барлық мәтін ретімен", "Tüm metinler sırasıyla"))));
+  const list = h("div", { class: "nr-list" }, steps.map((x, k) => h("button", { class: "kn-line", type: "button", "aria-haspopup": "dialog", onclick: () => nrOpen(steps, k, fat) },
+    h("i", {}, x.n), h("span", {}, h("b", {}, x.name), x.sub ? h("small", {}, x.sub) : null), h("span", { class: "ar", lang: "ar" }, x.ar))));
+  v.append(backHead("#/namaz", LX("Что читать в намазе?", "Намазда не оқылады?", "Namazda ne okunur?")), h("div", { class: "nr-page" }, top, list));
 }
 function nzAfter(v, d) {
   const ru = S.lang === "ru";

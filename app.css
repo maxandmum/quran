@@ -1316,17 +1316,6 @@ details.path-mod:not(.all) .path li.far{display:none}
 .st-foot{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:14px}
 .st-foot .btn:disabled{opacity:.35}
 /* аккордеон */
-.acco{display:grid;gap:10px}
-.acc-i{background:var(--surface);border-radius:20px;padding:0 14px}
-.acc-i>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 0;cursor:pointer}
-.acc-i>summary::-webkit-details-marker{display:none}
-.acc-i>summary>i{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;background:var(--primary-soft);color:var(--primary)}
-.acc-i>summary>span{flex:1;min-width:0;display:grid;gap:2px}
-.acc-i>summary b{font-size:15.5px;line-height:1.25}
-.acc-i>summary small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.acc-i>summary>svg{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .2s}
-.acc-i[open]>summary>svg{transform:rotate(90deg)}
-.acc-b{padding-bottom:14px}
 /* картинка позы в шаге: крупно, как на экране омовения; на шагах 9 и 12 две рядом */
 .nz-st-pic{margin:12px 0 4px}
 .nz-pic{border-radius:16px;overflow:hidden;background:#dcf8ec;aspect-ratio:160/110}
@@ -1421,7 +1410,7 @@ details.path-mod:not(.all) .path li.far{display:none}
 .ram tr.now td{background:var(--primary-soft)}
 .ram tr.qadr td:first-child b{color:var(--warm-ink)}
 .sfind{grid-template-columns:minmax(0,1fr)}.sbox input{min-width:0;flex:1;width:100%}
-.st-nav,.st-foot,.nz-steps.car,.azk.car,.acco,.rk-wrap,.rk-leg,.rv-c,.rv-acts,.rv-box>.btn,.rv-top{max-width:760px}
+.st-nav,.st-foot,.nz-steps.car,.azk.car,.rk-wrap,.rk-leg,.rv-c,.rv-acts,.rv-box>.btn,.rv-top{max-width:760px}
 
 /* экзамен: подсказка и итог */
 .ex .q{position:relative}
@@ -1486,7 +1475,7 @@ html{overflow-x:hidden}
 details[open]>:not(summary){animation:dOpen .3s cubic-bezier(.2,.7,.2,1)}
 @keyframes dOpen{from{opacity:0;transform:translateY(-6px)}}
 details>summary>svg{transition:transform .25s cubic-bezier(.2,.7,.2,1)}
-.btn,.tn-b,.pill,.seg button,.opt,.tile,.glass,.nz-row,.rv-card,.tr-card,.mod,.sitem,.rl-b,.hint-b,.duas-nav button,.st-dots button,.acc-i>summary{transition:transform .15s ease,background-color .2s,border-color .2s,color .2s,box-shadow .2s,opacity .2s}
+.btn,.tn-b,.pill,.seg button,.opt,.tile,.glass,.nz-row,.rv-card,.tr-card,.mod,.sitem,.rl-b,.hint-b,.duas-nav button,.st-dots button{transition:transform .15s ease,background-color .2s,border-color .2s,color .2s,box-shadow .2s,opacity .2s}
 .btn:active,.tn-b:active,.pill:active,.seg button:active,.opt:active,.tile:active,.glass:active,.nz-row:active,.rv-card:active,.tr-card:active,.mod:active,.sitem:active,.rl-b:active,.duas-nav button:active{transform:scale(.975)}
 .bar i,.pm-bar i,.h2-bar i{transition:width .5s cubic-bezier(.2,.7,.2,1)}
 .opt.right,.opt.wrong{transition:background-color .25s,border-color .25s,transform .2s}
@@ -3919,3 +3908,28 @@ html.route-wait::after{content:"";position:fixed;z-index:60;left:0;top:calc(56px
 .flow-msg .ar{font-size:1.6em}
 /* пока фото чтеца едет, на его месте инициалы, а не пустой круг */
 .rava[data-i]:not(.mono)::before{content:attr(data-i)}
+
+/* ═══ «Что читать в намазе?»: список в один экран и окно с текстом ═══ */
+@media(min-width:375px) and (max-width:899px) and (min-height:501px){.bhead:has(+.nr-page){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}}
+.nr-page{container-type:inline-size;max-width:960px}
+.nr-top{--ah:150px;--at:-12px;margin-top:2px;padding:0}.nr-top>div{min-height:112px;display:grid;align-content:center;gap:4px;padding:14px 116px 14px 18px}
+.nr-top b{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.01em}.nr-top p{font-size:14.5px;color:var(--muted);margin:0}
+.nr-list{display:grid;gap:0 44px;margin-top:6px}
+.nr-list .kn-line{width:100%;min-height:60px;padding:6px 2px;gap:12px}.nr-list .kn-line>i{width:22px}.nr-list .kn-line .ar{flex:none;font-size:22px}
+.nr-list>:last-child{border-bottom-color:transparent}
+@container(min-width:600px){.nr-top{--ah:180px;--at:-20px;padding:0}.nr-top>div{min-height:128px;padding:16px 170px 16px 26px}.nr-top b{font-size:27px}.nr-top p{font-size:16px}}
+@container(min-width:700px){.nr-list{grid-template-rows:repeat(5,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.nr-list>:nth-child(5){border-bottom-color:transparent}}
+.nr-sheet .nr-d{color:var(--muted);font-size:15.5px;line-height:1.5;margin:-8px 0 6px}
+.nr-t{text-align:center;padding:14px 0 20px}.nr-t+.nr-t{border-top:1px solid var(--line)}
+.nr-t h3{font-size:15.5px;font-weight:650;line-height:1.3;margin:0 0 2px}.nr-t h3 small{display:block;font-size:13.5px;font-weight:400;color:var(--muted)}
+.nr-ar{direction:rtl;font-family:var(--ar);font-size:31px;line-height:2;color:var(--ink);text-wrap:balance}
+.nr-ar span{transition:color .2s}.nr-ar span.on{color:var(--primary)}.nr-ar i{font-style:normal;font-size:.62em;color:var(--brass)}
+.nr-tr{color:var(--warm-ink);font-size:16px;font-weight:500;line-height:1.5;margin-top:6px;text-wrap:balance}
+.nr-m{font-family:var(--serif);font-size:17px;line-height:1.5;margin-top:8px;text-wrap:pretty}
+.nr-f{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px}
+.nr-pl{width:48px;height:48px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:color-mix(in srgb,var(--primary) 17%,transparent);color:var(--primary);cursor:pointer;-webkit-tap-highlight-color:transparent}.nr-pl svg{width:20px;height:20px}
+.nr-pl.on{background:var(--primary);color:var(--primary-ink)}.nr-pl:focus-visible,.nr-near button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.nr-x{font-weight:650;font-size:16px;color:var(--brass)}
+.nr-a{color:var(--primary);font-weight:600;font-size:15.5px;text-decoration:none;padding:12px 4px}
+.nr-near{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:6px}
+.nr-near button{display:flex;align-items:center;gap:8px;min-height:48px;border:0;background:none;padding:0;color:var(--primary);font:600 15.5px/1.25 var(--ui);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.nr-near svg{width:17px;height:17px;flex:none}.nr-near .r{text-align:right;margin-left:auto}

@@ -870,3 +870,17 @@ test('names: a stack shows under the card only while it is dragged or dealt, and
   assert.match(src, /stack\(1, ms\)/); assert.match(src, /swap\(d\); hideStack\(\)/);
   assert.match(src, /stack\(0, 260\)/);
 });
+test('namaz texts: the list keeps every prayer text in order, splits the note from the name and never repeats it', () => {
+  const root = path.join(__dirname, '..'), read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
+  const d = read('data/namaz.json'), fat = read('data/zikr.json').items.find(x => x.id === 'fatiha');
+  for (const lang of ['ru', 'kk', 'tr']) {
+    const c = load(section('const nrWords', '// круглая кнопка звука') + ';globalThis.steps = nrSteps;', { L: o => o[lang] });
+    const steps = c.steps(d, fat);
+    assert.equal(steps.length, 9);
+    assert.deepEqual(steps.flatMap(x => x.items.map(t => t.id)), d.steps.flatMap(s => s.items));
+    assert.deepEqual(steps.map(x => x.n), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    for (const x of steps) { assert.ok(x.name && x.ar); assert.notEqual(x.sub, x.name); assert.doesNotMatch(x.name, /[()]/);
+      assert.ok((x.st.sura ? fat.arl[1] : x.items[0].ar).startsWith(x.ar)); }
+  }
+  assert.equal(fat.arl.length, 7);
+});
