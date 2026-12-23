@@ -419,22 +419,28 @@ test('lesson practice: an error reveals the authored explanation and a correctio
 });
 
 test('router: late asynchronous rendering cannot append to the current page', async () => {
-  let current = h('main'), release;
-  const prepare = el => { el.replaceWith = next => { el.isConnected = false; current = next; prepare(next); }; };
-  prepare(current);
+  let current, release; const mains = [];
+  const main = () => { const el = h('main'), cls = new Set();
+    Object.assign(el, { style: {}, removeAttribute() {}, setAttribute() {}, focus() {}, getBoundingClientRect: () => ({ left: 0, width: 390 }), cloneNode: main,
+      classList: { add: (...x) => x.forEach(c => cls.add(c)), remove: (...x) => x.forEach(c => cls.delete(c)), contains: c => cls.has(c), [Symbol.iterator]: () => [...cls][Symbol.iterator]() },
+      after(next) { mains.push(next); current = next; }, remove() { mains.splice(mains.indexOf(el), 1); } });
+    return el; };
+  current = main(); mains.push(current);
   const location = { hash: '#/ref' };
   const context = load(section('let ROUTE_SEQ =', '\nfunction notFound('), {
-    h, location, rememberRouteOrigin() {}, document: { querySelectorAll: () => [], body: { dataset: {} } },
+    h, location, BACK_FROM: null, KN_PAGER: null, rememberRouteOrigin: () => ({}), picsReady: () => null, syncTopBack() {}, maybeInstallStrip() {},
+    document: { documentElement: { classList: { add() {}, remove() {} } }, querySelectorAll: q => q === 'main.v-old' ? mains.filter(m => m.classList.contains('v-old')) : [], body: { dataset: {} } },
     $: () => current, window: { scrollTo() {} }, ASK_DISMISS: null, RTIP: null, stopAudio() {}, onListenChange: null,
     markNav() {}, pageRef: async view => { await new Promise(resolve => { release = resolve; }); view.append('old page'); },
     pageMe: view => view.append('current page'), notFound: () => assert.fail('unexpected route failure'),
-    setTimeout, clearTimeout, console
+    setTimeout: () => 0, clearTimeout() {}, console
   });
   const first = context.route();
   location.hash = '#/me';
   await context.route();
   release(); await first;
   assert.equal(current.textContent, 'current page');
+  assert.equal(mains.length, 1); assert.equal(mains[0].classList.contains('v-next'), false);
 });
 
 function mistakeHarness(state = {}) {
@@ -558,15 +564,15 @@ test('organization: all nine existing trainers belong to exactly one labelled gr
 test('organization: Quran tabs open their own content and unknown modes remain 404', () => {
   const seen = []; let missing = 0;
   const box = () => ({ classList: { add() {} } }), el = () => ({ insertAdjacentHTML() {} });
-  const c = load('let onListenChange; const KN_ON = new Set();' + section('function pageKoran(', '/* ═════════════ намаз') .split('// «Главная», скрытая проба')[0], {
-    ...ui, h: (tag, props, ...rest) => Object.assign(h(tag, props, ...rest), { get lastChild() { return box(); } }), READERS: [], picDecode() {}, notFound: () => missing++,
+  const c = load('let onListenChange; const KN_ON = new Set();' + section('const KN_TABS =', 'const knTabs =') + section('function pageKoran(', '/* ── листание вкладок') + 'function knPager(v, head, cur, fill) { fill(v, cur); }', {
+    ...ui, h: (tag, props, ...rest) => Object.assign(h(tag, props, ...rest), { get lastChild() { return box(); } }), READERS: [], picDecode() {}, notFound: () => missing++, pageBookmarks: () => seen.push('saved'),
     knState: () => ({ read: { n: 1, name: {} } }), knHead2: cur => { seen.push(cur); return h('header'); }, knTop: () => h('section'), $: el,
     knLong: () => '', knReadHref: () => '#/sura/1', knAt: () => '', knGoRead: () => '', knBar: () => '', knAr: () => '', knList: () => [h('div')], knLine: () => h('a'),
     knVoices: (only, start) => { seen.push(start || 'last'); return { el: h('section') }; }, knPlayList: () => [h('div')], knPlan: () => ({ today: h('ol'), rest: [] }), knToday: () => h('h2')
   });
   const view = () => Object.assign(h('main'), { classList: { add() {} } });
-  for (const args of [[], ['hifz'], ['listen'], ['listen', 'basit']]) c.pageKoran(view(), ...args);
-  assert.deepEqual(seen, ['read', 'learn', 'listen', 'last', 'listen', 'basit']);
+  for (const args of [[], ['hifz'], ['listen'], ['listen', 'basit'], ['mine']]) c.pageKoran(view(), ...args);
+  assert.deepEqual(seen, ['read', 'learn', 'listen', 'last', 'listen', 'basit', 'mine', 'saved']);
   c.pageKoran(view(), 'unknown'); assert.equal(missing, 1);
 });
 test('organization: memorization tab preserves all short surahs and prioritizes started ones', () => {
@@ -680,21 +686,21 @@ test('compass: leaving while permission is pending cannot attach a sensor later'
 });
 test('navigation: origins survive rerender, reload state and browser back, with direct-link fallback', () => {
   const location = { hash: '#/' }, history = { state: null, replaceState(value) { this.state = value; } };
-  const c = load(section('let ROUTE_HASH =', 'let ROUTE_SEQ ='), { location, history });
+  const c = load(section('let ROUTE_HASH =', 'let ROUTE_SEQ ='), { location, history, window: { scrollY: 0 } });
   c.rememberRouteOrigin(); const home = structuredClone(history.state); assert.equal(c.routeOrigin(), null);
   location.hash = '#/namaz/ramadan'; history.state = null; c.rememberRouteOrigin();
   assert.equal(c.routeOrigin(), '#/'); const calendar = structuredClone(history.state);
   c.rememberRouteOrigin(); assert.equal(c.routeOrigin(), '#/');
   location.hash = '#/'; history.state = home; c.rememberRouteOrigin(); assert.equal(c.routeOrigin(), null);
   location.hash = '#/namaz/ramadan'; history.state = calendar; c.rememberRouteOrigin(); assert.equal(c.routeOrigin(), '#/');
-  const reloaded = load(section('let ROUTE_HASH =', 'let ROUTE_SEQ ='), { location, history }); reloaded.rememberRouteOrigin(); assert.equal(reloaded.routeOrigin(), '#/');
+  const reloaded = load(section('let ROUTE_HASH =', 'let ROUTE_SEQ ='), { location, history, window: { scrollY: 0 } }); reloaded.rememberRouteOrigin(); assert.equal(reloaded.routeOrigin(), '#/');
   location.hash = '#/namaz/times'; history.state = null; c.rememberRouteOrigin(); assert.equal(c.routeOrigin(), '#/namaz/ramadan');
 });
 
 test('zikr tabs: replacement keeps the outer entry and never stacks filter visits', () => {
   const location = { hash: '#/' }; let writes = 0;
   const history = { state: null, replaceState(state, title, hash) { this.state = state; if (hash) location.hash = hash; writes++; } };
-  const c = load(section('let ROUTE_HASH =', 'let ROUTE_SEQ =') + section('function zikrExitHref()', 'function hadithQuote('), { location, history });
+  const c = load(section('let ROUTE_HASH =', 'let ROUTE_SEQ =') + section('function zikrExitHref()', 'function hadithQuote('), { location, history, window: { scrollY: 0 } });
   c.rememberRouteOrigin(); location.hash = '#/zikr'; history.state = null; c.rememberRouteOrigin();
   assert.equal(c.zikrExitHref(), '#/');
   for (const tab of ['fav', 'morning', 'evening']) {
@@ -702,7 +708,7 @@ test('zikr tabs: replacement keeps the outer entry and never stacks filter visit
     assert.equal(c.routeOrigin(), '#/'); assert.equal(c.zikrExitHref(), '#/');
   }
   const saved = structuredClone(history.state);
-  const reload = load(section('let ROUTE_HASH =', 'let ROUTE_SEQ =') + section('function zikrExitHref()', 'function hadithQuote('), { location, history });
+  const reload = load(section('let ROUTE_HASH =', 'let ROUTE_SEQ =') + section('function zikrExitHref()', 'function hadithQuote('), { location, history, window: { scrollY: 0 } });
   reload.rememberRouteOrigin(); assert.equal(reload.zikrExitHref(), '#/');
   history.state = { ...saved, iqraNav: { hash: location.hash, from: '#/zikr/c/tawhid?evening' } };
   assert.equal(c.zikrExitHref(), '#/');
@@ -711,10 +717,10 @@ test('zikr tabs: replacement keeps the outer entry and never stacks filter visit
 test('section back: zikr filters cannot override exit while Ramadan retains its real origin', () => {
   for (const [origin, sectionName, expected, pops] of [['#/zikr/fav', 'zikr', '#/namaz', 0], ['#/', 'zikr', '#/', 1], ['#/', undefined, '#/', 1]]) {
     let back = 0;
-    const c = load(section('const backHead =', 'const fmtN =') + '\nthis.makeBack = backHead;', { h, routeOrigin: () => origin, T: x => x, icon: () => '', pic: () => '', cic: () => '', history: { back() { back++; } } });
+    const c = load(section('let BACK_FROM =', 'const streakLabel =') + section('const backHead =', 'const fmtN =') + '\nthis.makeBack = backHead;', { h, setTimeout() {}, routeHash: () => '#/x', routeOrigin: () => origin, T: x => x, icon: () => '', pic: () => '', cic: () => '', history: { back() { back++; } } });
     const header = c.makeBack('#/namaz', 'Zikr', null, null, sectionName), link = header.children[0];
     assert.equal(link.attrs.href, expected);
-    link.onclick({ preventDefault() {} }); assert.equal(back, pops);
+    link.onclick({ preventDefault() {} }); link.onclick({ preventDefault() {} }); assert.equal(back, pops); // двойное нажатие — один шаг
   }
 });
 test('Ramadan empty state: one city action opens the picker without routing to prayer times', async () => {

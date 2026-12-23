@@ -1479,8 +1479,7 @@ details.path-mod:not(.all) .path li.far{display:none}
 html{overflow-x:hidden}
 @supports (overflow:clip){html{overflow-x:visible}html,body{overflow-x:clip}}
 .slide-clip{overflow-x:clip;margin:0 -16px;padding:0 16px}
-#view.vin{animation:vIn .34s cubic-bezier(.2,.7,.2,1)}
-@keyframes vIn{from{opacity:0;transform:translateY(10px)}}
+/* экраны не проявляются с нуля: раньше вся страница вместе с картинками на треть секунды пропадала */
 .in-r{animation:slR .32s cubic-bezier(.2,.7,.2,1)}.in-l{animation:slL .32s cubic-bezier(.2,.7,.2,1)}
 @keyframes slR{from{opacity:0;transform:translateX(34px)}}@keyframes slL{from{opacity:0;transform:translateX(-34px)}}
 .duas-pane.in-r{animation:slR .32s cubic-bezier(.2,.7,.2,1)}.duas-pane.in-l{animation:slL .32s cubic-bezier(.2,.7,.2,1)}
@@ -1497,7 +1496,7 @@ details>summary>svg{transition:transform .25s cubic-bezier(.2,.7,.2,1)}
 .ts-inner{transition:transform .7s cubic-bezier(.3,.8,.25,1);will-change:transform}
 .ts-card.flipping .ts-inner{animation:tsLift .7s cubic-bezier(.3,.8,.25,1)}
 @keyframes tsLift{50%{scale:.96}}
-@media (prefers-reduced-motion:reduce){#view.vin,.in-r,.in-l,details[open]>:not(summary),.ts-card.flipping .ts-inner{animation:none}.ts-inner{transition:none}}
+@media (prefers-reduced-motion:reduce){.in-r,.in-l,details[open]>:not(summary),.ts-card.flipping .ts-inner{animation:none}.ts-inner{transition:none}}
 
 /* ───── зикр ───── */
 .zk-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px 0 14px;padding:4px;border-radius:999px;background:var(--surface)}
@@ -3737,7 +3736,6 @@ body.qz-on{background-image:url("img/quiz/bg-light.webp");background-size:360px;
 .n99-day:before{content:"";position:absolute;inset:0;border:solid transparent;border-width:56px 54px;border-image:url("img/ui/n99-den.webp") 26% 14% fill / 56px 54px stretch;z-index:-1}
 /* ═════════════ «Коран» ═════════════ */
 .kn-box{container-type:inline-size}.kn-nw{white-space:nowrap}
-#view.vin.kn-page{animation:none}.kn-box{animation:knPg .26s ease-out}@keyframes knPg{from{opacity:0}}
 .kn-sk{position:relative;display:grid;place-items:center;flex:none;width:52px;height:52px}.kn-sk svg{width:100%;height:100%;display:block}
 .kn-h{font-size:22px;margin:34px 0 12px;display:flex;align-items:baseline;gap:10px}.kn-h small{font-size:15px;color:var(--muted);font-weight:500}
 .kn-find{margin:26px 0 8px}
@@ -3839,7 +3837,7 @@ body.qz-on{background-image:url("img/quiz/bg-light.webp");background-size:360px;
 .kn-top .kn-today a{gap:10px;padding:9px 0}.kn-top .kn-today a::before{width:22px;font-size:27px}.kn-top .kn-today b{font-size:17px}.kn-top .kn-today small{font-size:13px;margin-top:1px}.kn-top .kn-today svg{width:19px;height:19px;color:#f0cd8d}
 /* мои аяты */
 .kn-top-mine{--ah:196px;--at:-8px}.kn-mine{min-height:78px;display:grid;align-content:center;gap:3px;padding-right:118px}.kn-mine b{font-size:21px;line-height:1.2}.kn-mine p{color:var(--muted);margin:0;max-width:52ch;font-size:13.5px;line-height:1.38}
-.kn-page>.stack{margin-top:14px}.kn-page .bm-a small{margin-bottom:16px}
+.kn-pane>.stack{margin-top:14px}.kn-page .bm-a small{margin-bottom:16px}
 /* «Главная»: лёгкий фон в карточке урока, слева под текстом темнее */
 .home-hero.art{background:#0a3d30;--hero-mut:#d3e2d8}.hh-bg{position:absolute;inset:0;z-index:-1;pointer-events:none}.hh-bg img{display:block;width:100%;height:100%;object-fit:cover;object-position:100% 46%}
 .hh-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,42,32,.78) 34%,rgba(6,42,32,0) 86%)}
@@ -3859,7 +3857,7 @@ body.qz-on{background-image:url("img/quiz/bg-light.webp");background-size:360px;
 .kn-top-listen{--bg0:#042a53;--edge:linear-gradient(#011837,#00193a,#001c40,#042a53,#032043,#011635)}
 .kn-top-learn{--bg0:#411909;--edge:linear-gradient(#411908,#431a09,#431a09,#411909,#3f1708,#3a1507)}
 .kn-top-mine{--bg0:#4e1541;--edge:linear-gradient(#6d2556,#652150,#591b49,#4e1541,#44103b,#3c0c35)}
-@media(prefers-reduced-motion:reduce){.kn-face,.kn-ring circle,.kn-v small,.kn-in,.kn-box{transition:none!important;animation:none!important}.kn-wave{display:none}}
+@media(prefers-reduced-motion:reduce){.kn-face,.kn-ring circle,.kn-v small,.kn-in{transition:none!important;animation:none!important}.kn-wave{display:none}}
 /* маленькая карточка имени дня в меню «Ещё» */
 .mc-n99-card{background:#145c46 url("img/ui/n99-karta.webp") center/100% 100% no-repeat;box-shadow:0 8px 14px -8px rgba(0,0,0,.7)}
 .n99-c{padding:30px 24px 32px}
@@ -3887,7 +3885,24 @@ body.qz-on{background-image:url("img/quiz/bg-light.webp");background-size:360px;
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 
 /* картинки без опоздания: новый экран и перерисовки собираются невидимыми, пока не готовы их картинки */
-main.v-next{position:fixed!important;top:0;margin:0!important;visibility:hidden!important;pointer-events:none;z-index:-1;animation:none!important}
+main.v-next{position:fixed!important;top:0;margin:0!important;visibility:hidden!important;pointer-events:none;z-index:-1}
+/* низ сайта всегда за пределами первого экрана: не мелькает, пока содержимое раздела дорастает */
+main{min-height:100vh;min-height:100lvh}
+@media print{main{min-height:0}}
+/* данные ещё едут: бегущая полоска под шапкой */
+html.route-wait::after{content:"";position:fixed;z-index:60;left:0;top:calc(56px + env(safe-area-inset-top,0px));width:34%;height:2px;border-radius:2px;background:var(--primary);animation:routeWait .9s ease-in-out infinite;pointer-events:none}
+@media(min-width:900px){html.route-wait::after{top:0}}
+@keyframes routeWait{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+@media (prefers-reduced-motion:reduce){html.route-wait::after{animation:none;width:100%;opacity:.6}}
+/* стрелка «назад» на экранах без своей шапки: слева от логотипа */
+@media (max-width:899px){.top.has-arrow .top-back{display:grid;order:-1;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--gl-in);border:1px solid var(--gl-line);box-shadow:inset 0 1px 0 var(--gl-hi);color:var(--ink)}.top.has-arrow .brand{margin-right:auto}.top.has-arrow .chip{margin-left:0}}
+@media (max-width:359px){.top.has-arrow .brand .wm{display:none}}
+/* «Коран»: вкладки рядом, палец ведёт их за собой */
+.kn-page{touch-action:pan-y pinch-zoom}.kn-rail{touch-action:pan-x pan-y}
+.kn-track{position:relative}.kn-track.moving{will-change:transform}
+.kn-pane.off,.kn-pane.near{position:absolute;top:0;left:0;width:100%;height:100vh;height:100lvh;overflow:hidden}
+.kn-pane.off{visibility:hidden;pointer-events:none}
+.kn-tabs a{transition:color .15s,border-color .15s;-webkit-user-select:none;user-select:none}
 .pic-hold{position:absolute!important;visibility:hidden!important;pointer-events:none;z-index:-1;left:0}
 
 /* ── ровные сетки вариантов ответа: 2 и 4 — по два в ряд, 3 — в один ряд, 6 — по три; не влезает в ряд — столбиком ── */
@@ -3902,3 +3917,5 @@ main.v-next{position:fixed!important;top:0;margin:0!important;visibility:hidden!
 /* «Правильный ответ: …» в плашке — тот же шрифт, что на кнопках: огласовки сидят на буквах, строка не раздувается */
 .flow-msg .ar,.fb .ar{font-family:"Iqra Naskh","Iqra Quran",serif;line-height:1.25;vertical-align:middle}
 .flow-msg .ar{font-size:1.6em}
+/* пока фото чтеца едет, на его месте инициалы, а не пустой круг */
+.rava[data-i]:not(.mono)::before{content:attr(data-i)}
