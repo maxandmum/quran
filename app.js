@@ -3219,7 +3219,7 @@ function carousel(lis, box, key, word, mark) {
   return { nav, foot, go, paint, get at() { return at; } };
 }
 /* «Пять намазов»: пять строк на одном экране, у каждого намаза окошко с небом его времени; объяснения — в окне снизу */
-const NP_SET = "pn-vrem-"; // временные картинки img/namaz/pn-vrem-*.webp; свои положить рядом как pn-*.webp и поставить здесь "pn-"
+const NP_SET = "pn-"; // окошки img/namaz/pn-*.webp; из тех же картинок сделано небо «Времени намазов» (nebo-*.webp)
 const NP_PIC = ["fadzhr", "zuhr", "asr", "magrib", "isha"].map(n => NP_SET + n);
 const npWord = k => LX(...{ s: ["сунна", "сүннет", "sünnet"], f: ["фард", "парыз", "farz"], w: ["витр", "үтір", "vitir"] }[k]);
 // строки и итоги считаются из data/namaz.json: r — части намаза по порядку [вид, ракааты]
@@ -3733,12 +3733,14 @@ async function timesFor(city, date) {
 const tMin = s => { const m = /^(\d+):(\d+)/.exec(s || ""); return m ? +m[1] * 60 + +m[2] : null; };
 // сейчас по часовому поясу города (у ДУМК — UTC+5), чтобы сравнивать с его расписанием
 const cityNow = city => { const d = new Date(); return new Date(d.getTime() + (d.getTimezoneOffset() + cityOff(city, d) * 60) * 6e4); };
-async function nextPrayer(city) {
+async function nextPrayer(city, get = timesFor) {
   const now = cityNow(city), nm = now.getHours() * 60 + now.getMinutes();
-  const t = await timesFor(city, now);
-  for (const k of PT_KEYS) { if (k === "sunrise") continue; const m = tMin(t[k]); if (m != null && m > nm) return { k, at: t[k], left: m - nm, today: true }; }
+  const t = await get(city, now), late = isLateIsha(t);
+  // летом на севере иша бывает после полуночи: он ещё относится к прошедшему дню
+  if (late && nm < 240) { const at = (await get(city, addDays(now, -1))).isha, m = tMin(at); if (m != null && m < 240 && m > nm) return { k: "isha", at, left: m - nm, today: true }; }
+  for (const k of PT_KEYS) { if (k === "sunrise") continue; let m = tMin(t[k]); if (m != null && k === "isha" && late) m += 1440; if (m != null && m > nm) return { k, at: t[k], left: m - nm, today: true }; }
   const tm = new Date(now); tm.setDate(tm.getDate() + 1);
-  const t2 = await timesFor(city, tm); const m = tMin(t2.fajr);
+  const t2 = await get(city, tm); const m = tMin(t2.fajr);
   return { k: "fajr", at: t2.fajr, left: m == null ? null : m + 1440 - nm, today: false };
 }
 const fmtLeft = m => { if (m == null) return ""; const h = Math.floor(m / 60), mm = m % 60; return S.lang === "ru" ? (h ? `через ${h} ч ${mm} мин` : `через ${mm} мин`) : S.lang === "tr" ? (h ? `${h} sa ${mm} dk sonra` : `${mm} dk sonra`) : (h ? `${h} сағ ${mm} мин қалды` : `${mm} мин қалды`); };
@@ -3935,40 +3937,111 @@ async function nzRamadan(v) {
       LX("Сухур — до утреннего намаза, ифтар — в магриб. 27-я ночь — возможно, Ночь предопределения.", "Сәресі — таң намазына дейін, ауызашар — ақшамда. 27-түн — Қадір түні болуы мүмкін.", "Sahur imsaka kadar, iftar akşam vaktinde. 27. gece — Kadir gecesi olabilir."))));
   setTimeout(() => { const n = $(".ram tr.now"); if (n) n.scrollIntoView({ block: "center" }); }, 50);
 }
+/* ───── «Время намазов»: живое небо ─────
+   Небо карточки, следующий намаз и «через N мин» идут по часам выбранного города и меняются сами, пока экран открыт. */
+const PW_SKIES = ["fadzhr", "zuhr", "asr", "magrib", "isha"], pwPic = k => `img/namaz/nebo-${k}.webp`;
+const isLateIsha = t => { const i = tMin(t.isha), m = tMin(t.maghrib); return i != null && m != null && i < m; }; // летом на севере иша наступает после полуночи
+// чей сейчас час: до фаджра ночь, до восхода рассвет, до асра день, до магриба вечер, до иша закат; prevIsha — вчерашний иша, если он после полуночи
+function pwSky(t, nm, prevIsha) {
+  const late = isLateIsha(t), at = k => { const m = tMin(t[k]); return m == null ? null : k === "isha" && late ? m + 1440 : m; };
+  if (prevIsha != null && nm < prevIsha) return "magrib";
+  let sky = "isha";
+  for (const [k, s] of [["fajr", "fadzhr"], ["sunrise", "zuhr"], ["dhuhr", "zuhr"], ["asr", "asr"], ["maghrib", "magrib"], ["isha", "isha"]]) { const m = at(k); if (m != null && m <= nm) sky = s; }
+  return sky;
+}
+// всё, что показывает карточка в эту минуту; get — расписание на дату (внутри экрана помним уже загруженные дни)
+async function pwState(c, get = timesFor) {
+  const now = cityNow(c), nm = now.getHours() * 60 + now.getMinutes(), t = await get(c, now);
+  const prev = isLateIsha(t) && nm < 240 ? tMin((await get(c, addDays(now, -1))).isha) : null;
+  return { now, t, sky: pwSky(t, nm, prev), n: await nextPrayer(c, get).catch(() => null) };
+}
+// город не выбран: время примерно, по часовому поясу телефона — только чтобы небо было похоже на то, что за окном
+function pwGuess() { const d = new Date(), z = -d.getTimezoneOffset() / 60; return pwSky(calcTimes(d, 45, z * 15, z), d.getHours() * 60 + d.getMinutes(), null); }
+const pwWarm = async () => { const k = S.city ? (await pwState(S.city)).sky : pwGuess(); return picDecode(pwPic(k)); };
+// без картинки (нет интернета) остаётся ровный градиент тех же цветов
+const pwLayer = k => h("span", { class: "pw-sky", "data-sky": k }, h("img", { src: pwPic(k), alt: "", width: "1720", height: "801", decoding: "sync", onerror: e => e.target.remove() }));
+// новое небо проявляется поверх прежнего, когда картинка уже готова; slow — плавно, иначе сразу
+async function pwSetSky(card, k, slow) {
+  if (card.dataset.want === k) return;
+  card.dataset.want = k; await picDecode(pwPic(k));
+  if (card.dataset.want !== k) return;
+  const bg = card.querySelector(".pw-bg"), old = [...bg.children], el = pwLayer(k);
+  if (slow && !matchMedia("(prefers-reduced-motion: reduce)").matches) { card.classList.add("pw-slow"); el.classList.add("in"); }
+  bg.append(el); card.dataset.sky = k;
+  setTimeout(() => { old.forEach(x => x.remove()); el.classList.remove("in"); card.classList.remove("pw-slow"); }, slow ? 2100 : 0);
+}
+function pwCard(c, st, pick) {
+  const card = h("section", { class: "pw", "data-sky": st.sky, "data-want": st.sky },
+    h("div", { class: "pw-top" }, h("span", { class: "pw-bg", "aria-hidden": "true" }, pwLayer(st.sky)),
+      h("div", { class: "pw-h" }, h("div", {}, h("b", {}, c.title + (c.sub ? ", " + c.sub : "")), h("small", { class: "pw-d" }), h("small", { class: "pw-hj" })),
+        h("button", { class: "pill", type: "button", onclick: pick }, LX("Сменить", "Ауыстыру", "Değiştir"))),
+      h("div", { class: "pw-now" }, h("small", {}, LX("Следующий намаз", "Келесі намаз", "Sonraki namaz")), h("b"), h("em", { class: "num" }))),
+    h("ol", { class: "pw-list" }, PT_KEYS.map(k => h("li", { class: k === "sunrise" ? "sun" : "", "data-k": k }, h("span", {}, ptName(k)), h("b", { class: "num" })))));
+  pwPaint(card, st); return card;
+}
+function pwPaint(card, { now, t, n }) {
+  const put = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+  const ds = dateLong(now, { weekday: "long", day: "numeric", month: "long" }); put(card.querySelector(".pw-d"), S.lang === "ru" ? capFirst(ds) : ds); put(card.querySelector(".pw-hj"), hijriStr(now));
+  const box = card.querySelector(".pw-now"), left = n && n.left != null; box.hidden = !left;
+  if (left) { const s = `${esc(ptName(n.k))} <span class="num">${esc(n.at)}</span>`, b = box.querySelector("b"); if (b.innerHTML !== s) b.innerHTML = s; put(box.querySelector("em"), (n.today ? "" : LX("завтра, ", "ертең, ", "yarın, ")) + fmtLeft(n.left)); }
+  card.querySelectorAll(".pw-list li").forEach(li => { const k = li.dataset.k; put(li.querySelector("b"), t[k]); li.classList.toggle("next", !!(left && n.today && n.k === k)); });
+}
+// раз в минуту, ровно на смене минуты, и сразу, как только экран снова виден (телефон разблокировали, вкладку открыли)
+function pwLive(alive, tick) {
+  let tm = 0;
+  const plan = () => { clearTimeout(tm); tm = setTimeout(() => run(true), 60000 - Date.now() % 60000 + 40); };
+  const run = slow => { if (!alive()) return stop(); if (document.visibilityState !== "hidden") tick(slow).catch(() => {}); plan(); };
+  const wake = () => { if (document.visibilityState !== "hidden") run(false); };
+  function stop() { clearTimeout(tm); document.removeEventListener("visibilitychange", wake); removeEventListener("pageshow", wake); removeEventListener("focus", wake); }
+  document.addEventListener("visibilitychange", wake); addEventListener("pageshow", wake); addEventListener("focus", wake);
+  onRouteLeave(stop); plan(); return stop;
+}
+// следующее небо готовим заранее, остальные — потом, в свободное время (чтобы карточка жила и без интернета)
+function pwAhead(sky) {
+  const i = PW_SKIES.indexOf(sky), c = navigator.connection || {}, rest = [1, 2, 3, 4].map(k => pwPic(PW_SKIES[(i + k) % 5]));
+  picDecode(pwPic(sky)).then(() => picDecode(rest[0])).then(() => { if (!c.saveData) setTimeout(() => rest.slice(1).reduce((p, u) => p.then(() => picDecode(u)), Promise.resolve()), 4000); });
+}
 async function nzTimes(v) {
   const ru = S.lang === "ru";
   v.append(backHead("#/namaz", LX("Время намазов", "Намаз уақыттары", "Namaz vakitleri"), hasCompass() ? LX("И направление киблы", "Және құбыла бағыты", "Ve kıble yönü") : null, ramadanShortcut()));
-  const box = h("div", { class: "pt-wrap" });
+  const box = h("div", { class: "pt-wrap pw-wrap" });
   v.append(box);
+  const pc = innerWidth >= 900; v.querySelector(".bhead .home-ramadan")?.remove();
+  const ram = () => h("a", { class: "btn ghost", href: "#/namaz/ramadan", html: icon("moon") + esc(LX("Рамадан", "Рамазан", "Ramazan")) });
+  let stop = null, turn = 0;
+  const pick = () => cityPicker(draw), alive = card => () => card.isConnected;
   const draw = async () => {
-    box.querySelector(".qb")?.stopCompass();
-    box.innerHTML = "";
+    const my = ++turn, days = new Map(), get = (c, d) => { const k = ymd(d); if (!days.has(k)) days.set(k, timesFor(c, d)); return days.get(k); };
+    const clear = () => { stop?.(); stop = null; box.querySelector(".qb")?.stopCompass(); box.classList.remove("pt-pc"); box.replaceChildren(); };
     if (!S.city) {
-      box.append(h("section", { class: "card stack pt-empty" }, h("h2", {}, LX("Ваш город", "Қалаңыз", "Şehriniz")),
-
-        h("button", { class: "btn", type: "button", onclick: () => cityPicker(draw), html: icon("pin") + esc(LX("Выбрать город", "Қаланы таңдау", "Şehir seç")) })));
+      clear();
+      const sky = pwGuess();
+      const card = h("section", { class: "pw pw-none", "data-sky": sky, "data-want": sky }, h("div", { class: "pw-top" }, h("span", { class: "pw-bg", "aria-hidden": "true" }, pwLayer(sky)), h("h2", {}, LX("Ваш город", "Қалаңыз", "Şehriniz")),
+        h("button", { class: "btn", type: "button", onclick: pick, html: icon("pin") + esc(LX("Выбрать город", "Қаланы таңдау", "Şehir seç")) })));
+      box.append(card, h("div", { class: "pw-act" }, ram())); pwAhead(sky);
+      stop = pwLive(alive(card), async slow => pwSetSky(card, pwGuess(), slow));
       if (hasCompass()) box.append(qiblaCard(null, null)); // кибла работает и без города и без интернета — по GPS
       return;
     }
-    const c = S.city, now = cityNow(c);
-    let t; try { t = await timesFor(c, now); } catch (e) { box.append(h("div", { class: "box warn" }, hasCityCoords(c) ? LX("Не удалось загрузить расписание. Проверьте интернет.", "Кестені жүктеу мүмкін болмады.", "Vakitler yüklenemedi. İnterneti kontrol edin.") : LX("Расписание недоступно, координаты города не найдены. Выберите город заново.", "Кесте қолжетімсіз, қала координаттары табылмады. Қаланы қайта таңдаңыз.", "Vakitler alınamadı, şehrin koordinatları bulunamadı. Şehri yeniden seçin.")), h("button", { class: "btn ghost", onclick: () => cityPicker(draw) }, LX("Сменить город", "Қаланы ауыстыру", "Şehri değiştir"))); if (hasCompass()) box.append(qiblaCard(hasCityCoords(c) ? +c.lat : null, hasCityCoords(c) ? +c.lng : null)); return; }
-    const n = await nextPrayer(c).catch(() => null);
-    const hijri = hijriStr(now);
-    const dateS = new Intl.DateTimeFormat(LX("ru-RU", "kk-KZ", "tr-TR"), { weekday: "long", day: "numeric", month: "long" }).format(now);
+    const c = S.city;
+    let st; try { st = await pwState(c, get); if (my !== turn) return; clear(); } catch (e) { if (my !== turn) return; clear(); box.append(h("div", { class: "box warn" }, hasCityCoords(c) ? LX("Не удалось загрузить расписание. Проверьте интернет.", "Кестені жүктеу мүмкін болмады.", "Vakitler yüklenemedi. İnterneti kontrol edin.") : LX("Расписание недоступно, координаты города не найдены. Выберите город заново.", "Кесте қолжетімсіз, қала координаттары табылмады. Қаланы қайта таңдаңыз.", "Vakitler alınamadı, şehrin koordinatları bulunamadı. Şehri yeniden seçin.")), h("button", { class: "btn ghost", onclick: () => cityPicker(draw) }, LX("Сменить город", "Қаланы ауыстыру", "Şehri değiştir"))); if (hasCompass()) box.append(qiblaCard(hasCityCoords(c) ? +c.lat : null, hasCityCoords(c) ? +c.lng : null)); return; }
+    const { now, t } = st, day = ymd(now);
     const foreignTz = c.src === "calc" && c.tzName && Math.abs(cityOff(c, new Date()) + new Date().getTimezoneOffset() / 60) > 0.01;
-    const card = h("section", { class: "pt-card" },
-      h("div", { class: "pt-h" }, h("div", {}, h("b", {}, c.title + (c.sub ? ", " + c.sub : "")), h("small", {}, dateS + (hijri ? " · " + hijri : ""))),
-        h("button", { class: "pill", type: "button", onclick: () => cityPicker(draw) }, LX("Сменить", "Ауыстыру", "Değiştir"))),
-      h("ol", { class: "pt-list" }, PT_KEYS.map(k => h("li", { class: (n && n.today && n.k === k ? "next" : "") + (k === "sunrise" ? " sun" : ""), html: `<span>${esc(ptName(k))}</span><b class="num">${esc(t[k])}</b>${n && n.today && n.k === k ? `<small>${esc(fmtLeft(n.left))}</small>` : ""}` }))),
-      h("p", { class: "muted small pt-src" }, (t.source === "dumk" ? (LX("Официальное расписание ДУМК (muftyat.kz).", "ҚМДБ ресми кестесі (muftyat.kz).", "DUMK'un resmî vakitleri (muftyat.kz)."))
+    const card = pwCard(c, st, pick), src = h("p", { class: "muted small pw-src" }, (t.source === "dumk" ? (LX("Официальное расписание ДУМК (muftyat.kz).", "ҚМДБ ресми кестесі (muftyat.kz).", "DUMK'un resmî vakitleri (muftyat.kz)."))
         : t.source === "dy" ? (LX("Официальное расписание Diyanet (Турция). Фаджр — время имсака.", "Diyanet ресми кестесі (Түркия). Таң — имсак уақыты.", "Diyanet'in resmî vakitleri. Sabah — imsak vakti."))
         : (LX(`Расчёт по солнцу: фаджр ${c.src === "dumk" ? 15 : 18}°, иша ${c.src === "dumk" ? 15 : 17}°, аср по ханафитскому мазхабу. Уточняйте у местной мечети.`, `Күн бойынша есеп: таң ${c.src === "dumk" ? 15 : 18}°, құптан ${c.src === "dumk" ? 15 : 17}°, екінті ханафи бойынша. Жергілікті мешіттен нақтылаңыз.`, `Güneşe göre hesap: sabah ${c.src === "dumk" ? 15 : 18}°, yatsı ${c.src === "dumk" ? 15 : 17}°, ikindi Hanefi'ye göre. Yerel camiye danışın.`)))
-        + (foreignTz ? (LX(" Время указано местное для этого города.", " Уақыт осы қаланың жергілікті уақытымен.", " Saatler bu şehrin yerel saatidir.")) : "")));
-    if (t.source === "calc" && c.src !== "calc" && navigator.onLine === false) card.append(h("p", { class: "box tip" }, LX("Нет интернета — время рассчитано по солнцу прямо на телефоне. Когда появится связь, сайт снова покажет официальное расписание.", "Интернет жоқ — уақыт телефонның өзінде күн бойынша есептелді. Байланыс болғанда сайт қайтадан ресми кестені көрсетеді.", "İnternet yok — vakitler telefonda güneşe göre hesaplandı. Bağlantı gelince site yeniden resmî takvimi gösterecek.")));
-    else if (t.source === "calc" && c.src !== "calc") card.append(h("p", { class: "box warn" }, LX("Официальное расписание недоступно. Показано расчётное время — уточните его у местной мечети.", "Ресми кесте қолжетімсіз. Есептелген уақыт көрсетілді — жергілікті мешіттен нақтылаңыз.", "Resmî vakitler alınamadı. Hesaplanan saatler gösteriliyor; yerel camiden teyit edin.")));
-    const tblBtn = h("a", { class: "btn ghost pt-tbl", href: `#/calendar/table/${ymKey(now)}`, html: icon("calendar") + esc(LX("Таблица намазов на месяц", "Айлық намаз кестесі", "Aylık namaz vakitleri")) });
-    if (innerWidth >= 900) { // компьютер: справа — неделя вперёд и Рамадан
-      v.querySelector(".bhead .home-ramadan")?.remove();
+        + (foreignTz ? (LX(" Время указано местное для этого города.", " Уақыт осы қаланың жергілікті уақытымен.", " Saatler bu şehrin yerel saatidir.")) : ""));
+    let warn = null;
+    if (t.source === "calc" && c.src !== "calc" && navigator.onLine === false) warn = h("p", { class: "box tip" }, LX("Нет интернета — время рассчитано по солнцу прямо на телефоне. Когда появится связь, сайт снова покажет официальное расписание.", "Интернет жоқ — уақыт телефонның өзінде күн бойынша есептелді. Байланыс болғанда сайт қайтадан ресми кестені көрсетеді.", "İnternet yok — vakitler telefonda güneşe göre hesaplandı. Bağlantı gelince site yeniden resmî takvimi gösterecek."));
+    else if (t.source === "calc" && c.src !== "calc") warn = h("p", { class: "box warn" }, LX("Официальное расписание недоступно. Показано расчётное время — уточните его у местной мечети.", "Ресми кесте қолжетімсіз. Есептелген уақыт көрсетілді — жергілікті мешіттен нақтылаңыз.", "Resmî vakitler alınamadı. Hesaplanan saatler gösteriliyor; yerel camiden teyit edin."));
+    pwAhead(st.sky);
+    stop = pwLive(alive(card), async slow => {
+      const x = await pwState(c, get); if (my !== turn || !card.isConnected) return;
+      if (pc && ymd(x.now) !== day) return draw(); // на компьютере рядом неделя вперёд: в полночь собираем заново
+      pwPaint(card, x); if (x.sky !== card.dataset.want) { pwSetSky(card, x.sky, slow); pwAhead(x.sky); }
+    });
+    if (warn) { const back = () => { if (card.isConnected) draw(); }; addEventListener("online", back, { once: true }); onRouteLeave(() => removeEventListener("online", back)); }
+    if (pc) { // компьютер: справа — неделя вперёд и Рамадан
       const wk = h("tbody");
       const week = h("section", { class: "pt-week" }, h("div", { class: "pt-wh" }, h("b", {}, LX("Следующие 7 дней", "Келесі 7 күн", "Sonraki 7 gün")),
         h("a", { class: "linkbtn", href: `#/calendar/table/${ymKey(now)}`, html: icon("calendar") + esc(LX("Таблица на месяц", "Айлық кесте", "Aylık tablo")) })),
@@ -3977,17 +4050,19 @@ async function nzTimes(v) {
         const tr = h("tr", { class: d.getDay() === 5 ? "fr" : "" }, h("td", {}, h("b", { class: "num" }, String(d.getDate())), " " + capFirst(wdShort(d))), h("td", { class: "pt-wh-h" }, p ? `${p.d} ${hMonthGen(p.m)}` : ""), PT_KEYS.filter(x => x !== "sunrise").map(() => h("td", { class: "num" }, "…")));
         wk.append(tr);
         timesFor(c, d).then(tt => { [...tr.children].slice(2).forEach((td, i) => td.textContent = tt[PT_KEYS.filter(x => x !== "sunrise")[i]] || "—"); }).catch(() => {}); }
-      const R = ramadanDays(), ram = h("section", { class: "pt-ram" });
+      const R = ramadanDays(), ramBox = h("section", { class: "pt-ram" });
       const inRam = R.findIndex(([d]) => ymd(d) === ymd(now));
-      if (R.length && inRam >= 0) ram.append(h("b", {}, LX(`Рамадан · ${inRam + 1}-й день`, `Рамазан · ${inRam + 1}-күн`, `Ramazan · ${inRam + 1}. gün`)), h("div", { class: "pt-ram-t" }, h("span", {}, h("small", {}, LX("Сухур до", "Сәресі", "İmsak")), h("b", { class: "num" }, t.fajr)), h("span", {}, h("small", {}, LX("Ифтар", "Ауызашар", "İftar")), h("b", { class: "num" }, t.maghrib))));
-      else if (R.length) { const n = daysUntil(R[0][0]); ram.append(h("b", {}, LX(`Рамадан через ${n} ${plRu(n, "день", "дня", "дней")}`, `Рамазанға ${n} күн қалды`, `Ramazan'a ${n} gün`)), h("small", {}, LX(`с ${dateLong(R[0][0])} · сухур и ифтар по дням`, `${dateLong(R[0][0])} бастап · сәресі мен ауызашар`, `${dateLong(R[0][0])} itibarıyla · sahur ve iftar`))); }
-      if (R.length) ram.append(h("a", { class: "btn ghost", href: "#/namaz/ramadan" }, LX("Календарь Рамадана", "Рамазан күнтізбесі", "Ramazan imsakiyesi")));
-      box.classList.add("pt-pc"); box.append(h("div", { class: "pt-l" }, card), h("div", { class: "pt-r" }, week, R.length ? ram : null));
+      if (R.length && inRam >= 0) ramBox.append(h("b", {}, LX(`Рамадан · ${inRam + 1}-й день`, `Рамазан · ${inRam + 1}-күн`, `Ramazan · ${inRam + 1}. gün`)), h("div", { class: "pt-ram-t" }, h("span", {}, h("small", {}, LX("Сухур до", "Сәресі", "İmsak")), h("b", { class: "num" }, t.fajr)), h("span", {}, h("small", {}, LX("Ифтар", "Ауызашар", "İftar")), h("b", { class: "num" }, t.maghrib))));
+      else if (R.length) { const n = daysUntil(R[0][0]); ramBox.append(h("b", {}, LX(`Рамадан через ${n} ${plRu(n, "день", "дня", "дней")}`, `Рамазанға ${n} күн қалды`, `Ramazan'a ${n} gün`)), h("small", {}, LX(`с ${dateLong(R[0][0])} · сухур и ифтар по дням`, `${dateLong(R[0][0])} бастап · сәресі мен ауызашар`, `${dateLong(R[0][0])} itibarıyla · sahur ve iftar`))); }
+      if (R.length) ramBox.append(h("a", { class: "btn ghost", href: "#/namaz/ramadan" }, LX("Календарь Рамадана", "Рамазан күнтізбесі", "Ramazan imsakiyesi")));
+      box.classList.add("pt-pc"); box.append(h("div", { class: "pt-l" }, card, warn, src), h("div", { class: "pt-r" }, week, R.length ? ramBox : null));
       return;
     }
-    box.append(...[card, tblBtn, hasCompass() ? qiblaCard(hasCityCoords(c) ? +c.lat : null, hasCityCoords(c) ? +c.lng : null) : null].filter(Boolean));
+    const act = h("div", { class: "pw-act" }, h("a", { class: "btn ghost", href: `#/calendar/table/${ymKey(now)}`, html: icon("calendar") + esc(LX("Таблица на месяц", "Айлық кесте", "Aylık tablo")) }), ram());
+    box.append(...[card, warn, act, src, hasCompass() ? qiblaCard(hasCityCoords(c) ? +c.lat : null, hasCityCoords(c) ? +c.lng : null) : null].filter(Boolean));
   };
-  draw();
+  // ждём недолго: расчётное время готово сразу, официальное — из памяти телефона; тогда карточка есть уже в первом кадре
+  await Promise.race([draw(), new Promise(r => setTimeout(r, 600))]);
 }
 /* ───── напоминания без сервера: файл календаря (.ics) — телефон сам напомнит в нужное время ───── */
 const icsEsc = s => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
@@ -6087,13 +6162,14 @@ function warmPics() {
   // данные разделов: чтобы первое открытие «Намаза», «Зикра», «99 имён», правил и своих сур не ждало сеть
   const data = () => { [loadNZ, loadZD, loadNames, loadAOD, loadTJ].forEach(f => f().catch(() => {}));
     [...new Set([S.last?.s, ...Object.keys(S.bm || {}).map(k => +k.split(":")[0])])].filter(Boolean).slice(0, 8).forEach(n => loadSura(n).catch(() => {})); };
-  idle(() => { cssPics(); data(); load(WARM_0()).then(() => { READERS.forEach(r => r.img && picDecode(r.img[0])); return load([...new Set(WARM_1)]); }).then(() => { if (!lite) idle(() => load(WARM_2())); }); });
+  idle(() => { cssPics(); data(); pwWarm().catch(() => {}); load(WARM_0()).then(() => { READERS.forEach(r => r.img && picDecode(r.img[0])); return load([...new Set(WARM_1)]); }).then(() => { if (!lite) idle(() => load(WARM_2())); }); });
 }
 async function boot() {
   // защита от «кликджекинга»: сайт не работает внутри чужой рамки (iframe) — GitHub Pages не умеет запрещать это заголовком
   if (window.top !== window.self) { try { window.top.location.replace(window.self.location.href); } catch (e) { document.body.textContent = ""; } return; }
   loadGlyphs().catch(() => {});
   if (/^(#\/?)?$/.test(location.hash)) picDecode(HOME_PIC); // первый экран: картинка грузится вместе с данными
+  if (/^#\/namaz\/times/.test(location.hash)) pwWarm().catch(() => {});
   shell();
   $("#view").append(h("div", { class: "loading" }, "…"));
   try {

@@ -95,6 +95,21 @@ test('prayer times: unavailable official results are explicitly marked calculate
     assert.equal(times.fajr, '05:00');
   }
 });
+test('prayer sky: every hour of the day has its own sky, including an isha that falls after midnight', () => {
+  const h = load(section('const tMin =', '// сейчас по часовому поясу города') + section('const PW_SKIES =', '// всё, что показывает карточка') + '\nthis.sky = pwSky;', { PT_KEYS: keys });
+  const day = { fajr: '06:04', sunrise: '08:18', dhuhr: '12:00', asr: '13:51', maghrib: '15:42', isha: '17:46' };
+  const at = (t, hm, prev = null) => h.sky(t, +hm.slice(0, 2) * 60 + +hm.slice(3), prev);
+  assert.deepEqual(['00:30', '06:03', '06:04', '08:17', '08:18', '13:50', '13:51', '15:42', '17:45', '17:46', '23:59'].map(x => at(day, x)),
+    ['isha', 'isha', 'fadzhr', 'fadzhr', 'zuhr', 'zuhr', 'asr', 'magrib', 'magrib', 'isha', 'isha']);
+  const summer = { fajr: '02:30', sunrise: '04:00', dhuhr: '13:30', asr: '19:30', maghrib: '23:00', isha: '00:31' };
+  assert.equal(at(summer, '23:50'), 'magrib'); assert.equal(at(summer, '00:05', 31), 'magrib'); assert.equal(at(summer, '00:40', 31), 'isha'); assert.equal(at(summer, '02:40', 31), 'fadzhr');
+});
+test('next prayer: an isha after midnight still belongs to the day that is ending', async () => {
+  const t = { fajr: '02:30', sunrise: '04:00', dhuhr: '13:30', asr: '19:30', maghrib: '23:00', isha: '00:31' };
+  const at = async (hh, mm) => { const c = load(section('const tMin =', '// сейчас по часовому поясу города') + section('async function nextPrayer(', 'const fmtLeft =') + '\nthis.next = nextPrayer;', { PT_KEYS: keys, cityNow: () => new Date(2026, 5, 21, hh, mm), timesFor: async () => t, isLateIsha: () => true, addDays: d => d });
+    const n = await c.next({}); return [n.k, n.left, n.today]; };
+  assert.deepEqual(await at(23, 50), ['isha', 41, true]); assert.deepEqual(await at(0, 5), ['isha', 26, true]); assert.deepEqual(await at(1, 0), ['fajr', 90, true]);
+});
 test('prayer times: missing or invalid coordinates must not turn into 0°,0°', async () => {
   const h = timesHarness([], true);
   for (const coords of [{ lat: null, lng: null }, { lat: '', lng: '29' }, { lat: 'bad', lng: 29 }, { lat: 91, lng: 29 }]) {
