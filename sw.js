@@ -1,14 +1,24 @@
 /* Iqra: офлайн-кэш. Страница — «сначала сеть», код с номером версии, данные, картинки и тексты сур — «сначала кэш».
    Суры, сохранённые пользователем (текст, перевод, аудио), лежат в отдельном кэше iqra-off — его обновления не удаляют;
    аудио и перевод оттуда берёт само приложение, текст суры находит caches.match ниже. */
-const V = "iqra-v167", OFF = "iqra-off", IMG = "iqra-img";
+const V = "iqra-v168", OFF = "iqra-off", IMG = "iqra-img";
 // картинки и шрифты — «сначала кэш»: показываются сразу, без похода в сеть (раньше каждая новая картинка ждала ответа
 // сервера, и рамки на мгновение пропадали). Свежесть: в фоне сверяемся с сервером раз за запуск; кэш IMG переживает
 // обновления версии, чтобы после обновления сайта картинки не грузились заново.
 const fresh = new Set();
 const isPic = p => /\/(img|fonts)\//.test(p) || /\.(webp|png|jpg|svg|woff2?)$/.test(p);
-const SHELL = ["./", "index.html", "app.js?v=167", "app.css?v=167", "icon.svg", "icon-192.png", "fonts/iqra-quran.woff2", "fonts/iqra-naskh.woff2", "manifest.webmanifest", "data/core.json", "data/course.json", "data/namaz.json", "data/adhkar.json", "data/zikr.json", "data/glyphs.json", "data/names99.json", "data/aod.json", "data/quiz.json", "img/koran/kr-glavnaya-2.webp"];
-self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())); });
+const SHELL = ["./", "index.html", "app.js?v=168", "app.css?v=168", "icon.svg", "icon-192.png", "fonts/iqra-quran.woff2", "fonts/iqra-naskh.woff2", "manifest.webmanifest", "data/core.json", "data/course.json", "data/namaz.json", "data/adhkar.json", "data/zikr.json", "data/glyphs.json", "data/names99.json", "data/aod.json", "data/quiz.json", "img/koran/kr-glavnaya-2.webp"];
+// сразу после выкладки сервер может пару минут отдавать прежний app.js по новому адресу ?v=…: сохранишь такой, и он останется
+// до следующей версии. Поэтому код сохраняем, только если пометка iqra-build в начале файла совпала с номером в адресе.
+const rightCode = async (url, res) => { const v = new URL(url, location.href).searchParams.get("v"); return !v || (await res.clone().text()).slice(0, 200).includes(`iqra-build:${v} `); };
+// код ещё прежний — установка срывается, работает старая версия, браузер попробует снова при следующем открытии
+self.addEventListener("install", e => { e.waitUntil((async () => {
+  const ask = u => new Request(u, { cache: "reload" }), code = SHELL.filter(u => u.includes("?v="));
+  const got = await Promise.all(code.map(async u => { const r = await fetch(ask(u)); if (!r.ok || !await rightCode(u, r)) throw Error("stale " + u); return [u, r]; }));
+  const c = await caches.open(V);
+  await c.addAll(SHELL.filter(u => !code.includes(u)).map(ask)); await Promise.all(got.map(([u, r]) => c.put(u, r)));
+  await self.skipWaiting();
+})()); });
 // при обновлении картинки из старых кэшей переносим в IMG, а не удаляем вместе с ними — иначе после обновления
 // сайта каждую картинку пришлось бы снова ждать из сети
 const keepPics = async k => { const from = await caches.open(k), to = await caches.open(IMG);
@@ -34,7 +44,12 @@ self.addEventListener("fetch", e => {
   const code = own && /\.(js|css)$/.test(u.pathname) && u.searchParams.has("v"), data = own && /\/data\/.*\.json$/.test(u.pathname) && !/firebase\.json$/.test(u.pathname);
   if (code || data) {
     e.respondWith(caches.open(V).then(c => c.match(e.request).then(hit => hit || caches.open(OFF).then(o => o.match(e.request))).then(hit => {
-      const get = () => fetch(e.request, code ? {} : { cache: "no-cache" }).then(res => { if (res.ok) c.put(e.request, res.clone()); return res; });
+      const put = res => { if (res.ok) c.put(e.request, res.clone()); return res; };
+      const get = () => !code ? fetch(e.request, { cache: "no-cache" }).then(put) : fetch(e.request).then(async res => {
+        if (await rightCode(e.request.url, res)) return put(res);
+        const again = await fetch(e.request, { cache: "reload" }).catch(() => null);
+        return again && again.ok ? (await rightCode(e.request.url, again) ? put(again) : again) : res;
+      });
       if (!hit) return get();
       if (data && !fresh.has(u.pathname)) { fresh.add(u.pathname); e.waitUntil(get().catch(() => {})); }
       return hit;

@@ -990,3 +990,14 @@ test('sheets: a link drops the sheet mark before it replaces the entry, and open
   assert.match(open, /focusSheet\(card\)/); assert.doesNotMatch(open, /\bx\.focus\(/);
   assert.doesNotMatch(source, /\.as-x"\)\.focus/);
 });
+test('release: one version number everywhere, and the service worker never keeps code of another version', async () => {
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), sw = read('sw.js'), v = /iqra-v(\d+)/.exec(sw)[1];
+  for (const f of ['index.html', 'sw.js']) for (const name of ['app.js', 'app.css']) assert.ok(read(f).includes(`${name}?v=${v}"`), `${f}: ${name}`);
+  for (const f of ['app.js', 'app.css']) assert.ok(read(f).slice(0, 200).includes(`iqra-build:${v} `), `пометка iqra-build в ${f}`);
+  const line = sw.split('\n').find(l => l.startsWith('const rightCode'));
+  const c = load(line + ';globalThis.right = rightCode;', { URL, location: { href: 'https://site/quran/sw.js' } });
+  const res = text => ({ clone: () => ({ text: async () => text }) });
+  assert.equal(await c.right('app.js?v=168', res('/* iqra-build:168 · x */')), true);
+  assert.equal(await c.right('app.js?v=168', res('/* iqra-build:167 · x */')), false);
+  assert.equal(await c.right('app.js?v=16', res('/* iqra-build:168 · x */')), false);
+});
