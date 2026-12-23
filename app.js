@@ -3216,27 +3216,33 @@ function carousel(lis, box, key, word, mark) {
   go(at);
   return { nav, foot, go, paint, get at() { return at; } };
 }
-function nzPrayers(v, d) {
-  v.append(backHead("#/namaz", LX("Пять намазов", "Бес уақыт намаз", "Beş vakit namaz"), LX("Сколько ракаатов в каждом намазе?", "Әр намаз неше рәкағат?", "Her namaz kaç rekât?")));
-  // таблица: сунна до · фард · сунна после · витр · всего
-  const sn = LX("Сунна", "Сүннет", "Sünnet");
-  const cols = [["sb", sn, LX("до", "алдында", "önce")], ["f", LX("Фард", "Парыз", "Farz")], ["sa", sn, LX("после", "кейін", "sonra")], ["w", LX("Витр", "Үтір", "Vitir")], ["all", LX("Всего", "Жалпы", "Toplam")]];
-  const rowOf = p => { const o = { sb: 0, f: 0, sa: 0, w: 0 }; let seenF = false;
-    p.r.forEach(([k, n]) => { if (k === "f") { o.f += n; seenF = true; } else if (k === "s") o[seenF ? "sa" : "sb"] += n; else o.w += n; });
-    o.all = o.sb + o.f + o.sa + o.w; return o; };
-  const sum = { sb: 0, f: 0, sa: 0, w: 0, all: 0 };
-  const cell = (k, n) => `<td class="rk-${k}">${n ? `<span class="num">${n}</span>` : `<i>—</i>`}</td>`;
-  const rows = d.prayers.map(p => { const o = rowOf(p); for (const k in sum) sum[k] += o[k];
-    const [main, sub] = L(p.n).split(/\s*\(/);
-    return `<tr><th scope="row"><b>${esc(main)}</b>${sub ? `<small>${esc(sub.replace(")", ""))}</small>` : ""}</th>${cols.map(([k]) => cell(k, o[k])).join("")}</tr>`; }).join("");
-  v.append(h("div", { class: "rk-wrap", html: `<table class="rk"><thead><tr><th></th>${cols.map(([k, t, u]) => `<th class="rk-${k}" scope="col">${esc(t)}${u ? `<small>${esc(u)}</small>` : ""}</th>`).join("")}</tr></thead>` +
-    `<tbody>${rows}</tbody><tfoot><tr><th scope="row">${esc(LX("За день", "Күніне", "Günde"))}</th>${cols.map(([k]) => cell(k, sum[k])).join("")}</tr></tfoot></table>` }));
-  v.append(h("p", { class: "muted small rk-note" }, LX("Читаются по порядку слева направо: сначала сунна, затем фард, затем сунна после него.", "Солдан оңға қарай ретімен оқылады: алдымен сүннет, сосын парыз, одан кейін соңғы сүннет.", "Soldan sağa sırayla kılınır: önce sünnet, sonra farz, ardından son sünnet.")));
-  const leg = [["f", LX("Фард — обязательная часть. Пропускать нельзя; пропущенный фард восполняют (каза).", "Парыз — міндетті бөлім. Қалдыруға болмайды; қалған парызды қаза етеді.", "Farz — zorunlu kısım. Terk edilmez; kaçırılan farz kaza edilir.")],
+/* «Пять намазов»: пять строк на одном экране, у каждого намаза окошко с небом его времени; объяснения — в окне снизу */
+const NP_SET = "pn-vrem-"; // временные картинки img/namaz/pn-vrem-*.webp; свои положить рядом как pn-*.webp и поставить здесь "pn-"
+const NP_PIC = ["fadzhr", "zuhr", "asr", "magrib", "isha"].map(n => NP_SET + n);
+const npWord = k => LX(...{ s: ["сунна", "сүннет", "sünnet"], f: ["фард", "парыз", "farz"], w: ["витр", "үтір", "vitir"] }[k]);
+// строки и итоги считаются из data/namaz.json: r — части намаза по порядку [вид, ракааты]
+function npRows(d) {
+  const rows = d.prayers.map(p => { const [name, sub] = nrName(L(p.n)); return { name, sub, r: p.r, all: p.r.reduce((s, [, n]) => s + n, 0) }; });
+  const sum = { f: 0, s: 0, w: 0 }; rows.forEach(x => x.r.forEach(([k, n]) => sum[k] += n));
+  return { rows, sum, all: sum.f + sum.s + sum.w };
+}
+function npExplain() {
+  const T3 = [["f", LX("Фард — обязательная часть. Пропускать нельзя; пропущенный фард восполняют (каза).", "Парыз — міндетті бөлім. Қалдыруға болмайды; қалған парызды қаза етеді.", "Farz — zorunlu kısım. Terk edilmez; kaçırılan farz kaza edilir.")],
     ["s", LX("Сунна — то, что постоянно совершал Пророк ﷺ. За неё большая награда.", "Сүннет — Пайғамбар ﷺ үнемі орындаған намаз. Сауабы мол.", "Sünnet — Peygamber ﷺ'in devamlı kıldığı namaz. Sevabı büyüktür.")],
     ["w", LX("Витр — ваджиб: 3 ракаата после ночного намаза, с дуа «Кунут».", "Үтір — уәжіп: құптаннан кейін 3 рәкағат, «Құнут» дұғасымен.", "Vitir — vâcip: yatsıdan sonra 3 rekât, Kunut duası ile.")]];
-  v.append(h("div", { class: "rk-leg" }, leg.map(([k, t]) => h("p", { html: `<i class="rk-dot rk-${k === "s" ? "sb" : k}"></i><span>${esc(t)}</span>` }))),
-    h("a", { class: "nz-row", href: "#/namaz/witr", html: `<b>${esc(LX("Как читать витр и «Кунут»?", "Үтір мен «Құнутты» қалай оқу керек?", "Vitir ve Kunut nasıl kılınır?"))}</b>${icon("chev")}` }));
+  knSheet(LX("Фард, сунна и витр", "Парыз, сүннет және үтір", "Farz, sünnet ve vitir"), h("div", { class: "np-exp" },
+    ...T3.map(([k, t]) => { const [a, b] = t.split(" — "); return h("section", {}, h("h3", { class: "np-" + k }, a), h("p", {}, capFirst(b))); }),
+    h("p", { class: "np-ord" }, LX("Читаются по порядку слева направо: сначала сунна, затем фард, затем сунна после него.", "Солдан оңға қарай ретімен оқылады: алдымен сүннет, сосын парыз, одан кейін соңғы сүннет.", "Soldan sağa sırayla kılınır: önce sünnet, sonra farz, ardından son sünnet.")),
+    h("a", { class: "np-more", href: "#/namaz/witr", html: `<span>${esc(LX("Как читать витр и «Кунут»?", "Үтір мен «Құнутты» қалай оқу керек?", "Vitir ve Kunut nasıl kılınır?"))}</span>${icon("chev")}` })));
+}
+function nzPrayers(v, d) {
+  const { rows, sum, all } = npRows(d), part = (k, n) => `<span class="np-${k}"><b class="num">${n}</b> ${esc(npWord(k))}</span>`;
+  const rak = n => LX(plRu(n, "ракаат", "ракаата", "ракаатов"), "рәкағат", "rekât");
+  v.append(backHead("#/namaz", LX("Пять намазов", "Бес уақыт намаз", "Beş vakit namaz")), h("div", { class: "np-page" },
+    h("header", { class: "np-hd", html: `<b>${esc(LX(`${all} ${rak(all)} в день`, `Күніне ${all} рәкағат`, `Günde ${all} rekât`))}</b><span>${["f", "s", "w"].map(k => part(k, sum[k])).join("")}</span>` }),
+    h("ol", { class: "np-list", html: rows.map((x, i) => `<li><span class="np-win" aria-hidden="true"><img src="img/namaz/${NP_PIC[i]}.webp" alt="" width="256" height="320" decoding="sync"></span>` +
+      `<div><h2>${esc(x.name)}${x.sub ? ` <small>${esc(x.sub)}</small>` : ""}</h2><p>${x.r.map(([k, n]) => part(k, n)).join("")}</p></div><em class="num" role="img" aria-label="${x.all} ${esc(rak(x.all))}">${x.all}</em></li>`).join("") }),
+    h("button", { class: "np-more", type: "button", "aria-haspopup": "dialog", onclick: npExplain, html: `<span>${esc(LX("Что такое фард, сунна и витр?", "Парыз, сүннет, үтір деген не?", "Farz, sünnet ve vitir nedir?"))}</span>${icon("chev")}` })));
 }
 const NR_PIC = "kr-okno"; // картинка в шапке списка (временно та же, что у «Корана»)
 /* «Что читать в намазе?»: короткий список, текст открывается окном снизу, там же «предыдущий / следующий» */
@@ -6065,7 +6071,7 @@ async function openMore(instant = false) {
 // обложек викторины загружаются и расшифровываются заранее (picDecode хранит их в PICMEM) — тогда экран рисуется сразу
 // целиком. Главная страница их не ждёт. При «экономии трафика» и медленной сети — без последнего набора (≈0,6 МБ).
 const WARM_0 = () => [...["glavnaya", "okno", "barhany", "lauh-vecher", "granat", "okno-m", "barhany-m", "lauh-vecher-m"].map(n => "koran/kr-" + n), ...["koran", "namaz", "zikr", "praktika", "vremya-namazov", "ramadan", "moi-ayaty", "oshibki"].map(n => "ui/ic-" + n),
-  ...Object.values(POSE_TILE).map(n => `namaz/${S.nzg === "f" ? "f" : "m"}-${n}-mini`), ...["cel", "sohranenie", "udalenie"].map(n => "ui/pf-" + n), ...["pervyy-shag", "tri-dnya", "nedelya", "alfavit", "fatiha", "trenirovka", "bez-oshibok", "chtec", "mesyac", "tadzhvid", "pyat-sur", "put-chteca"].map(n => "ui/nagrada-" + n)]; // разделы нижней панели
+  ...Object.values(POSE_TILE).map(n => `namaz/${S.nzg === "f" ? "f" : "m"}-${n}-mini`), ...NP_PIC.map(n => "namaz/" + n), ...["cel", "sohranenie", "udalenie"].map(n => "ui/pf-" + n), ...["pervyy-shag", "tri-dnya", "nedelya", "alfavit", "fatiha", "trenirovka", "bez-oshibok", "chtec", "mesyac", "tadzhvid", "pyat-sur", "put-chteca"].map(n => "ui/nagrada-" + n)]; // разделы нижней панели
 const WARM_1 = ["ui/kibla-kolco", "ui/kibla-kaaba", "ui/ramadan-zastavka", "ui/vhodnoy-test-zastavka", "ui/ekzamen-zastavka", "ui/pusto-zikr", "ui/pusto-oshibki", "ui/pusto-moi-ayaty", "ui/n99-spisok", "ui/n99-den", "ui/n99-karta", ...Object.values(MN_PIC).map(n => "ui/" + n), "cal/luna", "quiz/menu", "quiz/header", "quiz/day-bg", "quiz/day-emblem", "quiz/bg-light", "quiz/bg-dark"];
 const WARM_2 = () => [...[...HOLI_PIC].map(id => "cal/" + id), ...QZ_THEMES.map(t => "quiz/cover-" + t.id)];
 function warmPics() {

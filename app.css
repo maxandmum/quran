@@ -1279,29 +1279,6 @@ details.path-mod:not(.all) .path li.far{display:none}
 
 /* пять намазов — таблица ракаатов */
 .rk-wrap{background:var(--surface);border-radius:22px;padding:6px 6px 2px;overflow:hidden}
-.rk{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
-.rk th,.rk td{padding:9px 2px;text-align:center;vertical-align:middle}
-.rk thead th{font-size:11px;font-weight:700;color:var(--muted);line-height:1.2;padding:8px 0;vertical-align:bottom}
-.rk thead th small{display:block;font-weight:500;font-size:10.5px}
-.rk thead th:first-child{width:29%}
-.rk tbody th,.rk tfoot th{text-align:left;padding-left:10px;font-weight:400}
-.rk tbody th b{display:block;font-size:15px;font-weight:700;line-height:1.2}
-.rk tbody th small{display:block;font-size:11.5px;color:var(--muted);line-height:1.2}
-.rk tbody tr+tr th,.rk tbody tr+tr td{border-top:1px solid var(--line)}
-.rk td span{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 4px;border-radius:10px;font-weight:700;font-size:15px;background:var(--surface-2);color:var(--ink)}
-.rk td.rk-f span{background:var(--primary);color:var(--primary-ink)}
-.rk td.rk-w span{background:var(--gold-soft);color:var(--ink)}
-.rk td.rk-all span{background:transparent;color:var(--primary);font-size:16px}
-.rk td i{color:var(--line);font-style:normal}
-.rk tfoot th,.rk tfoot td{border-top:2px solid var(--line);padding-top:10px;padding-bottom:10px}
-.rk tfoot th{font-weight:700;font-size:13.5px}
-.rk tfoot td span{background:transparent!important;color:var(--ink)!important;min-width:0}
-.rk tfoot td.rk-all span{color:var(--primary)!important}
-.rk-note{margin:10px 4px 14px}
-.rk-leg{display:grid;gap:8px;margin-bottom:12px}
-.rk-leg p{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:14px;line-height:1.45;background:var(--surface);border-radius:16px;padding:12px 14px}
-.rk-dot{flex:none;width:12px;height:12px;border-radius:4px;margin-top:4px;background:var(--surface-2);border:1px solid var(--line)}
-.rk-dot.rk-f{background:var(--primary);border:0}.rk-dot.rk-w{background:var(--gold-soft);border:0}
 
 /* «как совершать намаз» — по одному шагу */
 .st-nav{display:flex;align-items:center;gap:10px;margin:4px 0 12px;position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:5;background:var(--surface);border-radius:999px;padding:6px;box-shadow:0 6px 18px rgba(15,60,45,.08)}
@@ -1410,7 +1387,7 @@ details.path-mod:not(.all) .path li.far{display:none}
 .ram tr.now td{background:var(--primary-soft)}
 .ram tr.qadr td:first-child b{color:var(--warm-ink)}
 .sfind{grid-template-columns:minmax(0,1fr)}.sbox input{min-width:0;flex:1;width:100%}
-.st-nav,.st-foot,.nz-steps.car,.azk.car,.rk-wrap,.rk-leg,.rv-c,.rv-acts,.rv-box>.btn,.rv-top{max-width:760px}
+.st-nav,.st-foot,.nz-steps.car,.azk.car,.rk-wrap,.rv-c,.rv-acts,.rv-box>.btn,.rv-top{max-width:760px}
 
 /* экзамен: подсказка и итог */
 .ex .q{position:relative}
@@ -1457,12 +1434,6 @@ details.path-mod:not(.all) .path li.far{display:none}
 .aod-src{font-size:13px;color:var(--muted);text-decoration:none;font-weight:600;margin-top:2px}
 .aod-src:hover{color:var(--primary)}
 /* итог за день — выделенная полоса */
-.rk tfoot th,.rk tfoot td{background:var(--primary);color:var(--primary-ink);border-top:0!important}
-.rk tfoot th{border-radius:14px 0 0 14px}.rk tfoot td:last-child{border-radius:0 14px 14px 0}
-.rk tfoot td span{color:var(--primary-ink)!important;font-size:16px}
-.rk tfoot td.rk-all span{background:rgba(255,255,255,.18)!important;min-width:34px;height:30px;border-radius:10px}
-.rk tfoot tr{box-shadow:0 8px 20px rgba(15,90,71,.18)}
-.rk tbody tr:last-child th,.rk tbody tr:last-child td{padding-bottom:12px}
 
 /* ───── плавность ───── */
 html{overflow-x:hidden}
@@ -1551,7 +1522,6 @@ details>summary>svg{transition:transform .25s cubic-bezier(.2,.7,.2,1)}
 .pl-res2 .pl-mod{justify-items:start;margin:0}
 .pl-res2 .pl-mod b{font-size:16px}
 .pl-res2 .row{justify-content:flex-start!important}
-.rk tfoot td.rk-all span{color:var(--primary-ink)!important;font-weight:800}
 
 /* Рамадан — заметная карточка на главной и в разделе «Намаз» */
 .ram-card{display:flex;align-items:center;gap:14px;margin:12px 0 4px;padding:14px 16px;border-radius:22px;text-decoration:none;color:var(--ink);
@@ -3933,3 +3903,24 @@ html.route-wait::after{content:"";position:fixed;z-index:60;left:0;top:calc(56px
 .nr-a{color:var(--primary);font-weight:600;font-size:15.5px;text-decoration:none;padding:12px 4px}
 .nr-near{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:6px}
 .nr-near button{display:flex;align-items:center;gap:8px;min-height:48px;border:0;background:none;padding:0;color:var(--primary);font:600 15.5px/1.25 var(--ui);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.nr-near svg{width:17px;height:17px;flex:none}.nr-near .r{text-align:right;margin-left:auto}
+
+/* ═══ «Пять намазов»: пять строк и итог на одном экране ═══ */
+@media(max-width:899px) and (min-height:501px){.bhead:has(+.np-page){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}}
+.np-page{container-type:inline-size;max-width:860px}
+.np-f{color:var(--primary)}.np-w{color:var(--warm-ink)}.np-f,.np-w{font-weight:650}
+.np-page b.num{font-weight:inherit}
+.np-hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;padding:6px 2px 12px;border-bottom:1px solid var(--line)}
+.np-hd>b{font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-.01em}.np-hd>span{display:flex;flex-wrap:wrap;gap:0 14px;font-size:15px}
+.np-list{list-style:none;margin:0;padding:0}
+.np-list li{display:flex;align-items:center;gap:14px;margin:0;padding:5px 2px;min-height:clamp(66px,(100svh - env(safe-area-inset-bottom,0px) - 300px)/5,86px);border-bottom:1px solid var(--line)}
+.np-win{flex:none;width:46px;height:58px;border-radius:23px 23px 6px 6px;overflow:hidden;background:#1d3f52;box-shadow:0 0 0 1.5px var(--brass)}.np-win img{display:block;width:100%;height:100%;object-fit:cover}
+.np-list div{flex:1;min-width:0}.np-list h2{margin:0;font-size:18px;line-height:1.25;font-weight:650;letter-spacing:0}.np-list h2 small{font-size:13.5px;font-weight:400;color:var(--muted);margin-left:3px}
+.np-list p{display:flex;flex-wrap:wrap;margin:3px 0 0;font-size:15px;line-height:1.3}.np-list p span+span::before{content:"·";margin:0 6px;color:var(--muted);font-weight:400}
+.np-list em{flex:none;min-width:28px;font-style:normal;font-size:22px;font-weight:700;text-align:right}
+.np-more{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:8px 2px;border:0;background:none;color:var(--primary);font:600 15.5px/1.3 var(--ui);text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.np-more svg{width:18px;height:18px;flex:none}
+.np-more:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px}
+.np-exp section{padding:12px 0;border-bottom:1px solid var(--line)}.np-exp section:first-child{padding-top:0}.np-exp h3{font-size:18px;line-height:1.3;margin:0 0 3px}.np-exp p{margin:0;font-size:16px;line-height:1.45}.np-exp .np-ord{padding:12px 0 6px;color:var(--muted);font-size:15px}
+@container(max-width:300px){.np-hd{padding-bottom:8px}.np-hd>b{font-size:20px}.np-list li{gap:11px;min-height:60px}.np-win{width:38px;height:48px;border-radius:19px 19px 5px 5px}.np-list p{font-size:14px}.np-list p span+span::before{margin:0 4px}.np-list h2{font-size:17px}.np-list h2 small{font-size:12.5px}.np-list em{min-width:24px;font-size:20px}}
+@container(min-width:620px){.np-hd{padding:4px 4px 16px}.np-hd>b{font-size:27px}.np-hd>span{gap:0 20px;font-size:17.5px}
+.np-list li{gap:22px;padding:9px 4px}.np-win{width:62px;height:78px;border-radius:31px 31px 8px 8px}
+.np-list div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:20px}.np-list h2{font-size:21px}.np-list h2 small{display:block;margin:1px 0 0;font-size:15px}.np-list p{margin:0;font-size:17.5px}.np-list em{min-width:44px;font-size:27px}.np-more{min-height:58px;padding:8px 4px;font-size:17px}}

@@ -884,3 +884,16 @@ test('namaz texts: the list keeps every prayer text in order, splits the note fr
   }
   assert.equal(fat.arl.length, 7);
 });
+test('five prayers: rows, order and daily totals come from the data in every language', () => {
+  const root = path.join(__dirname, '..'), d = JSON.parse(fs.readFileSync(path.join(root, 'data/namaz.json'), 'utf8'));
+  for (const lang of ['ru', 'kk', 'tr']) {
+    const c = load(section('const nrName', 'function nrSteps') + section('function npRows', 'function npExplain') + ';globalThis.rows = npRows;', { L: o => o[lang] });
+    const x = JSON.parse(JSON.stringify(c.rows(d)));
+    assert.deepEqual(x.rows.map(r => r.all), [4, 10, 4, 5, 9]);
+    assert.deepEqual(x.rows.map(r => r.r), d.prayers.map(p => p.r));
+    assert.deepEqual([x.sum, x.all], [{ f: 17, s: 12, w: 3 }, 32]);
+    for (const r of x.rows) { assert.ok(r.name); assert.doesNotMatch(r.name + r.sub, /[()]/); }
+  }
+  const set = /const NP_SET = "([^"]+)"/.exec(source)[1];
+  for (const n of ['fadzhr', 'zuhr', 'asr', 'magrib', 'isha']) assert.ok(fs.existsSync(path.join(root, `img/namaz/${set}${n}.webp`)), n);
+});
