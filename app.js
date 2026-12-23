@@ -1779,7 +1779,7 @@ function makhrajEl(keys = []) {
     const esc_ = e => { if (e.key === "Escape") done(); };
     close.onclick = done; document.addEventListener("keydown", esc_);
     bg.append(close, sc, h("p", { class: "mk-hint" }, LX("Двигайте схему пальцем, приближайте двумя пальцами", "Сызбаны саусақпен жылжытыңыз, екі саусақпен жақындатыңыз", "Şemayı parmağınızla kaydırın, iki parmakla yakınlaştırın")));
-    document.body.append(bg); close.focus();
+    document.body.append(bg); focusSheet(bg);
     sc.scrollLeft = 0;
   };
   zb.onclick = openZoom;
@@ -2675,8 +2675,10 @@ function knSheet(title, body, onClose) {
   new MutationObserver((_, o) => { if (!box.classList.contains("out")) return; o.disconnect(); onClose?.(); if (knShut !== close) return; knShut = null; if (history.state?.knSheet) history.back(); }).observe(box, { attributes: true, attributeFilter: ["class"] });
 }
 addEventListener("popstate", () => { if (knShut && !history.state?.knSheet) knShut(); });
-// переход из окна заменяет его запись в истории: «Назад» с суры ведёт сразу в раздел
-document.addEventListener("click", e => { const a = knShut && !e.defaultPrevented && !e.button && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.target.closest?.(".auth-sheet a[href^='#/']"); if (!a) return; e.preventDefault(); const to = a.getAttribute("href"); location.replace(to); });
+// переход из окна заменяет его запись в истории: «Назад» с суры ведёт сразу в раздел.
+// Метку окна (knSheet) снимаем до перехода: Safari при location.replace оставляет прежнее history.state, окно принимало
+// новую страницу за свою запись и тут же делало шаг назад — ссылка будто не нажималась (Chrome метку стирает сам)
+document.addEventListener("click", e => { const a = knShut && !e.defaultPrevented && !e.button && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.target.closest?.(".auth-sheet a[href^='#/']"); if (!a) return; e.preventDefault(); const to = a.getAttribute("href"); history.replaceState(null, ""); location.replace(to); });
 
 /* ── чтецы: на узком экране карусель, крупнее тот, кто в середине; на широком ряд, оживающий под мышкой ── */
 function knVoices(only, start) { // only — сура, для которой выбирают голос; иначе продолжаем ту, что слушали; start — чтец из адреса «#/reader/…»
@@ -3295,7 +3297,7 @@ function nrOpen(steps, k, fat) {
     stopAudio(); fill(i);
     const card = box.closest(".as-card"), t = card.querySelector(".as-title");
     t.textContent = steps[i].name; card.parentElement.setAttribute("aria-label", steps[i].name);
-    card.scrollTop = 0; card.querySelector(".as-x").focus({ preventScroll: true });
+    card.scrollTop = 0; card.focus({ preventScroll: true });
   };
   fill(k); knSheet(steps[k].name, box, stopAudio);
 }
@@ -5135,6 +5137,9 @@ function sheetSwipe(back, card, close, ok = () => true) {
   };
   card.addEventListener("touchend", end); card.addEventListener("touchcancel", end);
 }
+// фокус при открытии — на само окно, а не на крестик: iPhone рисовал рамку фокуса на крестике, и он казался нажатым.
+// С клавиатуры первый Tab ведёт на крестик, и рамка там видна как раньше
+const focusSheet = card => { if (!card.isConnected || (card.contains(document.activeElement) && document.activeElement !== card)) return; card.tabIndex = -1; card.focus({ preventScroll: true }); };
 // нижнее окно (на компьютере — по центру): заголовок, крестик, содержимое
 function openSheet(title, body, instant = false) {
   // прежнее окно убираем, когда новое готово к показу: иначе при замене окна мелькнёт страница
@@ -5162,7 +5167,7 @@ function openSheet(title, body, instant = false) {
     if (closed) return;
     back.style.visibility = "";
     if (instant) setTimeout(() => back.classList.remove("now"), 60); else { void back.offsetWidth; requestAnimationFrame(() => back.classList.add("in")); }
-    setTimeout(() => x.focus({ preventScroll: true }), 50);
+    setTimeout(() => focusSheet(card), 50);
   };
   const wait = picsReady(card, 300); if (wait) wait.then(show); else show();
   return close;
@@ -6064,7 +6069,7 @@ async function openMore(instant = false) {
   syncNewBadges();
   if (instant === true) { bg.classList.add("in", "now"); setTimeout(() => bg.classList.remove("now"), 60); }
   else requestAnimationFrame(() => bg.classList.add("in"));
-  setTimeout(() => x.focus({ preventScroll: true }), 60);
+  setTimeout(() => focusSheet(card), 60);
 }
 
 // прогрев: после первой страницы, в свободное время, картинки разделов нижней панели, рамок, иконок меню, праздников и

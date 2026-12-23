@@ -3924,3 +3924,5 @@ html.route-wait::after{content:"";position:fixed;z-index:60;left:0;top:calc(56px
 @container(min-width:620px){.np-hd{padding:4px 4px 16px}.np-hd>b{font-size:27px}.np-hd>span{gap:0 20px;font-size:17.5px}
 .np-list li{gap:22px;padding:9px 4px}.np-win{width:62px;height:78px;border-radius:31px 31px 8px 8px}
 .np-list div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:20px}.np-list h2{font-size:21px}.np-list h2 small{display:block;margin:1px 0 0;font-size:15px}.np-list p{margin:0;font-size:17.5px}.np-list em{min-width:44px;font-size:27px}.np-more{min-height:58px;padding:8px 4px;font-size:17px}}
+/* окно получает фокус само (для экранных чтецов), рамка вокруг него не нужна; у кнопок внутри она остаётся */
+.as-card:focus,.more:focus,.mk-full:focus{outline:none}

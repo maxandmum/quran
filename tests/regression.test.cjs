@@ -897,3 +897,15 @@ test('five prayers: rows, order and daily totals come from the data in every lan
   const set = /const NP_SET = "([^"]+)"/.exec(source)[1];
   for (const n of ['fadzhr', 'zuhr', 'asr', 'magrib', 'isha']) assert.ok(fs.existsSync(path.join(root, `img/namaz/${set}${n}.webp`)), n);
 });
+test('sheets: a link drops the sheet mark before it replaces the entry, and opening never focuses the close button', () => {
+  const calls = [], link = { getAttribute: () => '#/namaz/witr' }; let onClick;
+  // Safari: location.replace сохраняет прежнее history.state
+  const history = { state: { knSheet: 1, iqraNav: { hash: '#/namaz/prayers' } }, replaceState(s) { this.state = s; calls.push('state'); } };
+  load('let knShut = () => {};' + section('document.addEventListener("click", e => { const a = knShut', '\n'), {
+    document: { addEventListener: (_, f) => { onClick = f; } }, history, location: { replace: h => calls.push(h) } });
+  onClick({ button: 0, target: { closest: () => link }, preventDefault() {} });
+  assert.deepEqual(calls, ['state', '#/namaz/witr']); assert.equal(history.state, null);
+  const open = section('function openSheet(', '/* ═════════════ аккаунт');
+  assert.match(open, /focusSheet\(card\)/); assert.doesNotMatch(open, /\bx\.focus\(/);
+  assert.doesNotMatch(source, /\.as-x"\)\.focus/);
+});
