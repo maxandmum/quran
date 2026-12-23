@@ -80,9 +80,75 @@ function timesHarness(rows = [], failure = false) {
   const rowsFor = async () => { if (failure) throw Error('offline'); return rows; };
   return load(section('const hasCityCoords =', 'const tMin ='), {
     PT_KEYS: keys, ymd: () => '2026-11-05', dyRows: rowsFor, dumkYear: rowsFor,
-    calcTimes: () => ({ fajr: '05:00' }), cityOff: () => 3
+    calcTimes: () => ({ fajr: '05:00' }), cityOff: () => 3,
+    dyCalc: city => { if (city.lat == null || city.lat === '' || !(Math.abs(city.lat) <= 90)) throw Error('missing city coordinates'); return { fajr: '05:00' }; }
   });
 }
+// строки с namazvakitleri.diyanet.gov.tr, прочитаны 23.12.2026
+const DIYANET = [
+  ['Esenyurt', 41.0343, 28.6801, `2026-12-23 06:48 08:21 13:09 15:27 17:48 19:14
+2027-01-21 06:49 08:18 13:21 15:52 18:14 19:38
+2027-02-21 06:21 07:45 13:24 16:22 18:53 20:12
+2027-03-21 05:36 07:01 13:18 16:42 19:24 20:44
+2027-04-21 04:37 06:11 13:09 16:55 19:57 21:25
+2027-05-21 03:46 05:36 13:07 17:03 20:28 22:10
+2027-06-21 03:25 05:26 13:12 17:12 20:48 22:39
+2027-07-21 03:53 05:44 13:17 17:14 20:40 22:23
+2027-08-21 04:39 06:13 13:14 17:00 20:04 21:32
+2027-09-21 05:19 06:44 13:04 16:30 19:13 20:33
+2027-10-21 05:51 07:16 12:55 15:54 18:24 19:44
+2027-11-21 06:23 07:52 12:56 15:27 17:50 19:14`],
+  ['Van', 38.4946, 43.38, `2026-07-01 02:49 04:39 12:15 16:10 19:42 21:23
+2026-07-31 03:22 05:00 12:18 16:09 19:26 20:57
+2026-12-23 05:46 07:14 12:10 14:36 16:57 18:20`],
+  ['Sinop', 42.0231, 35.1531, `2026-08-04 03:43 05:29 12:51 16:45 20:03 21:41
+2026-12-23 06:24 07:58 12:43 14:58 17:19 18:47
+2027-01-30 06:19 07:48 12:58 15:33 17:57 19:21`],
+  ['Hatay', 36.2066, 36.1572, `2026-09-25 05:00 06:18 12:32 15:57 18:36 19:50
+2026-10-25 05:25 06:44 12:25 15:27 17:55 19:09`]
+].map(([id, lat, lng, t]) => ({ city: { id, lat, lng, tz: 3, src: 'dy' }, rows: t.split('\n').map(l => l.split(' ')) }));
+const hm = x => +x.slice(0, 2) * 60 + +x.slice(3);
+const dyHarness = (extra = {}) => load(section('const DY_API =', 'async function timesFor(') + section('const tMin =', '// сейчас по часовому поясу города') + '\nthis.calc = dyCalc; this.rows = dyRows;', { PT_KEYS: keys, cityOff: () => 3, ...extra });
+const dyWorst = (h, city, rows, known = []) => Math.max(...rows.flatMap(r => { const [y, m, d] = r[0].split('-').map(Number), t = h.calc(city, new Date(y, m - 1, d, 12), known); return keys.map((k, i) => Math.abs(hm(t[k]) - hm(r[i + 1]))); }));
+test('Diyanet: calculated days stay within one minute of the official timetable all year round', () => {
+  const h = dyHarness();
+  for (const { city, rows } of DIYANET) assert.ok(dyWorst(h, city, rows) <= 1, city.id);
+});
+test('Diyanet: official days of the city correct wrong or missing coordinates', () => {
+  const { city, rows } = DIYANET[0], h = dyHarness();
+  assert.ok(dyWorst(h, { ...city, id: 'a', lat: null, lng: null }, rows, rows.slice(0, 6)) <= 1);
+  assert.ok(dyWorst(h, { ...city, id: 'b', lat: 40.1, lng: 30 }, rows, rows.slice(0, 6)) <= 1);
+  assert.throws(() => h.calc({ ...city, id: 'c', lat: null, lng: null }, new Date(2027, 0, 1), []), /coordinates/);
+});
+test('Diyanet: past official days are kept, and a whole month asks the server only once', async () => {
+  const store = new Map(), day = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const T = ['06:48', '08:21', '13:09', '15:27', '17:48', '19:14'], N = ['06:49', ...T.slice(1)]; let calls = 0;
+  store.set('iqra.dy.7', [[day(-200), ...T], [day(-9), ...T], [day(0), ...T]]);
+  const h = dyHarness({ lsGet: k => store.get(k) || null, lsSet: (k, v) => store.set(k, v), ymd: d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), addDays: (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; },
+    fetchJSON: async () => { calls++; return [0, 1].map(n => ({ MiladiTarihKisaIso8601: day(n).split('-').reverse().join('.'), Imsak: N[0], Gunes: N[1], Ogle: N[2], Ikindi: N[3], Aksam: N[4], Yatsi: N[5] })); } });
+  for (const n of [-8, -7, 1, -6]) await h.rows({ id: 7 }, day(n));
+  assert.equal(calls, 1);
+  assert.deepEqual([...store.get('iqra.dy.7')].map(r => r[0] + ' ' + r[1]), [day(-9) + ' 06:48', day(0) + ' 06:49', day(1) + ' 06:49']);
+});
+test('month table: the note says which days are official, and the legend names a day from this table', () => {
+  for (const [src, official, want] of [['dy', () => true, /^Официальное расписание Diyanet \(Турция\)\.$/], ['dy', d => d >= 18, /дни 18–31\. Остальные дни рассчитаны по правилам Diyanet/], ['dy', d => d < 3 || d > 29, /дни 1–2, 30–31\./], ['dy', () => false, /рассчитано по правилам Diyanet/], ['dumk', () => false, /^Расчёт по солнцу, фаджр 15°/], ['calc', () => false, /фаджр 18°/]]) {
+    const h = load(section('const dyCalcNote =', 'async function nextPrayer(') + section('function tableSrc(', 'async function pageMonthTable(') + '\nthis.meta = tableMeta;', { S: { lang: 'ru', city: { title: 'X', src } }, LX: ru => ru, capFirst: x => x, monthYear: () => '', hMonthNom: m => 'm' + m, hMonthGen: m => 'm' + m,
+      hijriParts: d => { const n = d.getDate() + 20; return n > 29 ? { d: n - 29, m: 7, y: 1448 } : { d: n, m: 6, y: 1448 }; } });
+    const rows = Array.from({ length: 31 }, (_, i) => [new Date(2026, 11, i + 1, 12), { source: official(i + 1) ? src : 'calc' }]), m = h.meta(2026, 11, rows);
+    assert.match(m.srcNote, want); assert.doesNotMatch(m.srcNote, src === 'dy' ? /ханафит|не вышло/ : /не вышло/); assert.equal(m.white, '13 m7');
+  }
+});
+test('month table picture: every column and every line of text stays inside the sheet', async () => {
+  for (const city of ['Esenyurt, İstanbul', 'Очень длинное название города '.repeat(5)]) {
+    const out = [], width = (t, f) => t.length * +/([\d.]+)px/.exec(f)[1] * .6; 
+    const g = { font: '10px x', textAlign: 'left', measureText: t => ({ width: width(String(t), g.font) }), fillText: (t, x, y) => { const w = width(String(t), g.font), l = g.textAlign === 'right' ? x - w : g.textAlign === 'center' ? x - w / 2 : x; out.push([t, l, l + w, y]); } };
+    for (const k of ['fillRect', 'beginPath', 'moveTo', 'arcTo', 'closePath', 'fill', 'stroke', 'save', 'restore', 'translate', 'rotate', 'scale']) g[k] = () => {};
+    const h = load(section('const TABLE_FONT =', 'async function saveTableImage(') + section('function roundRect(', '/* ───── меню «Ещё»') + '\nthis.draw = drawTableCanvas;', { PT_KEYS: keys, S: { lang: 'ru' }, LX: ru => ru, capFirst: x => x, wdShort: () => 'Ср', ymd: d => d.getMonth() + '-' + d.getDate(), ptName: k => k, isWhiteDay: p => p.d > 12 && p.d < 16, hMonthGen: () => 'Джумада ас-сания', hijriParts: d => ({ d: d.getDate(), m: 6 }), TXT_SLOGAN: () => 'Коран с первой буквы', TXT_MSTART: () => 'начало месяца', TXT_TODAY: () => 'сегодня', TXT_FRI: () => 'пятница', TXT_MADE: () => 'Сделано', setTimeout, document: { createElement: () => ({ getContext: () => g }), fonts: { load: async () => [] } } });
+    const c = await h.draw({ city, title: 'Декабрь 2026', hs: 'Джумада ас-сания – Раджаб 1448', srcNote: 'Официальное расписание Diyanet', white: '13 Раджаба', whiteT: 'пост 13–15', rows: Array.from({ length: 31 }, (_, i) => [new Date(2026, 11, i + 1), Object.fromEntries(keys.map(k => [k, '19:14']))]) });
+    assert.equal(out.filter(x => x[0] === '19:14').length, 31 * 6);
+    for (const [t, l, r, y] of out) assert.ok(l >= 80 && r <= c.width - 80 && y < c.height - 20, `${t}: ${l}…${r}, ${y}`);
+  }
+});
 test('prayer times: successful official results retain their actual source', async () => {
   const h = timesHarness([['2026-11-05', '05:00', '06:00', '12:00', '15:00', '18:00', '19:00']]);
   for (const src of ['dy', 'dumk']) assert.equal((await h.timesFor({ src }, new Date())).source, src);

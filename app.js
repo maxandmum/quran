@@ -3654,7 +3654,8 @@ async function nzDuas(v) {
 
 /* ═════════════ время намазов и кибла ═════════════
    Казахстан — официальное расписание ДУМК (api.muftyat.kz); остальные места — расчёт на устройстве:
-   фаджр 18°, иша 17° (Всемирная исламская лига), аср — по ханафитскому мазхабу (тень = 2 длины). */
+   фаджр 18°, иша 17° (Всемирная исламская лига), аср — по ханафитскому мазхабу (тень = 2 длины).
+   Турция — официальное расписание Diyanet, а дни без него — по правилам Diyanet (dyCalc). */
 const PT_API = "https://api.muftyat.kz";
 const PT_KEYS = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"];
 const PT_NAMES = { fajr: ["Таң", "Фаджр", "Sabah"], sunrise: ["Күн шығуы", "Восход", "Güneş"], dhuhr: ["Бесін", "Зухр", "Öğle"], asr: ["Екінті", "Аср", "İkindi"], maghrib: ["Ақшам", "Магриб", "Akşam"], isha: ["Құптан", "Иша", "Yatsı"] };
@@ -3705,20 +3706,60 @@ async function dumkYear(city, year) {
 // время на дату: {fajr..isha} строками «чч:мм» (в часовом поясе города)
 // Турция: официальное расписание Diyanet (через открытое зеркало ezanvakti.emushaf.net), около 30 дней вперёд
 const DY_API = "https://ezanvakti.emushaf.net";
+const DY_GET = new Map(); // последний запрос по городу: таблица на месяц не должна спрашивать сервер отдельно за каждый прошедший день
 async function dyRows(city, need) {
-  const key = `iqra.dy.${city.id}`;
-  let c = lsGet(key);
-  if (!c || !c.some(r => r[0] === need)) {
-    const j = await fetchJSON(`${DY_API}/vakitler/${city.id}`);
-    c = (j || []).map(x => [String(x.MiladiTarihKisaIso8601 || x.MiladiTarihKisa).split(".").reverse().join("-"), x.Imsak, x.Gunes, x.Ogle, x.Ikindi, x.Aksam, x.Yatsi]);
-    lsSet(key, c);
+  const key = `iqra.dy.${city.id}`, old = lsGet(key) || [];
+  if (old.some(r => r[0] === need)) return old;
+  let g = DY_GET.get(city.id);
+  if (!g || Date.now() > g.till) {
+    g = { till: Infinity }; DY_GET.set(city.id, g);
+    g.p = fetchJSON(`${DY_API}/vakitler/${city.id}`).then(j => {
+      const got = (j || []).map(x => [String(x.MiladiTarihKisaIso8601 || x.MiladiTarihKisa).split(".").reverse().join("-"), x.Imsak, x.Gunes, x.Ogle, x.Ikindi, x.Aksam, x.Yatsi]);
+      // прошедшие дни сервер больше не отдаёт: сохраняем их у себя (около трёх месяцев), чтобы таблица месяца оставалась официальной
+      const from = ymd(addDays(new Date(), -95)), have = new Set(got.map(r => r[0]));
+      const all = [...(lsGet(key) || []).filter(r => r[0] >= from && !have.has(r[0])), ...got].sort((a, b) => a[0] < b[0] ? -1 : 1);
+      if (got.length) lsSet(key, all);
+      g.till = Date.now() + 6e5; return all;
+    });
+    g.p.catch(() => { g.till = Date.now() + 15e3; });
   }
-  return c;
+  try { return await g.p; } catch (e) { if (old.length) return old; throw e; }
+}
+/* Дни, которых в расписании Diyanet нет, считаем по его же правилам: имсак 18°, иша 17°, аср — когда тень равна высоте
+   предмета, запас (темкин): восход −7 мин, зухр +5, аср +4, магриб +7; положение солнца берётся на 0 ч UTC.
+   Сверено 23.12.2026 с namazvakitleri.diyanet.gov.tr (Стамбул, Эсенюрт, Анкара, Синоп, Ван, Хатай, Анталья и др.): не больше минуты. */
+const DY_TEMKIN = [0, -7, 5, 4, 7, 0];
+function dySun(date, lat, lng, tz) { // минуты от полуночи, без округления
+  const rad = Math.PI / 180, D = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5 - 10957.5;
+  const g = (357.529 + 0.98560028 * D) * rad, q = 280.459 + 0.98564736 * D, l = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad, e = (23.439 - 0.00000036 * D) * rad;
+  const dec = Math.asin(Math.sin(e) * Math.sin(l)), eqt = ((q - Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)) / rad) % 360 + 540) % 360 - 180, f = lat * rad;
+  const noon = 720 + tz * 60 - 4 * (lng + eqt), at = a => 4 / rad * Math.acos((Math.sin(a) - Math.sin(dec) * Math.sin(f)) / (Math.cos(dec) * Math.cos(f)));
+  return [noon - at(-18 * rad), noon - at(-0.833 * rad), noon, noon + at(Math.atan(1 / (1 + Math.tan(Math.abs(f - dec))))), noon + at(-0.833 * rad), noon + at(-17 * rad)].map((x, i) => x + DY_TEMKIN[i]);
+}
+// точка, для которой Diyanet считает район: находим её по уже полученным официальным дням. Координаты телефона или поиска
+// бывают в десятках километров от неё, а иногда их нет совсем, и тогда на стыке дней время снова прыгало бы
+let DY_SPOT = null;
+function dySpot(city, rows) {
+  const R = (rows || []).filter(r => r.slice(1, 7).every(x => tMin(x) != null)).slice(-20), id = city.id + "|" + R.length + "|" + (R.length ? R[R.length - 1][0] : "");
+  if (R.length < 5) return hasCityCoords(city) ? { lat: +city.lat, lng: +city.lng } : null;
+  if (DY_SPOT && DY_SPOT.id === id) return DY_SPOT;
+  const tz = cityOff(city, new Date()), days = R.map(r => [new Date(r[0] + "T12:00"), r.slice(1, 7).map(tMin)]);
+  const lng = 35 - days.reduce((a, [d, t]) => a + t[2] - dySun(d, 39, 35, tz)[2], 0) / days.length / 4;
+  let best = null;
+  for (let lat = 35; lat <= 43; lat += 0.05) { let q = 0; for (const [d, t] of days) dySun(d, lat, lng, tz).forEach((x, i) => { q += (x - t[i]) ** 2; }); if (!best || q < best.q) best = { q, lat }; }
+  return DY_SPOT = { id, lat: best.lat, lng };
+}
+function dyCalc(city, date, rows) {
+  const p = dySpot(city, rows); if (!p) throw new Error("missing city coordinates");
+  const t = dySun(date, p.lat, p.lng, cityOff(city, date));
+  return Object.fromEntries(PT_KEYS.map((k, i) => { const m = (Math.round(t[i]) + 1440) % 1440; return [k, String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0")]; }));
 }
 const hasCityCoords = city => city.lat != null && city.lng != null && String(city.lat).trim() !== "" && String(city.lng).trim() !== "" && Number.isFinite(+city.lat) && Number.isFinite(+city.lng) && Math.abs(+city.lat) <= 90 && Math.abs(+city.lng) <= 180;
 async function timesFor(city, date) {
   if (city.src === "dy") {
-    try { const rows = await dyRows(city, ymd(date)); const r = rows.find(x => x[0] === ymd(date)); if (r) { const o = {}; PT_KEYS.forEach((k, i) => o[k] = r[i + 1]); return { ...o, source: "dy" }; } } catch (e) {}
+    let rows = null; try { rows = await dyRows(city, ymd(date)); } catch (e) {}
+    const r = rows && rows.find(x => x[0] === ymd(date)); if (r) { const o = {}; PT_KEYS.forEach((k, i) => o[k] = r[i + 1]); return { ...o, source: "dy" }; }
+    return { source: "calc", ...dyCalc(city, date, rows) };
   }
   if (city.src === "dumk") {
     let rows = null; try { rows = await dumkYear(city, date.getFullYear()); } catch (e) {}
@@ -3733,6 +3774,7 @@ async function timesFor(city, date) {
 const tMin = s => { const m = /^(\d+):(\d+)/.exec(s || ""); return m ? +m[1] * 60 + +m[2] : null; };
 // сейчас по часовому поясу города (у ДУМК — UTC+5), чтобы сравнивать с его расписанием
 const cityNow = city => { const d = new Date(); return new Date(d.getTime() + (d.getTimezoneOffset() + cityOff(city, d) * 60) * 6e4); };
+const dyCalcNote = () => LX("Время рассчитано по правилам Diyanet (Турция), с официальным расписанием возможна разница в минуту.", "Уақыт Diyanet (Түркия) ережесімен есептелген, ресми кестеден бір минут айырмасы болуы мүмкін.", "Vakitler Diyanet yöntemiyle hesaplandı, resmî takvimle bir dakika fark olabilir.");
 async function nextPrayer(city, get = timesFor) {
   const now = cityNow(city), nm = now.getHours() * 60 + now.getMinutes();
   const t = await get(city, now), late = isLateIsha(t);
@@ -3921,7 +3963,8 @@ async function nzRamadan(v) {
   try { if (c.src === "dumk") rows = await dumkYear(c, R[0][0].getFullYear()); else if (c.src === "dy") rows = await dyRows(c, ymd(R[0][0])); } catch (e) {}
   if (!v.isConnected) return;
   const T0 = R.map(([d]) => { const r = rows && rows.find(x => x[0] === ymd(d)); if (r) { const o = {}; PT_KEYS.forEach((k, i) => o[k] = r[i + 1]); return o; }
-    calc = true; if (!hasCityCoords(c)) return Object.fromEntries(PT_KEYS.map(k => [k, "—"])); return c.src === "dumk" ? calcTimes(d, +c.lat, +c.lng, cityOff(c, d), 15, 15) : calcTimes(d, +c.lat, +c.lng, cityOff(c, d)); });
+    calc = true; if (c.src === "dy") try { return dyCalc(c, d, rows); } catch (e) {}
+    if (!hasCityCoords(c)) return Object.fromEntries(PT_KEYS.map(k => [k, "—"])); return c.src === "dumk" ? calcTimes(d, +c.lat, +c.lng, cityOff(c, d), 15, 15) : calcTimes(d, +c.lat, +c.lng, cityOff(c, d)); });
   loading.remove();
   const wd = new Intl.DateTimeFormat(S.lang === "kk" ? "ru" : S.lang, { weekday: "short" }), dm = new Intl.DateTimeFormat(S.lang === "kk" ? "ru" : S.lang, { day: "numeric", month: "short" });
   const td = ymd(new Date());
@@ -4029,6 +4072,7 @@ async function nzTimes(v) {
     const foreignTz = c.src === "calc" && c.tzName && Math.abs(cityOff(c, new Date()) + new Date().getTimezoneOffset() / 60) > 0.01;
     const card = pwCard(c, st, pick), src = h("p", { class: "muted small pw-src" }, (t.source === "dumk" ? (LX("Официальное расписание ДУМК (muftyat.kz).", "ҚМДБ ресми кестесі (muftyat.kz).", "DUMK'un resmî vakitleri (muftyat.kz)."))
         : t.source === "dy" ? (LX("Официальное расписание Diyanet (Турция). Фаджр — время имсака.", "Diyanet ресми кестесі (Түркия). Таң — имсак уақыты.", "Diyanet'in resmî vakitleri. Sabah — imsak vakti."))
+        : c.src === "dy" ? dyCalcNote()
         : (LX(`Расчёт по солнцу: фаджр ${c.src === "dumk" ? 15 : 18}°, иша ${c.src === "dumk" ? 15 : 17}°, аср по ханафитскому мазхабу. Уточняйте у местной мечети.`, `Күн бойынша есеп: таң ${c.src === "dumk" ? 15 : 18}°, құптан ${c.src === "dumk" ? 15 : 17}°, екінті ханафи бойынша. Жергілікті мешіттен нақтылаңыз.`, `Güneşe göre hesap: sabah ${c.src === "dumk" ? 15 : 18}°, yatsı ${c.src === "dumk" ? 15 : 17}°, ikindi Hanefi'ye göre. Yerel camiye danışın.`)))
         + (foreignTz ? (LX(" Время указано местное для этого города.", " Уақыт осы қаланың жергілікті уақытымен.", " Saatler bu şehrin yerel saatidir.")) : ""));
     let warn = null;
@@ -5942,20 +5986,34 @@ async function pageCalendar(v, sub, arg) {
 
 /* ───── таблица намазов на месяц: по ширине экрана, крупный просмотр, сохранение картинкой ───── */
 async function monthRows(y, m) {
-  const days = new Date(y, m + 1, 0).getDate(), rows = []; let calc = false;
-  for (let d = 1; d <= days; d++) { const dt = new Date(y, m, d, 12); let t; try { t = await timesFor(S.city, dt); } catch (e) { t = Object.fromEntries(PT_KEYS.map(k => [k, "—"])); } if (t.source === "calc" && S.city.src !== "calc") calc = true; rows.push([dt, t]); }
-  return { rows, calc };
+  const days = new Date(y, m + 1, 0).getDate(), rows = [];
+  for (let d = 1; d <= days; d++) { const dt = new Date(y, m, d, 12); let t; try { t = await timesFor(S.city, dt); } catch (e) { t = Object.fromEntries(PT_KEYS.map(k => [k, "—"])); } rows.push([dt, t]); }
+  return rows;
 }
-function tableMeta(y, m, rows, calc) {
+// откуда время в таблице: какие дни официальные, а какие рассчитаны и по каким правилам
+function tableSrc(rows) {
+  const src = S.city.src, on = rows.map(([, t]) => t.source === "dy" || t.source === "dumk"), R = [];
+  on.forEach((x, i) => { if (!x) return; if (i && on[i - 1]) R[R.length - 1][1] = i + 1; else R.push([i + 1, i + 1]); });
+  const some = R.map(([a, b]) => a === b ? a : `${a}–${b}`).join(", "), all = on.every(Boolean);
+  if (src === "dy") return all ? LX("Официальное расписание Diyanet (Турция).", "Diyanet ресми кестесі (Түркия).", "Diyanet'in resmî vakitleri.")
+    : some ? LX(`Официальное расписание Diyanet (Турция): дни ${some}. Остальные дни рассчитаны по правилам Diyanet, возможна разница в минуту.`, `Diyanet ресми кестесі (Түркия): ${some} күндері. Қалған күндер Diyanet ережесімен есептелген, бір минут айырмасы болуы мүмкін.`, `Diyanet'in resmî vakitleri: ayın ${some} günleri. Diğer günler Diyanet yöntemiyle hesaplandı, bir dakika fark olabilir.`)
+    : dyCalcNote();
+  if (src === "dumk") return all ? LX("Официальное расписание ДУМК (muftyat.kz).", "ҚМДБ ресми кестесі (muftyat.kz).", "DUMK'un resmî vakitleri (muftyat.kz).")
+    : (some ? LX(`Официальное расписание ДУМК (muftyat.kz): дни ${some}. Остальные дни: `, `ҚМДБ ресми кестесі (muftyat.kz): ${some} күндері. Қалған күндер: `, `DUMK'un resmî vakitleri (muftyat.kz): ayın ${some} günleri. Diğer günler: `) : "")
+      + LX("расчёт по солнцу, фаджр 15°, иша 15°, аср ханафитский. Уточняйте у местной мечети.", "күн бойынша есеп, таң 15°, құптан 15°, екінті ханафи бойынша. Жергілікті мешіттен нақтылаңыз.", "güneşe göre hesap, sabah 15°, yatsı 15°, ikindi Hanefî. Yerel camiden teyit edin.").replace(/^./, c => some ? c : c.toLocaleUpperCase(S.lang));
+  return LX("Расчёт по солнцу: фаджр 18°, иша 17°, аср — ханафитский. Уточняйте у местной мечети.", "Күн бойынша есеп: таң 18°, құптан 17°, екінті — ханафи. Жергілікті мешіттен нақтылаңыз.", "Güneşe göre hesap: sabah 18°, yatsı 17°, ikindi Hanefî. Yerel camiden teyit edin.");
+}
+const isWhiteDay = p => !!p && p.d >= 13 && p.d <= 15 && p.m !== 9 && !(p.m === 12 && p.d === 13); // пост 13–15 по хиджре, кроме Рамадана и дня ташрика (13 Зуль-хиджа), как в календаре
+function tableMeta(y, m, rows) {
   const city = S.city.title + (S.city.sub ? ", " + S.city.sub : "");
-  const title = capFirst(monthYear(new Date(y, m, 1)));
-  const p1 = hijriParts(rows[0][0]), p2 = hijriParts(rows[rows.length - 1][0]);
+  const title = capFirst(monthYear(new Date(y, m, 1))), H = rows.map(([dt]) => hijriParts(dt));
+  const p1 = H[0], p2 = H[H.length - 1];
   const hs = p1 && p2 ? (p1.m === p2.m ? `${hMonthNom(p1.m)} ${p1.y}` : `${hMonthNom(p1.m)} – ${hMonthNom(p2.m)} ${p2.y}`) : "";
-  const srcNote = S.city.src === "dumk" && !calc ? LX("Официальное расписание ДУМК (muftyat.kz).", "ҚМДБ ресми кестесі (muftyat.kz).", "DUMK'un resmî vakitleri (muftyat.kz).")
-    : S.city.src === "dy" && !calc ? LX("Официальное расписание Diyanet (Турция).", "Diyanet ресми кестесі (Түркия).", "Diyanet'in resmî vakitleri.")
-    : LX("Расчёт по солнцу: фаджр 18°, иша 17°, аср — ханафитский. Уточняйте у местной мечети.", "Күн бойынша есеп: таң 18°, құптан 17°, екінті — ханафи. Жергілікті мешіттен нақтылаңыз.", "Güneşe göre hesap: sabah 18°, yatsı 17°, ikindi Hanefî. Yerel camiden teyit edin.") + (calc && S.city.src !== "calc" ? LX(" Официальное расписание на часть дней ещё не вышло.", " Кейбір күндердің ресми кестесі әлі шықпаған.", " Bazı günlerin resmî vakitleri henüz yayımlanmadı.") : "");
-  return { city, title, hs, srcNote, y, m, rows, p1 };
+  // пример в пояснении — день, который действительно есть в этой таблице
+  const w = [13, 14, 15].map(d => H.find(p => p && p.d === d && isWhiteDay(p))).find(Boolean);
+  return { city, title, hs, srcNote: tableSrc(rows), y, m, rows, white: w ? `${w.d} ${hMonthGen(w.m)}` : "", whiteT: w && w.m === 12 ? TXT_WHITE(14) : TXT_WHITE() };
 }
+const TXT_WHITE = (d = 13) => LX(`пост ${d}–15 по хиджре`, `ораза: һижра бойынша ${d}–15`, `oruç: hicrî ${d}–15`), TXT_MSTART = () => LX("начало месяца", "ай басы", "ay başı"), TXT_TODAY = () => LX("сегодня", "бүгін", "bugün"), TXT_FRI = () => LX("пятница (джума)", "жұма", "cuma"), TXT_SLOGAN = () => LX("Коран с первой буквы", "Құран алғашқы әріптен", "İlk harften Kur'an"), TXT_MADE = () => LX("Сделано в Iqra", "Iqra-да жасалған", "Iqra ile hazırlandı");
 async function pageMonthTable(v, arg) {
   const now = new Date(), mm = /^(\d{4})-(\d{2})$/.exec(arg || "");
   const y = mm ? +mm[1] : now.getFullYear(), m = mm ? +mm[2] - 1 : now.getMonth();
@@ -5963,19 +6021,20 @@ async function pageMonthTable(v, arg) {
   v.append(backHead(routeOrigin() || "#/namaz/times", LX("Таблица намазов", "Намаз кестесі", "Namaz vakitleri tablosu"), S.city ? S.city.title : null));
   if (!S.city) { v.append(h("section", { class: "card stack" }, h("p", {}, LX("Выберите город, чтобы составить таблицу.", "Кесте құру үшін қаланы таңдаңыз.", "Tablo için şehir seçin.")), h("button", { class: "btn", type: "button", onclick: () => cityPicker(() => { v.replaceChildren(); pageMonthTable(v, arg); }), html: icon("pin") + esc(LX("Выбрать город", "Қаланы таңдау", "Şehir seç")) }))); return; }
   const loading = h("div", { class: "loading" }, "…"); v.append(loading);
-  const { rows, calc } = await monthRows(y, m);
+  tableFonts(); // шрифты для картинки готовим заранее, чтобы «Сохранить» сработало сразу
+  const rows = await monthRows(y, m);
   if (!v.isConnected) return; loading.remove();
-  const meta = tableMeta(y, m, rows, calc), td = ymd(new Date());
+  const meta = tableMeta(y, m, rows), td = ymd(new Date());
   const sheet = h("div", { class: "mt-sheet" },
-    h("div", { class: "mt-top" }, h("div", { class: "mt-brand", html: MARK + '<span><span class="wm">iqra<i>.</i></span><small>' + esc(LX("Коран с первой буквы", "Құран алғашқы әріптен", "İlk harften Kur'an")) + "</small></span>" }),
+    h("div", { class: "mt-top" }, h("div", { class: "mt-brand", html: MARK + '<span><span class="wm">iqra<i>.</i></span><small>' + esc(TXT_SLOGAN()) + "</small></span>" }),
       h("div", { class: "mt-title" }, h("b", {}, meta.city + " · ", h("span", {}, meta.title)), h("small", {}, meta.hs))),
     h("table", { class: "mt" }, h("thead", {}, h("tr", {}, h("th", {}, LX("Дата", "Күн", "Tarih")), h("th", {}, LX("Хиджра", "Һижри", "Hicrî")), PT_KEYS.map(k => h("th", {}, ptName(k))))),
-      h("tbody", {}, rows.map(([dt, t]) => { const p = hijriParts(dt), white = p && p.d >= 13 && p.d <= 15 && p.m !== 9, fr = dt.getDay() === 5;
+      h("tbody", {}, rows.map(([dt, t]) => { const p = hijriParts(dt), white = isWhiteDay(p), fr = dt.getDay() === 5;
         return h("tr", { class: (ymd(dt) === td ? "now " : "") + (fr ? "fr" : "") }, h("td", { class: "mt-d" }, h("b", { class: "num" }, String(dt.getDate()).padStart(2, "0")), " ", capFirst(wdShort(dt))),
-          h("td", { class: "mt-h" + (white ? " white" : "") }, p ? `${p.d} ${hMonthGen(p.m)}` : "", p && p.d === 1 ? h("em", {}, LX("начало месяца", "ай басы", "ay başı")) : null),
+          h("td", { class: "mt-h" + (white ? " white" : "") }, p ? `${p.d} ${hMonthGen(p.m)}` : "", p && p.d === 1 ? h("em", {}, TXT_MSTART()) : null),
           PT_KEYS.map(k => h("td", { class: "num" }, t[k] || "—"))); }))),
-    h("div", { class: "mt-leg" }, h("span", {}, h("u", { class: "now" }), LX("сегодня", "бүгін", "bugün")), h("span", {}, h("u", { class: "fr" }), LX("пятница (джума)", "жұма", "cuma")), h("span", {}, h("b", {}, `13 ${hMonthGen(meta.p1 ? meta.p1.m : 1)}`), " ", LX("пост 13–15 по хиджре", "ораза: һижра бойынша 13–15", "oruç: hicrî 13–15"))),
-    h("div", { class: "mt-foot" }, h("span", {}, meta.srcNote), h("span", {}, h("b", {}, "maxandmum.github.io/quran"), " · ", LX("Сделано в Iqra", "Iqra-да жасалған", "Iqra ile hazırlandı"))));
+    h("div", { class: "mt-leg" }, h("span", {}, h("u", { class: "now" }), TXT_TODAY()), h("span", {}, h("u", { class: "fr" }), TXT_FRI()), meta.white ? h("span", {}, h("b", {}, meta.white), " ", meta.whiteT) : null),
+    h("div", { class: "mt-foot" }, h("span", {}, meta.srcNote), h("span", {}, h("b", {}, "maxandmum.github.io/quran"), h("br"), TXT_MADE())));
   const saveB = h("button", { class: "btn", type: "button", html: icon("download") + esc(LX("Сохранить", "Сақтау", "Kaydet")), onclick: () => saveTableImage(meta) });
   const pm = new Date(y, m - 1, 1), nm = new Date(y, m + 1, 1);
   const nav = h("div", { class: "mt-nav" },
@@ -6031,41 +6090,59 @@ async function openTableZoom(meta) {
   stage.addEventListener("wheel", e => { e.preventDefault(); const r = stage.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; const ns = Math.min(4, Math.max(1, s * (e.deltaY < 0 ? 1.15 : 0.87)));
     tx = px - (px - tx) * ns / s; ty = py - (py - ty) * ns / s; s = ns; clamp(); apply(); }, { passive: false });
 }
-// картинка таблицы (A4, 1240×1754)
-async function drawTableCanvas({ city, title, hs, rows, srcNote }) {
-  const W = 1240, H = 1754, c = document.createElement("canvas"); c.width = W; c.height = H;
-  const g = c.getContext("2d"), F = "Commissioner, 'Noto Sans', sans-serif";
-  try { await document.fonts.ready; } catch (e) {}
-  g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
-  g.fillStyle = "#0f5a47"; g.font = `600 40px ${F}`; g.textBaseline = "alphabetic"; g.fillText("iqra", 100, 128);
-  const iw = g.measureText("iqra").width; g.fillStyle = "#c4914e"; g.fillText(".", 100 + iw, 128);
-  g.fillStyle = "#6b7c74"; g.font = `500 16px ${F}`; g.fillText(LX("Коран с первой буквы", "Құран алғашқы әріптен", "İlk harften Kur'an"), 100, 154);
-  g.textAlign = "right"; g.font = `700 32px ${F}`; g.fillStyle = "#0f5a47"; g.fillText(title, W - 100, 122);
-  const tw = g.measureText(title).width; g.fillStyle = "#14201b"; g.fillText(city + " · ", W - 100 - tw, 122);
-  g.fillStyle = "#6b7c74"; g.font = `500 17px ${F}`; g.fillText(hs, W - 100, 152); g.textAlign = "left";
-  const cols = [100, 225, 520, 640, 760, 870, 990, 1110], top = 196, rh = Math.min(40, Math.floor((H - top - 230) / (rows.length + 1)));
-  g.fillStyle = "#e4f3ec"; roundRect(g, 100, top, W - 200, rh, 12); g.fill();
-  g.fillStyle = "#0f5a47"; g.font = `700 14px ${F}`;
-  [LX("ДАТА", "КҮН", "TARİH"), LX("ХИДЖРА", "ҺИЖРИ", "HİCRÎ"), ...PT_KEYS.map(k => ptName(k).toLocaleUpperCase())].forEach((t, i) => { g.textAlign = i < 2 ? "left" : "center"; g.fillText(t, i < 2 ? cols[i] + 18 : (cols[i] + (cols[i + 1] || W - 100)) / 2 + 20, top + rh / 2 + 5); });
+// картинка таблицы (A4, 1240×1754): то же, что на экране, — все столбцы, значок, «начало месяца» и пояснения цветов
+const TABLE_FONT = "Commissioner, 'Noto Sans', sans-serif";
+// document.fonts.ready не ждёт шрифты, которых ещё нет на странице, поэтому нужные начертания просим сами (но не дольше 3 секунд)
+const tableFonts = (text = "") => { try { return Promise.race([Promise.all([500, 600, 700].map(w => document.fonts.load(`${w} 20px Commissioner`, "Iqra Хиджра Һижри Şğıİ 0123:– " + text))).catch(() => {}), new Promise(r => setTimeout(r, 3000))]); } catch (e) { return Promise.resolve(); } };
+async function drawTableCanvas(meta) {
+  const { city, title, hs, rows, srcNote } = meta;
+  const W = 1240, H = 1754, L0 = 90, R0 = W - 90, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"), up = t => String(t).toLocaleUpperCase(S.lang), hij = rows.map(([dt]) => hijriParts(dt));
+  await tableFonts([city, title, hs, srcNote, ...hij.map(p => p ? hMonthGen(p.m) : "")].join(" "));
+  const font = (w, px) => { g.font = `${w} ${px}px ${TABLE_FONT}`; };
+  // надпись, которая не выходит за отведённую ширину: сначала уменьшаем шрифт, в крайнем случае ставим многоточие
+  const fit = (t, x, y, max, w, px, min = px * .7) => { font(w, px); while (px > min && g.measureText(t).width > max) font(w, px -= .5); if (g.measureText(t).width > max) { while (t.length > 1 && g.measureText(t + "…").width > max) t = t.slice(0, -1); t = t.trimEnd() + "…"; } g.fillText(t, x, y); return g.measureText(t).width; };
+  g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.textBaseline = "alphabetic";
+  // значок и название
+  const box = (x, y, w, hh, r, turn, color, fill) => { g.save(); if (turn) { g.translate(60, turn[1]); g.rotate(turn[0] * Math.PI / 180); g.translate(-60, -turn[1]); } roundRect(g, x, y, w, hh, r); if (fill) { g.fillStyle = color; g.fill(); } else { g.strokeStyle = color; g.lineWidth = 6; g.stroke(); } g.restore(); };
+  g.save(); g.translate(L0 - 4, 76); g.scale(.64, .64); box(20, 20, 80, 80, 6, null, "#0f5a47"); box(20, 20, 80, 80, 6, [45, 60], "#0f5a47"); box(56, 47, 8, 30, 4, null, "#0f5a47", 1); box(51.5, 37.5, 17, 5, 2.5, [-18, 40], "#c4914e", 1); g.restore();
+  g.textAlign = "left"; g.fillStyle = "#0f5a47"; font(600, 40); g.fillText("iqra", L0 + 84, 118);
+  const iw = g.measureText("iqra").width; g.fillStyle = "#c4914e"; g.fillText(".", L0 + 84 + iw, 118);
+  g.fillStyle = "#6b7c74"; font(500, 16); g.fillText(TXT_SLOGAN(), L0 + 84, 144);
+  // город и месяц: в одну строку, а длинное название — в две
+  const room = R0 - (L0 + 84 + Math.max(iw + 20, g.measureText(TXT_SLOGAN()).width)) - 40; font(700, 32);
+  const two = g.measureText(city + " · " + title).width > room; g.textAlign = "right"; g.fillStyle = "#0f5a47";
+  if (two) { g.fillText(title, R0, 126); g.fillStyle = "#14201b"; fit(city, R0, 86, room, 700, 32, 20); }
+  else { g.fillText(title, R0, 112); const tw = g.measureText(title).width; g.fillStyle = "#14201b"; g.fillText(city + " · ", R0 - tw, 112); }
+  g.fillStyle = "#6b7c74"; fit(hs, R0, two ? 154 : 142, room, 500, 17);
+  // столбцы: дата и хиджра — по самому длинному тексту, остальное поровну на шесть намазов до правого края
+  font(700, 11); const badge = up(TXT_MSTART()), bw = g.measureText(badge).width + 16;
+  font(700, 16); const hw = Math.max(...hij.map(p => p ? g.measureText(`${p.d} ${hMonthGen(p.m)}`).width + (p.d === 1 ? bw + 10 : 0) : 0), 90);
+  const xh = L0 + 122, xt = Math.min(xh + hw + 24, L0 + 440), cw = (R0 - 8 - xt) / 6, cx = i => xt + cw * (i + .5);
+  const top = 182, rh = Math.min(44, Math.floor((H - top - 172) / (rows.length + 1)));
+  g.fillStyle = "#e4f3ec"; roundRect(g, L0, top, R0 - L0, rh, 12); g.fill(); g.fillStyle = "#0f5a47";
+  const hy = top + rh / 2 + 5; g.textAlign = "left"; fit(up(LX("Дата", "Күн", "Tarih")), L0 + 18, hy, 100, 700, 14); fit(up(LX("Хиджра", "Һижри", "Hicrî")), xh, hy, xt - xh - 8, 700, 14);
+  g.textAlign = "center"; PT_KEYS.forEach((k, i) => fit(up(ptName(k)), cx(i), hy, cw - 10, 700, 14));
   const td = ymd(new Date());
   rows.forEach(([dt, t], r) => {
-    const yy = top + rh * (r + 1), p = hijriParts(dt), now = ymd(dt) === td, fr = dt.getDay() === 5, white = p && p.d >= 13 && p.d <= 15 && p.m !== 9;
-    if (now) { g.fillStyle = "#0f5a47"; roundRect(g, 100, yy, W - 200, rh, 10); g.fill(); }
-    else if (fr) { g.fillStyle = "#fbf1e1"; roundRect(g, 100, yy, W - 200, rh, 8); g.fill(); }
-    else if (r % 2) { g.fillStyle = "#f5f9f7"; roundRect(g, 100, yy, W - 200, rh, 8); g.fill(); }
-    const mid = yy + rh / 2 + 6;
-    g.textAlign = "left"; g.font = `700 19px ${F}`; g.fillStyle = now ? "#fff" : fr ? "#9a6a2c" : "#14201b";
-    g.fillText(String(dt.getDate()).padStart(2, "0") + " " + capFirst(wdShort(dt)), cols[0] + 18, mid);
-    g.font = `${white ? 700 : 500} 16px ${F}`; g.fillStyle = now ? "#cfe9de" : white ? "#9a6a2c" : "#6b7c74";
-    g.fillText(p ? `${p.d} ${hMonthGen(p.m)}` : "", cols[1] + 18, mid);
-    g.textAlign = "center"; g.font = `${now ? 700 : 500} 19px ${F}`; g.fillStyle = now ? "#fff" : "#14201b";
-    PT_KEYS.forEach((k, i) => g.fillText(t[k] || "—", (cols[i + 2] + (cols[i + 3] || W - 100)) / 2 + 20, mid));
+    const yy = top + rh * (r + 1), p = hij[r], now = ymd(dt) === td, fr = dt.getDay() === 5, white = isWhiteDay(p);
+    const bg = now ? "#0f5a47" : fr ? "#fbf1e1" : r % 2 ? "#f5f9f7" : null;
+    if (bg) { g.fillStyle = bg; roundRect(g, L0, yy, R0 - L0, rh, 9); g.fill(); }
+    const mid = yy + rh / 2 + 7;
+    g.textAlign = "left"; g.fillStyle = now ? "#fff" : fr ? "#9a6a2c" : "#14201b"; fit(String(dt.getDate()).padStart(2, "0") + " " + capFirst(wdShort(dt)), L0 + 18, mid, xh - L0 - 26, 700, 20);
+    if (p) { const st = p.d === 1; g.fillStyle = now ? "#cfe9de" : white ? "#9a6a2c" : "#6b7c74"; const w = fit(`${p.d} ${hMonthGen(p.m)}`, xh, mid - 1, xt - xh - 8 - (st ? bw + 10 : 0), white ? 700 : 500, 16);
+      if (st) { g.fillStyle = now ? "#fff" : "#0f5a47"; roundRect(g, xh + w + 10, yy + rh / 2 - 10, bw, 20, 10); g.fill(); g.fillStyle = now ? "#0f5a47" : "#fff"; font(700, 11); g.fillText(badge, xh + w + 18, yy + rh / 2 + 4); } }
+    g.textAlign = "center"; g.fillStyle = now ? "#fff" : "#14201b"; font(now ? 700 : 500, 21);
+    PT_KEYS.forEach((k, i) => g.fillText(t[k] || "—", cx(i), mid));
   });
-  g.textAlign = "left"; g.fillStyle = "#6b7c74"; g.font = `500 14px ${F}`;
-  const fy = top + rh * (rows.length + 1) + 40;
-  wrapText(g, srcNote, 100, fy, 640, 20);
-  g.textAlign = "right"; g.fillStyle = "#0f5a47"; g.font = `700 15px ${F}`; g.fillText("maxandmum.github.io/quran", W - 100, fy);
-  g.fillStyle = "#6b7c74"; g.font = `500 14px ${F}`; g.fillText(LX("Сделано в Iqra", "Iqra-да жасалған", "Iqra ile hazırlandı"), W - 100, fy + 22);
+  // пояснения к цветам
+  const ly = top + rh * (rows.length + 1) + 34; let x = L0; g.textAlign = "left";
+  const key = (color, line, t) => { g.fillStyle = color; roundRect(g, x, ly - 13, 20, 15, 4); g.fill(); if (line) { g.strokeStyle = line; g.lineWidth = 1; g.stroke(); } g.fillStyle = "#4d5e56"; font(500, 15); g.fillText(t, x + 28, ly); x += 28 + g.measureText(t).width + 28; };
+  key("#0f5a47", "", TXT_TODAY()); key("#fbf1e1", "#e8cfa6", TXT_FRI());
+  if (meta.white) { g.fillStyle = "#9a6a2c"; font(700, 15); g.fillText(meta.white, x, ly); x += g.measureText(meta.white + " ").width; g.fillStyle = "#4d5e56"; font(500, 15); g.fillText(meta.whiteT, x, ly); }
+  const fy = ly + 34; g.fillStyle = "#6b7c74"; font(500, 14); wrapText(g, srcNote, L0, fy, 720, 20);
+  g.textAlign = "right"; g.fillStyle = "#0f5a47"; font(700, 15); g.fillText("maxandmum.github.io/quran", R0, fy);
+  g.fillStyle = "#6b7c74"; font(500, 14); g.fillText(TXT_MADE(), R0, fy + 22);
   return c;
 }
 async function saveTableImage(meta) {
