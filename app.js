@@ -1,4 +1,4 @@
-/* iqra-build:168 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:169 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -3251,12 +3251,14 @@ const NR_PIC = "kr-namaz"; // картинка в шапке списка
 const nrWords = t => String(t).trim().split(/\s+/);
 // «Руку (поясной поклон)» → название и пояснение отдельно
 const nrName = x => { const m = /^(.*?)\s*\((.*)\)\s*$/.exec(x); return m ? [m[1], m[2]] : [x, ""]; };
-function nrSteps(d, fat) {
-  return d.steps.filter(st => st.items.length || st.sura).map((st, i) => {
-    const items = st.items.map(k => d.texts[k]), many = items.length > 2, ar = nrWords(st.sura ? fat.arl[1] : items[0].ar);
+function nrSteps(d, fat, ikh) {
+  return d.steps.filter(st => st.items.length || st.sura || st.suras).map((st, i) => {
+    const items = st.items.map(k => d.texts[k]), many = items.length > 2, ar = nrWords(st.sura ? fat.arl[1] : st.suras ? ikh.arl[0] : items[0].ar);
     const [name, sub] = nrName(L(st.t));
     // справа — первые слова текста; короткий текст (до четырёх слов) виден целиком
-    return { st, n: i + 1, name, sub: many ? items.map(t => nrName(L(t.t))[0]).join(" · ") : sub, items,
+    // сура на выбор: в строке для примера «Аль-Ихлас», её первый аят
+    const eg = st.suras && L(suraBy(112).name);
+    return { st, n: i + 1, name, sub: eg ? LX(`например, «${eg}»`, `мысалы, «${eg}»`, `örneğin ${eg}`) : many ? items.map(t => nrName(L(t.t))[0]).join(" · ") : sub, items,
       ar: (many ? ar.slice(0, 1) : !st.sura && ar.length <= 4 ? ar : ar.slice(0, 2)).join(" ").replace(/[،,]$/, "") };
   });
 }
@@ -3286,12 +3288,15 @@ function nrFatiha(fat) {
     h("div", { class: "nr-f" }, nrPlay(fat.arl.map((_, i) => ayahURL(1, i + 1)), k => ay.forEach((e, i) => e.classList.toggle("on", i === k))),
       h("a", { class: "nr-a", href: "#/sura/1" }, LX("Открыть суру", "Сүрені ашу", "Sureyi aç"))));
 }
+// короткие суры на выбор: каждая ведёт на свою страницу с текстом и звуком
+const nrSuras = list => h("nav", { class: "nr-suras", "aria-label": LX("Короткие суры", "Қысқа сүрелер", "Kısa sureler") },
+  list.map(n => { const s = suraBy(n); return h("a", { href: `#/sura/${n}` }, h("b", {}, L(s.name)), h("small", {}, ayatN(s.c))); }));
 function nrOpen(steps, k, fat) {
   const box = h("div", { class: "nr-sheet" });
   const near = (i, next) => { const y = steps[i]; if (!y) return null;
     return h("button", { type: "button", class: next ? "r" : "l", "aria-label": (next ? LX("Дальше", "Келесі", "Sonraki") : LX("Назад", "Алдыңғы", "Önceki")) + ": " + y.name, html: (next ? "" : icon("back")) + `<span>${esc(y.name)}</span>` + (next ? icon("arrow") : ""), onclick: () => show(i) }); };
   const fill = i => { const x = steps[i];
-    box.replaceChildren(mdEl(L(x.st.d), "md nr-d"), ...(x.st.sura ? [nrFatiha(fat)] : []), ...x.items.map(t => nrText(t, x.items.length > 1 || !!x.st.sura)),
+    box.replaceChildren(mdEl(L(x.st.d), "md nr-d"), ...(x.st.sura ? [nrFatiha(fat)] : []), ...(x.st.suras ? [nrSuras(x.st.suras)] : []), ...x.items.map(t => nrText(t, x.items.length > 1 || !!x.st.sura)),
       h("nav", { class: "nr-near", "aria-label": LX("Соседние тексты", "Көрші мәтіндер", "Komşu metinler") }, ...[near(i - 1, false), near(i + 1, true)].filter(Boolean))); };
   const show = i => {
     stopAudio(); fill(i);
@@ -3302,7 +3307,7 @@ function nrOpen(steps, k, fat) {
   fill(k); knSheet(steps[k].name, box, stopAudio);
 }
 async function nzRead(v, d) {
-  const fat = (await loadZD()).by.fatiha, steps = nrSteps(d, fat);
+  const { fatiha: fat, ikhlas } = (await loadZD()).by, steps = nrSteps(d, fat, ikhlas);
   const top = h("section", { class: "kn-top kn-top-read nr-top", html: `<span class="kn-art" aria-hidden="true"><img src="img/koran/${NR_PIC}.webp" alt="" width="1536" height="1024" decoding="sync"></span>` });
   top.append(h("div", {}, h("b", {}, LX("От такбира до саляма", "Тәкбірден сәлемге дейін", "Tekbirden selama")), h("p", {}, LX("Все тексты по порядку", "Барлық мәтін ретімен", "Tüm metinler sırasıyla"))));
   const list = h("div", { class: "nr-list" }, steps.map((x, k) => h("button", { class: "kn-line", type: "button", "aria-haspopup": "dialog", onclick: () => nrOpen(steps, k, fat) },

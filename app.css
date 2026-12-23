@@ -1,4 +1,4 @@
-/* iqra-build:168 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:169 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -3880,10 +3880,11 @@ html.route-wait::after{content:"";position:fixed;z-index:60;left:0;top:calc(56px
 .nr-top>div{min-height:112px;display:grid;align-content:center;gap:4px;padding:14px 100px 14px 18px}
 .nr-top b{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.01em}.nr-top p{font-size:14.5px;color:var(--muted);margin:0}
 .nr-list{display:grid;gap:0 44px;margin-top:6px}
-.nr-list .kn-line{width:100%;min-height:60px;padding:6px 2px;gap:12px}.nr-list .kn-line>i{width:22px}.nr-list .kn-line .ar{flex:none;font-size:22px}
+.nr-list .kn-line{width:100%;min-height:54px;padding:4px 2px;gap:12px}.nr-list .kn-line>i{width:22px}.nr-list .kn-line .ar{flex:none;font-size:22px}
 .nr-list>:last-child{border-bottom-color:transparent}
 @container(min-width:600px){.nr-top{--ah:192px;--at:-19px;padding:0}.nr-top>div{min-height:128px;padding:16px 170px 16px 26px}.nr-top b{font-size:27px}.nr-top p{font-size:16px}}
-@container(min-width:700px){.nr-list{grid-template-rows:repeat(5,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.nr-list>:nth-child(5){border-bottom-color:transparent}}
+@container(max-width:342px){.nr-list .kn-line{gap:8px}.nr-list .kn-line b{font-size:15px}.nr-list .kn-line .ar{font-size:18.5px}}
+@container(min-width:700px){.nr-list .kn-line{min-height:60px}.nr-list{grid-template-rows:repeat(5,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.nr-list>:nth-child(5){border-bottom-color:transparent}}
 .nr-sheet .nr-d{color:var(--muted);font-size:15.5px;line-height:1.5;margin:-8px 0 6px}
 .nr-t{text-align:center;padding:14px 0 20px}.nr-t+.nr-t{border-top:1px solid var(--line)}
 .nr-t h3{font-size:15.5px;font-weight:650;line-height:1.3;margin:0 0 2px}.nr-t h3 small{display:block;font-size:13.5px;font-weight:400;color:var(--muted)}
@@ -3896,6 +3897,10 @@ html.route-wait::after{content:"";position:fixed;z-index:60;left:0;top:calc(56px
 .nr-pl.on{background:var(--primary);color:var(--primary-ink)}.nr-pl:focus-visible,.nr-near button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .nr-x{font-weight:650;font-size:16px;color:var(--brass)}
 .nr-a{color:var(--primary);font-weight:600;font-size:15.5px;text-decoration:none;padding:12px 4px}
+.nr-sheet .nr-d ul{padding-left:18px}.nr-sheet .nr-d b{color:var(--ink);font-weight:650}
+.nr-suras{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:0 16px;margin:10px 0 16px}
+.nr-suras a{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-height:48px;padding:13px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.nr-suras b{font-size:16px;font-weight:650;line-height:1.3}.nr-suras small{flex:none;font-size:13px;color:var(--muted)}.nr-suras a:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .nr-near{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:6px}
 .nr-near button{display:flex;align-items:center;gap:8px;min-height:48px;border:0;background:none;padding:0;color:var(--primary);font:600 15.5px/1.25 var(--ui);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.nr-near svg{width:17px;height:17px;flex:none}.nr-near .r{text-align:right;margin-left:auto}
 

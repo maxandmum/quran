@@ -953,17 +953,22 @@ test('names: a stack shows under the card only while it is dragged or dealt, and
 });
 test('namaz texts: the list keeps every prayer text in order, splits the note from the name and never repeats it', () => {
   const root = path.join(__dirname, '..'), read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
-  const d = read('data/namaz.json'), fat = read('data/zikr.json').items.find(x => x.id === 'fatiha');
+  const d = read('data/namaz.json'), Z = read('data/zikr.json').items, fat = Z.find(x => x.id === 'fatiha'), ikh = Z.find(x => x.id === 'ikhlas'), suras = read('data/core.json').suras;
   for (const lang of ['ru', 'kk', 'tr']) {
-    const c = load(section('const nrWords', '// круглая кнопка звука') + ';globalThis.steps = nrSteps;', { L: o => o[lang] });
-    const steps = c.steps(d, fat);
-    assert.equal(steps.length, 9);
+    const c = load(section('const nrWords', '// круглая кнопка звука') + ';globalThis.steps = nrSteps;', { L: o => o[lang], LX: (ru, kk, tr) => ({ ru, kk, tr })[lang], suraBy: n => suras.find(s => s.n === n) });
+    const steps = c.steps(d, fat, ikh);
+    assert.equal(steps.length, 10); assert.equal(steps[4].st.suras.length, 11);
     assert.deepEqual(steps.flatMap(x => x.items.map(t => t.id)), d.steps.flatMap(s => s.items));
-    assert.deepEqual(steps.map(x => x.n), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    assert.deepEqual(steps.map(x => x.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     for (const x of steps) { assert.ok(x.name && x.ar); assert.notEqual(x.sub, x.name); assert.doesNotMatch(x.name, /[()]/);
-      assert.ok((x.st.sura ? fat.arl[1] : x.items[0].ar).startsWith(x.ar)); }
+      assert.ok((x.st.sura ? fat.arl[1] : x.st.suras ? ikh.arl[0] : x.items[0].ar).startsWith(x.ar)); }
   }
   assert.equal(fat.arl.length, 7);
+  // такбир при каждом переходе в двух суджудах: вниз, сесть, снова вниз, подняться
+  const s = d.steps.find(x => x.items.includes('sujud')).d;
+  for (const [l, w] of [['ru', 'Аллаху акбар'], ['kk', 'Аллаһу әкбар'], ['tr', 'Allâhu ekber']]) {
+    const rows = s[l].split('\n'); assert.equal(rows.length, 4); for (const r of rows) assert.ok(r.startsWith(`- **«${w}»**`), r);
+  }
 });
 test('five prayers: rows, order and daily totals come from the data in every language', () => {
   const root = path.join(__dirname, '..'), d = JSON.parse(fs.readFileSync(path.join(root, 'data/namaz.json'), 'utf8'));
