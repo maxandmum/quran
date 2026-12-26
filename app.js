@@ -14,8 +14,7 @@ S.hifzAwarded = S.hifzAwarded || {};
 S.hifzBonus = S.hifzBonus || {};
 for (const [n, marks] of Object.entries(S.hifz || {})) for (const [a, marked] of Object.entries(marks)) if (marked) S.hifzAwarded[`${n}:${a}`] = true;
 S.view = Object.assign({ color: true, tr: true, tl: true, hifzTr: true }, S.view);
-let onSave = null;
-const save = () => { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (onSave) onSave(); };
+const save = () => { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ═════════════ язык и тема ═════════════ */
 // язык: ссылка «?lang=tr» — всегда; иначе при первом заходе — языки телефона, затем страна по часовому поясу
@@ -157,16 +156,6 @@ const UI = {
   sayName: ["Атын тыңдау", "Название", "Adı"], syll: ["Буындар", "Слоги", "Heceler"],
   ttsNote: ["Әріп аты мен буындарды құрылғының араб дауысы оқиды. Сөз мысалдарын — қари оқиды.", "Название буквы и слоги читает арабский голос устройства. Примеры слов — голос чтеца.", "Harf adını ve heceleri cihazın Arapça sesi okur. Örnek kelimeler — kurranın sesi."],
   noTts: ["Құрылғыда араб дауысы табылмады — қари оқыған мысал қосылады.", "На устройстве нет арабского голоса — включаю пример в исполнении чтеца.", "Cihazda Arapça ses yok — kurranın okuduğu örneği açıyorum."],
-  acc: ["Аккаунт", "Аккаунт", "Hesap"], signIn: ["Кіру", "Войти", "Giriş"], signUp: ["Тіркелу", "Регистрация", "Kayıt"],
-  google: ["Google арқылы кіру", "Войти через Google", "Google ile giriş"], email: ["Электрондық пошта", "Электронная почта", "E-posta"], password: ["Құпиясөз (кемінде 6 таңба)", "Пароль (не меньше 6 символов)", "Şifre (en az 6 karakter)"],
-  forgot: ["Құпиясөзді ұмыттым", "Забыли пароль?", "Şifrenizi mi unuttunuz?"], signOut: ["Шығу", "Выйти", "Çıkış"], orDiv: ["немесе", "или", "veya"],
-  haveAcc: ["Аккаунтым бар — кіру", "Уже есть аккаунт — войти", "Hesabım var — giriş"], noAcc: ["Аккаунт жоқ — тіркелу", "Нет аккаунта — регистрация", "Hesabım yok — kayıt"],
-  synced: ["Прогресс бұлтта сақталады: телефонда да, компьютерде де бірдей.", "Прогресс хранится в облаке: одинаково на телефоне и компьютере.", "İlerleme bulutta: telefonda ve bilgisayarda aynı."],
-  accWhy: ["Аккаунт ашсаңыз, прогресс жоғалмайды және барлық құрылғыда бірдей болады.", "С аккаунтом прогресс не потеряется и будет одинаковым на всех устройствах.", "Hesapla ilerleme kaybolmaz ve tüm cihazlarda aynı olur."],
-  accSoon: ["Аккаунттар жақында қосылады. Әзірге прогресс осы құрылғыда сақталады.", "Аккаунты скоро появятся. Пока прогресс хранится на этом устройстве.", "Hesaplar yakında. Şimdilik ilerleme bu cihazda saklanıyor."],
-  resetSent: ["Құпиясөзді қалпына келтіру сілтемесі поштаңызға жіберілді.", "Ссылка для сброса пароля отправлена на почту.", "Şifre sıfırlama bağlantısı e-postanıza gönderildi."],
-  needEmail: ["Алдымен поштаңызды жазыңыз.", "Сначала введите почту.", "Önce e-postanızı girin."], hello: ["Сәлем", "Здравствуйте", "Merhaba"],
-  authErr: ["Кіру сәтсіз аяқталды", "Не удалось войти", "Giriş yapılamadı"], syncOk: ["Прогресс синхрондалды", "Прогресс синхронизирован", "İlerleme eşitlendi"],
   install: ["Телефонға орнату", "Установить на телефон", "Telefona yükle"],
   footer: ["Құран мәтіні — османдық жазу, Хафс риуаяты (Tanzil). Мағына аудармасы — Халифа Алтай. Аудио: EveryAyah, Quran.com, mp3quran.net, «Хисну-л-муслим» (hisnmuslim.com).",
     "Текст Корана — усманский рисм, риваят Хафс (Tanzil). Перевод смыслов — Эльмир Кулиев. Аудио: EveryAyah, Quran.com, mp3quran.net, «Хиснуль-муслим» (hisnmuslim.com).", "Kur'an metni — Osmanî resm, Hafs rivayeti (Tanzil). Meal — Diyanet İşleri Başkanlığı. Ses: EveryAyah, Quran.com, mp3quran.net, «Hısnü'l-Müslim» (hisnmuslim.com)."],
@@ -259,6 +248,7 @@ const I = {
   alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>', bridge: '<path d="M3 17h18M5 17V9a7 7 0 0 1 14 0v8M9 17v-5M15 17v-5"/>',
   repeat: '<path d="M4 12a7 7 0 0 1 12-5l3 3M20 12a7 7 0 0 1-12 5l-3-3"/><path d="M19 4v6h-6M5 20v-6h6"/>',
   picture: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l4.8-4.2 3.4 3 3.2-3.4L20.5 17"/>',
+  pencil: '<path d="M4 20l1-4.2L16.2 4.6a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19z"/><path d="M14.5 6.3l3.2 3.2"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   prevT: '<path d="M6 5v14"/><path d="M19 5.5v13L9 12z" fill="currentColor" stroke="none"/>',
   nextT: '<path d="M18 5v14"/><path d="M5 5.5v13L15 12z" fill="currentColor" stroke="none"/>',
@@ -278,7 +268,6 @@ const I = {
   drop: '<path d="M12 3.2c3.7 4.4 6.2 7.7 6.2 10.8a6.2 6.2 0 0 1-12.4 0c0-3.1 2.5-6.4 6.2-10.8z"/><path d="M9 14.4a3 3 0 0 0 2.7 2.9"/>',
   printer: '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/>',
 };
-const GOOGLE_G = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 // картинки из img/ui (ChatGPT, обработанные): если файл не загрузился, показывается прежняя иконка (см. .pic-fail в app.css)
 const pic = (n, fb, cls = "") => `<img class="pic ${cls}" src="img/ui/${n}.webp" alt="" decoding="sync" draggable="false">` + (fb ? icon(fb, "pic-fb") : "");
 document.addEventListener("error", e => { const t = e.target; if (t && t.classList && t.classList.contains("pic")) t.parentElement?.classList.add("pic-fail"); }, true);
@@ -633,9 +622,9 @@ const FAQ_ITEMS = [
   { q: ["Можно начать без знания арабского?", "Араб тілін білмей бастауға бола ма?", "Arapça bilmeden başlayabilir miyim?"],
     a: ["Да. Начните с первого модуля: направление письма, буквы и их формы. Если вы уже немного читаете, входной тест поможет выбрать подходящий модуль.", "Иә. Бірінші модульден бастаңыз: жазу бағыты, әріптер және олардың түрлері. Аздап оқи алсаңыз, кіріс тесті лайықты модульді таңдауға көмектеседі.", "Evet. Yazı yönü, harfler ve harf şekilleriyle başlayan ilk modülden başlayın. Biraz okuyabiliyorsanız seviye testi uygun modülü seçmenize yardımcı olur."], link: ["#/course", ["Открыть курс", "Курсты ашу", "Kursu aç"]] },
   { q: ["Нужна ли регистрация?", "Тіркелу керек пе?", "Kayıt olmam gerekiyor mu?"],
-    a: ["Нет. Регистрация новых аккаунтов закрыта: всё работает без входа, прогресс сохраняется в браузере на этом устройстве. Перенести его на другое устройство можно файлом: Профиль → «Сохранение прогресса». Кто зарегистрировался раньше, может по-прежнему входить в свой аккаунт.", "Жоқ. Жаңа аккаунттарды тіркеу жабық: кірусіз бәрі жұмыс істейді, прогресс осы құрылғының браузерінде сақталады. Оны басқа құрылғыға файлмен көшіруге болады: Профиль → «Прогресті сақтау». Бұрын тіркелгендер өз аккаунтына кіре береді.", "Hayır. Yeni hesap kaydı kapalı: giriş yapmadan her şey çalışır, ilerleme bu cihazın tarayıcısında saklanır. İlerlemeyi başka bir cihaza dosyayla taşıyabilirsiniz: Profil → «İlerlemeyi yedekle». Daha önce kayıt olanlar hesaplarına girmeye devam edebilir."] },
+    a: ["Нет. Регистрации и входа на сайте нет: всё открыто сразу, прогресс сохраняется в браузере на этом устройстве. Перенести его на другое устройство можно файлом: Профиль → «Сохранение прогресса». Имя для сертификата можно написать в «Профиле», это по желанию.", "Жоқ. Сайтта тіркелу де, кіру де жоқ: бәрі бірден ашық, прогресс осы құрылғының браузерінде сақталады. Оны басқа құрылғыға файлмен көшіруге болады: Профиль → «Прогресті сақтау». Сертификатқа арналған атты «Профильде» жазуға болады, бұл қалауыңызша.", "Hayır. Sitede kayıt ve giriş yok: her şey hemen açık, ilerleme bu cihazın tarayıcısında saklanır. İlerlemeyi başka bir cihaza dosyayla taşıyabilirsiniz: Profil → «İlerlemeyi yedekle». Sertifika için adınızı «Profil»de yazabilirsiniz, bu isteğe bağlıdır."] },
   { q: ["Где хранится мой прогресс?", "Прогресім қайда сақталады?", "İlerlemem nerede saklanıyor?"],
-    a: ["В браузере на вашем устройстве; если очистить данные браузера, прогресс пропадёт, поэтому иногда сохраняйте копию файлом (Профиль → «Сохранение прогресса»). У тех, кто зарегистрировался раньше, копия хранится ещё и в облаке.", "Құрылғыңыздың браузерінде; браузер деректерін тазаласаңыз, прогресс жоғалады, сондықтан анда-санда көшірмесін файлмен сақтаңыз (Профиль → «Прогресті сақтау»). Бұрын тіркелгендердің көшірмесі бұлтта да сақталады.", "Cihazınızın tarayıcısında; tarayıcı verilerini temizlerseniz ilerleme silinir, bu yüzden ara sıra dosya olarak yedekleyin (Profil → «İlerlemeyi yedekle»). Daha önce kayıt olanların bir kopyası bulutta da saklanır."], link: ["#/me", ["Мой профиль", "Менің профилім", "Profilim"]] },
+    a: ["В браузере на вашем устройстве; если очистить данные браузера, прогресс пропадёт, поэтому иногда сохраняйте копию файлом (Профиль → «Сохранение прогресса»). Если раньше у вас был аккаунт, старая копия пока есть и в облаке: как её удалить, написано в политике конфиденциальности.", "Құрылғыңыздың браузерінде; браузер деректерін тазаласаңыз, прогресс жоғалады, сондықтан анда-санда көшірмесін файлмен сақтаңыз (Профиль → «Прогресті сақтау»). Бұрын аккаунтыңыз болса, ескі көшірме әзірге бұлтта да бар: оны қалай жоюға болатыны құпиялылық саясатында жазылған.", "Cihazınızın tarayıcısında; tarayıcı verilerini temizlerseniz ilerleme silinir, bu yüzden ara sıra dosya olarak yedekleyin (Profil → «İlerlemeyi yedekle»). Daha önce hesabınız olduysa eski bir kopya şimdilik bulutta da duruyor: nasıl silineceği gizlilik politikasında yazıyor."], link: ["#/me", ["Мой профиль", "Менің профилім", "Profilim"]] },
   { q: ["Что работает без интернета?", "Интернетсіз не жұмыс істейді?", "İnternetsiz neler kullanılabilir?"],
     a: ["Откройте суру и нажмите «Скачать для офлайна». Дождитесь завершения: сохранятся текст, перевод и аудио выбранного чтеца. После смены языка или чтеца нужна новая копия. Пословное аудио требует интернета.", "Сүрені ашып, «Офлайнға жүктеу» батырмасын басыңыз. Аяқталуын күтіңіз: мәтін, аударма және таңдалған қаридың аудиосы сақталады. Тілді не қариды ауыстырсаңыз, жаңа көшірме керек. Жеке сөздердің аудиосына интернет қажет.", "Bir sure açıp «Çevrimdışı için indir» düğmesine dokunun ve tamamlanmasını bekleyin. Metin, meal ve seçilen kurranın sesi kaydedilir. Dil veya kurra değişirse yeni bir kopya indirin. Kelime sesleri internet gerektirir."], link: ["#/suras", ["Выбрать суру", "Сүрені таңдау", "Sure seç"]] },
   { q: ["Сколько времени заниматься?", "Қанша уақыт оқу керек?", "Ne kadar çalışmalıyım?"],
@@ -686,66 +675,35 @@ function pageFAQ(v) {
     h("p", {}, FT(["Напишите нам: iqra.quran.help@gmail.com — ответим на почту.", "Бізге жазыңыз: iqra.quran.help@gmail.com — поштаңызға жауап береміз.", "Bize yazın: iqra.quran.help@gmail.com — e-postanıza yanıt veririz."])),
     infoLink(helpMailto(), FT(["Написать на почту", "Поштаға жазу", "E-posta gönder"]), "btn ghost")));
 }
-// политика конфиденциальности (обязательна при аккаунтах; нужна и для App Store / Google Play)
-const PRIVACY_DATE = ["19 декабря 2026 г.", "2026 жылғы 19 желтоқсан", "19 Aralık 2026"];
+// политика конфиденциальности (нужна и для App Store / Google Play)
+const PRIVACY_DATE = ["26 декабря 2026 г.", "2026 жылғы 26 желтоқсан", "26 Aralık 2026"];
 function pagePrivacy(v) {
   const wrap = infoHead(v, ["Политика конфиденциальности", "Құпиялылық саясаты", "Gizlilik politikası"], ["Коротко: мы собираем минимум и ничего не продаём.", "Қысқасы: біз ең азын жинаймыз және ештеңе сатпаймыз.", "Kısaca: en az veriyi topluyoruz ve hiçbir şey satmıyoruz."]);
   const sec = (title, items) => h("section", { class: "info-section" }, h("h2", {}, FT(title)), h("ul", { class: "info-list" }, items.map(x => h("li", {}, FT(x)))));
   wrap.append(h("p", { class: "muted small" }, FT(["Действует с ", "Күшіне енген күні: ", "Yürürlük tarihi: "]) + FT(PRIVACY_DATE)),
     sec(["Кто отвечает за данные", "Деректерге кім жауап береді", "Verilerden kim sorumlu"], [
       ["Проект Iqra — сайт maxandmum.github.io/quran и приложение Iqra. Связь: iqra.quran.help@gmail.com.", "Iqra жобасы — maxandmum.github.io/quran сайты және Iqra қосымшасы. Байланыс: iqra.quran.help@gmail.com.", "Iqra projesi — maxandmum.github.io/quran sitesi ve Iqra uygulaması. İletişim: iqra.quran.help@gmail.com."]]),
-    sec(["Без аккаунта", "Аккаунтсыз", "Hesap olmadan"], [
-      ["Сайтом можно пользоваться без регистрации. Прогресс, настройки, закладки, счётчики зикра и имя для сертификата хранятся только в памяти браузера на вашем устройстве и никуда не отправляются.", "Сайтты тіркелусіз қолдануға болады. Прогресс, баптаулар, бетбелгілер, зікір санағыштары және сертификаттағы аты-жөніңіз тек құрылғыңыздағы браузер жадында сақталады және ешқайда жіберілмейді.", "Siteyi kayıt olmadan kullanabilirsiniz. İlerleme, ayarlar, yer imleri, zikir sayaçları ve sertifikadaki adınız yalnızca cihazınızdaki tarayıcı belleğinde saklanır ve hiçbir yere gönderilmez."],
-      ["Мы не используем рекламу, рекламные или следящие куки и сервисы аналитики.", "Біз жарнаманы, жарнамалық не бақылайтын cookie файлдарын және аналитика қызметтерін қолданбаймыз.", "Reklam, reklam ya da izleme çerezleri ve analiz hizmetleri kullanmıyoruz."],
-      ["Чтобы защитить вход и облако от ботов, сайт подключает Google reCAPTCHA (через Firebase App Check). Google при этом получает технические данные браузера и может сохранять свои служебные cookie — по правилам Google.", "Кіру мен бұлтты боттардан қорғау үшін сайт Google reCAPTCHA қызметін (Firebase App Check арқылы) қосады. Бұл кезде Google браузердің техникалық деректерін алады және өзінің қызметтік cookie файлдарын сақтауы мүмкін — Google ережелері бойынша.", "Girişi ve bulutu botlardan korumak için site Google reCAPTCHA'yı (Firebase App Check üzerinden) kullanır. Bu sırada Google tarayıcının teknik verilerini alır ve kendi kurallarına göre teknik çerezler saklayabilir."]]),
-    sec(["С аккаунтом", "Аккаунтпен", "Hesapla"], [
-      ["С 19 декабря 2026 г. регистрация новых аккаунтов закрыта. Новым пользователям аккаунт не нужен: все данные остаются только на их устройстве, нам ничего не передаётся.", "2026 жылғы 19 желтоқсаннан бастап жаңа аккаунттарды тіркеу жабық. Жаңа пайдаланушыларға аккаунт керек емес: барлық деректер тек олардың құрылғысында қалады, бізге ештеңе берілмейді.", "19 Aralık 2026'dan itibaren yeni hesap kaydı kapalıdır. Yeni kullanıcıların hesaba ihtiyacı yoktur: tüm veriler yalnızca kendi cihazlarında kalır, bize hiçbir şey iletilmez."],
-      ["Ранее созданные аккаунты продолжают работать: в них можно войти и удалить их. Вход возможен только с вашего отдельного согласия на обработку персональных данных — его текст на странице «Согласие на обработку персональных данных» (ссылка в окне входа).", "Бұрын ашылған аккаунттар жұмыс істей береді: оларға кіруге және оларды жоюға болады. Кіру тек дербес деректерді өңдеуге берілген жеке келісіміңізбен мүмкін — оның мәтіні «Дербес деректерді өңдеуге келісім» бетінде (сілтеме кіру терезесінде).", "Daha önce oluşturulan hesaplar çalışmaya devam eder: bunlara giriş yapılabilir ve silinebilir. Giriş yalnızca kişisel verilerin işlenmesine ayrıca verdiğiniz onayla mümkündür — metni «Kişisel verilerin işlenmesine onay» sayfasındadır (bağlantı giriş penceresinde)."],
-      ["При входе в ранее созданный аккаунт мы получаем ваш адрес почты и имя (при входе через Google — имя из профиля Google). Пароль хранит Google Firebase, мы его не видим.", "Бұрын ашылған аккаунтқа кіргенде біз пошта мекенжайыңыз бен атыңызды аламыз (Google арқылы кірсеңіз — Google профиліндегі есім). Құпиясөзді Google Firebase сақтайды, біз оны көрмейміз.", "Daha önce oluşturulmuş hesaba giriş yaptığınızda e-posta adresinizi ve adınızı alırız (Google ile girişte Google profilinizdeki ad). Şifrenizi Google Firebase saklar, biz göremeyiz."],
-      ["Раньше копия прогресса хранилась в облачной базе Google Firebase (дата-центры в Европе). С 19 декабря 2026 г. новые данные туда не записываются: при входе прогресс из облака переносится на ваше устройство и дальше хранится только там. Старые копии в облаке будут удалены — дату мы сообщим на этой странице.", "Бұрын прогресс көшірмесі Google Firebase бұлттық базасында (Еуропадағы дата-орталықтар) сақталатын. 2026 жылғы 19 желтоқсаннан бастап оған жаңа деректер жазылмайды: кіргенде бұлттағы прогресс құрылғыңызға көшіріледі де, әрі қарай тек сонда сақталады. Бұлттағы ескі көшірмелер жойылады — күнін осы бетте хабарлаймыз.", "İlerlemenin bir kopyası daha önce Google Firebase bulut veritabanında (Avrupa'daki veri merkezleri) saklanıyordu. 19 Aralık 2026'dan itibaren oraya yeni veri yazılmıyor: giriş yaptığınızda buluttaki ilerleme cihazınıza aktarılır ve bundan sonra yalnızca orada saklanır. Buluttaki eski kopyalar silinecek — tarihini bu sayfada duyuracağız."],
-      ["Доступ к этим данным есть только у вас: правила базы не дают другим пользователям их читать или менять.", "Бұл деректерге тек сіз қол жеткізе аласыз: база ережелері басқа пайдаланушыларға оларды оқуға не өзгертуге жол бермейді.", "Bu verilere yalnızca siz erişebilirsiniz: veritabanı kuralları diğer kullanıcıların okumasına veya değiştirmesine izin vermez."]]),
+    sec(["Ваши данные", "Деректеріңіз", "Verileriniz"], [
+      ["Регистрации и входа на сайте нет. Прогресс, настройки, закладки, счётчики зикра и имя для сертификата хранятся только в памяти браузера на вашем устройстве и никуда не отправляются.", "Сайтта тіркелу де, кіру де жоқ. Прогресс, баптаулар, бетбелгілер, зікір санағыштары және сертификаттағы аты-жөніңіз тек құрылғыңыздағы браузер жадында сақталады және ешқайда жіберілмейді.", "Sitede kayıt ve giriş yoktur. İlerleme, ayarlar, yer imleri, zikir sayaçları ve sertifikadaki adınız yalnızca cihazınızdaki tarayıcı belleğinde saklanır ve hiçbir yere gönderilmez."],
+      ["Мы не используем рекламу, рекламные или следящие куки и сервисы аналитики.", "Біз жарнаманы, жарнамалық не бақылайтын cookie файлдарын және аналитика қызметтерін қолданбаймыз.", "Reklam, reklam ya da izleme çerezleri ve analiz hizmetleri kullanmıyoruz."]]),
+    sec(["Старые аккаунты", "Ескі аккаунттар", "Eski hesaplar"], [
+      ["С 26 декабря 2026 г. входа и аккаунтов на сайте больше нет. Уроки, которые вы прошли на этом устройстве, остались на нём.", "2026 жылғы 26 желтоқсаннан бастап сайтта кіру де, аккаунттар да жоқ. Осы құрылғыда өткен сабақтарыңыз сонда қалды.", "26 Aralık 2026'dan itibaren sitede giriş ve hesap yoktur. Bu cihazda tamamladığınız dersler cihazınızda kaldı."],
+      ["У тех, кто раньше создал аккаунт, в облаке Google Firebase (дата-центры в Европе) пока хранятся адрес почты, имя, если оно было указано, и старая копия прогресса. Сайт к ним больше не обращается и ничего нового туда не записывает. Эти данные будут удалены: дату мы сообщим на этой странице.", "Бұрын аккаунт ашқандардың пошта мекенжайы, көрсетілген болса аты және прогрестің ескі көшірмесі әзірге Google Firebase бұлтында (Еуропадағы дата-орталықтар) сақтаулы. Сайт оларға енді жүгінбейді және жаңа ештеңе жазбайды. Бұл деректер жойылады: күнін осы бетте хабарлаймыз.", "Daha önce hesap açanların e-posta adresi, belirtilmişse adı ve ilerlemesinin eski kopyası şimdilik Google Firebase bulutunda (Avrupa'daki veri merkezleri) duruyor. Site artık bunlara erişmiyor ve oraya yeni bir şey yazmıyor. Bu veriler silinecek: tarihini bu sayfada duyuracağız."],
+      ["Не хотите ждать? Напишите на iqra.quran.help@gmail.com с той почты, на которую был создан аккаунт, и мы удалим его вместе с копией прогресса или пришлём вам эту копию.", "Күткіңіз келмей ме? Аккаунт ашылған поштадан iqra.quran.help@gmail.com мекенжайына жазыңыз: аккаунтты прогресс көшірмесімен бірге жоямыз немесе сол көшірмені сізге жібереміз.", "Beklemek istemiyor musunuz? Hesabı açtığınız e-postadan iqra.quran.help@gmail.com adresine yazın: hesabınızı ilerleme kopyasıyla birlikte sileriz veya bu kopyayı size göndeririz."],
+      ["Другие пользователи не могут читать или менять эти данные: доступ закрыт правилами базы.", "Басқа пайдаланушылар бұл деректерді оқи да, өзгерте де алмайды: қолжетімділік база ережелерімен жабылған.", "Diğer kullanıcılar bu verileri okuyamaz veya değiştiremez: erişim veritabanı kurallarıyla kapalıdır."]]),
     sec(["Местоположение", "Орналасқан жер", "Konum"], [
       ["Геолокацию сайт запрашивает только по вашему нажатию: чтобы найти город для времени намаза и показать направление киблы. Кибла и время по солнцу считаются прямо на устройстве.", "Сайт геолокацияны тек сіз басқанда сұрайды: намаз уақыты үшін қаланы табу және құбыла бағытын көрсету үшін. Құбыла мен күн бойынша уақыт құрылғының өзінде есептеледі.", "Site konumu yalnızca siz istediğinizde ister: namaz vakti için şehri bulmak ve kıble yönünü göstermek için. Kıble ve güneşe göre vakitler doğrudan cihazda hesaplanır."],
       ["Чтобы получить официальное расписание или название места, координаты отправляются сервису расписания (ДУМК — muftyat.kz; в Турции — открытое зеркало расписания Diyanet) или сервису названий мест (BigDataCloud). Мы координаты не храним; последнее место хранится только на вашем устройстве до 6 часов.", "Ресми кестені не жер атауын алу үшін координаттар кесте қызметіне (ҚМДБ — muftyat.kz; Түркияда — Diyanet кестесінің ашық айнасы) не жер атауы қызметіне (BigDataCloud) жіберіледі. Біз координаттарды сақтамаймыз; соңғы орын тек құрылғыңызда 6 сағатқа дейін сақталады.", "Resmî takvimi veya yer adını almak için koordinatlar takvim hizmetine (DUMK — muftyat.kz; Türkiye'de Diyanet takviminin açık yansısı) veya yer adı hizmetine (BigDataCloud) gönderilir. Koordinatları saklamıyoruz; son konum yalnızca cihazınızda en fazla 6 saat tutulur."]]),
     sec(["Сторонние сервисы", "Сыртқы қызметтер", "Üçüncü taraf hizmetler"], [
-      ["Аудио чтецов загружается с mp3quran.net, everyayah.com и quran.com, тексты и переводы — с alquran.cloud (запасной адрес — jsDelivr), фото чтецов — с Wikimedia Commons, поиск города идёт через Open-Meteo, вход — через Google Firebase. Шрифты хранятся на самом сайте. Эти сервисы видят обычные технические данные запроса (например, IP-адрес) по своим правилам.", "Қарилердің аудиосы mp3quran.net, everyayah.com және quran.com сайттарынан, мәтіндер мен аудармалар alquran.cloud сайтынан (қосалқы мекенжай — jsDelivr), қарилердің суреттері Wikimedia Commons-тан жүктеледі, қаланы іздеу Open-Meteo арқылы, кіру Google Firebase арқылы жүреді. Қаріптер сайттың өзінде сақталады. Бұл қызметтер сұраудың әдеттегі техникалық деректерін (мысалы, IP мекенжайын) өз ережелері бойынша көреді.", "Kâri sesleri mp3quran.net, everyayah.com ve quran.com'dan, metinler ve mealler alquran.cloud'dan (yedek adres: jsDelivr), kâri fotoğrafları Wikimedia Commons'tan yüklenir; şehir araması Open-Meteo ile, giriş Google Firebase ile yapılır. Yazı tipleri sitenin kendisinde barındırılır. Bu hizmetler isteğin olağan teknik verilerini (örneğin IP adresi) kendi kurallarına göre görür."]]),
+      ["Аудио чтецов загружается с mp3quran.net, everyayah.com и quran.com, тексты и переводы — с alquran.cloud (запасной адрес — jsDelivr), фото чтецов — с Wikimedia Commons, поиск города идёт через Open-Meteo. Шрифты хранятся на самом сайте. Эти сервисы видят обычные технические данные запроса (например, IP-адрес) по своим правилам.", "Қарилердің аудиосы mp3quran.net, everyayah.com және quran.com сайттарынан, мәтіндер мен аудармалар alquran.cloud сайтынан (қосалқы мекенжай — jsDelivr), қарилердің суреттері Wikimedia Commons-тан жүктеледі, қаланы іздеу Open-Meteo арқылы жүреді. Қаріптер сайттың өзінде сақталады. Бұл қызметтер сұраудың әдеттегі техникалық деректерін (мысалы, IP мекенжайын) өз ережелері бойынша көреді.", "Kâri sesleri mp3quran.net, everyayah.com ve quran.com'dan, metinler ve mealler alquran.cloud'dan (yedek adres: jsDelivr), kâri fotoğrafları Wikimedia Commons'tan yüklenir; şehir araması Open-Meteo ile yapılır. Yazı tipleri sitenin kendisinde barındırılır. Bu hizmetler isteğin olağan teknik verilerini (örneğin IP adresi) kendi kurallarına göre görür."]]),
     sec(["Ваши права", "Құқықтарыңыз", "Haklarınız"], [
-      ["Удалить аккаунт и все данные в облаке можно в любой момент: Профиль → «Удалить аккаунт». Удаление сразу и окончательно.", "Аккаунт пен бұлттағы барлық деректі кез келген уақытта жоюға болады: Профиль → «Аккаунтты жою». Жою бірден және біржола орындалады.", "Hesabınızı ve buluttaki tüm verilerinizi istediğiniz zaman silebilirsiniz: Profil → «Hesabı sil». Silme hemen ve kalıcı olarak yapılır."],
       ["Данные на устройстве удаляются вместе с данными браузера или здесь: Профиль → «Удаление прогресса».", "Құрылғыдағы деректер браузер деректерімен бірге немесе мына жерде жойылады: Профиль → «Прогресті өшіру».", "Cihazdaki veriler tarayıcı verileriyle birlikte veya şuradan silinir: Profil → «İlerlemeyi sil»."],
-      ["Сроки хранения: копия прогресса в облаке — пока существует аккаунт; данные на устройстве — пока вы их не удалите; последнее место для времени намаза — до 6 часов.", "Сақтау мерзімі: бұлттағы прогресс көшірмесі — аккаунт бар кезде; құрылғыдағы деректер — өзіңіз өшіргенше; намаз уақытына арналған соңғы орын — 6 сағатқа дейін.", "Saklama süreleri: buluttaki ilerleme kopyası — hesap var olduğu sürece; cihazdaki veriler — siz silene kadar; namaz vakti için son konum — en fazla 6 saat."],
-      ["Вы можете получить копию своих данных (Профиль → «Сохранение прогресса» → скачать файл), исправить имя (Профиль → «⋯» → «Изменить имя»), отозвать согласие, удалив аккаунт, а также обратиться к нам по почте или в уполномоченный орган по защите персональных данных вашей страны.", "Деректеріңіздің көшірмесін алуға (Профиль → «Прогресті сақтау» → файлды жүктеу), атыңызды түзетуге (Профиль → «⋯» → «Атты өзгерту»), аккаунтты жою арқылы келісімді кері қайтаруға, сондай-ақ бізге поштамен немесе еліңіздегі дербес деректерді қорғау жөніндегі уәкілетті органға жүгінуге болады.", "Verilerinizin bir kopyasını alabilir (Profil → «İlerlemeyi yedekle» → dosyayı indir), adınızı düzeltebilir (Profil → «⋯» → «Adı değiştir»), hesabı silerek onayınızı geri çekebilir, bize e-postayla veya ülkenizdeki kişisel verileri koruma kurumuna başvurabilirsiniz."]]),
+      ["Сроки хранения: старая копия прогресса в облаке — до удаления аккаунта; данные на устройстве — пока вы их не удалите; последнее место для времени намаза — до 6 часов.", "Сақтау мерзімі: бұлттағы прогрестің ескі көшірмесі — аккаунт жойылғанша; құрылғыдағы деректер — өзіңіз өшіргенше; намаз уақытына арналған соңғы орын — 6 сағатқа дейін.", "Saklama süreleri: buluttaki eski ilerleme kopyası — hesap silinene kadar; cihazdaki veriler — siz silene kadar; namaz vakti için son konum — en fazla 6 saat."],
+      ["Вы можете получить копию своих данных (Профиль → «Сохранение прогресса» → скачать файл), исправить или стереть имя (Профиль → карандаш рядом с именем), а также написать нам, например чтобы отозвать согласие, данное при входе в старый аккаунт, или обратиться в уполномоченный орган по защите персональных данных вашей страны.", "Деректеріңіздің көшірмесін алуға (Профиль → «Прогресті сақтау» → файлды жүктеу), атыңызды түзетуге не өшіруге (Профиль → аттың жанындағы қарындаш), сондай-ақ бізге жазуға, мысалы ескі аккаунтқа кіргенде берген келісімді қайтарып алу үшін, немесе еліңіздегі дербес деректерді қорғау жөніндегі уәкілетті органға жүгінуге болады.", "Verilerinizin bir kopyasını alabilir (Profil → «İlerlemeyi yedekle» → dosyayı indir), adınızı düzeltebilir veya silebilir (Profil → adın yanındaki kalem), örneğin eski hesaba girerken verdiğiniz onayı geri çekmek için bize yazabilir veya ülkenizdeki kişisel verileri koruma kurumuna başvurabilirsiniz."]]),
     sec(["Дети", "Балалар", "Çocuklar"], [
-      ["Учиться можно в любом возрасте без аккаунта. Аккаунт детям до 13 лет создают родители.", "Аккаунтсыз кез келген жаста оқуға болады. 13 жасқа толмаған балаларға аккаунтты ата-анасы ашады.", "Hesap olmadan her yaşta öğrenilebilir. 13 yaşından küçük çocuklar için hesabı ebeveynleri açar."]]),
+      ["Учиться можно в любом возрасте: сайт не просит ни почты, ни других данных о ребёнке.", "Кез келген жаста оқуға болады: сайт баланың поштасын да, басқа деректерін де сұрамайды.", "Her yaşta öğrenilebilir: site çocuğun e-postasını veya başka verilerini istemez."]]),
     sec(["Связь", "Байланыс", "İletişim"], [
       ["Вопросы о данных можно задать по почте iqra.quran.help@gmail.com. Об изменениях политики мы сообщим на этой странице.", "Деректер туралы сұрақтарды iqra.quran.help@gmail.com поштасына жіберіңіз. Саясат өзгерсе, осы бетте хабарлаймыз.", "Verilerle ilgili sorularınızı iqra.quran.help@gmail.com adresine gönderin. Politika değişirse bu sayfada duyururuz."]]));
-}
-const CONSENT_VER = 1, CONSENT_DATE = ["19 декабря 2026 г.", "2026 жылғы 19 желтоқсан", "19 Aralık 2026"];
-/* Согласие на обработку персональных данных — отдельный документ (152-ФЗ, ст. 9, с 01.09.2025) */
-function pageConsent(v, inSheet = false) {
-  const wrap = infoHead(v, ["Согласие на обработку персональных данных", "Дербес деректерді өңдеуге келісім", "Kişisel verilerin işlenmesine onay"],
-    ["Отдельный документ. Его дают отметкой в окне входа — только для входа в ранее созданный аккаунт. Регистрация новых аккаунтов закрыта с 19 декабря 2026 г.", "Жеке құжат. Ол кіру терезесінде белгі қою арқылы беріледі — тек бұрын ашылған аккаунтқа кіру үшін. Жаңа аккаунттарды тіркеу 2026 жылғы 19 желтоқсаннан бастап жабық.", "Ayrı bir belgedir. Giriş penceresindeki işaretle verilir — yalnızca daha önce oluşturulmuş bir hesaba giriş için. Yeni hesap kaydı 19 Aralık 2026'dan itibaren kapalıdır."]);
-  const sec = (title, items) => h("section", { class: "info-section" }, h("h2", {}, FT(title)), h("ul", { class: "info-list" }, items.map(x => h("li", {}, FT(x)))));
-  appendAll(wrap, h("p", { class: "muted small" }, FT(["Действует с ", "Күшіне енген күні: ", "Yürürlük tarihi: "]) + FT(CONSENT_DATE)),
-    h("p", {}, FT(["Отмечая «Я даю согласие на обработку персональных данных», я свободно, своей волей и в своём интересе даю согласие на обработку моих персональных данных на условиях ниже.", "«Дербес деректерімді өңдеуге келісім беремін» деген белгіні қоя отырып, мен өз еркіммен және өз мүддем үшін дербес деректерімді төмендегі шарттармен өңдеуге келісім беремін.", "«Kişisel verilerimin işlenmesine onay veriyorum» kutusunu işaretleyerek kişisel verilerimin aşağıdaki koşullarla işlenmesine özgür irademle ve kendi yararıma onay veririm."])),
-    sec(["Кто обрабатывает данные", "Деректерді кім өңдейді", "Verileri kim işler"], [
-      ["Проект Iqra — сайт maxandmum.github.io/quran и приложение Iqra (далее — оператор). Связь: iqra.quran.help@gmail.com.", "Iqra жобасы — maxandmum.github.io/quran сайты және Iqra қосымшасы (бұдан әрі — оператор). Байланыс: iqra.quran.help@gmail.com.", "Iqra projesi — maxandmum.github.io/quran sitesi ve Iqra uygulaması (bundan sonra «veri sorumlusu»). İletişim: iqra.quran.help@gmail.com."]]),
-    sec(["Какие данные", "Қандай деректер", "Hangi veriler"], [
-      ["Адрес электронной почты и технический идентификатор аккаунта.", "Электрондық пошта мекенжайы және аккаунттың техникалық идентификаторы.", "E-posta adresi ve hesabın teknik kimliği."],
-      ["Имя — если вы его указали или оно есть в вашем профиле Google.", "Аты — егер сіз оны көрсетсеңіз не ол Google профиліңізде болса.", "Ad — belirttiyseniz veya Google profilinizde varsa."],
-      ["Учебный прогресс и настройки: уроки, повторения, закладки, отметки заучивания, счётчики зикра, время последнего сохранения.", "Оқу прогресі мен баптаулар: сабақтар, қайталау, бетбелгілер, жаттау белгілері, зікір санағыштары, соңғы сақтау уақыты.", "Öğrenme ilerlemesi ve ayarlar: dersler, tekrarlar, yer imleri, ezber işaretleri, zikir sayaçları, son kaydetme zamanı."]]),
-    sec(["Зачем", "Не үшін", "Amaç"], [
-      ["Входить в ранее созданный аккаунт и восстанавливать доступ по почте.", "Бұрын ашылған аккаунтқа кіру және пошта арқылы қолжетімділікті қалпына келтіру.", "Daha önce oluşturulmuş hesaba giriş yapmak ve e-posta ile erişimi geri kazanmak."],
-      ["Перенести сохранённый в облаке прогресс на ваше устройство. Новые данные в облако не записываются.", "Бұлтта сақталған прогресті құрылғыңызға көшіру. Бұлтқа жаңа деректер жазылмайды.", "Bulutta kayıtlı ilerlemenizi cihazınıza aktarmak. Buluta yeni veri yazılmaz."],
-      ["Для рекламы и рассылок данные не используются и не продаются.", "Деректер жарнама мен таратылымдар үшін қолданылмайды және сатылмайды.", "Veriler reklam ve toplu e-posta için kullanılmaz ve satılmaz."]]),
-    sec(["Что с ними делается", "Олармен не істеледі", "Verilerle ne yapılır"], [
-      ["Хранение, чтение для переноса на устройство и удаление — автоматически, без решений, которые влияют на ваши права.", "Сақтау, құрылғыға көшіру үшін оқу және жою — автоматты түрде, құқықтарыңызға әсер ететін шешімдерсіз.", "Saklama, cihaza aktarmak için okuma ve silme — otomatik olarak, haklarınızı etkileyen kararlar alınmadan."]]),
-    sec(["Где хранятся", "Қайда сақталады", "Nerede saklanır"], [
-      ["Старая копия — в облачном сервисе Google Firebase (Google), дата-центры в Европе, до её удаления; после переноса прогресс хранится только на вашем устройстве. Давая согласие, вы соглашаетесь и на передачу данных этому сервису, в том числе за пределы страны, где вы живёте.", "Ескі көшірме жойылғанша Google Firebase бұлттық қызметінде (Google), дата-орталықтар Еуропада; көшірілгеннен кейін прогресс тек құрылғыңызда сақталады. Келісім бере отырып, сіз деректердің осы қызметке, соның ішінде тұратын еліңізден тыс жерге берілуіне де келісесіз.", "Eski kopya silinene kadar Google Firebase bulut hizmetinde (Google), veri merkezleri Avrupa'dadır; aktarımdan sonra ilerleme yalnızca cihazınızda saklanır. Onay vererek verilerin bu hizmete, yaşadığınız ülkenin dışına da aktarılmasını kabul etmiş olursunuz."]]),
-    sec(["Срок и отзыв согласия", "Мерзімі және келісімді қайтарып алу", "Süre ve onayın geri alınması"], [
-      ["Согласие действует, пока существует аккаунт. Старые аккаунты и копии в облаке будут удалены — дату мы сообщим в политике конфиденциальности.", "Келісім аккаунт бар болғанша күшінде болады. Ескі аккаунттар мен бұлттағы көшірмелер жойылады — күнін құпиялылық саясатында хабарлаймыз.", "Onay, hesap var olduğu sürece geçerlidir. Eski hesaplar ve buluttaki kopyalar silinecek — tarihini gizlilik politikasında duyuracağız."],
-      ["Отозвать его можно в любой момент: Профиль → «Удалить аккаунт» (данные в облаке удаляются сразу) или письмом на iqra.quran.help@gmail.com.", "Оны кез келген уақытта қайтарып алуға болады: Профиль → «Аккаунтты жою» (бұлттағы деректер бірден жойылады) немесе iqra.quran.help@gmail.com поштасына хат жазу арқылы.", "İstediğiniz zaman geri alabilirsiniz: Profil → «Hesabı sil» (buluttaki veriler hemen silinir) veya iqra.quran.help@gmail.com adresine e-posta göndererek."],
-      ["Без аккаунта сайтом можно пользоваться полностью — согласие для этого не нужно.", "Аккаунтсыз сайтты толық қолдануға болады — бұл үшін келісім қажет емес.", "Site hesap olmadan da tamamen kullanılabilir — bunun için onay gerekmez."]]),
-    inSheet ? null : h("div", { class: "row" }, infoLink("#/privacy", FT(["Политика конфиденциальности", "Құпиялылық саясаты", "Gizlilik politikası"]), "btn ghost")));
 }
 function pageAbout(v) {
   const wrap = infoHead(v, ["Об Iqra", "Iqra туралы", "Iqra hakkında"], ["Чтение Корана начинается с первой буквы.", "Құран оқу алғашқы әріптен басталады.", "Kur'an okumak ilk harfle başlar."]);
@@ -817,7 +775,7 @@ function shell() {
   document.body.append(side, top, main, foot, tabbar, toasts);
   document.documentElement.lang = LX("ru", "kk", "tr");
   document.title = LX("Iqra — учимся читать Коран с нуля", "Iqra — Құранды нөлден оқып үйрену", "Iqra — Kur'an okumayı sıfırdan öğreniyoruz");
-  renderTopStats(); renderAvatar(); lpRender(); syncNewBadges(); tbPill.init(tabbar);
+  renderTopStats(); lpRender(); syncNewBadges(); tbPill.init(tabbar);
 }
 // шапка на телефоне и планшете: на внутренних страницах вместо логотипа — кнопка «назад» и название страницы
 // На экранах без своей шапки (сура, правило, буква, тренажёр, викторина, справка…) раньше слева был только логотип,
@@ -1133,7 +1091,7 @@ async function route() {
     else if (p0 === "practice") { markNav("learn"); p1 ? pageTrainer(view, p1) : pagePractice(view); }
     else if (p0 === "about") { markNav(""); pageAbout(view); }
     else if (p0 === "privacy") { markNav(""); pagePrivacy(view); }
-    else if (p0 === "consent") { markNav(""); pageConsent(view); }
+    else if (p0 === "consent") { markNav(""); pagePrivacy(view); } // страницы согласия больше нет, старая ссылка ведёт сюда
     else if (p0 === "faq") { markNav(""); pageFAQ(view); }
     else if (p0 === "sources") { markNav(""); pageSources(view, p1); }
     else if (p0 === "me") { markNav("me"); pageMe(view); }
@@ -5133,7 +5091,7 @@ function profileLearningSummary() {
 }
 function progressBackupCard() {
   const card = h("section", { class: "card progress-backup" }, h("h2", {}, LX("Сохранение прогресса", "Прогресті сақтау", "İlerlemeyi yedekle")),
-    h("p", { class: "muted small" }, LX("Скачайте копию и перенесите обучение на другой телефон или компьютер без регистрации.", "Көшірмені жүктеп алып, оқуыңызды басқа телефонға не компьютерге тіркелусіз көшіріңіз.", "Bir kopya indirip kayıt olmadan başka telefon veya bilgisayarda öğrenmeye devam edin.")));
+    h("p", { class: "muted small" }, LX("Скачайте копию и перенесите обучение на другой телефон или компьютер.", "Көшірмені жүктеп алып, оқуыңызды басқа телефонға не компьютерге көшіріңіз.", "Bir kopya indirip başka telefon veya bilgisayarda öğrenmeye devam edin.")));
   const status = h("p", { class: "backup-status small", role: "status", "aria-live": "polite" });
   const preview = h("div", { class: "backup-preview", hidden: "", tabindex: "-1", role: "region", "aria-label": LX("Просмотр резервной копии", "Сақтық көшірмені қарау", "Yedek önizlemesi") });
   let pending = null, request = 0;
@@ -5168,7 +5126,6 @@ function progressBackupCard() {
         try { restored = restoreProgressBackup(localStorage, S, pending.progress); }
         catch { message(LX("Браузер не смог сохранить данные. Прогресс не заменён. Сохраните текущую копию и повторите попытку.", "Браузер деректерді сақтай алмады. Прогресс ауыстырылмады. Ағымдағы көшірмені сақтап, қайта көріңіз.", "Tarayıcı verileri kaydedemedi. İlerleme değiştirilmedi. Mevcut yedeği kaydedip tekrar deneyin."), true); return; }
         S = restored; pending = null;
-        try { if (onSave) onSave(); } catch (e) { console.warn("restore sync", e); }
         shell(); route(); toast(LX("Прогресс восстановлен", "Прогресс қалпына келтірілді", "İlerleme geri yüklendi"));
       } }, LX("Заменить прогресс", "Прогресті ауыстыру", "İlerlemeyi değiştir")),
       h("button", { class: "btn ghost", type: "button", onclick: () => { clearPreview(); message(LX("Восстановление отменено.", "Қалпына келтіру тоқтатылды.", "Geri yükleme iptal edildi.")); } }, T("cancel"))));
@@ -5240,70 +5197,64 @@ function profileInitial(name, locale = S.lang) {
   const first = String(name || "").trim().normalize("NFC").match(/[\p{L}\p{N}]/u);
   return first ? first[0].toLocaleUpperCase(locale) : "?";
 }
-// карточка-«паспорт»: инициалы, имя, уровень, «в облаке» и меню «⋯» с действиями аккаунта
-function mePassport(u) {
-  const nm = String(u.displayName || "").trim() || String(u.email || "").split("@")[0];
-  const ava = esc(userInitials(u));
-  const flow = accountPanel();
-  const more = h("button", { class: "mp-more", type: "button", "aria-label": LX("Меню аккаунта", "Аккаунт мәзірі", "Hesap menüsü"), "aria-haspopup": "menu", "aria-expanded": "false", html: icon("dots") });
-  const item = (ic, label, fn, cls = "") => h(fn.href ? "a" : "button", { class: "mp-it " + cls, role: "menuitem", ...(fn.href ? { href: fn.href } : { type: "button" }), html: icon(ic) + `<span>${esc(label)}</span>`, onclick: fn.href ? () => close() : () => { close(); fn(); } });
-  const menu = h("div", { class: "mp-menu", role: "menu", hidden: true },
-    item("user", LX("Изменить имя", "Атты өзгерту", "Adı değiştir"), flow.actions.edit),
-    item("out", T("signOut"), flow.actions.out),
-    item("trash", LX("Удалить аккаунт", "Аккаунтты жою", "Hesabı sil"), flow.actions.del, "bad"));
-  const onDoc = e => { if (!menu.contains(e.target) && e.target !== more && !more.contains(e.target)) close(); };
-  const onKey = e => { if (e.key === "Escape") { close(); more.focus(); } };
-  function close() { menu.hidden = true; more.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", onDoc); document.removeEventListener("keydown", onKey); }
-  more.onclick = () => { if (!menu.hidden) return close(); menu.hidden = false; more.setAttribute("aria-expanded", "true"); setTimeout(() => { document.addEventListener("pointerdown", onDoc); document.addEventListener("keydown", onKey); }, 0); };
-  onRouteLeave(close);
-  return { name: nm, menu: h("div", { class: "mp-menu-wrap" }, more, menu), extra: [verifyBanner(u), flow].filter(Boolean) };
+function nameInitials(nm) { return cleanName(nm).split(" ").filter(Boolean).slice(0, 2).map(w => profileInitial(w)).join("") || "?"; }
+// вход убран 26.12.2026. Кто входил раньше: имя из прежнего аккаунта, если браузер его помнит, переходит в профиль, запись о входе
+// в этом браузере стираем. Прогресс на устройстве не трогаем, облако тоже
+async function takeOldName() {
+  const HINT = "iqra.authHint", hint = lsGet(HINT); let name = "";
+  try {
+    const dbs = indexedDB.databases ? await indexedDB.databases() : hint ? [{ name: "firebaseLocalStorageDb" }] : [];
+    if (dbs.some(x => x.name === "firebaseLocalStorageDb")) name = await new Promise(ok => {
+      const rq = indexedDB.open("firebaseLocalStorageDb");
+      rq.onerror = rq.onblocked = () => ok(""); rq.onupgradeneeded = () => rq.transaction.abort(); // базы нет: не создаём
+      rq.onsuccess = () => {
+        const db = rq.result; db.onversionchange = () => db.close();
+        if (!db.objectStoreNames.contains("firebaseLocalStorage")) { db.close(); return ok(""); }
+        const tx = db.transaction("firebaseLocalStorage", "readwrite"), st = tx.objectStore("firebaseLocalStorage"), all = st.getAll(); let nm = "";
+        all.onsuccess = () => { for (const r of all.result) if (r && r.value && r.value.uid && /^firebase:authUser:AIzaSyBCERUxvW1fwvL/.test(r.fbase_key)) { nm = r.value.displayName || nm; st.delete(r.fbase_key); } };
+        tx.oncomplete = tx.onerror = tx.onabort = () => { db.close(); ok(nm); };
+      };
+    });
+  } catch (e) {}
+  if (!name && hint && /\S\s+\S/.test(hint.n || "")) name = hint.n; // без пробела там могло быть начало адреса почты
+  if (cleanName(name) && !cleanName(S.certName)) { S.certName = cleanName(name); save(); if (/^#\/me/.test(location.hash) && !$(".pf-nf")) route(); }
+  if (hint) { try { localStorage.removeItem(HINT); } catch (e) {} }
 }
-// напоминание подтвердить почту (только для входа по почте и паролю)
-function verifyBanner(u) {
-  if (!needsVerify(u)) return null;
-  const { auth } = AUTH.fb;
-  const msg = h("p", { class: "small", style: "margin:0", hidden: true });
-  const done = h("button", { class: "btn", type: "button" }, LX("Я подтвердил", "Мен растадым", "Onayladım"));
-  const again = h("button", { class: "btn ghost", type: "button" }, LX("Отправить письмо ещё раз", "Хатты қайта жіберу", "E-postayı tekrar gönder"));
-  done.onclick = async () => {
-    done.disabled = true;
-    try { await u.reload(); } catch (e) {}
-    const cur = AUTH.fb && AUTH.fb.A && AUTH.fb.A.currentUser || u;
-    if (cur.emailVerified) { try { await cur.getIdToken(true); } catch (e) {} AUTH.user = cur; await syncDown(); toast(LX("Почта подтверждена", "Пошта расталды", "E-posta onaylandı")); route(); return; }
-    msg.textContent = LX("Пока не подтверждено. Откройте ссылку из письма (проверьте и «Спам») и нажмите ещё раз.", "Әлі расталмаған. Хаттағы сілтемені ашып (Спам бөлімін де қараңыз), қайта басыңыз.", "Henüz onaylanmadı. E-postadaki bağlantıyı açın (Spam klasörüne de bakın) ve tekrar basın.");
-    msg.hidden = false; done.disabled = false;
+// имя в профиле: по желанию, только на этом устройстве; само встаёт в сертификат
+function profileName(top, info) {
+  const show = focus => {
+    const nm = cleanName(S.certName), ask = LX("Как вас зовут?", "Атыңыз кім?", "Adınız nedir?");
+    const pen = h("button", { class: "pf-pen", type: "button", "aria-label": nm ? LX("Изменить имя", "Атты өзгерту", "Adı değiştir") : LX("Написать имя", "Атты жазу", "Adınızı yazın"), html: icon("pencil"), onclick: edit });
+    top.className = "pf-top";
+    top.replaceChildren(h("span", { class: "pf-ava", "aria-hidden": "true", html: nm ? esc(nameInitials(nm)) : icon("user") }),
+      h("div", { class: "pf-id" }, h("h1", { class: nm ? (nm.length > 12 ? "long" : null) : "ask", onclick: nm ? null : edit }, nm || ask), ...info()), pen);
+    if (focus) pen.focus({ preventScroll: true });
   };
-  again.onclick = async () => {
-    again.disabled = true;
-    try { await auth.sendEmailVerification(u); msg.textContent = LX("Письмо отправлено ещё раз.", "Хат қайта жіберілді.", "E-posta tekrar gönderildi."); }
-    catch (e) { msg.textContent = e && e.code === "auth/too-many-requests" ? LX("Слишком часто. Попробуйте через несколько минут.", "Тым жиі. Бірнеше минуттан кейін көріңіз.", "Çok sık denendi. Birkaç dakika sonra tekrar deneyin.") : T("authErr") + ": " + authMsg(e); }
-    msg.hidden = false; setTimeout(() => { again.disabled = false; }, 30000);
+  const edit = () => {
+    const inp = h("input", { type: "text", value: S.certName || "", maxlength: "60", autocomplete: "name", autocapitalize: "words", enterkeyhint: "done", placeholder: LX("Имя и фамилия", "Аты-жөні", "Ad ve soyad"), "aria-label": LX("Имя и фамилия", "Аты-жөні", "Ad ve soyad") });
+    const form = h("form", { class: "pf-nf" }, h("b", {}, LX("Как вас зовут?", "Атыңыз кім?", "Adınız nedir?")), inp,
+      h("small", {}, LX("Для сертификата, по желанию. Имя остаётся на этом устройстве и никуда не отправляется.", "Сертификат үшін, қалауыңызша. Атыңыз осы құрылғыда қалады, ешқайда жіберілмейді.", "Sertifika için, isteğe bağlı. Adınız bu cihazda kalır, hiçbir yere gönderilmez.")),
+      h("div", { class: "row" }, h("button", { class: "btn", type: "submit" }, LX("Готово", "Дайын", "Tamam")), h("button", { class: "btn ghost", type: "button", onclick: () => show(true) }, T("cancel"))));
+    form.onsubmit = e => { e.preventDefault(); S.certName = cleanName(inp.value); save(); show(true); };
+    inp.onkeydown = e => { if (e.key === "Escape") show(true); };
+    top.className = "pf-top edit"; top.replaceChildren(form); inp.focus({ preventScroll: true });
   };
-  return h("section", { class: "box warn verify-box" },
-    h("b", {}, LX("Подтвердите почту", "Поштаңызды растаңыз", "E-postanızı onaylayın")),
-    h("p", { style: "margin:4px 0 0" }, LX(`Мы отправили письмо на ${u.email}. Откройте ссылку из письма — после этого прогресс начнёт сохраняться в аккаунте и появится на других устройствах.`, `${u.email} мекенжайына хат жібердік. Хаттағы сілтемені ашыңыз — содан кейін прогресс аккаунтта сақталып, басқа құрылғыларда да көрінеді.`, `${u.email} adresine bir e-posta gönderdik. E-postadaki bağlantıyı açın — ardından ilerlemeniz hesapta saklanmaya başlar ve diğer cihazlarda görünür.`)),
-    h("div", { class: "row", style: "gap:8px;flex-wrap:wrap;margin-top:10px" }, done, again), msg);
+  show();
 }
 function pageMe(v) {
   const lv = levelOf(S.xp), [lo, hi] = levelBounds(lv);
-  const u = AUTH.user, hint = !u && authHint();
   const pct = ((S.xp - lo) / (hi - lo) * 100).toFixed(0);
   const wrap = h("div", { class: "read pf" });
-  // карточка: имя, уровень, справа «Войти» (гость) или «⋯» (аккаунт); под чертой — три цифры
-  let right = null, extra = [], nm = LX("Гость", "Қонақ", "Misafir"), ava = icon("user");
-  if (u && !AUTH.off) { const pp = mePassport(u); nm = pp.name; ava = esc(userInitials(u)); right = pp.menu; extra = pp.extra; }
-  else if (hint) { nm = hint.n; ava = esc(userInitials({ displayName: hint.n })); right = h("span", { class: "mp-more", "aria-hidden": "true", html: icon("dots") }); }
-  else if (!AUTH.off || AUTH.pending) right = h("button", { class: "btn pf-in", type: "button", disabled: AUTH.off, onclick: () => openAuth() }, T("signIn"));
+  // карточка: имя для сертификата (по желанию, только на устройстве), уровень; под чертой — три цифры
+  const top = h("div", { class: "pf-top" });
   const memN = CORE.suras.filter(s => suraMemorized(s.n)).length, dc = doneCount(), got = BADGES.filter(b => S.badges[b[0]]).length;
   const num = (href, n, label) => h(href ? "a" : "div", href ? { href } : {}, h("b", { class: "num" }, String(n)), h("small", {}, label));
-  const card = h("section", { class: "pf-card" + (hint ? " loading" : "") },
-    h("div", { class: "pf-top" }, h("span", { class: "pf-ava", "aria-hidden": "true", html: ava }),
-      h("div", { class: "pf-id" }, h("h1", {}, nm), h("p", {}, `${T("level")} ${lv} · ${S.xp} ${T("xp")}`), h("div", { class: "pf-bar" }, h("i", { style: `width:${pct}%` }))),
-      right),
+  const card = h("section", { class: "pf-card" }, top,
     h("div", { class: "pf-nums" },
       num("#/course", dc, LX(`${plRu(dc, "урок", "урока", "уроков")} из ${COURSE.lessons.length}`, `сабақ / ${COURSE.lessons.length}`, `ders / ${COURSE.lessons.length}`)),
       num("#/suras/hifz", memN, LX(plRu(memN, "сура наизусть", "суры наизусть", "сур наизусть"), "сүре жатқа", "sure ezber")),
       num(null, got, LX(plRu(got, "награда", "награды", "наград"), "марапат", "ödül"))));
+  profileName(top, () => [h("p", {}, `${T("level")} ${lv} · ${S.xp} ${T("xp")}`), h("div", { class: "pf-bar" }, h("i", { style: `width:${pct}%` }))]);
   // сегодня: кольцо цели дня и неделя
   const todayX = S.days[today()] || 0, left = Math.max(0, S.goal - todayX);
   const R = 40, C = 2 * Math.PI * R, fr = Math.min(1, todayX / S.goal);
@@ -5339,7 +5290,7 @@ function pageMe(v) {
   const row = (ic, label, val, fn) => h("button", { class: "pf-row", type: "button", onclick: fn }, h("span", { class: "ic" + (PF_PIC[ic] ? " c pf-mic" : PF_IC[ic] ? " c" : ""), html: PF_PIC[ic] ? mic(PF_PIC[ic]) : PF_IC[ic] || icon(ic) }), h("span", { class: "t" }, h("b", {}, label), h("small", {}, val)), h("span", { class: "ch", html: icon("chev") }));
   const goalSheet = (instant = false) => openSheet(T("dailyGoal"), h("div", { class: "stack" }, h("p", { class: "muted small" }, LX("Сколько очков в день вы хотите набирать. Очки дают уроки, тренажёры и повторение.", "Күніне қанша ұпай жинағыңыз келеді. Ұпайды сабақтар, жаттықтырғыштар және қайталау береді.", "Günde kaç puan toplamak istiyorsunuz. Puanlar dersler, alıştırmalar ve tekrarlardan gelir.")),
     h("div", { class: "seg" }, [[15, "goals"], [30, "goalm"], [60, "goalh"]].map(([g, k]) => h("button", { type: "button", "aria-pressed": String(S.goal === g), onclick: async () => { if (S.goal === g) return; S.goal = g; save(); await rerender(); goalSheet(true); } }, `${T(k)} · ${g}`)))), instant);
-  // перенос прогресса файлом: без аккаунта это единственный способ продолжить на другом устройстве
+  // перенос прогресса файлом: это единственный способ продолжить на другом устройстве
   const saveSheet = () => { const c = progressBackupCard(); c.classList.add("bare"); c.querySelector("h2")?.remove(); c.querySelector("p").prepend(T("savedHere") + " "); openSheet(LX("Сохранение прогресса", "Прогресті сақтау", "İlerlemeyi yedekle"), c); };
   // удаление: окно само и есть подтверждение, без второго нажатия ничего не стирается; язык, вид и напоминание остаются
   const delSheet = () => { const shut = openSheet(LX("Удаление прогресса", "Прогресті өшіру", "İlerlemeyi sil"), h("div", { class: "stack" }, h("p", { class: "pf-del-ask" }, T("resetAsk")),
@@ -5349,7 +5300,7 @@ function pageMe(v) {
     row("target", T("dailyGoal"), `${goalName} · ${S.goal}`, goalSheet),
     row("pfsave", LX("Сохранение прогресса", "Прогресті сақтау", "İlerlemeyi yedekle"), h("span", { class: "pf-w" }, LX("Файл для переноса", "Басқа құрылғыға файл", "Başka cihaz için dosya")), saveSheet),
     row("pfdel", LX("Удаление прогресса", "Прогресті өшіру", "İlerlemeyi sil"), h("span", { class: "pf-w" }, LX("С подтверждением", "Растау қажет", "Onay gerekir")), delSheet)));
-  wrap.append(h("div", { class: "pf-grid" }, h("div", { class: "pf-col" }, card, ...extra, todayCard), h("div", { class: "pf-col" }, awCard, rep), sets));
+  wrap.append(h("div", { class: "pf-grid" }, h("div", { class: "pf-col" }, card, todayCard), h("div", { class: "pf-col" }, awCard, rep), sets));
   v.append(wrap);
 }
 // свайп вниз закрывает нижнее окно (вход, праздник, настройки, меню «Ещё», выбор места).
@@ -5438,300 +5389,6 @@ function openSheet(title, body, instant = false) {
   };
   const wait = picsReady(card, 300); if (wait) wait.then(show); else show();
   return close;
-}
-
-/* ═════════════ аккаунт и синхронизация (Firebase) ═════════════ */
-const FB_V = "10.12.5";
-const AUTH = { off: true, user: null, fb: null, pending: true };
-// подсказка «был вход»: пока Firebase загружается (1–2 с после запуска), профиль сразу показывает аккаунт, а не форму входа
-const AUTH_HINT = "iqra.authHint";
-// подсказка живёт, пока Firebase не ответил «никто не вошёл» (без интернета профиль тоже показывает аккаунт)
-const authHint = () => { const h0 = lsGet(AUTH_HINT); return (AUTH.pending || AUTH.off) && !AUTH.user && h0 && h0.n ? h0 : null; };
-const authDone = () => { if (!AUTH.pending) return; AUTH.pending = false; renderAvatar(); if (/^#\/me/.test(location.hash)) route(); };
-const AUTH_MSG = {
-  "auth/invalid-credential": ["Пошта немесе құпиясөз қате", "Неверная почта или пароль", "E-posta veya şifre hatalı"],
-  "auth/wrong-password": ["Пошта немесе құпиясөз қате", "Неверная почта или пароль", "E-posta veya şifre hatalı"],
-  "auth/user-not-found": ["Мұндай аккаунт жоқ", "Такого аккаунта нет", "Böyle bir hesap yok"],
-  // регистрация новых аккаунтов закрыта в Firebase: так отвечает и вход через Google для нового адреса
-  "auth/admin-restricted-operation": ["Жаңа аккаунттарды тіркеу жабық. Кірусіз бәрі жұмыс істейді — прогресс осы құрылғыда сақталады.", "Регистрация новых аккаунтов закрыта. Всё работает без входа — прогресс сохраняется на этом устройстве.", "Yeni hesap kaydı kapalı. Giriş yapmadan her şey çalışır — ilerleme bu cihazda saklanır."],
-  "auth/operation-not-allowed": ["Жаңа аккаунттарды тіркеу жабық. Кірусіз бәрі жұмыс істейді — прогресс осы құрылғыда сақталады.", "Регистрация новых аккаунтов закрыта. Всё работает без входа — прогресс сохраняется на этом устройстве.", "Yeni hesap kaydı kapalı. Giriş yapmadan her şey çalışır — ilerleme bu cihazda saklanır."],
-  "auth/email-already-in-use": ["Бұл пошта тіркелген — кіріңіз", "Эта почта уже зарегистрирована — войдите", "Bu e-posta zaten kayıtlı — giriş yapın"],
-  "auth/weak-password": ["Құпиясөз тым қысқа (кемінде 6 таңба)", "Слишком короткий пароль (не меньше 6 символов)", "Şifre çok kısa (en az 6 karakter)"],
-  "auth/invalid-email": ["Пошта дұрыс жазылмаған", "Почта указана неверно", "E-posta adresi hatalı"],
-  "auth/missing-password": ["Құпиясөзді жазыңыз", "Введите пароль", "Şifrenizi yazın"],
-  "auth/network-request-failed": ["Интернет байланысы жоқ", "Нет соединения с интернетом", "İnternet bağlantısı yok"],
-  "auth/too-many-requests": ["Әрекет тым көп. Біраздан кейін қайталаңыз", "Слишком много попыток. Повторите позже", "Çok fazla deneme. Biraz sonra tekrar deneyin"],
-  "auth/unauthorized-domain": ["Бұл домен Firebase баптауларында рұқсат етілмеген", "Этот домен не разрешён в настройках Firebase", "Bu alan adına Firebase ayarlarında izin verilmemiş"],
-};
-const authMsg = e => { const m = AUTH_MSG[e && e.code]; if (!m) console.warn("auth", e); return (m || ["Кіру мүмкін болмады. Кейінірек қайталаңыз.", "Не удалось войти. Попробуйте позже.", "Giriş yapılamadı. Daha sonra tekrar deneyin."])[S.lang === "kk" ? 0 : S.lang === "tr" ? 2 : 1]; };
-async function initAuth() {
-  let cfg;
-  try { cfg = await fetchJSON("data/firebase.json"); } catch (e) { authDone(); return; }
-  if (!cfg || !cfg.apiKey) { authDone(); return; }
-  try {
-    const [app, auth, fs] = await Promise.all(["app", "auth", "firestore"].map(m => import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-${m}.js`)));
-    const fa = app.initializeApp(cfg);
-    // защита от ботов (Firebase App Check + Fraud Defense / reCAPTCHA): включается, когда в data/firebase.json есть appCheckKey
-    if (cfg.appCheckKey) { try { const ac = await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app-check.js`); const acI = ac.initializeAppCheck(fa, { provider: cfg.appCheckEnterprise ? new ac.ReCaptchaEnterpriseProvider(cfg.appCheckKey) : new ac.ReCaptchaV3Provider(cfg.appCheckKey), isTokenAutoRefreshEnabled: true });
-      // проверка защиты: открыть сайт с ?appcheck — покажет, выдала ли защита пропуск
-      if (/[?&]appcheck\b/.test(location.search)) ac.getToken(acI).then(() => toast("App Check: OK ✓"), e => toast("App Check: " + (e && e.message || e))); } catch (e) { console.warn("appcheck", e); } }
-    const A = auth.getAuth(fa); A.languageCode = LX("ru", "kk", "tr");
-    AUTH.fb = { auth, fs, A, db: fs.getFirestore(fa) }; AUTH.off = false;
-    auth.getRedirectResult(A).catch(e => toast(T("authErr") + ": " + authMsg(e)));
-    auth.onAuthStateChanged(A, async u => {
-      const was = AUTH.user, wasPending = AUTH.pending; AUTH.user = u;
-      if (u) lsSet(AUTH_HINT, { n: String(u.displayName || "").trim() || String(u.email || "").split("@")[0] });
-      else { try { localStorage.removeItem(AUTH_HINT); } catch (e) {} }
-      AUTH.pending = false;
-      renderAvatar();
-      if ((wasPending || !!was !== !!u) && /^#\/me/.test(location.hash)) route();
-      // облако только читаем: при входе переносим прогресс на устройство и больше ничего туда не пишем (19.12.2026)
-      onSave = null;
-      if (u) { await syncDown(); if (/^#\/me/.test(location.hash)) route(); }
-    });
-    if (/^#\/me/.test(location.hash)) route();
-  } catch (e) { console.warn("auth", e); authDone(); }
-}
-function mergeState(a, b) { // объединяем прогресс двух устройств — ничего не теряем
-  const newer = (a.at || 0) >= (b.at || 0) ? a : b, m = Object.assign(blank(), newer);
-  m.xp = Math.max(a.xp || 0, b.xp || 0);
-  m.consent = [a.consent, b.consent].filter(Boolean).sort((x, y) => (y.at || 0) - (x.at || 0))[0];
-  const maxMap = (x = {}, y = {}) => { const o = Object.assign({}, x); for (const k in y) o[k] = Math.max(o[k] || 0, y[k] || 0); return o; };
-  const union = (x = {}, y = {}) => Object.assign({}, y, x);
-  m.days = maxMap(a.days, b.days); m.tests = maxMap(a.tests, b.tests);
-  if (a.last || b.last) m.last = ((a.last && a.last.t) || 0) >= ((b.last && b.last.t) || 0) ? (a.last || b.last) : b.last;
-  m.lessons = union(a.lessons, b.lessons); m.ex = union(a.ex, b.ex); m.badges = union(a.badges, b.badges); m.seen = union(a.seen, b.seen);
-  m.hifzAwarded = union(a.hifzAwarded, b.hifzAwarded); m.hifzBonus = union(a.hifzBonus, b.hifzBonus);
-  m.hifz = {}; for (const k of new Set([...Object.keys(a.hifz || {}), ...Object.keys(b.hifz || {})])) m.hifz[k] = union((a.hifz || {})[k], (b.hifz || {})[k]);
-  m.tr = { n: Math.max(a.tr?.n || 0, b.tr?.n || 0), ok: Math.max(a.tr?.ok || 0, b.tr?.ok || 0) };
-  { const sum = x => x && x.t ? Object.values(x.t).reduce((p, q) => p + (+q || 0), 0) : 0; m.tsb = sum(a.tsb) >= sum(b.tsb) ? a.tsb : b.tsb; }
-  // перенос из облака односторонний — объединяем и остальное, чтобы ничего не потерять
-  m.bm = union(a.bm, b.bm); m.rv = union(a.rv, b.rv); m.lessonSteps = union(a.lessonSteps, b.lessonSteps);
-  m.mistakes = union(a.mistakes, b.mistakes);
-  for (const k in (b.mistakes || {})) { const x = (a.mistakes || {})[k], y = b.mistakes[k]; if (x && y && String(y.last || "") > String(x.last || "")) m.mistakes[k] = y; }
-  m.exams = union(a.exams, b.exams);
-  if (a.qz || b.qz) m.qz = { d: maxMap(a.qz?.d, b.qz?.d), b: maxMap(a.qz?.b, b.qz?.b), s: maxMap(a.qz?.s, b.qz?.s) };
-  for (const k in (b.exams || {})) { const x = (a.exams || {})[k], y = b.exams[k]; if (x && y) m.exams[k] = Object.assign({}, x, { best: Math.max(x.best || 0, y.best || 0), passed: !!(x.passed || y.passed) }); }
-  if (Array.isArray(a.zkFav) || Array.isArray(b.zkFav)) m.zkFav = [...new Set([...(a.zkFav || []), ...(b.zkFav || [])])];
-  if (!m.place) m.place = a.place || b.place || null;
-  if (m.placeFrom == null) m.placeFrom = a.placeFrom ?? b.placeFrom;
-  if (m.placeFrom == null) delete m.placeFrom;
-  m.at = Math.max(a.at || 0, b.at || 0);
-  return m;
-}
-// почта, указанная при регистрации, должна быть подтверждена — до этого прогресс в облако не пишется (так требуют и правила базы)
-const needsVerify = u => !!u && !u.emailVerified && (u.providerData || []).some(p => p.providerId === "password");
-// Перенос прогресса из облака на устройство (с 19.12.2026 облако только читается, регистрация закрыта).
-// Облачная копия объединяется с прогрессом на устройстве: ничего не теряется (максимум/объединение по каждому пункту).
-async function syncDown() {
-  const { fs, db } = AUTH.fb, u = AUTH.user;
-  if (needsVerify(u)) return;
-  try {
-    const snap = await fs.getDoc(fs.doc(db, "users", u.uid));
-    if (!snap.exists()) return;
-    const remote = JSON.parse(snap.data().state || "{}");
-    // язык и тема — с этого устройства; но если здесь язык подобран автоматически (новое устройство, иконка на iPhone),
-    // а в аккаунте сохранён выбранный вручную — берём его
-    const useRemoteLang = !S.langManual && remote.langManual && ["ru", "kk", "tr"].includes(remote.lang) && remote.lang !== S.lang;
-    const keep = useRemoteLang ? { lang: remote.lang, langManual: true, theme: S.theme } : { lang: S.lang, langManual: S.langManual, theme: S.theme };
-    const first = !S.cloudMoved;
-    S = Object.assign(mergeState(S, remote), keep, { cloudMoved: S.cloudMoved || Date.now() });
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
-    if (useRemoteLang) { document.documentElement.lang = S.lang; await rerender(); } else renderTopStats();
-    if (first) toast(LX("Ваш прогресс перенесён на это устройство", "Прогресіңіз осы құрылғыға көшірілді", "İlerlemeniz bu cihaza aktarıldı"));
-  } catch (e) { console.warn("sync", e); }
-}
-let pushT = null;
-const pushSoon = () => { clearTimeout(pushT); pushT = setTimeout(pushNow, 1500); };
-async function pushNow() {
-  return; // облако больше не пополняется: прогресс хранится только на устройстве
-  if (!AUTH.user || !AUTH.fb || needsVerify(AUTH.user)) return;
-  const { fs, db } = AUTH.fb;
-  try { await fs.setDoc(fs.doc(db, "users", AUTH.user.uid), { state: JSON.stringify(S), at: Date.now(), name: AUTH.user.displayName || "" }); }
-  catch (e) { console.warn("push", e); }
-}
-// аватар — всегда инициалы имени и фамилии (без фото из Google); меняются вместе с именем
-function userInitials(u) {
-  const nm = String(u.displayName || "").trim() || String(u.email || "").split("@")[0];
-  return nm.split(/\s+/).filter(Boolean).slice(0, 2).map(w => profileInitial(w)).join("") || "?";
-}
-function renderAvatar() {
-  const a = $("#avatar"); if (!a) return;
-  const u = AUTH.user || authHint() && { displayName: authHint().n };
-  a.classList.toggle("on", !!u);
-  if (u) a.innerHTML = `<span>${esc(userInitials(u))}</span>`;
-  else a.innerHTML = icon("user");
-}
-function accountPanel() {
-  const box = h("div", { class: "panel stack acc" });
-  if (AUTH.off) {
-    box.append(h("div", { class: "row", style: "gap:12px;flex-wrap:nowrap" }, h("span", { class: "acc-ic", html: icon("cloud") }),
-      h("div", {}, h("b", {}, T("acc")), h("p", { class: "muted small" }, T("accWhy") + " " + T("accSoon")))));
-    return box;
-  }
-  const { auth, A } = AUTH.fb;
-  const u = AUTH.user;
-  if (u) {
-    const out = h("button", { class: "btn ghost", html: icon("out") + esc(T("signOut")) });
-    out.onclick = async () => { await pushNow(); await auth.signOut(A); };
-    // изменить профиль: имя и фамилия (хранятся в аккаунте Firebase как displayName)
-    const edit = h("button", { class: "btn ghost", type: "button", html: icon("user") + esc(LX("Изменить профиль", "Профильді өзгерту", "Profili düzenle")) });
-    const form = h("form", { class: "acc-edit stack", hidden: true, novalidate: true });
-    edit.onclick = () => {
-      form.hidden = !form.hidden; if (form.hidden) return; form.innerHTML = "";
-      const parts = String(u.displayName || "").trim().split(/\s+/);
-      const fld = (label, val, ac) => { const i = h("input", { type: "text", value: val, maxlength: "40", autocomplete: ac }); return [h("label", { class: "fld" }, h("span", { class: "muted small" }, label), i), i]; };
-      const [l1, fn] = fld(LX("Имя", "Аты", "Ad"), parts[0] || "", "given-name");
-      const [l2, ln] = fld(LX("Фамилия", "Тегі", "Soyad"), parts.slice(1).join(" "), "family-name");
-      const err = h("p", { class: "small", style: "color:var(--bad);margin:0", hidden: true });
-      const save = h("button", { class: "btn", type: "submit" }, LX("Сохранить", "Сақтау", "Kaydet"));
-      const cancel = h("button", { class: "btn ghost", type: "button", onclick: () => { form.hidden = true; } }, LX("Отмена", "Болдырмау", "Vazgeç"));
-      form.append(l1, l2, err, h("div", { class: "row", style: "gap:10px;flex-wrap:wrap" }, save, cancel));
-      fn.oninput = () => { err.hidden = true; };
-      form.onsubmit = async e => {
-        e.preventDefault();
-        const name = [fn.value, ln.value].map(x => x.trim().replace(/\s+/g, " ")).filter(Boolean).join(" ");
-        if (!fn.value.trim()) { err.textContent = LX("Введите имя", "Атыңызды жазыңыз", "Adınızı yazın"); err.hidden = false; fn.focus(); return; }
-        save.disabled = true;
-        try { await auth.updateProfile(u, { displayName: name }); renderAvatar(); await pushNow(); toast(LX("Профиль сохранён", "Профиль сақталды", "Profil kaydedildi")); route(); }
-        catch (e2) { err.textContent = T("authErr") + ": " + authMsg(e2); err.hidden = false; save.disabled = false; }
-      };
-      requestAnimationFrame(() => fn.focus());
-    };
-    // удаление аккаунта: документ в базе + сам аккаунт; прогресс на этом устройстве остаётся
-    const del = h("button", { class: "btn ghost danger-link", type: "button", html: icon("trash") + esc(LX("Удалить аккаунт", "Аккаунтты жою", "Hesabı sil")) });
-    const ask = h("div", { class: "box warn acc-del", hidden: true });
-    del.onclick = () => {
-      ask.hidden = false; ask.innerHTML = "";
-      const yes = h("button", { class: "btn danger", type: "button" }, LX("Да, удалить навсегда", "Иә, біржола жою", "Evet, kalıcı olarak sil"));
-      const no = h("button", { class: "btn ghost", type: "button", onclick: () => { ask.hidden = true; } }, LX("Отмена", "Болдырмау", "Vazgeç"));
-      ask.append(h("p", {}, LX("Аккаунт и старая копия прогресса в облаке будут удалены без возможности восстановления. Прогресс на этом устройстве останется.", "Аккаунт пен бұлттағы прогресс көшірмесі қалпына келтірусіз жойылады. Осы құрылғыдағы прогресс қалады.", "Hesap ve buluttaki ilerleme kopyası geri getirilemeyecek şekilde silinecek. Bu cihazdaki ilerleme kalır.")), h("div", { class: "row", style: "gap:10px;flex-wrap:wrap" }, yes, no));
-      yes.onclick = async () => {
-        yes.disabled = true; const { fs, db } = AUTH.fb; const saveWas = onSave; onSave = null;
-        const run = async () => { await fs.deleteDoc(fs.doc(db, "users", u.uid)); await auth.deleteUser(u); };
-        try { await run(); toast(LX("Аккаунт удалён", "Аккаунт жойылды", "Hesap silindi")); }
-        catch (e) {
-          if (e && e.code === "auth/requires-recent-login") {
-            try {
-              if ((u.providerData || []).some(p => p.providerId === "google.com")) { await auth.reauthenticateWithPopup(u, new auth.GoogleAuthProvider()); await run(); toast(LX("Аккаунт удалён", "Аккаунт жойылды", "Hesap silindi")); return; }
-              toast(LX("Для удаления войдите заново: выйдите, войдите и сразу нажмите «Удалить аккаунт».", "Жою үшін қайта кіріңіз: шығып, кіріп, бірден «Аккаунтты жою» батырмасын басыңыз.", "Silmek için yeniden giriş yapın: çıkış yapıp giriş yapın ve hemen «Hesabı sil»e basın."));
-            } catch (e2) { toast(T("authErr") + ": " + authMsg(e2)); }
-          } else toast(T("authErr") + ": " + authMsg(e));
-          onSave = saveWas; yes.disabled = false;
-        }
-      };
-    };
-    // вошёл: имя и действия — в карточке-«паспорте» вверху профиля (pageMe); здесь только форма имени и подтверждение удаления
-    box.className = "acc-flow"; box.append(form, ask);
-    box.actions = { edit: () => edit.onclick(), out: () => out.onclick(), del: () => del.onclick() };
-    return box;
-  }
-  // гость: в профиле только приглашение, сама форма входа — в отдельном окне
-  box.className = "acc-invite";
-  box.append(h("span", { class: "acc-ic", html: icon("cloud") }),
-    h("div", { class: "ai-t" }, h("b", {}, LX("Сохраните прогресс", "Прогресті сақтаңыз", "İlerlemenizi kaydedin")), h("small", {}, LX("Войдите, чтобы не потерять уроки", "Сабақтар жоғалмауы үшін кіріңіз", "Dersleriniz kaybolmasın diye giriş yapın"))),
-    h("button", { class: "btn", type: "button", onclick: () => openAuth() }, T("signIn")));
-  return box;
-}
-// регистрация новых аккаунтов закрыта (19.12.2026): окно только для входа в уже существующий аккаунт
-function openAuth() {
-  if (!AUTH.fb) return;
-  document.querySelector(".auth-sheet")?.remove();
-  const { auth, A } = AUTH.fb;
-  const back = h("div", { class: "auth-sheet", role: "dialog", "aria-modal": "true", "aria-label": T("signIn") });
-  const card = h("div", { class: "as-card" });
-  back.append(card);
-  const prevFocus = document.activeElement;
-  let closed = false; const close = now => { if (closed) return; closed = true; document.removeEventListener("keydown", onKey); document.documentElement.classList.remove("sheet-open"); if (!back.isConnected) return; if (now === true) back.remove(); else { back.classList.add("out"); setTimeout(() => back.remove(), 280); } try { prevFocus?.isConnected && prevFocus.focus({ preventScroll: true }); } catch (e) {} };
-  const onKey = e => { if (e.key === "Escape") close(); };
-  back.addEventListener("pointerdown", e => { if (e.target === back) close(); });
-  document.addEventListener("keydown", onKey);
-  onRouteLeave(close);
-  // свайп вниз закрывает окно на телефоне
-  sheetSwipe(back, card, close);
-  const mode = "in"; let consentTick = false;
-  const draw = () => {
-    card.innerHTML = "";
-    const brand = h("div", { class: "brand as-brand", "aria-hidden": "true", html: MARK + '<span class="wm">iqra<i>.</i></span>' });
-    const x = h("button", { class: "as-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("close") });
-    x.onclick = close;
-    const err = h("p", { class: "fb bad", role: "alert" });
-    const field = (label, input) => h("label", { class: "as-f" }, h("span", {}, label), input);
-    const em = h("input", { type: "email", autocomplete: "email", placeholder: "name@mail.com", required: true });
-    const pw = h("input", { type: "password", autocomplete: mode === "in" ? "current-password" : "new-password", placeholder: mode === "up" ? LX("Не меньше 6 символов", "Кемінде 6 таңба", "En az 6 karakter") : "", minlength: 6, required: true });
-    const nm = mode === "up" ? h("input", { type: "text", autocomplete: "name", placeholder: LX("Как к вам обращаться", "Сізді қалай атаймыз", "Size nasıl hitap edelim") }) : null;
-    const sub = h("button", { class: "btn as-main", type: "submit" }, mode === "in" ? T("signIn") : LX("Создать аккаунт", "Аккаунт ашу", "Hesap oluştur"));
-    const form = h("form", { class: "as-form", novalidate: true },
-      nm ? field(LX("Имя", "Аты", "Ad"), nm) : null,
-      field(LX("Почта", "Пошта", "E-posta"), em),
-      field(LX("Пароль", "Құпиясөз", "Şifre"), pw));
-    if (mode === "in") {
-      const fg = h("button", { class: "linkbtn as-forgot", type: "button" }, T("forgot"));
-      fg.onclick = async () => { if (!em.value.trim()) { err.className = "fb bad"; err.textContent = T("needEmail"); em.focus(); return; } try { await auth.sendPasswordResetEmail(A, em.value.trim()); err.className = "fb ok"; err.textContent = T("resetSent"); } catch (x2) { err.className = "fb bad"; err.textContent = authMsg(x2); } };
-      form.append(fg);
-    }
-    // согласие на обработку ПД — отдельной галочкой, без отметки по умолчанию; без него кнопки входа неактивны
-    const had = S.consent && S.consent.v >= CONSENT_VER;
-    const cLink = h("a", { href: "#/consent" }, LX("обработку персональных данных", "Дербес деректерімді өңдеуге", "Kişisel verilerimin işlenmesine"));
-    // текст согласия открываем поверх формы — введённое не пропадает
-    cLink.addEventListener("click", e => {
-      e.preventDefault(); e.stopPropagation();
-      const doc = h("div", { class: "as-doc", role: "document" });
-      const backBtn = h("button", { class: "btn ghost as-doc-back", type: "button" }, "← " + LX("Назад", "Артқа", "Geri"));
-      const okBtn = had ? null : h("button", { class: "btn as-doc-ok", type: "button" }, LX("Даю согласие", "Келісім беремін", "Onay veriyorum"));
-      const shut = () => { doc.remove(); card.scrollTop = 0; };
-      backBtn.onclick = shut;
-      if (okBtn) okBtn.onclick = () => { cbox.checked = true; cbox.onchange(); shut(); };
-      const body = h("div", { class: "as-doc-body" }); pageConsent(body, true);
-      appendAll(doc, h("div", { class: "as-doc-bar" }, backBtn), body, okBtn ? h("div", { class: "as-doc-foot" }, okBtn) : null);
-      card.append(doc); doc.scrollTop = 0;
-    });
-    let cbox = null, cons;
-    if (had) cons = h("p", { class: "as-consent done" }, LX("Согласие на ", "", ""), cLink, LX(" дано " + new Date(S.consent.at).toLocaleDateString("ru-RU"), " келісім берілген: " + new Date(S.consent.at).toLocaleDateString("ru-RU"), " onay verildi: " + new Date(S.consent.at).toLocaleDateString("tr-TR")));
-    else {
-      cbox = h("input", { type: "checkbox", class: "as-cb" }); cbox.checked = consentTick;
-      cons = h("label", { class: "as-consent" }, cbox, h("span", {}, LX("Я даю согласие на ", "", ""), cLink, LX("", " келісім беремін", " onay veriyorum")));
-    }
-    const okConsent = () => had || (cbox && cbox.checked);
-    const needMsg = LX("Отметьте согласие на обработку персональных данных", "Дербес деректерді өңдеуге келісімді белгілеңіз", "Kişisel verilerin işlenmesine onayı işaretleyin");
-    const askConsent = () => { err.className = "fb bad"; err.textContent = needMsg; cons.classList.remove("shake"); void cons.offsetWidth; cons.classList.add("shake", "need"); cbox?.focus({ preventScroll: true }); };
-    const syncBtns = () => { const ok = okConsent(); sub.classList.toggle("off", !ok); g.classList.toggle("off", !ok); if (ok) cons.classList.remove("need"); };
-    const giveConsent = () => { if (!had) { S.consent = { v: CONSENT_VER, at: Date.now() }; save(); } };
-    form.append(err, cons, sub);
-    form.onsubmit = async e => {
-      e.preventDefault(); err.className = "fb bad"; err.textContent = "";
-      if (!okConsent()) { askConsent(); return; }
-      giveConsent(); sub.disabled = true;
-      try {
-        await auth.signInWithEmailAndPassword(A, em.value.trim(), pw.value);
-        close(); route();
-      } catch (x2) { err.textContent = authMsg(x2); }
-      sub.disabled = false;
-    };
-    const g = h("button", { class: "btn ghost gbtn", type: "button", html: GOOGLE_G + esc(LX("Продолжить с Google", "Google арқылы жалғастыру", "Google ile devam et")) });
-    g.onclick = async () => {
-      if (!okConsent()) { askConsent(); return; }
-      giveConsent();
-      const p = new auth.GoogleAuthProvider();
-      try { await auth.signInWithPopup(A, p); close(); }
-      catch (e) {
-        if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") auth.signInWithRedirect(A, p);
-        else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") { err.className = "fb bad"; err.textContent = authMsg(e); }
-      }
-    };
-    if (cbox) cbox.onchange = () => { consentTick = cbox.checked; if (cbox.checked && err.textContent === needMsg) err.textContent = ""; syncBtns(); };
-    syncBtns();
-    const sw = h("p", { class: "as-sw as-closed" }, LX("Регистрация новых аккаунтов закрыта — всё работает без входа, прогресс сохраняется на этом устройстве.", "Жаңа аккаунттарды тіркеу жабық — кірусіз бәрі жұмыс істейді, прогресс осы құрылғыда сақталады.", "Yeni hesap kaydı kapalı — giriş yapmadan her şey çalışır, ilerleme bu cihazda saklanır."));
-    const legal = h("p", { class: "as-legal" }, LX("Как мы храним данные — в ", "Деректерді қалай сақтайтынымыз — ", "Verileri nasıl sakladığımız: "), h("a", { href: "#/privacy" }, LX("политике конфиденциальности", "құпиялылық саясатында", "gizlilik politikası")));
-    card.append(h("div", { class: "as-grip", "aria-hidden": "true" }), h("div", { class: "as-top" }, brand, x),
-      h("div", { class: "zst as-pic has-pic", "aria-hidden": "true", html: pic("vhod-zastavka") }),
-      h("h2", {}, LX("Вход в аккаунт", "Аккаунтқа кіру", "Hesaba giriş")),
-      form, h("div", { class: "or" }, h("span", {}, T("orDiv"))), g, sw, legal);
-  };
-  draw();
-  document.body.append(back);
-  document.documentElement.classList.add("sheet-open");
-  requestAnimationFrame(() => back.classList.add("in"));
 }
 
 /* ═════════════ запуск ═════════════ */
@@ -6415,7 +6072,7 @@ async function boot() {
   // подвал показываем после первой страницы: иначе он мелькает наверху и «прыгает» вниз при загрузке
   Promise.resolve(route()).finally(() => { document.body.classList.add("booted"); warmPics(); });
   checkBadges();
-  initAuth();
+  takeOldName();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 boot();

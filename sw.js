@@ -41,7 +41,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   // данные (data/*.json) и код с ?v=… принадлежат своей версии сайта: из кэша без ожидания сети; данные раз за запуск сверяем в фоне
-  const code = own && /\.(js|css)$/.test(u.pathname) && u.searchParams.has("v"), data = own && /\/data\/.*\.json$/.test(u.pathname) && !/firebase\.json$/.test(u.pathname);
+  const code = own && /\.(js|css)$/.test(u.pathname) && u.searchParams.has("v"), data = own && /\/data\/.*\.json$/.test(u.pathname);
   if (code || data) {
     e.respondWith(caches.open(V).then(c => c.match(e.request).then(hit => hit || caches.open(OFF).then(o => o.match(e.request))).then(hit => {
       const put = res => { if (res.ok) c.put(e.request, res.clone()); return res; };

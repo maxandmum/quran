@@ -1064,3 +1064,12 @@ test('certificate: the number is digits only, never changes and differs between 
   assert.ok(seen.size >= 298);
   assert.equal(/c-site|github/.test(section('/* ═════════════ сертификат: за модуль', 'const BACKUP_FORMAT')), false);
 });
+
+test('accounts: no sign-in, no Firebase or reCAPTCHA loading, old name is carried over', () => {
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), app = read('app.js');
+  for (const re of [/gstatic/, /recaptcha/i, /openAuth|initAuth|signInWith|AUTH\./, /Войти"|"Кіру"|"Giriş"/]) assert.equal(re.test(app), false, String(re));
+  const csp = /Content-Security-Policy" content="([^"]+)/.exec(read('index.html'))[1];
+  assert.equal(/google|gstatic|recaptcha|firebase/.test(csp), false); assert.match(csp, /frame-src 'none'/);
+  const h = load(section('function profileInitial(', '// вход убран'), { S: { lang: 'ru' }, cleanName: x => String(x || '').replace(/\s+/g, ' ').trim() });
+  assert.equal(h.nameInitials(' Амина  Каримова '), 'АК');
+});
