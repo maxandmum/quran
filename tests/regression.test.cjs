@@ -1053,3 +1053,14 @@ test('skeleton: it paints before the stylesheet, its script is allowed by the CS
   a.on.error({ target: { nodeName: 'IMG' } }); assert.equal(a.data.cls, undefined);
   a.on.error({ target: { nodeName: 'SCRIPT' } }); assert.equal(a.data.cls, 'sk-bad'); assert.equal(a.body.kids[0].role, 'alert'); assert.match(a.body.kids[0].textContent, /Не удалось загрузить сайт/);
 });
+
+test('certificate: the number is digits only, never changes and differs between people', () => {
+  const make = days => load(section('function certNumber(', 'function certData('), { S: { days } }).certNumber;
+  const a = make({ '2026-12-01': 40, '2026-12-05': 25, '2026-12-06': 90 });
+  assert.match(a(2, '2026-12-06'), /^2026-[1-9]\d{5}$/);
+  assert.equal(a(2, '2026-12-06'), make({ '2026-12-07': 10, '2026-12-06': 130, '2026-12-05': 25, '2026-12-01': 40 })(2, '2026-12-06'), 'later days and key order do not matter');
+  assert.notEqual(a(2, '2026-12-06'), a(1, '2026-12-06'));
+  const seen = new Set(); for (let i = 1; i <= 300; i++) seen.add(make({ '2026-12-05': i })(1, '2026-12-06'));
+  assert.ok(seen.size >= 298);
+  assert.equal(/c-site|github/.test(section('/* ═════════════ сертификат: за модуль', 'const BACKUP_FORMAT')), false);
+});

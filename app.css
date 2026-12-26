@@ -3080,7 +3080,6 @@ table.mt{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;fo
 .cert .c-sign>span{border-bottom:1px solid #3d4a43;padding:0 6px 4px;min-width:90%;color:#0f5a47}
 .cert .c-sig{font-family:var(--serif);font-style:italic;font-size:26px;line-height:1}
 .cert .c-date{font-size:14px;font-weight:700}
-.cert .c-site{font-size:11px;letter-spacing:.08em;color:#56695e;margin-top:8px}
 .cert .c-cell b{white-space:nowrap}
 .cert .c-sign small{font-size:10.5px;color:#56695e;letter-spacing:.06em}
 .cert .c-mark.has-seal{position:relative;width:96px;height:96px;display:grid;place-items:center}
@@ -4136,3 +4135,9 @@ main.sk-wait{min-height:100vh;pointer-events:none}
 .sk-err{font:500 14px/1.45 var(--ui);color:var(--muted)}
 .sk-rows{display:grid;gap:10px;margin-top:14px}.sk-rows .sk-line{height:44px;border-radius:14px;margin:0}
 @media (prefers-reduced-motion:reduce){.sk-line{animation:none;background:var(--kl)}}
+
+/* ═════════════ v179: сертификат картинкой и за весь курс, имя в профиле вместо входа ═════════════ */
+.c-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.cert .c-mods{font-size:12px;color:#56695e;line-height:1.4;max-width:440px}
+.cert-row{margin-top:14px}.cr-bar{display:block;height:5px;border-radius:3px;background:var(--surface-2);margin-top:8px;overflow:hidden}.cr-bar i{display:block;height:100%;border-radius:3px;background:var(--brass)}.cert-row.passed .cr-bar{display:none}
+@media (max-width:480px){.c-acts .btn:first-child{flex:1 1 100%}.c-acts .btn{flex:1 1 0;justify-content:center;white-space:nowrap;padding-inline:12px}}
