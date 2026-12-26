@@ -1,4 +1,4 @@
-/* iqra-build:176 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:177 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -2395,7 +2395,7 @@ async function pageSura(v, n, hifz, goto) {
   const firstUnmarked = d.ayat.find(a => !S.hifz[n]?.[a.n])?.n || 1;
   let idx = goto >= 1 && goto <= s.c ? goto - 1 : hifz ? firstUnmarked - 1 : savedPlace?.s === n ? savedPlace.a - 1 : 0;
   idx = Math.max(0, Math.min(s.c - 1, idx));
-  let playing = false, rate = prefs.rate, rep = prefs.repeats, repeatMode = prefs.mode, hzLevel = 0, guideStep = 0, audioReady = true, selectionVersion = 0;
+  let playing = false, following = false, rate = prefs.rate, rep = prefs.repeats, repeatMode = prefs.mode, hzLevel = 0, guideStep = 0, audioReady = true, selectionVersion = 0;
   wrap.dataset.audioRate = String(rate);
   const saveAudioPrefs = () => { S.readingAudio = S.readingAudio || {}; S.readingAudio[prefsKey] = { rate, repeats: rep, mode: repeatMode }; save(); };
   const panel = h("section", { class: "reading-panel", "aria-label": LX("Настройки чтения и аудио", "Оқу және аудио баптаулары", "Okuma ve ses ayarları") });
@@ -2454,12 +2454,6 @@ async function pageSura(v, n, hifz, goto) {
     settings.hidden = !settings.hidden; adjust.setAttribute("aria-expanded", String(!settings.hidden));
   }, "aria-label": T("settings"), title: T("settings"), html: icon("gear") });
   const playBar = h("section", { class: "reading-playbar", "aria-label": LX("Прослушивание аятов", "Аяттарды тыңдау", "Ayetleri dinleme") }, h("div", { class: "reading-play-row" }, playBtn, adjust), audioStatus);
-  const placePlayBar = () => {
-    if (!playBar.classList.contains("is-playing") || innerWidth < 900) { playBar.style.left = playBar.style.width = ""; return; }
-    const r = rectOf(wrap), w = Math.min(560, r.width - 32);
-    playBar.style.width = w + "px"; playBar.style.left = (r.left + r.width / 2 - w / 2) + "px";
-  };
-  addEventListener("resize", placePlayBar); onRouteLeave(() => removeEventListener("resize", placePlayBar));
   const guideButtons = [], guideNote = h("p", { class: "hifz-guide-note" });
   const setGuide = i => {
     guideStep = i; guideButtons.forEach((button, j) => button.setAttribute("aria-pressed", String(i === j)));
@@ -2489,8 +2483,8 @@ async function pageSura(v, n, hifz, goto) {
     playBtn.disabled = !audioReady || (!valid && !playing);
     playButtons.forEach(button => button.disabled = !audioReady);
     playBtn.innerHTML = icon(playing ? "x" : "play") + esc(playing ? LX("Остановить", "Тоқтату", "Durdur") : LX("Слушать", "Тыңдау", "Dinle"));
-    // во время чтения вслух панель парит внизу (стекло); на компьютере — по центру колонки с аятами
-    playBar.classList.toggle("is-playing", playing); placePlayBar();
+    // панель остаётся на своём месте и во время чтения вслух: раньше она уезжала вниз, и текст прыгал на её высоту
+    playBar.classList.toggle("is-following", playing && following);
     const reader = RECITERS.find(r => r[0] === S.reciter);
     audioCaption.textContent = `${reader ? L({ kk: reader[1][0], ru: reader[1][1], tr: reader[1][2] }) : ""} · ${rate}×`;
     if (!playing) audioStatus.textContent = valid ? LX(`Аяты ${rangeFrom.value}–${rangeTo.value} · ${repeatMode === "range" ? "диапазон" : "каждый аят"} ×${rep}`, `${rangeFrom.value}–${rangeTo.value} аяттар · ${repeatMode === "range" ? "аралық" : "әр аят"} ×${rep}`, `Ayetler ${rangeFrom.value}–${rangeTo.value} · ${repeatMode === "range" ? "aralık" : "her ayet"} ×${rep}`) : LX("Проверьте диапазон аятов.", "Аяттар аралығын тексеріңіз.", "Ayet aralığını kontrol edin.");
@@ -2576,29 +2570,44 @@ async function pageSura(v, n, hifz, goto) {
     onRouteLeave(() => { clearTimeout(dwellT); io.disconnect(); });
   }
 
+  const underBar = () => ((Number.parseFloat(getComputedStyle(playBar).top) || 0) + playBar.offsetHeight + 18) * uiZ(); // где начинается место для аятов под закреплённой панелью
   const jumpTo = ayah => {
     const card = cards[ayah - 1]; if (!card) return;
     idx = ayah - 1; mark(ayah); card.classList.add("flash");
     routeDelay(() => {
       if (!card.isConnected) return;
       card.focus({ preventScroll: true });
-      const inset = Number.parseFloat(getComputedStyle(playBar).top) || 0;
-      window.scrollTo({ top: Math.max(0, window.scrollY + card.getBoundingClientRect().top - (inset + playBar.offsetHeight + 18) * uiZ()), behavior: "instant" });
+      window.scrollTo({ top: Math.max(0, window.scrollY + card.getBoundingClientRect().top - underBar()), behavior: "instant" });
     }, 0);
   };
-  let lastPlayed = 0;
+  let lastPlayed = 0, lit = -1;
+  // меняем только прежний и новый аят: переписывать кнопки всех 286 аятов «Аль-Бакары» — около секунды пересчёта страницы в Safari
+  const light = i => {
+    if (lit === i) return;
+    for (const [k, on] of [[lit, false], [i, true]]) {
+      if (!cards[k]) continue;
+      cards[k].classList.toggle("cur", on); playButtons[k].innerHTML = icon(on ? "x" : "play");
+      playButtons[k].setAttribute("aria-label", on ? LX("Остановить аят", "Аятты тоқтату", "Ayeti durdur") : LX(`Слушать аят ${k + 1}`, `${k + 1}-аятты тыңдау`, `${k + 1}. ayeti dinle`));
+    }
+    lit = i;
+  };
+  // чтение подряд: страница идёт за аятом, только если он не виден целиком между панелью и нижним меню
+  const follow = card => {
+    const r = card.getBoundingClientRect(), top = underBar();
+    const floor = Math.min(innerHeight, ...$$(".tabbar, .lp").map(el => el.getBoundingClientRect()).filter(b => b.height && b.top > innerHeight / 2).map(b => b.top));
+    if (r.top >= top - 18 && r.bottom <= floor) return;
+    window.scrollTo({ top: Math.max(0, window.scrollY + r.top - top), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  };
   const stopAll = (text = "") => {
-    controller.cancel(); playing = false; stopAudio(); cards.forEach(card => card.classList.remove("cur"));
-    playButtons.forEach((button, i) => { button.innerHTML = icon("play"); button.setAttribute("aria-label", LX(`Слушать аят ${i + 1}`, `${i + 1}-аятты тыңдау`, `${i + 1}. ayeti dinle`)); });
+    controller.cancel(); playing = false; stopAudio(); light(-1);
     syncPlayer(); if (text) audioStatus.textContent = text;
   };
   const controller = readingPlaybackController({
     play: ayah => playURL(ayahURL(n, ayah), null, rate),
     onItem: ({ ayah, repeat }) => {
-      idx = ayah - 1; mark(ayah); cards.forEach(card => card.classList.remove("cur")); cards[idx].classList.add("cur");
-      playButtons.forEach((button, i) => { button.innerHTML = icon(i === idx ? "x" : "play"); button.setAttribute("aria-label", i === idx ? LX("Остановить аят", "Аятты тоқтату", "Ayeti durdur") : LX(`Слушать аят ${i + 1}`, `${i + 1}-аятты тыңдау`, `${i + 1}. ayeti dinle`)); });
+      idx = ayah - 1; mark(ayah); light(idx);
       audioStatus.textContent = LX(`Аят ${ayah} из ${s.c} · ${repeatMode === "range" ? "круг" : "повтор"} ${repeat} / ${rep}`, `${s.c} аяттың ${ayah}-і · қайталау ${repeat} / ${rep}`, `${s.c} ayetten ${ayah}. ayet · tekrar ${repeat} / ${rep}`);
-      if (lastPlayed !== ayah) cards[idx].scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      if (following && lastPlayed !== ayah) follow(cards[idx]); // ▶ у аята нажимают, когда он уже на экране: его не двигаем
       lastPlayed = ayah;
     },
     onFinish: ok => {
@@ -2614,7 +2623,7 @@ async function pageSura(v, n, hifz, goto) {
     const queue = single ? readingPlaybackQueue(index + 1, index + 1, s.c, rep) : readingPlaybackQueue(from, +rangeTo.value, s.c, rep, repeatMode);
     if (single) pickFrom = index + 1; else pickFrom = 0;
     if (!queue) { openAudioSettings(); syncPlayer(); return; }
-    stopAll(); playing = true; lastPlayed = 0; syncPlayer(); controller.start(queue);
+    stopAll(); playing = true; following = !single; lastPlayed = 0; syncPlayer(); controller.start(queue);
   };
   playBtn.onclick = () => playing ? stopAll(LX("Остановлено.", "Тоқтатылды.", "Durduruldu.")) : startPlayback(false);
   onRouteLeave(() => { selectionVersion++; stopAll(); });

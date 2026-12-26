@@ -261,6 +261,18 @@ test('reading: stopping or leaving a route prevents late audio completion from s
   controller.cancel(); release(true); await pending;
   assert.deepEqual(played, [1]); assert.deepEqual(finished, []);
 });
+test('reading: switching the sounding ayah rewrites only two cards, and the panel stays in its place', () => {
+  let writes = 0;
+  const cards = Array.from({ length: 286 }, () => ({ on: false, classList: { toggle(_, on) { writes++; this.on = on; } } }));
+  const playButtons = cards.map(() => ({ set innerHTML(v) { writes++; this.v = v; }, setAttribute() {} }));
+  const c = load(section('  let lastPlayed = 0, lit = -1;', '  // чтение подряд') + ';globalThis.light = light;', { cards, playButtons, icon: x => x, LX: x => x });
+  const lit = () => cards.flatMap((x, i) => x.classList.on ? [i] : []);
+  c.light(2); assert.deepEqual(lit(), [2]); assert.equal(playButtons[2].v, 'x'); assert.equal(writes, 2);
+  c.light(142); c.light(142); assert.deepEqual(lit(), [142]); assert.equal(playButtons[2].v, 'play'); assert.equal(writes, 6);
+  c.light(-1); assert.deepEqual(lit(), []); assert.equal(writes, 8);
+  const css = fs.readFileSync(path.join(__dirname, '..', 'app.css'), 'utf8');
+  assert.doesNotMatch(css, /reading-playbar[^{}]*\{[^}]*position:fixed/);
+});
 test('reading: failed or rejected audio stops the queue and reports an interrupted run', async () => {
   const ctx = readingHarness();
   for (const rejects of [false, true]) {

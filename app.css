@@ -1,4 +1,4 @@
-/* iqra-build:176 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:177 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -1835,6 +1835,7 @@ body:not([data-page="home"]) .footer-faq{display:none}
 .hifz-guide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .hifz-guide button{display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;min-height:48px;padding:5px 2px;border-radius:10px;border:1px solid transparent;background:var(--surface-2);color:var(--muted);font:650 11px/1.3 var(--ui);cursor:pointer}
 .hifz-guide button>span{font-size:10px}.hifz-guide button[aria-pressed="true"]{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}.hifz-guide-note{font-size:11.5px;line-height:1.5;color:var(--muted);margin-top:8px}
+@media(max-width:359px){.hifz-guide-note{min-height:3em}} /* подсказка шага бывает в одну и в две строки: панель не меняет высоту, аяты не сдвигаются */
 .reader-view .hidew:not(.peek),.reader-view .hidew:not(.peek) *{color:transparent!important}.reader-view .hidew.peek{color:var(--ink)!important}
 @media(max-width:899px){.reading-playbar{top:calc(58px + env(safe-area-inset-top,0px))}}
 @media(max-width:520px){.reader-view .shead{align-items:flex-start;flex-direction:column;gap:8px}.reader-view .sname[lang="ar"]{font-size:32px}.reader-view .shead h1{font-size:27px}.reading-fold>summary{padding:13px 15px}.reading-fold-body{padding:2px 15px 16px}.reading-playbar{padding:10px 12px}.reading-play{min-width:130px;font-size:13px}.reading-resume{padding:14px;gap:10px}.reading-resume b{font-size:13px}.reading-resume .btn{font-size:11px;padding-inline:12px}.reading-audio-status{font-size:11px}.reading-audio-options,.reading-range{gap:10px}.reading-panel{border-radius:20px}.reading-field select,.reading-field input{font-size:13px}.hifz-guide button{font-size:10px}}
@@ -2405,6 +2406,7 @@ button.pill{border:1px solid var(--line);font-family:inherit;cursor:pointer;-web
 /* телефон в горизонтальном положении: панель «Слушать» не липнет к верху и занимает одну строку */
 @media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
   .reading-playbar{position:static;padding:8px 12px;margin:10px 0;box-shadow:none}
+  .reading-playbar.is-following{position:sticky;top:0} /* сура звучит подряд: «Остановить» всегда под рукой */
   .reading-playbar .reading-play{min-height:38px;padding-block:6px}
   .reading-playbar .reading-adjust{width:38px;height:38px}
   .reading-playbar>:not(.reading-play-row):not([role=alert]){display:none}
@@ -2572,7 +2574,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   --gl-shadow:0 14px 40px rgba(0,0,0,.45);--gl-in:rgba(255,255,255,.06);--gl-in-line:rgba(255,255,255,.08)}
 @media (prefers-color-scheme:dark){:root[data-theme="system"]{--gl-bar:rgba(16,48,38,.86);--gl-top:rgba(12,43,34,.94);--gl-pop:rgba(14,42,33,.88);--gl-line:rgba(255,255,255,.14);--gl-hi:rgba(255,255,255,.2);
   --gl-shadow:0 14px 40px rgba(0,0,0,.45);--gl-in:rgba(255,255,255,.06);--gl-in-line:rgba(255,255,255,.08)}}
-.glass-ui,.inst-strip,.more,.wbw-tip,.toast,.as-card,.lp,.reading-playbar.is-playing{-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
+.glass-ui,.inst-strip,.more,.wbw-tip,.toast,.as-card,.lp{-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
 /* слабые устройства, «уменьшить прозрачность» и браузеры без размытия — обычный плотный фон */
 :root.no-glass{--gl-bar:var(--surface);--gl-top:var(--bg);--gl-pop:var(--surface);--gl-blur:none}
 @media (prefers-reduced-transparency:reduce){:root{--gl-bar:var(--surface);--gl-top:var(--bg);--gl-pop:var(--surface);--gl-blur:none}}
@@ -2624,13 +2626,6 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .wbw-tip{background:var(--gl-pop)!important;color:var(--ink)!important;border:1px solid var(--gl-line);box-shadow:inset 0 1px 0 var(--gl-hi),var(--gl-shadow);border-radius:20px}
 .wbw-tip .ar{color:var(--primary)}.wbw-tip small{color:var(--muted)}
 .wbw-play{background:var(--gl-in);border:1px solid var(--gl-in-line)}.wbw-play:hover{background:var(--primary-soft)}
-/* плеер чтения: во время звучания парит внизу */
-.reading-playbar.is-playing{position:fixed;z-index:45;left:14px;right:14px;top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));margin:0;border-radius:24px;
-  background:var(--gl-pop);border:1px solid var(--gl-line);box-shadow:inset 0 1px 0 var(--gl-hi),var(--gl-shadow)}
-@media (min-width:600px) and (max-width:899px){.reading-playbar.is-playing{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 40px))}}
-@media (min-width:900px){.reading-playbar.is-playing{right:auto;bottom:24px}}
-@media (orientation:landscape) and (max-height:500px){.reading-playbar.is-playing{bottom:10px;left:calc(80px + env(safe-area-inset-left,0px))}}
-
 /* ═════════════ меню «Ещё» ═════════════ */
 .more-bg{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,0);transition:background .22s}
 .more-bg.in{background:rgba(0,0,0,.3)}
