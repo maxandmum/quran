@@ -1,4 +1,4 @@
-/* iqra-build:183 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:184 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -3717,8 +3717,8 @@ body.flow-on .tabbar,body.flow-on footer.site{display:none!important}
 /* маленькая карточка имени дня в меню «Ещё» */
 .mc-n99-card{background:#145c46 url("img/ui/n99-karta.webp") center/100% 100% no-repeat;box-shadow:0 8px 14px -8px rgba(0,0,0,.7)}
 .n99-c{padding:30px 24px 32px}
-/* картинки праздников и луна в шапке календаря */
-.cal-luna{position:absolute;right:14px;bottom:10px;width:74px;height:78px;z-index:-1;opacity:.95;pointer-events:none}
+/* картинки праздников и луна в шапке календаря: луна небольшая, чтобы под стрелками ей хватало места и в самой низкой шапке */
+.cal-luna{position:absolute;right:18px;bottom:10px;width:48px;height:50px;z-index:-1;opacity:.95;pointer-events:none}
 .cal-luna .pic{width:100%;height:100%;object-fit:contain}
 .cal-mh .cal-nav{position:relative;z-index:1}
 .up-hero.with-art{grid-template-columns:minmax(0,1fr) minmax(0,46%)}
@@ -3727,13 +3727,7 @@ body.flow-on .tabbar,body.flow-on footer.site{display:none!important}
 .up-hero-ar2{font-family:"Iqra Naskh","Iqra Quran",var(--ar),serif;font-size:17px;line-height:1.6;color:#E2B877;text-align:center;max-width:100%}
 .holi-art{height:150px;margin:-4px 0 12px;border-radius:20px;padding:12px;background:radial-gradient(130% 150% at 20% 0%,#1E7A5E,#0F5A47 60%,#0B4537);display:grid;place-items:center}
 .holi-art .pic{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
-@media (max-width:599px){.cal-luna{width:60px;height:64px;right:10px;bottom:8px}}
-/* планшет и компьютер: луна не задевает стрелки и текст. Узкая шапка — маленькая под стрелками, широкая — крупная слева от них */
-@media (min-width:600px) and (min-height:501px){
-  .cal-main{container-type:inline-size}
-  .cal-luna{width:46px;height:49px;right:20px;bottom:12px}
-  @container (min-width:540px){.cal-luna{width:86px;height:90px;right:164px;top:50%;bottom:auto;transform:translateY(-50%)}}
-}
+@media (max-width:599px){.cal-luna{width:43px;height:45px;right:14px;bottom:9px}}
 .holi-art{display:flex;align-items:center;justify-content:center;overflow:hidden}.holi-art .pic{height:126px!important;width:100%;max-width:100%;object-fit:contain;display:block}
 /* окно праздника: кнопка закрытия не наезжает на плашку с картинкой */
 .as-top{margin-bottom:12px}.as-top .as-x{flex:none}
