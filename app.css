@@ -1,4 +1,4 @@
-/* iqra-build:177 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:178 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4087,9 +4087,9 @@ body::after{z-index:-1;background:var(--fon-uz);opacity:var(--fon-o);-webkit-mas
 /* сверхширокий монитор (21:9, 32:9): страницы с плитками и списками шире; чтение, уроки и окна остаются обычной колонкой */
 @media screen and (min-width:3000px) and (min-height:1160px) and (min-aspect-ratio:21/10){
   main.kn-page,main.kn-page~footer.site,
-  main:has(>.home-grid,>*>.home-grid,.kn-page,.practice-shelf,.zk-tabs,.nz-grid,.qz-themes,.cal-main),
+  main:has(>.sk-h,>.sk-k,>.home-grid,>*>.home-grid,.kn-page,.practice-shelf,.zk-tabs,.nz-grid,.qz-themes,.cal-main),
   main.kn-page,main.kn-page~footer.site,
-  main:has(>.home-grid,>*>.home-grid,.kn-page,.practice-shelf,.zk-tabs,.nz-grid,.qz-themes,.cal-main)~footer.site{max-width:1440px}
+  main:has(>.sk-h,>.sk-k,>.home-grid,>*>.home-grid,.kn-page,.practice-shelf,.zk-tabs,.nz-grid,.qz-themes,.cal-main)~footer.site{max-width:1440px}
   .qz-themes:not(.all){grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 /* Safari: слово, раскрашенное по таджвиду, состоит из нескольких кусков, и внутри content-visibility:auto движок Safari такие слова не рисует —
@@ -4125,3 +4125,14 @@ body::after{z-index:-1;background:var(--fon-uz);opacity:var(--fon-o);-webkit-mas
   .slide-clip>.nz-steps.car .nz-st-pic>.nz-pic{height:100%;width:auto}
   .slide-clip>.nz-steps.car .nz-pic img{object-fit:contain}
 }
+/* ═════════════ v178: скелет загрузки ═════════════
+   Заготовки экранов и их стили — в index.html (видны раньше этого файла). Здесь только строки внутри готовых карточек
+   и место, где заготовка стоит вместо экрана, пока едут данные. */
+main.sk-wait{min-height:100vh;pointer-events:none}
+.sk-line{display:inline-block;vertical-align:middle;max-width:100%;height:.62em;border-radius:.31em;background:linear-gradient(100deg,transparent 30%,var(--ks) 50%,transparent 70%) 150% 0/250% 100% no-repeat,var(--kl);animation:skL 2s ease-in-out infinite}
+@keyframes skL{60%,to{background-position:-50% 0}}
+.sk-line+.sk-line{margin-top:.5em}
+.aod-ar .sk-line,.bm-a .ar .sk-line{height:14px;border-radius:7px}
+.sk-err{font:500 14px/1.45 var(--ui);color:var(--muted)}
+.sk-rows{display:grid;gap:10px;margin-top:14px}.sk-rows .sk-line{height:44px;border-radius:14px;margin:0}
+@media (prefers-reduced-motion:reduce){.sk-line{animation:none;background:var(--kl)}}

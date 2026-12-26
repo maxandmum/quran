@@ -521,7 +521,7 @@ test('router: late asynchronous rendering cannot append to the current page', as
   current = main(); mains.push(current);
   const location = { hash: '#/ref' };
   const context = load(section('let ROUTE_SEQ =', '\nfunction notFound('), {
-    h, location, rectOf: el => el.getBoundingClientRect(), BACK_FROM: null, KN_PAGER: null, rememberRouteOrigin: () => ({}), picsReady: () => null, syncTopBack() {}, maybeInstallStrip() {},
+    h, location, rectOf: el => el.getBoundingClientRect(), BACK_FROM: null, KN_PAGER: null, rememberRouteOrigin: () => ({}), picsReady: () => null, syncTopBack() {}, maybeInstallStrip() {}, SK: null, skelWait() {},
     document: { documentElement: { classList: { add() {}, remove() {} } }, querySelectorAll: q => q === 'main.v-old' ? mains.filter(m => m.classList.contains('v-old')) : [], body: { dataset: {} } },
     $: () => current, window: { scrollTo() {} }, ASK_DISMISS: null, RTIP: null, stopAudio() {}, onListenChange: null,
     markNav() {}, pageRef: async view => { await new Promise(resolve => { release = resolve; }); view.append('old page'); },
@@ -1030,4 +1030,26 @@ test('release: one version number everywhere, and the service worker never keeps
   assert.equal(await c.right('app.js?v=168', res('/* iqra-build:168 · x */')), true);
   assert.equal(await c.right('app.js?v=168', res('/* iqra-build:167 · x */')), false);
   assert.equal(await c.right('app.js?v=16', res('/* iqra-build:168 · x */')), false);
+});
+test('skeleton: it paints before the stylesheet, its script is allowed by the CSP, stays silent and is replaced by a message on failure', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8'), inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  assert.equal(inline.length, 1);
+  const hash = 'sha256-' + require('node:crypto').createHash('sha256').update(inline[0]).digest('base64');
+  assert.ok(html.includes(`'${hash}'`), 'отпечаток встроенного скрипта в Content-Security-Policy: ' + hash);
+  assert.ok(html.indexOf('id="sk"') < html.indexOf('rel="stylesheet"'), 'app.css стоит после скелета и не держит экран пустым');
+  assert.ok(/<div id="sk" class="sk" aria-hidden="true">/.test(html));
+  assert.ok(!/[\u0600-\u06FF]/.test(html), 'в заготовках нет арабского текста');
+  // app.css лежит в body: очистка страницы не должна его убирать
+  assert.ok(/nodeName !== "LINK"/.test(section('function shell()', 'const langSeg')));
+  const run = (hash, state = {}) => { const data = {}, on = {}, el = () => ({ style: { setProperty() {} }, setAttribute(k, v) { this[k] = v; }, append(...x) { (this.kids ||= []).push(...x); }, remove() {} }), body = el();
+    const c = load(inline[0], { document: { documentElement: { dataset: data, style: { setProperty(k, v) { data[k] = v; } }, classList: { add(x) { data.cls = x; } } }, body, createElement: el, getElementById: () => ({}), querySelector: () => ({}) },
+      window: {}, localStorage: { getItem: k => JSON.stringify(k === 'iqra.sk' ? [390, 'ru', 207] : state) }, location: { hash, search: '' }, navigator: { languages: ['tr-TR'] }, matchMedia: () => ({ matches: false }), performance, URLSearchParams, Intl, innerWidth: 390,
+      setTimeout: () => 0, clearTimeout() {}, addEventListener: (k, f) => { on[k] = f; } });
+    return { data, on, body, api: c.window.IQ_SK }; };
+  const view = (hash, state) => { const { data } = run(hash, state); return data.sk + ' ' + data.skf; };
+  assert.equal(view(''), 'home n0'); assert.equal(view('#/sura/2'), 'sura n2 b1'); assert.equal(view('#/sura/36', { last: { s: 36, a: 12 } }), 'sura n2 b1 r');
+  assert.equal(view('#/sura/9'), 'sura n2 b1 nb'); assert.equal(view('#/listen'), 'koran n2'); assert.equal(view('#/names'), 'names n9 b2'); assert.equal(view('#/namaz/times'), 'page n3 b2'); assert.equal(view('#/course#m1'), 'page n1');
+  const a = run('', { lang: 'ru', theme: 'dark' }); assert.equal(a.data.theme, 'dark'); assert.equal(a.data['--hh'], '207px');
+  a.on.error({ target: { nodeName: 'IMG' } }); assert.equal(a.data.cls, undefined);
+  a.on.error({ target: { nodeName: 'SCRIPT' } }); assert.equal(a.data.cls, 'sk-bad'); assert.equal(a.body.kids[0].role, 'alert'); assert.match(a.body.kids[0].textContent, /Не удалось загрузить сайт/);
 });

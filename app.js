@@ -1,4 +1,4 @@
-/* iqra-build:177 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:178 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -290,7 +290,7 @@ const ayahMark = n => `<span class="an"><svg viewBox="0 0 100 100" aria-hidden="
 /* ═════════════ данные ═════════════ */
 let CORE = null, COURSE = null;
 const LESSONS = {};
-const fetchJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+const fetchJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); }).catch(e => { e.net = true; throw e; });
 async function loadModule(m) {
   if (!LESSONS[m]) LESSONS[m] = fetchJSON(`data/lessons-m${m}.json`).catch(() => []);
   return LESSONS[m];
@@ -775,8 +775,30 @@ function pageSources(v, section) {
   if (section === "photos") routeDelay(() => photos.scrollIntoView({ block: "start" }), 0);
 }
 
+/* ═════════════ скелет загрузки ═════════════
+   Заготовки экранов нарисованы в index.html и видны раньше, чем приедет этот файл. Здесь они переезжают в #view и ждут
+   настоящего экрана; их же копия встаёт на место старого экрана, если переход затянулся. */
+let SKEL = null;
+const SK = window.IQ_SK || null;
+function skelView() {
+  if (!SKEL || !SK) return null;
+  const el = SKEL.querySelector(`.sk-${{ home: "h", sura: "s", koran: "k", names: "n" }[SK.route(location.hash)] || "p"}`)?.cloneNode(true);
+  if (el) el.setAttribute("aria-hidden", "true");
+  return el || null;
+}
+// строка-заготовка внутри готовой карточки, пока едет её текст
+const skLine = (w = "100%") => h("span", { class: "sk-line", "aria-hidden": "true", style: `width:${w}` });
+const skRows = (n = 8) => h("div", { class: "sk-rows", "aria-hidden": "true" }, Array.from({ length: n }, () => h("span", { class: "sk-line" })));
+const skErr = () => h("small", { class: "sk-err", dir: "ltr", lang: S.lang }, LX("Текст не загрузился. Проверьте интернет.", "Мәтін жүктелмеді. Интернетті тексеріңіз.", "Metin yüklenemedi. İnterneti kontrol edin."));
+// данные не приехали: что случилось и кнопка «Повторить»
+const loadFail = (text, again = () => route()) => h("div", { class: "loading", role: "alert" }, h("div", { class: "stack", style: "justify-items:center;text-align:center" }, h("p", {}, text),
+  h("button", { class: "btn", type: "button", onclick: again }, LX("Повторить", "Қайталау", "Tekrar dene"))));
+// высоту карточки урока запоминаем: она зависит от названия урока, и в следующий раз заготовка будет точно такой же
+const skRemember = () => { const e = $("#view .home-hero"); if (e) try { localStorage.setItem("iqra.sk", JSON.stringify([innerWidth, S.lang, e.offsetHeight])); document.documentElement.style.setProperty("--hh", e.offsetHeight + "px"); } catch (x) {} };
+
 function shell() {
-  document.body.innerHTML = "";
+  SKEL = SKEL || $("#sk");
+  [...document.body.childNodes].forEach(n => { if (n.nodeName !== "LINK") n.remove(); }); // app.css подключён в теле страницы, после скелета: его не трогаем
   const langSeg = h("div", { class: "lang", role: "group", "aria-label": T("language") },
     ["kk", "ru", "tr"].map(l => h("button", { "aria-pressed": String(S.lang === l), onclick: () => setLang(l) }, { kk: "ҚАЗ", ru: "РУС", tr: "TÜR" }[l])));
   const side = h("aside", { class: "side" }, brandEl(),
@@ -1051,6 +1073,14 @@ const routeDelay = (fn, ms) => {
 // куда прокрутить новый экран, когда он покажется (по умолчанию — наверх)
 let ROUTE_Y = null;
 const routeScroll = y => { ROUTE_Y = y; };
+function skelWait(view) {
+  const sk = skelView(); if (!sk) return;
+  const wait = h("main", { class: "v-old sk-wait", "aria-busy": "true" }, sk);
+  document.body.dataset.page = routeHash().replace(/^#\/?/, "").split(/[/?#]/)[0] || "home";
+  document.querySelectorAll("main.v-old").forEach(el => el.remove());
+  view.before(wait); document.documentElement.classList.remove("route-wait");
+  syncTopBack(wait); window.scrollTo(0, 0); SK.start();
+}
 async function route() {
   BACK_FROM = null;
   const nav = rememberRouteOrigin();
@@ -1064,7 +1094,7 @@ async function route() {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   const previous = $("#view"), view = previous.cloneNode(false), box = rectOf(previous);
   // новый экран собирается невидимым поверх того же места; старый виден и не сдвигается, пока новый не готов
-  view.removeAttribute("style"); view.classList.remove("v-next", "v-old", ...[...view.classList].filter(c => c.startsWith("kn-"))); // kn-… — оформление раздела «Коран», на другой экран не переходит
+  view.removeAttribute("style"); view.removeAttribute("aria-busy"); view.classList.remove("v-next", "v-old", ...[...view.classList].filter(c => c.startsWith("kn-"))); // kn-… — оформление раздела «Коран», на другой экран не переходит
   previous.removeAttribute("id"); previous.classList.add("v-old");
   view.classList.add("v-next"); view.inert = true;
   view.style.left = box.left + "px"; view.style.width = box.width + "px";
@@ -1072,6 +1102,11 @@ async function route() {
   // данные едут по сети: тонкая бегущая полоска под шапкой, чтобы было видно, что нажатие принято
   const root = document.documentElement, slow = setTimeout(() => { if (seq === ROUTE_SEQ) root.classList.add("route-wait"); }, 150);
   onRouteLeave(() => clearTimeout(slow));
+  // ждём дольше 0,4 с — вместо старого экрана встаёт скелет нового; быстрые переходы его не видят
+  // (пока открыт вопрос «Точно хотите перейти?», ждём ответа: за ним остаётся старый экран)
+  const late = () => { if (seq !== ROUTE_SEQ) return; if (ASK_DISMISS) slower = setTimeout(late, 400); else skelWait(view); };
+  let slower = setTimeout(late, 400);
+  onRouteLeave(() => clearTimeout(slower));
   let p0 = "";
   try {
   const parts = (location.hash.replace(/^#\/?/, "").split("#")[0].split("?")[0] || "").split("/").map(decodeURIComponent); // «#/course#m1» → course
@@ -1104,17 +1139,24 @@ async function route() {
     else if (p0 === "names") { markNav(""); await pageNames(view); }
     else if (p0 === "quiz") { markNav(""); await pageQuiz(view, p1); }
     else notFound(view);
-  } catch (e) { console.error(e); notFound(view); }
+  } catch (e) {
+    console.error(e);
+    if (e && e.net) { view.replaceChildren(loadFail(LX("Не удалось загрузить. Проверьте интернет.", "Жүктеу мүмкін болмады. Интернетті тексеріңіз.", "Yüklenemedi. İnterneti kontrol edin."))); }
+    else notFound(view);
+  }
+  if (seq === ROUTE_SEQ) clearTimeout(slower); // данные приехали, осталось мгновение на картинки
   const wait = seq === ROUTE_SEQ ? picsReady(view) : null; if (wait) await wait;
   if (seq !== ROUTE_SEQ) return; // пока ждали, открыли другой экран: он сам уберёт этот
   // показ одним движением, в одном кадре: старый экран, прокрутка, шапка
   clearTimeout(slow); root.classList?.remove("route-wait");
+  if (SK) SK.done();
   document.body.dataset.page = p0 || "home";
   document.querySelectorAll("main.v-old").forEach(el => el.remove());
   view.classList.remove("v-next"); view.removeAttribute("style"); view.inert = false;
   syncTopBack(view);
   window.scrollTo(0, nav.y > 0 ? nav.y : ROUTE_Y || 0); ROUTE_Y = null;
   view.focus({ preventScroll: true });
+  if (!p0 && SK) skRemember();
   if (nav.reopenMore) openMore(true);
   setTimeout(() => { if (seq === ROUTE_SEQ) maybeInstallStrip(); }, 1200);
 }
@@ -1157,14 +1199,14 @@ function ayahOfDay() {
   const play = h("button", { class: "aod-play", type: "button", "aria-label": T("play"), html: icon("play") });
   play.onclick = () => playURL(ayahURL(as, aa), box);
   box.append(h("div", { class: "aod-h", html: `${icon("star")}<b>${esc(LX("Аят дня", "Күн аяты", "Günün ayeti"))}</b>` }, play));
-  const arEl = h("div", { class: "aod-ar", lang: "ar" }, "…"), tlEl = h("p", { class: "aod-tl" });
+  const arEl = h("div", { class: "aod-ar", lang: "ar" }, skLine("78%")), tlEl = h("p", { class: "aod-tl" }, skLine("64%"));
   box.append(arEl, tlEl, h("a", { class: "aod-src", href: `#/sura/${as}/${aa}` }, `${LX("Сура", "Сүре", "Sure")} ${L(su.name)} · ${LX("аят", "аят", "ayet")} ${aa}`));
   // текст 100 аятов дня лежит в маленьком файле data/aod.json — не качаем ради одного аята всю суру (до 400 КБ)
   const showAr = t => { box.classList.toggle("long", t.replace(/[^\u0621-\u064A\u0671]/g, "").length > 85); arEl.innerHTML = esc(t) + " " + ayahMark(aa); }; // длинный аят на компьютере набран чуть мельче
   loadAOD().then(m => { const t = m[as + ":" + aa]; if (!t) throw 0; showAr(t); })
     .catch(() => loadSura(as).then(d => showAr(d.ayat[aa - 1].sp.map(x => x[0]).join(""))))
-    .catch(() => { arEl.textContent = ""; });
-  loadTl(as).then(t => { tlEl.textContent = t[aa - 1] || ""; }).catch(() => {});
+    .catch(() => { arEl.replaceChildren(skErr()); });
+  loadTl(as).then(t => { tlEl.textContent = t[aa - 1] || ""; }).catch(() => { tlEl.textContent = ""; });
   return box;
 }
 function nextPrayerTile() {
@@ -2378,11 +2420,9 @@ async function pageSura(v, n, hifz, goto) {
   if (!v.isConnected) return;
   await offPrep(n);
   if (!v.isConnected) return;
-  const loading = h("div", { class: "loading" }, "…"); v.append(loading);
   let d;
-  try { d = await loadSura(n); } catch (e) { loading.textContent = T("audioErr"); return; }
+  try { d = await loadSura(n); } catch (e) { v.append(loadFail(LX("Не удалось загрузить суру. Проверьте интернет.", "Сүре жүктелмеді. Интернетті тексеріңіз.", "Sure yüklenemedi. İnterneti kontrol edin."))); return; }
   if (!v.isConnected) return;
-  loading.remove();
   const wrap = h("div", { class: "read reader-view" });
   wrap.append(h("div", { class: "crumbs", html: `<a href="${hifz ? "#/suras/hifz" : "#/suras"}">${esc(T("suras"))}</a><span>·</span><span>${s.n}</span>` }),
     h("div", { class: "shead" },
@@ -2911,7 +2951,7 @@ function duaCard(t, opts = {}) {
   if (t.quran) {
     const su = suraBy(t.quran.s), ay = SURA_D[t.quran.s] && SURA_D[t.quran.s].ayat[t.quran.a - 1];
     if (ay) { const at = ayahLine(su, ay); at.classList.add("dua-ar"); card.append(at, h("p", { class: "dua-tr" }, t.tl ? TLC(t.tl) : capFirst(TLC(ay.tr)))); }
-    const m = h("p", { class: "dua-m" }, "…"); card.append(m);
+    const m = h("p", { class: "dua-m" }, skLine("70%")); card.append(m);
     loadTl(t.quran.s).then(a => { m.textContent = a[t.quran.a - 1]; }).catch(() => { m.textContent = T("tlErr"); });
   } else {
     card.append(h("p", { class: "dua-ar", lang: "ar" }, t.ar), h("p", { class: "dua-tr" }, TLC(t.tl || t.tr)), h("p", { class: "dua-m" }, L(t.m)));
@@ -3973,7 +4013,7 @@ async function nzRamadan(v) {
   if (!c) { v.append(h("section", { class: "card stack ram-empty empty-pic" }, h("span", { class: "has-pic wide", "aria-hidden": "true", html: pic("ramadan-zastavka") }), h("h2", {}, LX("Рамадан в вашем городе", "Қалаңыздағы Рамазан", "Şehrinizde Ramazan")), h("button", { class: "btn", type: "button", onclick: chooseCity, html: icon("pin") + esc(LX("Выбрать город", "Қаланы таңдау", "Şehir seç")) }))); return; }
   const R = ramadanDays();
   if (!R.length) { v.append(h("p", { class: "muted" }, LX("Ваш браузер не знает исламский календарь.", "Браузеріңіз ислам күнтізбесін білмейді.", "Tarayıcınız Hicri takvimi desteklemiyor."))); return; }
-  const loading = h("div", { class: "loading" }, "…"); v.append(loading);
+  const loading = skRows(10); v.append(loading);
   // официальное расписание, если оно уже опубликовано на эти даты; иначе — расчёт
   let rows = null, calc = false;
   try { if (c.src === "dumk") rows = await dumkYear(c, R[0][0].getFullYear()); else if (c.src === "dy") rows = await dyRows(c, ymd(R[0][0])); } catch (e) {}
@@ -4734,13 +4774,13 @@ function pageBookmarks(v) {
   for (const k of keys) {
     const [sn, an] = k.split(":").map(Number), su = suraBy(sn);
     const row = h("div", { class: "bm-row" });
-    const a = h("a", { class: "bm-a", href: `#/sura/${sn}/${an}` }, h("small", {}, `${L(su.name)}, ${an}`), h("p", { class: "ar", lang: "ar" }, "…"), h("p", { class: "bm-tl muted" }, ""));
+    const a = h("a", { class: "bm-a", href: `#/sura/${sn}/${an}` }, h("small", {}, `${L(su.name)}, ${an}`), h("p", { class: "ar", lang: "ar" }, skLine("72%")), h("p", { class: "bm-tl muted" }, skLine("54%")));
     const del = h("button", { class: "iconbtn", type: "button", "aria-label": LX("Убрать закладку", "Бетбелгіні алу", "Yer imini kaldır"), html: icon("close") });
     del.onclick = () => { delete S.bm[k]; save(); row.remove(); const left = Object.keys(S.bm).length; if (!left) return route(); $(".kn-mine b", v).textContent = saved(left); };
     row.append(a, del); list.append(row);
     const put = d => { const ay = d.ayat[an - 1]; a.querySelector(".ar").textContent = ay.sp.map(x => x[0]).join(""); };
-    SURA_D[sn] ? put(SURA_D[sn]) : loadSura(sn).then(put).catch(() => {});
-    loadTl(sn).then(t => { const x = t[an - 1] || ""; a.querySelector(".bm-tl").textContent = x.length > 160 ? x.slice(0, 160) + "…" : x; }).catch(() => {});
+    SURA_D[sn] ? put(SURA_D[sn]) : loadSura(sn).then(put).catch(() => { a.querySelector(".ar").replaceChildren(skErr()); });
+    loadTl(sn).then(t => { const x = t[an - 1] || ""; a.querySelector(".bm-tl").textContent = x.length > 160 ? x.slice(0, 160) + "…" : x; }).catch(() => { a.querySelector(".bm-tl").textContent = ""; });
   }
 }
 
@@ -5669,9 +5709,8 @@ async function pageNames(v) {
   const info = h("button", { class: "iconbtn n99-info", type: "button", "aria-label": LX("Об этом списке", "Бұл тізім туралы", "Bu liste hakkında"), html: icon("help"),
     onclick: () => openSheet(LX("Об этом списке", "Бұл тізім туралы", "Bu liste hakkında"), h("p", {}, LX("Список — самый распространённый, по хадису ат-Тирмизи (3507); сам перечень многие учёные считают слабым по цепочке, хотя имена взяты из Корана и Сунны. Значения переданы кратко — для глубокого понимания обращайтесь к толкованиям учёных.", "Тізім — ең кең тараған, ат-Тирмизи хадисі бойынша (3507); ғалымдардың көбі бұл тізімнің тізбегін әлсіз санайды, бірақ есімдер Құран мен Сүннеттен алынған. Мағыналары қысқаша — терең түсіну үшін ғалымдардың түсіндірмелеріне жүгініңіз.", "Liste en yaygın olan Tirmizî rivayetidir (3507); âlimlerin çoğu bu sayımın senedini zayıf sayar, ancak isimler Kur'an ve Sünnet'te geçer. Anlamlar kısaca verilmiştir; ayrıntı için âlimlerin şerhlerine başvurun."))) });
   v.append(backHead("#/", LX("99 имён Аллаха", "Алланың 99 есімі", "Esmâ-ül Hüsnâ"), LX("Аль-асма аль-хусна — прекраснейшие имена", "Әл-Асмаул-хусна — ең көркем есімдер", "Allah'ın en güzel isimleri"), info));
-  const loading = h("div", { class: "loading" }, "…"); v.append(loading);
-  let list; try { list = await loadNames(); } catch (e) { loading.textContent = LX("Не удалось загрузить. Проверьте интернет.", "Жүктеу мүмкін болмады.", "Yüklenemedi. İnterneti kontrol edin."); return; }
-  if (!v.isConnected) return; loading.remove();
+  let list; try { list = await loadNames(); } catch (e) { v.append(loadFail(LX("Не удалось загрузить. Проверьте интернет.", "Жүктеу мүмкін болмады. Интернетті тексеріңіз.", "Yüklenemedi. İnterneti kontrol edin."))); return; }
+  if (!v.isConnected) return;
   const di = nameIdxOfDay();
   if (N99_I == null) N99_I = di;
   const seg = h("div", { class: "n99-seg", role: "tablist" });
@@ -5886,7 +5925,7 @@ async function openHoliday(x) {
       h("span", { class: "holi-chip", title: LX("Источник даты; может сдвинуться на день по наблюдению луны", "Күннің дереккөзі; ай көрінуіне қарай бір күнге жылжуы мүмкін", "Tarihin kaynağı; hilale göre bir gün kayabilir") }, calSrcShort(calSrc()))),
     h("div", { class: "holi-ar", lang: "ar" }, e.ar), h("p", {}, e.x[i]));
   if (e.ay) {
-    const q = h("blockquote", {}, "…"), ref = h("div", { class: "holi-ref" }, `${LX("Коран", "Құран", "Kur'an")}, ${e.ay[0]}:${e.ay[1]} · ${LX("пер. Э. Кулиева", "ауд. Халифа Алтай", "Diyanet meali")}`);
+    const q = h("blockquote", {}, skLine("92%"), skLine("60%")), ref = h("div", { class: "holi-ref" }, `${LX("Коран", "Құран", "Kur'an")}, ${e.ay[0]}:${e.ay[1]} · ${LX("пер. Э. Кулиева", "ауд. Халифа Алтай", "Diyanet meali")}`);
     body.append(h("div", { class: "holi-q" }, h("div", { class: "holi-ql" }, LX("Аят", "Аят", "Ayet")), q, ref));
     loadTl(e.ay[0]).then(a => { q.textContent = "«" + String(a[e.ay[1] - 1] || "").trim() + "»"; }).catch(() => { q.textContent = LX("Перевод не загрузился — откройте аят.", "Аударма жүктелмеді — аятты ашыңыз.", "Meal yüklenemedi — ayeti açın."); });
   }
@@ -6036,7 +6075,7 @@ async function pageMonthTable(v, arg) {
   v.classList.add("v-mt");
   v.append(backHead(routeOrigin() || "#/namaz/times", LX("Таблица намазов", "Намаз кестесі", "Namaz vakitleri tablosu"), S.city ? S.city.title : null));
   if (!S.city) { v.append(h("section", { class: "card stack" }, h("p", {}, LX("Выберите город, чтобы составить таблицу.", "Кесте құру үшін қаланы таңдаңыз.", "Tablo için şehir seçin.")), h("button", { class: "btn", type: "button", onclick: () => cityPicker(() => { v.replaceChildren(); pageMonthTable(v, arg); }), html: icon("pin") + esc(LX("Выбрать город", "Қаланы таңдау", "Şehir seç")) }))); return; }
-  const loading = h("div", { class: "loading" }, "…"); v.append(loading);
+  const loading = skRows(10); v.append(loading);
   tableFonts(); // шрифты для картинки готовим заранее, чтобы «Сохранить» сработало сразу
   const rows = await monthRows(y, m);
   if (!v.isConnected) return; loading.remove();
@@ -6201,8 +6240,8 @@ async function openMore(instant = false) {
   // 99 имён: имя дня
   const nameCard = h("a", { class: "mc mc-name", href: "#/names", "data-new": "names", onclick: () => close() },
     h("span", { class: "mc-k" }, h("span", { class: "mc-ic ci mc-pic", html: mic("star") }), h("b", {}, LX("99 имён", "99 есім", "99 İsim")), h("i", { class: "mc-go", html: icon("chev") })),
-    h("span", { class: "mc-n99", "aria-hidden": "true" }, h("i", { class: "mc-n99-back" }), h("span", { class: "mc-n99-card" }, h("span", { class: "mc-ar", lang: "ar" }, "…"))),
-    h("span", { class: "mc-pill mc-n99-pill" }, "…"), h("small", {}, LX("Имя дня", "Күннің есімі", "Günün ismi")));
+    h("span", { class: "mc-n99", "aria-hidden": "true" }, h("i", { class: "mc-n99-back" }), h("span", { class: "mc-n99-card" }, h("span", { class: "mc-ar", lang: "ar" }, ""))),
+    h("span", { class: "mc-pill mc-n99-pill" }, LX("99 имён", "99 есім", "99 isim")), h("small", {}, LX("Имя дня", "Күннің есімі", "Günün ismi")));
   // карточка имени дня: тот же номер, что и в разделе «99 имён»; меняется в полночь по времени устройства
   loadNames().then(list => { const i = nameIdxOfDay(), n = list[i]; nameCard.querySelector(".mc-ar").textContent = n[0]; nameCard.querySelector(".mc-n99-pill").textContent = nameTl(n); fitAr(nameCard.querySelector(".mc-ar")); nameCard.querySelector(".mc-name>small").textContent = LX("Имя дня", "Күннің есімі", "Günün ismi") + ` · ${i + 1} / 99`; }).catch(() => {});
   const qd = S.qz?.d?.[today()];
@@ -6263,12 +6302,19 @@ async function boot() {
   loadGlyphs().catch(() => {});
   if (/^(#\/?)?$/.test(location.hash)) picDecode(HOME_PIC); // первый экран: картинка грузится вместе с данными
   if (/^#\/namaz\/times/.test(location.hash)) pwWarm().catch(() => {});
+  if (SK && SK.bad) return; // оформление не загрузилось: на экране уже сообщение и кнопка «Обновить»
   shell();
-  $("#view").append(h("div", { class: "loading" }, "…"));
+  const sk = skelView();
+  if (sk) { // заготовки уже видны: не проигрываем их появление заново и продолжаем перелив с того же места
+    const ms = performance.now() - SK.t0; sk.style.setProperty("--sd", 150 - ms + "ms"); sk.style.setProperty("--sp", 300 - ms % 2000 + "ms");
+    if (document.documentElement.dataset.sk === "sura") document.body.dataset.page = "sura"; // у суры своя ширина
+    $("#view").append(sk); $("#view").setAttribute("aria-busy", "true");
+  } else $("#view").append(h("div", { class: "loading" }, "…"));
   try {
     [CORE, COURSE] = await Promise.all([fetchJSON("data/core.json"), fetchJSON("data/course.json")]);
   } catch (e) {
-    $("#view").innerHTML = ""; $("#view").append(h("div", { class: "loading" }, LX("Не удалось загрузить данные. Обновите страницу.", "Деректер жүктелмеді. Бетті жаңартыңыз.", "Veriler yüklenemedi. Sayfayı yenileyin.")));
+    if (SK) SK.done(); $("#view").innerHTML = ""; $("#view").removeAttribute("aria-busy");
+    $("#view").append(loadFail(LX("Не удалось загрузить данные. Обновите страницу.", "Деректер жүктелмеді. Бетті жаңартыңыз.", "Veriler yüklenemedi. Sayfayı yenileyin."), () => location.reload()));
     return;
   }
   if ("scrollRestoration" in history) history.scrollRestoration = "manual"; // прокрутку возвращаем сами (SCROLLS), браузер не дёргает страницу до показа экрана

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-suv6MNPNn44abz/NgfT719WJO+BIZ1jgb00KE+/YRMw=' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https:; frame-src https://iqra-learnarabic.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uI7dKnpwPmJctTz2Iokh3fMUKBU0ZuldhqSRBZ8iU4A=' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https:; frame-src https://iqra-learnarabic.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Iqra — чтение Корана с нуля</title>
@@ -31,11 +31,147 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/iqra-quran.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=177">
-<script>try{var s=JSON.parse(localStorage.getItem("qoqu.v1")||"{}");if(s.theme)document.documentElement.dataset.theme=s.theme;}catch(e){}</script>
+<style>/* Скелет: пока едут app.css и app.js, видны заготовки шапки, меню и карточек на тех же местах, что у готового экрана.
+   Стили здесь, а не в app.css: их не нужно ждать. Размеры сняты с готовых экранов; app.js берёт отсюда заготовки для долгих переходов. */
+:root{--kf:linear-gradient(160deg,#eaf2ed,#dde9e1 60%,#d0e0d6);--kc:#fff;--kh:#cfdfd6;--kl:rgba(24,70,52,.11);--ks:rgba(255,255,255,.72);--kt:rgba(246,250,248,.94);--kd:rgba(255,255,255,.34);--kp:#0f5a47;--kb:#c4914e;--ki:#1b2a22;--kx:rgba(15,90,71,.42);--kj:rgba(255,255,255,.38)}
+:root[data-theme=dark]{--kf:linear-gradient(160deg,#0d3a2e,#092820 55%,#06190f);--kc:#123429;--kh:#1a4437;--kl:rgba(205,240,222,.11);--ks:rgba(205,255,230,.075);--kt:rgba(12,43,34,.94);--kd:rgba(3,18,13,.32);--kp:#8bdab8;--ki:#e6ede8;--kx:rgba(139,218,184,.5);--kj:rgba(205,255,230,.08)}
+@media(prefers-color-scheme:dark){:root[data-theme=system]{--kf:linear-gradient(160deg,#0d3a2e,#092820 55%,#06190f);--kc:#123429;--kh:#1a4437;--kl:rgba(205,240,222,.11);--ks:rgba(205,255,230,.075);--kt:rgba(12,43,34,.94);--kd:rgba(3,18,13,.32);--kp:#8bdab8;--ki:#e6ede8;--kx:rgba(139,218,184,.5);--kj:rgba(205,255,230,.08)}}
+html{background:var(--kf) fixed}body{margin:0}
+#sk{position:fixed;inset:0;overflow:hidden;box-sizing:border-box}
+.sk,.sk *{box-sizing:border-box}.sk i{display:block;font-style:normal;flex:none}
+.sk .l{height:.62em;border-radius:.31em;background:var(--kl);max-width:100%}
+.sk .o{border-radius:999px;background:var(--kl)}
+.sk .c{position:relative;overflow:hidden;background:var(--kc);border-radius:20px}
+.sk .c::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 25%,var(--ks) 50%,transparent 75%);transform:translateX(-100%);animation:skS 2s ease-in-out var(--sp,.3s) infinite}
+.sk :is(.he,.tp,.nk,.rs){--ks:var(--kj)}
+@keyframes skS{60%,to{transform:translateX(100%)}}
+.sk-v{animation:skIn .25s ease-out var(--sd,.15s) both}@keyframes skIn{from{opacity:0}}
+#sk .sk-v,.sk-side{display:none}[data-sk=home] #sk .sk-h,[data-sk=sura] #sk .sk-s,[data-sk=koran] #sk .sk-k,[data-sk=names] #sk .sk-n,[data-sk=page] #sk .sk-p{display:block}
+.sk-top{display:flex;align-items:center;gap:10px;height:58px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));background:var(--kt)}
+.sk svg{display:block;width:30px;height:30px;flex:none}.sk-top .l{width:51px;height:13px;border-radius:7px}
+.sk-top>:nth-last-child(2){width:55px;height:34px;margin-left:auto}.sk-top>:last-child,.sk-top>:first-child{width:40px;height:40px}
+.sk-top>:first-child{display:none}:is([data-skf~=b1],[data-skf~=b2]) .sk-top>:first-child{display:block}[data-skf~=b2] .sk-top svg{display:none}[data-skf~=b2] .sk-top .l{width:118px}
+.sk-tab{position:absolute;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:66px;padding:6px 8px;display:flex;border-radius:30px;background:var(--kc);box-shadow:0 12px 34px rgba(8,36,27,.16)}
+.sk-tab span{flex:1;display:grid;justify-items:center;align-content:center;gap:8px;border-radius:22px}.sk-tab .o{width:22px;height:22px;border-radius:8px}.sk-tab .l{width:38px;height:7px}
+[data-skf~=n0] .sk-tab span:nth-child(1),[data-skf~=n1] .sk-tab span:nth-child(2),[data-skf~=n2] .sk-tab span:nth-child(3),[data-skf~=n3] .sk-tab span:nth-child(4),[data-skf~=n4] .sk-tab span:nth-child(5){--kl:var(--kx)}
+.sk-main{max-width:1080px;margin:0 auto;padding:6px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.sk .hd{padding-top:6px;height:49px}.sk .hd .l:first-child{width:190px;height:21px;border-radius:9px;margin:6px 0 0}
+/* высота карточки урока на «Главной»: --hh с прошлого раза, а в первый раз по ширине и языку */
+:root{--hd:207px}
+@media(max-width:369px){[lang=kk]{--hd:244px}}@media(max-width:359px){:root{--hd:251px}[lang=kk]{--hd:244px}[lang=tr]{--hd:207px}}@media(max-width:330px){:root{--hd:289px}[lang=kk]{--hd:270px}[lang=tr]{--hd:226px}}@media(max-width:300px){:root{--hd:289px}[lang=kk]{--hd:326px}[lang=tr]{--hd:289px}}
+@media(min-width:390px) and (max-width:469px){[lang=tr]{--hd:182px}}@media(min-width:408px) and (max-width:469px){[lang=kk]{--hd:182px}}@media(min-width:470px){:root{--hd:163px}}@media(min-width:470px) and (max-width:539px){[lang=ru],[lang=kk]{--hd:182px}}@media(min-width:470px) and (max-width:499px){[lang=ru]{--hd:207px}}
+@media(min-width:600px) and (min-height:501px){:root{--hd:201px}}@media(min-width:600px) and (max-width:629px) and (min-height:501px){:root{--hd:248px}[lang=kk]{--hd:215px}[lang=tr]{--hd:201px}}
+@media(min-width:900px) and (min-height:501px){:root{--hd:339px}}@media(min-width:900px) and (max-width:959px) and (min-height:501px){[lang=kk]{--hd:378px}}
+@media(min-width:960px) and (min-height:501px),(min-width:1024px){:root{--hd:280px}}@media(min-width:960px) and (max-width:1100px) and (min-height:501px),(min-width:1024px) and (max-width:1100px){[lang=kk],[lang=tr]{--hd:248px}}
+@media(min-width:1101px){:root{--hd:248px}}@media(min-width:1101px) and (max-width:1279px){[lang=kk]{--hd:215px}[lang=tr]{--hd:201px}}@media(min-width:1280px){:root{--hd:195px}}
+@media(orientation:landscape) and (max-height:500px) and (max-width:1023px){:root{--hd:245px}}@media(orientation:landscape) and (max-height:500px) and (max-width:699px){:root{--hd:253px}}@media(orientation:landscape) and (max-height:500px) and (min-width:900px) and (max-width:1023px){:root{--hd:166px}[lang=kk],[lang=tr]{--hd:155px}}
+/* главная */
+.sk-h .hh{margin:2px 0 16px;height:50px;padding-top:3px}.sk-h .hh .l{width:172px;height:8px;margin-bottom:14px}.sk-h .hh .l+.l{width:232px;height:20px;border-radius:9px;margin:0}
+.sk-h .g{display:flex;flex-direction:column;gap:12px}.sk-h .a,.sk-h .b{display:contents}
+.sk-h .he{order:1;height:var(--hh,var(--hd));border-radius:24px;background:var(--kh);padding:20px 18px;display:flex;flex-direction:column;justify-content:space-between}
+.sk-h .he .l{width:34%;height:9px}.sk-h .he .l+.l{width:62%;height:20px;border-radius:9px}.sk-h .he .l+.l+.l{width:52%;height:11px}
+.sk-h .he .o{width:148px;height:44px}.sk-h .he .gl{position:absolute;right:18px;top:20px;width:76px;height:76px;border-radius:18px;background:var(--kl)}
+.sk-h .np{order:3;display:flex;gap:10px;height:91px}.sk-h .np .c:first-child{flex:1;border-radius:22px}.sk-h .np .c+.c{width:96px;display:grid;justify-items:center;align-content:center;gap:9px}
+.sk .t{display:flex;align-items:center;gap:12px;padding:0 14px}.sk .t>span{flex:1;min-width:0;display:grid;gap:10px}.sk .t .o{width:42px;height:42px;border-radius:14px}.sk .t .l{width:72%;height:12px}.sk .t .l+.l{width:48%;height:9px}
+.sk-h .q{order:4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sk-h .q .c{height:70px;border-radius:18px}
+.sk-h .ad{order:5;height:222px;border-radius:26px;padding:22px 18px}.sk .ad>.l:first-child{width:96px;height:13px}.sk .ad>.o{position:absolute;right:16px;top:14px;width:34px;height:34px}.sk .ad .m{display:grid;justify-items:center;gap:18px;margin-top:46px}.sk .ad .m .l{width:78%;height:14px}.sk .ad .m .l+.l{width:46%}
+.sk-h .pa{order:6;height:244px;border-radius:22px;padding:22px 16px;display:grid;align-content:space-between}.sk-h .pa .l{height:9px;width:100%}.sk-h .pa .l:first-child{width:88px;height:13px}.sk-h .pa .l:nth-child(3){width:60%}
+/* сура */
+.sk-s .cr{width:86px;height:9px;margin:7px 0 0}.sk-s .sh{position:relative;height:148px;padding-top:23px;margin-top:-1px}.sk-s .sh .l{width:128px;height:20px;border-radius:9px}.sk-s .sh .l+.l{width:104px;height:10px;margin-top:13px}.sk-s .sh .l+.l+.l{width:44px;height:18px;margin-top:30px}
+.sk-s .pb{height:92px;border-radius:18px;padding:10px 12px}.sk .pb .o{width:128px;height:44px}.sk .pb .o+.o{position:absolute;right:12px;top:10px;width:44px}.sk .pb .l{width:150px;height:9px;margin-top:14px}
+.sk-s .rs{display:none;height:62px;border-radius:12px;margin-top:14px;background:var(--kh)}[data-skf~=r] .sk-s .rs{display:block}
+.sk-s .bi{height:57px;margin:18px 0 10px;display:grid;place-items:center}.sk-s .bi .l{width:172px;height:15px}[data-skf~=nb] .sk-s .bi{height:0;margin:14px 0 0;visibility:hidden}
+.sk-s .av{height:174px;border-radius:24px;padding:15px 17px;margin-bottom:12px}.sk-s .av .n{background:var(--kl);width:32px;height:32px;border-radius:10px}.sk-s .av .x{width:58%;height:16px;position:absolute;right:17px;top:28px}.sk-s .av+.av .x{width:76%}.sk-s .av .y{width:44%;height:11px;position:absolute;left:17px;bottom:29px}.sk-s .av .o{position:absolute;right:17px;bottom:15px;width:40px;height:40px}
+.sk-s .sl{display:none}
+/* «Коран» */
+.sk-k .tb,.sk-p .tb{display:flex;align-items:center;justify-content:space-between;height:48px;border-bottom:1px solid var(--kl)}.sk-k .tb .l{width:62px;height:11px}
+.sk-k .tp{height:146px;margin:12px 0;background:var(--kh)}.sk-k .tp .l{width:30%;height:9px;margin:20px 18px 0}.sk-k .tp .l+.l{width:44%;height:19px;border-radius:9px;margin-top:14px}.sk-k .tp .o{width:132px;height:40px;margin:20px 18px 0}
+.sk-k .fi{height:96px;margin-bottom:8px;padding:19px 4px 0}.sk-k .fi .l{width:78px;height:11px}.sk-k .fi .l+.l{width:210px;height:34px;border-radius:17px;margin-top:20px}
+.sk .li{display:grid;grid-template-columns:minmax(0,1fr);column-gap:44px}.sk .li span{display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:9px 16px;height:62px;border-bottom:1px solid var(--kl)}.sk .li .l{width:12px;height:10px}.sk .li .l+.l{width:34%;height:12px;margin-right:auto}.sk .li .l+.l+.l{width:52px;height:15px;margin:0}
+/* имена и остальные */
+.sk-n .hd{display:none}.sk-n .sg{width:216px;height:48px;margin-top:4px;border-radius:24px}.sk-n .nk{width:min(380px,100%);height:448px;margin:20px auto 15px;border-radius:26px;background:var(--kh);display:grid;place-content:center;justify-items:center;gap:22px}.sk-n .nk .l{width:92px;height:9px}.sk-n .nk .l+.l{width:150px;height:40px;border-radius:16px}.sk-n .nk .l+.l+.l{width:104px;height:18px}
+.sk-p .su{width:72%;height:11px;margin:4px 0 22px}.sk-p .tb{height:62px;border:0;border-radius:31px;padding:0 26px;margin-bottom:18px}.sk-p .tb .l{width:20%;height:11px}
+.sk-p .cs{display:grid;gap:16px}.sk-p .cs .c{height:104px}[data-skf~=h0] .sk-p :is(.hd,.su,.tb){display:none}
+@media(max-width:899px){[data-skf~=b2] .sk-p :is(.hd,.su){display:none}}
+@media(max-width:380px){.sk-h .q .c{height:66px}.sk-top .l{width:51px}}
+@media(max-width:359px){.sk-h .q .c{height:58px}.sk-h .ad{height:280px}[data-skf~=b1] .sk-top .l{display:none}}
+@media(max-width:300px){.sk-h .np{height:97px;gap:8px}.sk-h .np .c+.c{width:80px}.sk-h .q .c{height:104px}.sk-h .q .t{flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:0 10px}.sk-h .q .t>span{flex:none;width:100%}}
+@media(min-width:540px) and (max-width:599px){.sk-h .ad{height:250px}}
+@media(min-width:521px){.sk-s .sh{height:93px}.sk-s .sh .l+.l+.l{position:absolute;right:0;top:20px;width:50px;margin:0}.sk-s .pb{height:97px;padding:12px 14px}.sk-s .av{height:181px}.sk-k .tp{height:158px}.sk-k .fi{height:48px;padding:0 4px;display:flex;align-items:center;justify-content:space-between}.sk-k .fi .l+.l{margin:0}.sk-k .tb{justify-content:flex-start;gap:44px}.sk-p .tb{width:445px;height:52px}}
+@media(min-width:600px) and (max-width:899px) and (min-height:501px){.sk-tab{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 40px))}.sk-h .hh{height:55px}.sk-h .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.sk-h :is(.he,.np,.q){grid-column:1/-1}.sk-h .pa{order:5;height:325px}.sk-h .ad{height:325px}.sk-h .he{padding:26px}.sk-h .he .gl{width:108px;height:108px;right:26px;top:22px}.sk-h .np .c+.c{width:120px}}
+@media(min-width:600px){.sk-n .nk{height:475px}}
+@media(min-width:700px){.sk-h .q .c{height:78px}.sk-h .hh{height:58px}.sk-s .av{height:191px}.sk-s .sk-r{max-width:720px;margin:0 auto}.sk .li{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:850px) and (max-width:899px) and (min-height:501px){.sk-h :is(.pa,.ad){height:290px}}
+@media(min-width:900px),(orientation:landscape) and (max-height:500px) and (max-width:1023px){
+.sk-top,.sk-tab{display:none}#sk{padding-left:236px}.sk-main{padding-top:32px}
+.sk-side{display:flex;flex-direction:column;gap:4px;position:absolute;left:0;top:0;bottom:0;width:236px;padding:24px 16px 16px;background:var(--kd);border-right:1px solid var(--kl)}
+.sk-side .br{display:flex;align-items:center;gap:10px;height:52px;padding:0 8px 18px;margin-bottom:2px}.sk-side svg{width:34px;height:34px}.sk-side .br .l{width:55px;height:14px;border-radius:7px}
+.sk-side .r{display:flex;align-items:center;gap:12px;height:47.6px;padding:0 14px;border-radius:14px}.sk-side .r .o{width:22px;height:22px;border-radius:7px}.sk-side .r .l{width:62px;height:11px}
+.sk-side .st{height:78px;border-radius:18px;margin-top:auto}.sk-side .lg{height:40px;margin-top:12px;border-radius:20px}
+[data-skf~=n0] .sk-side .r:nth-child(2),[data-skf~=n1] .sk-side .r:nth-child(3),[data-skf~=n2] .sk-side .r:nth-child(4),[data-skf~=n3] .sk-side .r:nth-child(5),[data-skf~=n4] .sk-side .r:nth-child(6){background:#0f5a47;--kl:rgba(255,255,255,.3)}
+.sk-n .hd{display:block;height:52px;padding-top:4px}.sk-n .sg{margin-top:22px}.sk-p .cs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:900px) and (min-height:501px),(min-width:1024px){
+.sk-h .hh{height:calc(24px + clamp(26px,3.2vw,36px)*1.15)}.sk-h .g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:20px}.sk-h .a,.sk-h .b{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sk-h .he{padding:28px 26px}.sk-h .he .gl{width:108px;height:108px;right:26px;top:calc(50% - 54px)}.sk-h .he .l{width:26%}.sk-h .he .l+.l{height:24px;border-radius:10px}
+.sk-h .np .c+.c{width:104px}.sk-h .pa{height:198px;border-radius:22px}.sk-h .ad{flex:1;height:auto}.sk-h .ad .m{position:absolute;left:18px;right:18px;top:34%;margin:0}}
+@media(min-width:1101px){.sk-h .pa{height:182px}}
+@media(min-width:1000px){.sk .li{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1280px){[data-sk=sura] .sk-main{max-width:1240px}.sk-s{--gx:28px}.sk-s .gd{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px}.sk-s .sk-r{max-width:820px;width:100%;margin:0}.sk-s .sl{display:grid;gap:6px;align-content:start}.sk-s .sl .c{height:55px;border-radius:14px}.sk-s .sl .c:first-child{height:48px;border-radius:24px;margin-bottom:4px}}
+@media(min-width:1280px){.sk-h .g{grid-template-columns:minmax(0,1fr) 380px;gap:28px}.sk-h .np .c+.c{width:108px}}
+@media(orientation:landscape) and (max-height:500px) and (max-width:1023px){
+#sk{padding-left:calc(68px + env(safe-area-inset-left,0px))}.sk-main{padding-top:14px}.sk-side{width:calc(68px + env(safe-area-inset-left,0px));padding:10px 10px 10px calc(10px + env(safe-area-inset-left,0px));justify-content:center;gap:6px}.sk-side>:not(.r),.sk-side .r .l{display:none}.sk-side .r{height:44px;padding:0;justify-content:center}
+.sk-h .hh{display:none}.sk-h .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:12px 16px}.sk-h .he{grid-column:1;grid-row:1/3;height:auto;min-height:var(--hh,var(--hd));padding:16px}.sk-h .q{grid-column:2;grid-row:1}.sk-h .q .c{height:66px}.sk-h .np{grid-column:2;grid-row:2}.sk-h .np .c+.c{width:92px}.sk-h :is(.ad,.pa){height:244px}
+.sk-s .pb{height:56px;padding:6px 12px}.sk-s .pb .l{display:none}.sk-s .rs{margin-top:10px}.sk-s .sh{height:93px}}
+@media(orientation:landscape) and (max-height:500px) and (max-width:899px){.sk-h .ad{height:325px}:root .sk-side .r.r{background:none}}
+@media(orientation:landscape) and (max-height:500px) and (max-width:699px){.sk-h .q .c{height:70px}}
+@media(orientation:landscape) and (max-height:500px) and (min-width:900px) and (max-width:1023px){.sk-h .a,.sk-h .b{display:flex;flex-direction:column;gap:14px}.sk-h .he{min-height:0;height:var(--hh,var(--hd))}}
+@media screen and (min-width:2400px) and (min-height:1160px){:root{--kz:1.2}body{zoom:var(--kz)}}@media screen and (min-width:2700px) and (min-height:1420px){:root{--kz:1.35}}@media screen and (min-width:2900px) and (min-height:1540px){:root{--kz:1.5}}@media screen and (min-width:3200px) and (min-height:1760px){:root{--kz:1.7}}@media screen and (min-width:3600px) and (min-height:1960px){:root{--kz:1.9}}@media screen and (min-width:4800px) and (min-height:2560px){:root{--kz:2.4}}
+@media screen and (min-width:3000px) and (min-height:1160px) and (min-aspect-ratio:21/10){:is([data-sk=home],[data-sk=koran]) .sk-main{max-width:1440px}}
+/* долгая загрузка и ошибка */
+#sk-n{position:fixed;z-index:70;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100% - 32px));box-sizing:border-box;padding:12px 18px;border-radius:20px;background:var(--kc);color:var(--ki);border:1px solid var(--kl);box-shadow:0 12px 34px rgba(8,36,27,.32);font:500 15px/1.45 system-ui,"Segoe UI",sans-serif;text-align:center}
+#sk-n.bad{bottom:auto;top:38%;padding:22px 24px;border-radius:24px}#sk-n button{display:block;margin:16px auto 0;min-height:46px;padding:0 26px;border:0;border-radius:999px;background:var(--kp);color:var(--kc);font:inherit;font-weight:650;cursor:pointer}
+.sk-bad .sk-v{opacity:.45;animation:none}.sk-bad .sk ::after{animation:none!important}
+@media(min-width:900px){#sk-n{bottom:28px}}
+@media(prefers-reduced-motion:reduce){.sk .c::after{display:none}.sk-v{animation:none}}
+@media print{#sk,#sk-n{display:none}}
+</style>
+<script>(function(w,d){var r=d.documentElement,D=r.dataset,s={},q,t,n,K;try{s=JSON.parse(localStorage.getItem("qoqu.v1"))||{}}catch(e){}
+if(s.theme)D.theme=s.theme;if(s.theme=="dark"||s.theme=="system"&&matchMedia("(prefers-color-scheme:dark)").matches)d.querySelector("meta[name=theme-color]").content="#0b2820";
+try{q=(new URLSearchParams(location.search).get("lang")||"").toLowerCase()}catch(e){}
+var L=["ru","kk","tr"],l=L.indexOf(q)>-1?q:s.lang;if(!l)l=(navigator.languages||[navigator.language||""]).map(function(x){return String(x).toLowerCase().slice(0,2)}).filter(function(x){return L.indexOf(x)>-1})[0];
+if(!l)try{l=/Istanbul$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)?"tr":"ru"}catch(e){}r.lang=l||"ru";
+try{q=JSON.parse(localStorage.getItem("iqra.sk"));if(q&&q[0]==innerWidth&&q[1]==r.lang)r.style.setProperty("--hh",q[2]+"px")}catch(e){}
+function T(a){return a[L.indexOf(r.lang)]||a[0]}
+function box(m,bad){if(!n){n=d.createElement("div");n.id="sk-n"}n.className=bad?"bad":"";n.setAttribute("role",bad?"alert":"status");n.textContent=T(m);
+if(bad){var b=d.createElement("button");b.type="button";b.textContent=T(["Обновить","Жаңарту","Yenile"]);b.onclick=function(){location.reload()};n.append(b)}(d.body||r).append(n)}
+K=w.IQ_SK={t0:performance.now(),route:function(h){var p=(h||"").replace(/^#\/?/,"").split(/[#?]/)[0].split("/"),a=p[0],x=p[1],i=function(y){return(","+y+",").indexOf(","+a+",")>-1},
+v=!a?"home":a=="sura"?"sura":i("suras,listen,reader,bookmarks")?"koran":a=="names"?"names":"page",
+f=["n"+(!a?0:i("course,lesson,ref,exam,mistakes,review,placement,practice")?1:v=="sura"||v=="koran"?2:i("namaz,zikr,tasbih")?3:a=="me"?4:9)];
+if(i("names,calendar,zikr")||a=="namaz"&&x)f.push("b2");else if(i("sura,mistakes,quiz,about,faq,privacy,consent,sources")||x&&i("ref,practice"))f.push("b1");
+if(v=="sura"){var z=0;try{z=(JSON.parse(localStorage.getItem("qoqu.v1"))||{}).last}catch(e){}if(z&&z.s==x&&!p[2])f.push("r");if(x==1||x==9)f.push("nb")}if(i("me,lesson"))f.push("h0");
+D.sk=v;D.skf=f.join(" ");return v},
+start:function(){clearTimeout(t);t=setTimeout(function(){if(!K.bad)box(["Интернет медленный, загрузка продолжается…","Интернет баяу, жүктеліп жатыр…","İnternet yavaş, yükleme sürüyor…"])},12e3)},
+done:function(){clearTimeout(t);if(n&&!K.bad)n.remove()},
+fail:function(){if(K.bad)return;K.bad=1;clearTimeout(t);r.classList.add("sk-bad");box(["Не удалось загрузить сайт. Проверьте интернет и обновите страницу.","Сайт жүктелмеді. Интернетті тексеріп, бетті жаңартыңыз.","Site yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin."],1)}};
+K.route(location.hash);K.start();
+addEventListener("error",function(e){var g=e.target;if(d.getElementById("sk")&&(g&&(g.nodeName=="SCRIPT"||g.rel=="stylesheet")||/\/app\.js/.test(e.filename||"")))K.fail()},true)})(window,document)</script>
 </head>
 <body>
-<noscript>Бұл сайт JavaScript-ті қажет етеді. / Для работы сайта нужен JavaScript.</noscript>
-<script src="app.js?v=177" defer></script>
+<div id="sk" class="sk" aria-hidden="true">
+<div class="sk-side"><div class="br"><svg viewBox="0 0 120 120"><g fill="none" stroke="var(--kp)" stroke-width="6" stroke-linejoin="round"><rect x="20" y="20" width="80" height="80" rx="6"/><rect x="20" y="20" width="80" height="80" rx="6" transform="rotate(45 60 60)"/></g><rect x="56" y="47" width="8" height="30" rx="4" fill="var(--kp)"/><rect x="51.5" y="37.5" width="17" height="5" rx="2.5" fill="var(--kb)" transform="rotate(-18 60 40)"/></svg><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="c st"></div><div class="c lg"></div></div>
+<div class="sk-top"><i class="o"></i><svg viewBox="0 0 120 120"><g fill="none" stroke="var(--kp)" stroke-width="6" stroke-linejoin="round"><rect x="20" y="20" width="80" height="80" rx="6"/><rect x="20" y="20" width="80" height="80" rx="6" transform="rotate(45 60 60)"/></g><rect x="56" y="47" width="8" height="30" rx="4" fill="var(--kp)"/><rect x="51.5" y="37.5" width="17" height="5" rx="2.5" fill="var(--kb)" transform="rotate(-18 60 40)"/></svg><i class="l"></i><i class="o"></i><i class="o"></i></div>
+<div class="sk-main">
+<div class="sk sk-v sk-h"><div class="hh"><i class="l"></i><i class="l"></i></div><div class="g"><div class="a"><div class="c he"><i class="l"></i><i class="l"></i><i class="l"></i><i class="o"></i><i class="gl"></i></div><div class="q"><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div></div><div class="c pa"><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i></div></div><div class="b"><div class="np"><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c"><i class="o" style="width:34px;height:34px"></i><i class="l" style="width:56px;height:9px"></i></div></div><div class="c ad"><i class="l"></i><i class="o"></i><div class="m"><i class="l"></i><i class="l"></i></div></div></div></div></div>
+<div class="sk sk-v sk-s"><div class="gd"><div class="sl"><div class="c"></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div></div><div class="sk-r"><i class="l cr"></i><div class="sh"><i class="l"></i><i class="l"></i><i class="l"></i></div><div class="c pb"><i class="o"></i><i class="o"></i><i class="l"></i></div><div class="c rs"></div><div class="bi"><i class="l"></i></div><div class="c av"><i class="n"></i><i class="l x"></i><i class="l y"></i><i class="o"></i></div><div class="c av"><i class="n"></i><i class="l x"></i><i class="l y"></i><i class="o"></i></div><div class="c av"><i class="n"></i><i class="l x"></i><i class="l y"></i><i class="o"></i></div><div class="c av"><i class="n"></i><i class="l x"></i><i class="l y"></i><i class="o"></i></div><div class="c av"><i class="n"></i><i class="l x"></i><i class="l y"></i><i class="o"></i></div></div></div></div>
+<div class="sk sk-v sk-k"><div class="hd"><i class="l"></i></div><div class="tb"><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i></div><div class="c tp"><i class="l"></i><i class="l"></i><i class="o"></i></div><div class="fi"><i class="l"></i><i class="l"></i></div><div class="li"><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span><span><i class="l"></i><i class="l"></i><i class="l"></i></span></div></div>
+<div class="sk sk-v sk-n"><div class="hd"><i class="l"></i></div><div class="c sg"></div><div class="c nk"><i class="l"></i><i class="l"></i><i class="l"></i></div></div>
+<div class="sk sk-v sk-p"><div class="hd"><i class="l"></i></div><i class="l su"></i><div class="c tb"><i class="l"></i><i class="l"></i><i class="l"></i></div><div class="cs"><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div></div></div>
+</div>
+<div class="sk-tab"><span><i class="o"></i><i class="l"></i></span><span><i class="o"></i><i class="l"></i></span><span><i class="o"></i><i class="l"></i></span><span><i class="o"></i><i class="l"></i></span><span><i class="o"></i><i class="l"></i></span></div>
+</div>
+<!-- после скелета: стиль в начале страницы держал бы экран пустым, пока не доедет -->
+<link rel="stylesheet" href="app.css?v=178">
+<noscript><style>#sk{display:none}</style>Бұл сайт JavaScript-ті қажет етеді. / Для работы сайта нужен JavaScript.</noscript>
+<script src="app.js?v=178" defer></script>
 </body>
 </html>
