@@ -1,4 +1,4 @@
-/* iqra-build:174 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:175 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -3980,3 +3980,58 @@ body::after{z-index:-1;background:var(--fon-uz);opacity:var(--fon-o);-webkit-mas
 .lprog,.lesson-progress,.flow-top{background:var(--stick);box-shadow:0 0 18px 8px var(--stick)}
 .flow-foot{background:var(--foot)}
 @media print{html,body{background:none}html::before,body::after{display:none}}
+/* v175: телефон и планшет — рамка с буквой выше, рядом с текстом, а не с кнопками; «Продолжить» и «Повторить» во всю ширину карточки */
+@media (max-width:899px),(hover:none) and (pointer:coarse){
+  .home-hero.art{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;row-gap:5px}
+  .home-hero.art .hh-copy{display:contents}
+  .home-hero.art .hh-copy>*{grid-column:1}
+  .home-hero.art .hh-copy>.hero-actions{grid-column:1/-1;gap:8px}
+  .home-hero.art .lesson-glyph{grid-column:2;grid-row:1/5}
+  .home-hero.art .hero-rev{display:inline-flex;white-space:nowrap}
+}
+@media (min-width:600px) and (max-width:899px) and (min-height:501px),(min-width:600px) and (min-height:501px) and (hover:none) and (pointer:coarse){.home-hero.art{row-gap:7px}}
+/* две кнопки занимают низ карточки: горизонт с мечетью поднимаем над ними */
+@media (max-width:599px) and (orientation:portrait){
+  .home-hero.art.has-rev .hh-start{padding:0 15px}
+  .home-hero.art.has-rev .hero-rev{padding:0 13px;gap:6px}
+  .home-hero.art.has-rev .hh-bg img{--hz:59px}
+  .home-hero.art.has-rev .lesson-glyph{align-self:start}
+}
+@media (max-width:389px) and (orientation:portrait){
+  .home-hero.art.has-rev :is(.hh-start,.hero-rev){font-size:14.5px;padding:0 12px;gap:6px}
+}
+/* длинное «Начать учиться» или трёхзначный счёт: обе кнопки всё равно в один ряд */
+@media (max-width:429px) and (orientation:portrait){.home-hero.art.tight :is(.hh-start,.hero-rev){font-size:14.5px;padding:0 12px;gap:6px}}
+@media (max-width:389px) and (orientation:portrait){.home-hero.art.tight :is(.hh-start,.hero-rev){font-size:14px}.home-hero.art.tight .hero-rev svg{display:none}}
+@media (max-width:349px) and (orientation:portrait){
+  .home-hero.art.has-rev :is(.hh-start,.hero-rev){font-size:13.5px;padding:0 10px}
+  .home-hero.art.has-rev .hero-actions svg{display:none}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
+  .home-hero.art .hh-copy>.hero-actions{margin-top:6px}
+  .home-hero.art .hero-rev{font-size:14px;padding:0 13px;gap:6px}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:800px){
+  .home-hero.art.has-rev :is(.hh-start,.hero-rev){padding:0 11px}.home-hero.art.has-rev .hero-actions svg{display:none}
+  .home-hero.art.tight :is(.hh-start,.hero-rev){font-size:13px}
+  .home-hero.art.has-rev .hh-bg img{--hz:20px}
+}
+/* широкий телефон горизонтально: карточка низкая, мечеть правее кнопок */
+@media (orientation:landscape) and (max-height:500px) and (min-width:900px) and (max-width:1023px){.home-hero.art.has-rev .hh-bg img{--md:46px}}
+/* планшет горизонтально: колонка с уроком узкая, кнопки доходят до мечети — поднимаем горизонт над ними */
+@media (min-width:900px) and (min-height:501px) and (hover:none) and (pointer:coarse){
+  @container(max-width:500px){.home-hero.art.has-rev .hh-bg img{--hz:67px}}
+  .home-hero.art.has-rev .lesson-glyph{align-self:start}
+}
+@media (min-width:900px) and (max-width:1000px) and (min-height:501px) and (hover:none) and (pointer:coarse){
+  .home-hero.art.has-rev :is(.hh-start,.hero-rev){font-size:14px;padding:0 12px;gap:6px}
+  .home-hero.art.tight .hero-actions svg{display:none}
+}
+/* большой телефон горизонтально (от 900 точек): боковое меню компьютера закрывало экран, поэтому оно здесь узкое, одними значками, как на телефонах поменьше */
+@media (orientation:landscape) and (max-height:500px) and (min-width:900px) and (max-width:1023px){
+  .tabbar{display:none!important}
+  .side{width:calc(68px + env(safe-area-inset-left,0px));padding:10px 10px 10px calc(10px + env(safe-area-inset-left,0px));justify-content:center}
+  .side>:not(.snav){display:none}.snav span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .snav{gap:6px}
+  .snav a,.snav-more{justify-content:center;padding:0;height:44px;gap:0}
+}

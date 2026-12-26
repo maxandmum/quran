@@ -1,4 +1,4 @@
-/* iqra-build:174 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:175 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -1274,7 +1274,7 @@ async function pageHome(v) {
   const glyph = h("span", { class: "lesson-glyph", lang: "ar", "aria-hidden": "true" });
   paintGlyph(glyph, heroGlyph(lesson));
   const start = h("a", { class: "hh-start", href: d.allDone ? "#/practice" : `#/lesson/${d.n}`, html: icon("play") + esc(d.allDone ? LX("Повторить", "Қайталау", "Tekrar et") : d.started ? LX("Продолжить", "Жалғастыру", "Devam et") : LX("Начать учиться", "Үйренуді бастау", "Öğrenmeye başla")) });
-  const hero = h("section", { class: "home-hero art", html: `<span class="hh-bg" aria-hidden="true"><img src="${HOME_PIC}" alt="" width="1536" height="1024" decoding="sync"></span>` },
+  const hero = h("section", { class: "home-hero art" + (rev ? " has-rev" + (start.textContent.length + String(rev.n).length > 12 ? " tight" : "") : ""), html: `<span class="hh-bg" aria-hidden="true"><img src="${HOME_PIC}" alt="" width="1536" height="1024" decoding="sync"></span>` },
     h("div", { class: "hh-copy" },
       h("span", { class: "hh-eyebrow" }, d.allDone ? LX("Курс пройден", "Курс аяқталды", "Kurs tamamlandı") : (d.started ? LX("Продолжить", "Жалғастыру", "Devam") : LX("Первый шаг", "Алғашқы қадам", "İlk adım")) + " · " + LX(`урок ${d.n} из ${d.total}`, `${d.n}/${d.total} сабақ`, `ders ${d.n} / ${d.total}`)),
       d.allDone ? h("h2", {}, LX("Сохраним навык чтения", "Оқу дағдысын сақтайық", "Okuma becerini koru")) : lessonTitleEl("h2", L(lesson.title)),
