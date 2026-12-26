@@ -7,7 +7,7 @@ const V = "iqra-v179", OFF = "iqra-off", IMG = "iqra-img";
 // обновления версии, чтобы после обновления сайта картинки не грузились заново.
 const fresh = new Set();
 const isPic = p => /\/(img|fonts)\//.test(p) || /\.(webp|png|jpg|svg|woff2?)$/.test(p);
-const SHELL = ["./", "index.html", "app.js?v=179", "app.css?v=178", "icon.svg", "icon-192.png", "fonts/iqra-quran.woff2", "fonts/iqra-naskh.woff2", "manifest.webmanifest", "data/core.json", "data/course.json", "data/namaz.json", "data/adhkar.json", "data/zikr.json", "data/glyphs.json", "data/names99.json", "data/aod.json", "data/quiz.json", "img/koran/kr-glavnaya-2.webp", "img/ui/zerno.png"];
+const SHELL = ["./", "index.html", "app.js?v=179", "app.css?v=179", "icon.svg", "icon-192.png", "fonts/iqra-quran.woff2", "fonts/iqra-naskh.woff2", "manifest.webmanifest", "data/core.json", "data/course.json", "data/namaz.json", "data/adhkar.json", "data/zikr.json", "data/glyphs.json", "data/names99.json", "data/aod.json", "data/quiz.json", "img/koran/kr-glavnaya-2.webp", "img/ui/zerno.png"];
 // сразу после выкладки сервер может пару минут отдавать прежний app.js по новому адресу ?v=…: сохранишь такой, и он останется
 // до следующей версии. Поэтому код сохраняем, только если пометка iqra-build в начале файла совпала с номером в адресе.
 const rightCode = async (url, res) => { const v = new URL(url, location.href).searchParams.get("v"); return !v || (await res.clone().text()).slice(0, 200).includes(`iqra-build:${v} `); };
