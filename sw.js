@@ -1,13 +1,13 @@
 /* Iqra: офлайн-кэш. Страница — «сначала сеть», код с номером версии, данные, картинки и тексты сур — «сначала кэш».
    Суры, сохранённые пользователем (текст, перевод, аудио), лежат в отдельном кэше iqra-off — его обновления не удаляют;
    аудио и перевод оттуда берёт само приложение, текст суры находит caches.match ниже. */
-const V = "iqra-v169", OFF = "iqra-off", IMG = "iqra-img";
+const V = "iqra-v171", OFF = "iqra-off", IMG = "iqra-img";
 // картинки и шрифты — «сначала кэш»: показываются сразу, без похода в сеть (раньше каждая новая картинка ждала ответа
 // сервера, и рамки на мгновение пропадали). Свежесть: в фоне сверяемся с сервером раз за запуск; кэш IMG переживает
 // обновления версии, чтобы после обновления сайта картинки не грузились заново.
 const fresh = new Set();
 const isPic = p => /\/(img|fonts)\//.test(p) || /\.(webp|png|jpg|svg|woff2?)$/.test(p);
-const SHELL = ["./", "index.html", "app.js?v=169", "app.css?v=169", "icon.svg", "icon-192.png", "fonts/iqra-quran.woff2", "fonts/iqra-naskh.woff2", "manifest.webmanifest", "data/core.json", "data/course.json", "data/namaz.json", "data/adhkar.json", "data/zikr.json", "data/glyphs.json", "data/names99.json", "data/aod.json", "data/quiz.json", "img/koran/kr-glavnaya-2.webp"];
+const SHELL = ["./", "index.html", "app.js?v=171", "app.css?v=171", "icon.svg", "icon-192.png", "fonts/iqra-quran.woff2", "fonts/iqra-naskh.woff2", "manifest.webmanifest", "data/core.json", "data/course.json", "data/namaz.json", "data/adhkar.json", "data/zikr.json", "data/glyphs.json", "data/names99.json", "data/aod.json", "data/quiz.json", "img/koran/kr-glavnaya-2.webp"];
 // сразу после выкладки сервер может пару минут отдавать прежний app.js по новому адресу ?v=…: сохранишь такой, и он останется
 // до следующей версии. Поэтому код сохраняем, только если пометка iqra-build в начале файла совпала с номером в адресе.
 const rightCode = async (url, res) => { const v = new URL(url, location.href).searchParams.get("v"); return !v || (await res.clone().text()).slice(0, 200).includes(`iqra-build:${v} `); };
