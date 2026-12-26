@@ -1,4 +1,4 @@
-/* iqra-build:172 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:173 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -2649,7 +2649,7 @@ const knMarks = n => Object.values(S.hifz[n] || {}).filter(Boolean).length;
 const knRing = '<svg class="kn-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/></svg>';
 const knT = { read: () => LX("Читать", "Оқу", "Oku"), listen: () => LX("Слушать", "Тыңдау", "Dinle"), learn: () => LX("Учить наизусть", "Жаттау", "Ezberle"), mine: () => LX("Мои аяты", "Аяттарым", "Ayetlerim") };
 // картинки 1536×1024 наверху вкладок; «-m» — вырезки из них для строк в окне суры
-const KN_PIC = { read: "kr-okno", listen: "kr-barhany", learn: "kr-lauh-vecher", mine: "kr-granat" };
+const KN_PIC = { read: "kr-okno", listen: "kr-rezba", learn: "kr-lauh-vecher", mine: "kr-granat" };
 const knSk = k => `<span class="kn-sk"><img src="img/koran/${KN_PIC[k]}-m.webp" alt="" width="168" height="168" decoding="sync"></span>`;
 function knState() { // всё, что сайт уже знает о человеке
   const ls = S.last && suraBy(S.last.s), going = CORE.suras.filter(s => knMarks(s.n) && !suraMemorized(s.n)).sort((a, b) => knMarks(b.n) / b.c - knMarks(a.n) / a.c);
@@ -2760,7 +2760,7 @@ const knTabs = cur => { const nav = h("nav", { class: "kn-tabs", "aria-label": L
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button || !KN_PAGER?.alive()) return; e.preventDefault(); KN_PAGER.go(k);
   } }))); return nav; };
 const knHead2 = cur => h("header", { class: "phead kn-head2" }, h("h1", {}, T("suras")), knTabs(cur));
-const knTop = (k, ...x) => { const b = h("section", { class: `kn-top kn-top-${k}`, html: `<span class="kn-art" aria-hidden="true"><img src="img/koran/${KN_PIC[k]}.webp" alt="" width="1536" height="1024" decoding="sync"></span>` }); b.append(...x); return b; };
+const knTop = (k, ...x) => { const b = h("section", { class: `kn-top kn-top-${k}`, html: `<span class="kn-art" aria-hidden="true">${k === "listen" ? "" : `<img src="img/koran/${KN_PIC[k]}.webp" alt="" width="1536" height="1024" decoding="sync">`}</span>` }); b.append(...x); return b; };
 const knLong = s => Math.max(...L(s.name).split(/[\s-]/).map(w => w.length)) > 8 ? " kn-lw" : ""; // длинное слово в имени: шрифт меньше
 function pageKoran(v, page, reader) {
   READERS.forEach(r => r.img && picDecode(r.img[0])); // фото чтецов готовим заранее, чтобы «Слушать» открывалось сразу
@@ -6234,7 +6234,7 @@ async function openMore(instant = false) {
 // целиком. Главная страница их не ждёт. При «экономии трафика» и медленной сети — без последнего набора (≈0,6 МБ).
 const WARM_0 = () => [...["glavnaya-2", "namaz", "okno", "barhany", "lauh-vecher", "granat", "okno-m", "barhany-m", "lauh-vecher-m"].map(n => "koran/kr-" + n), ...["koran", "namaz", "zikr", "praktika", "vremya-namazov", "ramadan", "moi-ayaty", "oshibki"].map(n => "ui/ic-" + n),
   ...Object.values(POSE_TILE).map(n => `namaz/${S.nzg === "f" ? "f" : "m"}-${n}-mini`), ...NP_PIC.map(n => "namaz/" + n), ...["cel", "sohranenie", "udalenie"].map(n => "ui/pf-" + n), ...["pervyy-shag", "tri-dnya", "nedelya", "alfavit", "fatiha", "trenirovka", "bez-oshibok", "chtec", "mesyac", "tadzhvid", "pyat-sur", "put-chteca"].map(n => "ui/nagrada-" + n)]; // разделы нижней панели
-const WARM_1 = ["ui/kibla-kolco", "ui/kibla-kaaba", "ui/ramadan-zastavka", "ui/vhodnoy-test-zastavka", "ui/ekzamen-zastavka", "ui/pusto-zikr", "ui/pusto-oshibki", "ui/pusto-moi-ayaty", "ui/n99-spisok", "ui/n99-den", "ui/n99-karta", ...Object.values(MN_PIC).map(n => "ui/" + n), "cal/luna", "quiz/menu", "quiz/header", "quiz/day-bg", "quiz/day-emblem", "quiz/bg-light", "quiz/bg-dark"];
+const WARM_1 = ["ui/kibla-kolco", "ui/kibla-kaaba", "ui/ramadan-zastavka", "ui/vhodnoy-test-zastavka", "ui/ekzamen-zastavka", "ui/pusto-zikr", "ui/pusto-oshibki", "ui/pusto-moi-ayaty", "ui/n99-spisok", "ui/n99-den", "ui/n99-karta", ...Object.values(MN_PIC).map(n => "ui/" + n), "cal/luna", "quiz/menu", "quiz/header", "quiz/day-bg", "quiz/day-emblem"];
 const WARM_2 = () => [...[...HOLI_PIC].map(id => "cal/" + id), ...QZ_THEMES.map(t => "quiz/cover-" + t.id)];
 function warmPics() {
   const c = navigator.connection || {}, lite = c.saveData || /2g/.test(c.effectiveType || "");

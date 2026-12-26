@@ -1,4 +1,4 @@
-/* iqra-build:172 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:173 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -45,9 +45,9 @@
    Фирменный мотив: восьмиконечная розетка (знак конца аята) — маркеры уроков и значки. */
 :root{
   /* «Шалфей + Изумруд» — светлая тема по умолчанию */
-  --bg:#e8efe9; --surface:#ffffff; --surface-2:#f1f5f2; --ink:#1b2a22; --muted:#5b6f64;
-  --line:#dbe4dd; --primary:#0f5a47; --primary-ink:#ffffff; --primary-soft:#e2ede6;
-  --accent:#3e7b5a; --accent-soft:#e2ede6;
+  --bg:#e8efe9; --surface:#ffffff; --surface-2:#f1f5f2; --ink:#1b2a22; --muted:#4a5e53;
+  --line:#cddad2; --primary:#0f5a47; --primary-ink:#ffffff; --primary-soft:#d5e7dc;
+  --accent:#3e7b5a; --accent-soft:#d5e7dc;
   --gold:#a9824a; --gold-soft:#fbeee0; --brass:#c4914e; --warm:#fbeee0; --warm-ink:#8a5a2b;
   --ok:#2e8a5c; --ok-soft:#e0f1e7; --bad:#b4432f; --bad-soft:#f8e3de; --warn:#9c6a12; --warn-soft:#fbf0d9;
   --hero:#0f5a47; --hero-ink:#f4f1e8; --hero-mut:#b9d0c5;
@@ -64,34 +64,35 @@
 }
 /* тёмная тема */
 :root[data-theme="dark"]{
-  --bg:#0d1712; --surface:#16231d; --surface-2:#1d2c25; --ink:#e6ede8; --muted:#93a79c;
-  --line:#25362d; --primary:#7fd1ae; --primary-ink:#0b1510; --primary-soft:#1c3a2f;
-  --accent:#6fbf95; --accent-soft:#1c3a2f;
-  --gold:#d6ad6d; --gold-soft:#2e2418; --brass:#d6ad6d; --warm:#2e2418; --warm-ink:#e2b877;
+  --bg:#0b2820; --surface:#123429; --surface-2:#184034; --ink:#e6ede8; --muted:#bacfc4;
+  --line:#22493b; --primary:#8bdab8; --primary-ink:#0b1510; --primary-soft:#1b4a3a;
+  --accent:#8bdab8; --accent-soft:#1b4a3a;
+  --gold:#dcb679; --gold-soft:#33291a; --brass:#dcb679; --warm:#33291a; --warm-ink:#e2b877;
   --ok:#5fd3a0; --ok-soft:#163a2c; --bad:#ff8a7a; --bad-soft:#3d2226; --warn:#f2c14e; --warn-soft:#3a3122;
   --hero:#1d6b55; --hero-ink:#f4f1e8; --hero-mut:#b9d0c5;
-  --nav:#1c3329; --nav-ink:#b9cfc3; --nav-pill:#2c4c3f; --nav-pill-ink:#e6ede8;
+  --nav:#164034; --nav-ink:#b9cfc3; --nav-pill:#2c4c3f; --nav-pill-ink:#e6ede8;
   --glass:rgba(255,255,255,.05); --glass-line:rgba(255,255,255,.09);
-  --pose:#9fe0c2; --tile:#22352c; --on-rc:#0b1510;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.25);
+  --pose:#9fe0c2; --tile:#1b4537; --on-rc:#0b1510;
+  --shadow:0 1px 2px rgba(0,0,0,.25),0 12px 32px rgba(0,20,14,.28);
   color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){:root[data-theme="system"]{
-  --bg:#0d1712; --surface:#16231d; --surface-2:#1d2c25; --ink:#e6ede8; --muted:#93a79c;
-  --line:#25362d; --primary:#7fd1ae; --primary-ink:#0b1510; --primary-soft:#1c3a2f;
-  --accent:#6fbf95; --accent-soft:#1c3a2f;
-  --gold:#d6ad6d; --gold-soft:#2e2418; --brass:#d6ad6d; --warm:#2e2418; --warm-ink:#e2b877;
+  --bg:#0b2820; --surface:#123429; --surface-2:#184034; --ink:#e6ede8; --muted:#bacfc4;
+  --line:#22493b; --primary:#8bdab8; --primary-ink:#0b1510; --primary-soft:#1b4a3a;
+  --accent:#8bdab8; --accent-soft:#1b4a3a;
+  --gold:#dcb679; --gold-soft:#33291a; --brass:#dcb679; --warm:#33291a; --warm-ink:#e2b877;
   --ok:#5fd3a0; --ok-soft:#163a2c; --bad:#ff8a7a; --bad-soft:#3d2226; --warn:#f2c14e; --warn-soft:#3a3122;
   --hero:#1d6b55; --hero-ink:#f4f1e8; --hero-mut:#b9d0c5;
-  --nav:#1c3329; --nav-ink:#b9cfc3; --nav-pill:#2c4c3f; --nav-pill-ink:#e6ede8;
+  --nav:#164034; --nav-ink:#b9cfc3; --nav-pill:#2c4c3f; --nav-pill-ink:#e6ede8;
   --glass:rgba(255,255,255,.05); --glass-line:rgba(255,255,255,.09);
-  --pose:#9fe0c2; --tile:#22352c; --on-rc:#0b1510;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.25);
+  --pose:#9fe0c2; --tile:#1b4537; --on-rc:#0b1510;
+  --shadow:0 1px 2px rgba(0,0,0,.25),0 12px 32px rgba(0,20,14,.28);
   color-scheme:dark;}}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--ui);
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:400 16px/1.6 var(--ui);
   min-height:100vh;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);
   z-index:40;background:var(--surface)}
@@ -2576,9 +2577,9 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 /* ═════════════ v117: жидкое стекло ═════════════ */
 :root{--gl-bar:rgba(255,255,255,.82);--gl-top:rgba(246,250,248,.94);--gl-pop:rgba(255,255,255,.86);--gl-line:rgba(255,255,255,.8);--gl-hi:rgba(255,255,255,.95);
   --gl-shadow:0 12px 34px rgba(16,60,45,.16);--gl-in:rgba(15,90,71,.06);--gl-in-line:rgba(15,90,71,.08);--gl-blur:blur(26px) saturate(180%)}
-:root[data-theme="dark"]{--gl-bar:rgba(24,34,30,.8);--gl-top:rgba(14,22,19,.94);--gl-pop:rgba(20,30,26,.8);--gl-line:rgba(255,255,255,.14);--gl-hi:rgba(255,255,255,.2);
+:root[data-theme="dark"]{--gl-bar:rgba(16,48,38,.86);--gl-top:rgba(12,43,34,.94);--gl-pop:rgba(14,42,33,.88);--gl-line:rgba(255,255,255,.14);--gl-hi:rgba(255,255,255,.2);
   --gl-shadow:0 14px 40px rgba(0,0,0,.45);--gl-in:rgba(255,255,255,.06);--gl-in-line:rgba(255,255,255,.08)}
-@media (prefers-color-scheme:dark){:root[data-theme="system"]{--gl-bar:rgba(24,34,30,.8);--gl-top:rgba(14,22,19,.94);--gl-pop:rgba(20,30,26,.8);--gl-line:rgba(255,255,255,.14);--gl-hi:rgba(255,255,255,.2);
+@media (prefers-color-scheme:dark){:root[data-theme="system"]{--gl-bar:rgba(16,48,38,.86);--gl-top:rgba(12,43,34,.94);--gl-pop:rgba(14,42,33,.88);--gl-line:rgba(255,255,255,.14);--gl-hi:rgba(255,255,255,.2);
   --gl-shadow:0 14px 40px rgba(0,0,0,.45);--gl-in:rgba(255,255,255,.06);--gl-in-line:rgba(255,255,255,.08)}}
 .glass-ui,.inst-strip,.more,.wbw-tip,.toast,.as-card,.lp,.reading-playbar.is-playing{-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
 /* слабые устройства, «уменьшить прозрачность» и браузеры без размытия — обычный плотный фон */
@@ -3553,9 +3554,6 @@ body.flow-on .tabbar,body.flow-on footer.site{display:none!important}
 .qz-streak img{width:22px;height:auto}
 .mc-qz-pic{width:72px;height:72px;margin-top:4px}
 .mc-qz-pic img{width:100%;height:100%;object-fit:contain}
-body.qz-on{background-image:url("img/quiz/bg-light.webp");background-size:360px;background-attachment:fixed}
-:root[data-theme="dark"] body.qz-on{background-image:url("img/quiz/bg-dark.webp")}
-@media (prefers-color-scheme:dark){:root[data-theme="system"] body.qz-on{background-image:url("img/quiz/bg-dark.webp")}}
 .qz-award{display:flex;justify-content:center;margin:4px 0 8px}
 .qz-award img{height:190px;width:auto;filter:drop-shadow(0 12px 22px rgba(0,0,0,.22));animation:qzAward .7s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes qzAward{from{transform:scale(.5) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
@@ -3762,7 +3760,7 @@ body.qz-on{background-image:url("img/quiz/bg-light.webp");background-size:360px;
 /* картинка наверху вкладки: невысокая полоса, чтобы список под ней был виден сразу; текст поверх светлый в обеих темах */
 .kn-top{position:relative;isolation:isolate;overflow:hidden;margin-top:12px;border-radius:20px;padding:14px 16px;background:var(--edge);color:#f7f2e4;--ink:#f7f2e4;--muted:#d8dcd2;--brass:#f0cd8d;--line:rgba(255,255,255,.2);--primary:#f0cd8d}
 .kn-art{position:absolute;z-index:-1;top:var(--at,0px);right:0;height:var(--ah);aspect-ratio:3/2;container-type:size;pointer-events:none}.kn-art img{display:block;width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
-.kn-top-listen .kn-art{inset:0;height:auto;aspect-ratio:auto}.kn-top-listen .kn-art img{object-position:50% 62%;-webkit-mask-image:none;mask-image:none}
+.kn-top-listen .kn-art{inset:0;height:auto;aspect-ratio:auto}
 .kn-top small,.kn-top .kn-m,.kn-top p,.kn-top b,.kn-top h2{text-shadow:0 1px 12px color-mix(in srgb,var(--bg0) 80%,transparent)}
 .kn-top .kn-go,.kn-top .kn-big>span:first-child{background:#f7f2e4;color:var(--bg0);text-shadow:none}
 .kn-page .kn-find{margin-top:12px}.kn-page .kn-box>.kn-h{margin:22px 0 4px}
@@ -3773,7 +3771,7 @@ body.qz-on{background-image:url("img/quiz/bg-light.webp");background-size:360px;
 .kn-resume .kn-bar{position:absolute;left:0;right:0;bottom:0;margin:0;height:4px;border-radius:0;background:rgba(255,255,255,.2)}
 .kn-sky{position:absolute;left:81.9%;top:29%;transform:translate(-50%,-50%);white-space:nowrap}.kn-sky .ar{display:block;font-size:20cqh;line-height:1.5;color:#f0cd8d}.kn-sky .ar.mid{font-size:13cqh}.kn-sky .ar.long{font-size:9.8cqh}
 /* слушать: карусель, под ней имя и кнопка в одну строку */
-.kn-top-listen{padding:2px 16px 12px}.kn-top-listen .kn-art::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(1,20,48,.42) 70%)}
+.kn-top-listen{padding:2px 16px 12px}.kn-top-listen .kn-art::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,42,32,.35),rgba(5,42,32,.82) 70%)}
 .kn-top-listen .kn-rail{margin:0 -16px;padding-top:9px;padding-bottom:2px}.kn-top-listen .kn-v{gap:7px}
 .kn-top-listen .kn-who{min-height:0;padding:6px 0 0;gap:6px 12px;grid-template-columns:minmax(0,1fr) auto;align-content:start}.kn-top-listen .kn-who>div{display:contents}.kn-top-listen .kn-who h2{grid-column:1/-1;font-size:19px;line-height:1.25}.kn-top-listen .kn-who p{display:none}
 .kn-top-listen .kn-big{grid-row:2;grid-column:1;gap:12px;min-width:0}.kn-top-listen .kn-big>span:first-child{width:46px;height:46px}.kn-top-listen .kn-big svg{width:19px;height:19px}.kn-top-listen .kn-big small{font-size:13px;line-height:1.3}.kn-top-listen .kn-big b{display:block;font-size:17px}
@@ -3801,13 +3799,13 @@ body.qz-on{background-image:url("img/quiz/bg-light.webp");background-size:360px;
 .home-hero.art h2,.home-hero.art .hh-eyebrow,.home-hero.art p{text-shadow:0 1px 10px rgba(4,32,24,.75)}
 @container(min-width:600px){.kn-top{padding:16px 26px}
 .kn-top-read{--ah:214px;padding:0}.kn-resume{min-height:158px;padding:14px 150px 16px 26px}.kn-resume div>b{font-size:30px}
-.kn-top-listen{padding:4px 26px 14px}.kn-top-listen .kn-art img{object-position:50% 56%}.kn-top-listen .kn-rail{margin:0 -26px}.kn-top-listen .kn-who{align-items:center;padding-top:8px;gap:2px 28px;grid-template-columns:minmax(0,1fr) auto auto}.kn-top-listen .kn-who h2{grid-column:1;font-size:22px}.kn-top-listen .kn-who p{display:block;grid-row:2;grid-column:1;margin:0;font-size:14.5px;line-height:1.35;max-width:none}.kn-top-listen .kn-big{grid-row:1/3;grid-column:3}.kn-top-listen .kn-styles{grid-row:1/3;grid-column:2}
+.kn-top-listen{padding:4px 26px 14px}.kn-top-listen .kn-rail{margin:0 -26px}.kn-top-listen .kn-who{align-items:center;padding-top:8px;gap:2px 28px;grid-template-columns:minmax(0,1fr) auto auto}.kn-top-listen .kn-who h2{grid-column:1;font-size:22px}.kn-top-listen .kn-who p{display:block;grid-row:2;grid-column:1;margin:0;font-size:14.5px;line-height:1.35;max-width:none}.kn-top-listen .kn-big{grid-row:1/3;grid-column:3}.kn-top-listen .kn-styles{grid-row:1/3;grid-column:2}
 .kn-top-learn{--ah:190px;padding:14px 140px 8px 26px}.kn-top-learn .kn-today{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px}.kn-top-learn .kn-today li{border:0}.kn-top .kn-today b{font-size:18px}
 .kn-top-mine{--ah:230px;--at:-14px}.kn-mine{padding-right:210px}.kn-mine b{font-size:23px}.kn-mine p{font-size:14.5px}}
 @container(min-width:900px){.kn-top-listen .kn-rail{margin:0;padding:18px 0 2px}.kn-top-listen .kn-face{width:58px;height:58px}.kn-top-listen .kn-v{gap:9px}}
 @container(max-width:300px){.kn-resume{padding-right:98px;padding-left:14px}.kn-resume div>b{font-size:22px}.kn-lw div>b{font-size:17px}.kn-top .kn-go{padding:0 12px;font-size:13.5px}.kn-top-read .kn-art{right:-6px}.kn-top-learn{padding-right:88px;padding-left:14px}.kn-top-learn .kn-art{right:-8px}.kn-top .kn-today b{font-size:16px}.kn-top .kn-today svg{display:none}.kn-mine{padding-right:92px}}
 .kn-top-read{--bg0:#01271e;--edge:linear-gradient(#01291f,#012920,#01281f,#01271e,#01261d,#0b2f22)}
-.kn-top-listen{--bg0:#042a53;--edge:linear-gradient(#011837,#00193a,#001c40,#042a53,#032043,#011635)}
+.kn-top-listen{--bg0:#063426;background:var(--rz) 50% 50%/150px,radial-gradient(120% 160% at 85% 0,#2a7a5f,#0f5a47 45%,#0a3a2d);box-shadow:inset 0 0 0 1px rgba(226,184,119,.55)}
 .kn-top-learn{--bg0:#411909;--edge:linear-gradient(#411908,#431a09,#431a09,#411909,#3f1708,#3a1507)}
 .kn-top-mine{--bg0:#4e1541;--edge:linear-gradient(#6d2556,#652150,#591b49,#4e1541,#44103b,#3c0c35)}
 @media(prefers-reduced-motion:reduce){.kn-face,.kn-ring circle,.kn-v small,.kn-in{transition:none!important;animation:none!important}.kn-wave{display:none}}
@@ -3971,3 +3969,23 @@ html.route-wait::after{content:"";position:fixed;z-index:60;left:0;top:calc(56px
 }
 /* четыре темы викторины: в узком окне компьютера 2×2, а не три и одна */
 @media (min-width:900px) and (max-width:1150px) and (min-height:501px){.qz-themes:not(.all){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ═════════════ v173: один фон для всего сайта, «Резной узор» ═════════════
+   Два неподвижных слоя под страницей: изумрудный градиент с мелким зерном (без него на больших градиентах видны полосы)
+   и восьмиконечные звёзды, будто вырезанные в стене, с тёплым светом в углу; книзу узор тише, чтобы не спорил со списками.
+   Слои прикреплены к окну (position:fixed), а не background-attachment:fixed: тот перерисовывается при каждой прокрутке
+   и не работает на iPhone. --rz и --rz-l: один и тот же узор для тёмного и светлого, вшит сюда, поэтому виден сразу. */
+:root{--rz:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='208'%3E%3Cpath d='M208 104L177.54 134.46L177.54 177.54L134.46 177.54L104 208L73.54 177.54L30.46 177.54L30.46 134.46L0 104L30.46 73.54L30.46 30.46L73.54 30.46L104 0L134.46 30.46L177.54 30.46L177.54 73.54Z' fill='%230b2f24' fill-opacity='.45'/%3E%3Cg fill='none' stroke-linejoin='round'%3E%3Cpath d='M208 104L177.54 134.46L177.54 177.54L134.46 177.54L104 208L73.54 177.54L30.46 177.54L30.46 134.46L0 104L30.46 73.54L30.46 30.46L73.54 30.46L104 0L134.46 30.46L177.54 30.46L177.54 73.54ZM168.48 104L149.59 122.89L149.59 149.59L122.89 149.59L104 168.48L85.11 149.59L58.41 149.59L58.41 122.89L39.52 104L58.41 85.11L58.41 58.41L85.11 58.41L104 39.52L122.89 58.41L149.59 58.41L149.59 85.11ZM31.20 0L22.06 9.14L22.06 22.06L9.14 22.06L0 31.20L-9.14 22.06L-22.06 22.06L-22.06 9.14L-31.20 0L-22.06 -9.14L-22.06 -22.06L-9.14 -22.06L-0 -31.20L9.14 -22.06L22.06 -22.06L22.06 -9.14ZM239.20 0L230.06 9.14L230.06 22.06L217.14 22.06L208 31.20L198.86 22.06L185.94 22.06L185.94 9.14L176.80 0L185.94 -9.14L185.94 -22.06L198.86 -22.06L208 -31.20L217.14 -22.06L230.06 -22.06L230.06 -9.14ZM31.20 208L22.06 217.14L22.06 230.06L9.14 230.06L0 239.20L-9.14 230.06L-22.06 230.06L-22.06 217.14L-31.20 208L-22.06 198.86L-22.06 185.94L-9.14 185.94L-0 176.80L9.14 185.94L22.06 185.94L22.06 198.86ZM239.20 208L230.06 217.14L230.06 230.06L217.14 230.06L208 239.20L198.86 230.06L185.94 230.06L185.94 217.14L176.80 208L185.94 198.86L185.94 185.94L198.86 185.94L208 176.80L217.14 185.94L230.06 185.94L230.06 198.86Z' transform='translate(0 1.6)' stroke='%23010d09' stroke-width='3' stroke-opacity='.8'/%3E%3Cpath d='M208 104L177.54 134.46L177.54 177.54L134.46 177.54L104 208L73.54 177.54L30.46 177.54L30.46 134.46L0 104L30.46 73.54L30.46 30.46L73.54 30.46L104 0L134.46 30.46L177.54 30.46L177.54 73.54ZM168.48 104L149.59 122.89L149.59 149.59L122.89 149.59L104 168.48L85.11 149.59L58.41 149.59L58.41 122.89L39.52 104L58.41 85.11L58.41 58.41L85.11 58.41L104 39.52L122.89 58.41L149.59 58.41L149.59 85.11ZM31.20 0L22.06 9.14L22.06 22.06L9.14 22.06L0 31.20L-9.14 22.06L-22.06 22.06L-22.06 9.14L-31.20 0L-22.06 -9.14L-22.06 -22.06L-9.14 -22.06L-0 -31.20L9.14 -22.06L22.06 -22.06L22.06 -9.14ZM239.20 0L230.06 9.14L230.06 22.06L217.14 22.06L208 31.20L198.86 22.06L185.94 22.06L185.94 9.14L176.80 0L185.94 -9.14L185.94 -22.06L198.86 -22.06L208 -31.20L217.14 -22.06L230.06 -22.06L230.06 -9.14ZM31.20 208L22.06 217.14L22.06 230.06L9.14 230.06L0 239.20L-9.14 230.06L-22.06 230.06L-22.06 217.14L-31.20 208L-22.06 198.86L-22.06 185.94L-9.14 185.94L-0 176.80L9.14 185.94L22.06 185.94L22.06 198.86ZM239.20 208L230.06 217.14L230.06 230.06L217.14 230.06L208 239.20L198.86 230.06L185.94 230.06L185.94 217.14L176.80 208L185.94 198.86L185.94 185.94L198.86 185.94L208 176.80L217.14 185.94L230.06 185.94L230.06 198.86Z' stroke='%237fd1ae' stroke-width='1.2' stroke-opacity='.55'/%3E%3C/g%3E%3C/svg%3E");--rz-l:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='208'%3E%3Cpath d='M208 104L177.54 134.46L177.54 177.54L134.46 177.54L104 208L73.54 177.54L30.46 177.54L30.46 134.46L0 104L30.46 73.54L30.46 30.46L73.54 30.46L104 0L134.46 30.46L177.54 30.46L177.54 73.54Z' fill='%23d3e4d9' fill-opacity='.45'/%3E%3Cg fill='none' stroke-linejoin='round'%3E%3Cpath d='M208 104L177.54 134.46L177.54 177.54L134.46 177.54L104 208L73.54 177.54L30.46 177.54L30.46 134.46L0 104L30.46 73.54L30.46 30.46L73.54 30.46L104 0L134.46 30.46L177.54 30.46L177.54 73.54ZM168.48 104L149.59 122.89L149.59 149.59L122.89 149.59L104 168.48L85.11 149.59L58.41 149.59L58.41 122.89L39.52 104L58.41 85.11L58.41 58.41L85.11 58.41L104 39.52L122.89 58.41L149.59 58.41L149.59 85.11ZM31.20 0L22.06 9.14L22.06 22.06L9.14 22.06L0 31.20L-9.14 22.06L-22.06 22.06L-22.06 9.14L-31.20 0L-22.06 -9.14L-22.06 -22.06L-9.14 -22.06L-0 -31.20L9.14 -22.06L22.06 -22.06L22.06 -9.14ZM239.20 0L230.06 9.14L230.06 22.06L217.14 22.06L208 31.20L198.86 22.06L185.94 22.06L185.94 9.14L176.80 0L185.94 -9.14L185.94 -22.06L198.86 -22.06L208 -31.20L217.14 -22.06L230.06 -22.06L230.06 -9.14ZM31.20 208L22.06 217.14L22.06 230.06L9.14 230.06L0 239.20L-9.14 230.06L-22.06 230.06L-22.06 217.14L-31.20 208L-22.06 198.86L-22.06 185.94L-9.14 185.94L-0 176.80L9.14 185.94L22.06 185.94L22.06 198.86ZM239.20 208L230.06 217.14L230.06 230.06L217.14 230.06L208 239.20L198.86 230.06L185.94 230.06L185.94 217.14L176.80 208L185.94 198.86L185.94 185.94L198.86 185.94L208 176.80L217.14 185.94L230.06 185.94L230.06 198.86Z' transform='translate(0 1.6)' stroke='%239dbfae' stroke-width='3' stroke-opacity='.8'/%3E%3Cpath d='M208 104L177.54 134.46L177.54 177.54L134.46 177.54L104 208L73.54 177.54L30.46 177.54L30.46 134.46L0 104L30.46 73.54L30.46 30.46L73.54 30.46L104 0L134.46 30.46L177.54 30.46L177.54 73.54ZM168.48 104L149.59 122.89L149.59 149.59L122.89 149.59L104 168.48L85.11 149.59L58.41 149.59L58.41 122.89L39.52 104L58.41 85.11L58.41 58.41L85.11 58.41L104 39.52L122.89 58.41L149.59 58.41L149.59 85.11ZM31.20 0L22.06 9.14L22.06 22.06L9.14 22.06L0 31.20L-9.14 22.06L-22.06 22.06L-22.06 9.14L-31.20 0L-22.06 -9.14L-22.06 -22.06L-9.14 -22.06L-0 -31.20L9.14 -22.06L22.06 -22.06L22.06 -9.14ZM239.20 0L230.06 9.14L230.06 22.06L217.14 22.06L208 31.20L198.86 22.06L185.94 22.06L185.94 9.14L176.80 0L185.94 -9.14L185.94 -22.06L198.86 -22.06L208 -31.20L217.14 -22.06L230.06 -22.06L230.06 -9.14ZM31.20 208L22.06 217.14L22.06 230.06L9.14 230.06L0 239.20L-9.14 230.06L-22.06 230.06L-22.06 217.14L-31.20 208L-22.06 198.86L-22.06 185.94L-9.14 185.94L-0 176.80L9.14 185.94L22.06 185.94L22.06 198.86ZM239.20 208L230.06 217.14L230.06 230.06L217.14 230.06L208 239.20L198.86 230.06L185.94 230.06L185.94 217.14L176.80 208L185.94 198.86L185.94 185.94L198.86 185.94L208 176.80L217.14 185.94L230.06 185.94L230.06 198.86Z' stroke='%23ffffff' stroke-width='1.2' stroke-opacity='.55'/%3E%3C/g%3E%3C/svg%3E");--fon:linear-gradient(160deg,#eaf2ed,#dde9e1 60%,#d0e0d6);--fon-uz:radial-gradient(560px 420px at 101% -4%,rgba(255,206,120,.55),transparent 72%),var(--rz-l) 236px 0;--fon-o:.46;--veil:rgba(226,237,230,.55);--side:rgba(255,255,255,.34);--foot:#e0ebe4;--stick:rgba(227,238,231,.86)}
+:root[data-theme="dark"]{--fon:linear-gradient(160deg,#0d3a2e,#092820 55%,#06190f);--fon-uz:radial-gradient(560px 420px at 101% -4%,rgba(240,196,120,.42),transparent 72%),var(--rz) 236px 0;--fon-o:.42;--veil:rgba(8,35,27,.52);--side:rgba(3,18,13,.32);--foot:#08211a;--stick:rgba(11,46,36,.86)}
+@media (prefers-color-scheme:dark){:root[data-theme="system"]{--fon:linear-gradient(160deg,#0d3a2e,#092820 55%,#06190f);--fon-uz:radial-gradient(560px 420px at 101% -4%,rgba(240,196,120,.42),transparent 72%),var(--rz) 236px 0;--fon-o:.42;--veil:rgba(8,35,27,.52);--side:rgba(3,18,13,.32);--foot:#08211a;--stick:rgba(11,46,36,.86)}}
+html::before,body::after{content:"";position:fixed;left:0;top:0;width:100%;height:100%;height:max(100%,100lvh);pointer-events:none}
+html::before{z-index:-2;background:url("img/ui/zerno.png"),var(--fon)}
+body::after{z-index:-1;background:var(--fon-uz);opacity:var(--fon-o);-webkit-mask-image:linear-gradient(#000 12%,rgba(0,0,0,.42) 62%);mask-image:linear-gradient(#000 12%,rgba(0,0,0,.42) 62%)}
+.side{background:var(--side)}
+.aod{background:var(--surface)}
+/* списки без карточек: под строками узор вдвое тише, края растушёваны */
+.kn-list,.kn-short,.np-list,.nr-list{background:var(--veil);box-shadow:0 0 26px 20px var(--veil)}
+/* липкие полосы урока: края растушёваны, чтобы на узоре не было видно прямоугольника */
+.lprog,.lesson-progress,.flow-top{background:var(--stick);box-shadow:0 0 18px 8px var(--stick)}
+.flow-foot{background:var(--foot)}
+@media print{html,body{background:none}html::before,body::after{display:none}}
