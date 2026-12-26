@@ -509,7 +509,7 @@ test('router: late asynchronous rendering cannot append to the current page', as
   current = main(); mains.push(current);
   const location = { hash: '#/ref' };
   const context = load(section('let ROUTE_SEQ =', '\nfunction notFound('), {
-    h, location, BACK_FROM: null, KN_PAGER: null, rememberRouteOrigin: () => ({}), picsReady: () => null, syncTopBack() {}, maybeInstallStrip() {},
+    h, location, rectOf: el => el.getBoundingClientRect(), BACK_FROM: null, KN_PAGER: null, rememberRouteOrigin: () => ({}), picsReady: () => null, syncTopBack() {}, maybeInstallStrip() {},
     document: { documentElement: { classList: { add() {}, remove() {} } }, querySelectorAll: q => q === 'main.v-old' ? mains.filter(m => m.classList.contains('v-old')) : [], body: { dataset: {} } },
     $: () => current, window: { scrollTo() {} }, ASK_DISMISS: null, RTIP: null, stopAudio() {}, onListenChange: null,
     markNav() {}, pageRef: async view => { await new Promise(resolve => { release = resolve; }); view.append('old page'); },
@@ -996,6 +996,17 @@ test('sheets: a link drops the sheet mark before it replaces the entry, and open
   const open = section('function openSheet(', '/* ═════════════ аккаунт');
   assert.match(open, /focusSheet\(card\)/); assert.doesNotMatch(open, /\bx\.focus\(/);
   assert.doesNotMatch(source, /\.as-x"\)\.focus/);
+});
+test('huge monitors: page scaling turns screen points into page points, and stays off everywhere else', () => {
+  const el = { getBoundingClientRect: () => ({ left: 200, top: 100, right: 400, bottom: 300, width: 200, height: 200 }) };
+  const at = (z, bodyRect) => load(section('const uiZ =', 'const h = (') + ';globalThis.out = rectOf(el);', { el, Math, getComputedStyle: () => ({ getPropertyValue: () => z }),
+    document: { documentElement: {}, body: { offsetWidth: 1920, getBoundingClientRect: () => ({ width: bodyRect }) } } }).out;
+  assert.equal(at('', 1920).left, 200);
+  assert.equal(at('2', 3840).left, 100); assert.equal(at('2', 3840).bottom, 150); // Chrome, Firefox, новый Safari
+  assert.equal(at('2', 1920).left, 200); // старый Safari сам отдаёт точки страницы
+  const css = fs.readFileSync(path.join(__dirname, '..', 'app.css'), 'utf8');
+  for (const m of css.matchAll(/@media ([^{]*)\{:root\{--z:([\d.]+)/g)) assert.match(m[1], /min-width:(2[4-9]|[3-9]\d)\d\dpx/);
+  assert.equal([...css.matchAll(/:root\{--z:([\d.]+)/g)].length, 6);
 });
 test('release: one version number everywhere, and the service worker never keeps code of another version', async () => {
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), sw = read('sw.js'), v = /iqra-v(\d+)/.exec(sw)[1];

@@ -1,4 +1,4 @@
-/* iqra-build:175 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:176 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -178,6 +178,14 @@ const ayatN = n => { if (S.lang === "tr") return n + " ayet"; if (S.lang !== "ru
 
 /* ═════════════ утилиты ═════════════ */
 const $ = (s, r = document) => r.querySelector(s);
+// огромный монитор: страница увеличена через zoom у body (--z в app.css), на остальных экранах 1.
+// Координаты мыши, прокрутка и размер окна приходят в точках экрана, а left/top/width внутри страницы — в точках страницы
+const uiZ = () => +getComputedStyle(document.documentElement).getPropertyValue("--z") || 1;
+const rectOf = el => {
+  const r = el.getBoundingClientRect(); if (uiZ() === 1) return r;
+  const b = document.body, k = b.getBoundingClientRect().width / b.offsetWidth || 1; // старый Safari уже отдаёт точки страницы: k = 1
+  return { left: r.left / k, top: r.top / k, right: r.right / k, bottom: r.bottom / k, width: r.width / k, height: r.height / k };
+};
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const h = (tag, attrs = {}, ...kids) => {
@@ -557,7 +565,7 @@ function addXP(n, at) {
   S.xp += n; S.days[today()] = (S.days[today()] || 0) + n; save();
   // «+очки» всплывают в правом верхнем углу того, что нажали (не над соседним вариантом и не поверх подписи); координаты окна — прокрутка не сбивает
   if (at && at.getBoundingClientRect) {
-    const r = at.getBoundingClientRect();
+    const r = rectOf(at);
     if (r.width || r.height) {
       const f = h("div", { class: "xpfly", style: `left:${Math.round(r.right - 10)}px;top:${Math.round(r.top + 4)}px` }, "+" + n);
       document.body.append(f); setTimeout(() => f.remove(), 950);
@@ -939,10 +947,10 @@ async function ruleTip(k, at) {
     r && r.letters ? h("div", { class: "rtip-l", lang: "ar" }, r.letters.split(" ").map(x => h("span", {}, x))) : null,
     h("a", { href: `#/ref/rule/${k}` }, LX("Правило подробно →", "Ереже толығырақ →", "Kural ayrıntılı →")));
   document.body.append(el);
-  const b = at.getBoundingClientRect(), W = document.documentElement.clientWidth, w = Math.min(320, W - 24);
+  const z = uiZ(), b = rectOf(at), W = document.documentElement.clientWidth / z, w = Math.min(320, W - 24);
   el.style.width = w + "px"; el.style.left = Math.max(12, Math.min(W - w - 12, b.left + b.width / 2 - w / 2)) + "px";
-  const below = b.bottom + 8 + el.offsetHeight < innerHeight - 90;
-  el.style.top = (below ? b.bottom + 8 : Math.max(8, b.top - 8 - el.offsetHeight)) + window.scrollY + "px";
+  const below = b.bottom + 8 + el.offsetHeight < innerHeight / z - 90;
+  el.style.top = (below ? b.bottom + 8 : Math.max(8, b.top - 8 - el.offsetHeight)) + window.scrollY / z + "px";
   requestAnimationFrame(() => el.classList.add("in"));
   const close = () => { el.remove(); RTIP = null; document.removeEventListener("pointerdown", out, true); };
   const out = e => { if (!el.contains(e.target) && e.target !== at) close(); };
@@ -1026,7 +1034,7 @@ async function swapIn(target, ...nodes) {
   // экран ещё собирается (не на странице) — его картинки дождётся сам переход между экранами
   if (!target.isConnected || target.closest("main.v-next")) { target.replaceChildren(...kids); return; }
   const hold = target.cloneNode(false); hold.removeAttribute("id"); hold.classList.add("pic-hold"); hold.setAttribute("aria-hidden", "true");
-  hold.style.width = target.getBoundingClientRect().width + "px";
+  hold.style.width = rectOf(target).width + "px";
   hold.append(...kids); target.after(hold);
   const wait = picsReady(hold, 500); if (wait) await wait;
   target.replaceChildren(...hold.childNodes); hold.remove();
@@ -1054,7 +1062,7 @@ async function route() {
   if (RTIP) { RTIP.el.remove(); RTIP = null; }
   stopAudio(); onListenChange = null;
   if ("speechSynthesis" in window) speechSynthesis.cancel();
-  const previous = $("#view"), view = previous.cloneNode(false), box = previous.getBoundingClientRect();
+  const previous = $("#view"), view = previous.cloneNode(false), box = rectOf(previous);
   // новый экран собирается невидимым поверх того же места; старый виден и не сдвигается, пока новый не готов
   view.removeAttribute("style"); view.classList.remove("v-next", "v-old", ...[...view.classList].filter(c => c.startsWith("kn-"))); // kn-… — оформление раздела «Коран», на другой экран не переходит
   previous.removeAttribute("id"); previous.classList.add("v-old");
@@ -1461,7 +1469,7 @@ function focusLessonContent(el, progress = el.closest(".lesson-view")?.querySele
   routeDelay(() => {
     if (!el.isConnected || el.closest(".lesson-stage")?.hidden) return;
     const inset = Number.parseFloat(getComputedStyle(progress).top) || 0;
-    window.scrollTo({ top: Math.max(0, window.scrollY + el.getBoundingClientRect().top - inset - progress.offsetHeight - 18), behavior: "instant" });
+    window.scrollTo({ top: Math.max(0, window.scrollY + el.getBoundingClientRect().top - (inset + progress.offsetHeight + 18) * uiZ()), behavior: "instant" });
   }, 0);
 }
 async function pageLesson(v, n, initialStep) {
@@ -2201,9 +2209,9 @@ async function showGloss(sp, s, a, i, arText) {
   play.onclick = e => { e.stopPropagation(); playURL(wordURL(`${s}:${a}:${i + 1}`), sp); };
   const tip = h("div", { class: "wbw-tip", role: "status" }, h("span", { class: "ar", lang: "ar" }, arText), gl ? h("b", {}, gl) : "", play);
   document.body.append(tip);
-  const r = sp.getBoundingClientRect(), w = tip.offsetWidth;
-  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
-  tip.style.top = (r.bottom + window.scrollY + 6) + "px";
+  const z = uiZ(), r = rectOf(sp), w = tip.offsetWidth;
+  tip.style.left = Math.max(8, Math.min(innerWidth / z - w - 8, r.left + r.width / 2 - w / 2)) + "px";
+  tip.style.top = (r.bottom + window.scrollY / z + 6) + "px";
   const off = e => { if (!tip.contains(e.target) && e.target !== sp && !sp.contains(e.target)) { tip.remove(); document.removeEventListener("pointerdown", off, true); } };
   routeDelay(() => document.addEventListener("pointerdown", off, true), 0);
   onRouteLeave(() => { tip.remove(); document.removeEventListener("pointerdown", off, true); });
@@ -2448,7 +2456,7 @@ async function pageSura(v, n, hifz, goto) {
   const playBar = h("section", { class: "reading-playbar", "aria-label": LX("Прослушивание аятов", "Аяттарды тыңдау", "Ayetleri dinleme") }, h("div", { class: "reading-play-row" }, playBtn, adjust), audioStatus);
   const placePlayBar = () => {
     if (!playBar.classList.contains("is-playing") || innerWidth < 900) { playBar.style.left = playBar.style.width = ""; return; }
-    const r = wrap.getBoundingClientRect(), w = Math.min(560, r.width - 32);
+    const r = rectOf(wrap), w = Math.min(560, r.width - 32);
     playBar.style.width = w + "px"; playBar.style.left = (r.left + r.width / 2 - w / 2) + "px";
   };
   addEventListener("resize", placePlayBar); onRouteLeave(() => removeEventListener("resize", placePlayBar));
@@ -2575,7 +2583,7 @@ async function pageSura(v, n, hifz, goto) {
       if (!card.isConnected) return;
       card.focus({ preventScroll: true });
       const inset = Number.parseFloat(getComputedStyle(playBar).top) || 0;
-      window.scrollTo({ top: Math.max(0, window.scrollY + card.getBoundingClientRect().top - inset - playBar.offsetHeight - 18), behavior: "instant" });
+      window.scrollTo({ top: Math.max(0, window.scrollY + card.getBoundingClientRect().top - (inset + playBar.offsetHeight + 18) * uiZ()), behavior: "instant" });
     }, 0);
   };
   let lastPlayed = 0;
@@ -3479,10 +3487,10 @@ async function zkCounter(v, id) {
   const fitCard = () => {
     if (!card.isConnected || !card.getBoundingClientRect) return;
     if (!modal) {
-      const r = card.getBoundingClientRect(), cnt = btn.getBoundingClientRect(), tb = document.querySelector(".tabbar");
+      const z = uiZ(), r = rectOf(card), cnt = rectOf(btn), tb = document.querySelector(".tabbar");
       const tr = tb && tb.getBoundingClientRect(), bottomBar = tr && tr.width > tr.height && tr.bottom >= innerHeight - 2 ? tr.height : 0;
-      btn.style.height = ""; const ch = btn.getBoundingClientRect().height;
-      const gap = Math.max(0, cnt.top - r.bottom); let avail = innerHeight - bottomBar - (r.top + scrollY) - gap - ch - 24;
+      btn.style.height = ""; const ch = rectOf(btn).height;
+      const gap = Math.max(0, cnt.top - r.bottom); let avail = innerHeight / z - bottomBar - (r.top + scrollY / z) - gap - ch - 24;
       // на низких экранах сначала уменьшается кнопка счётчика (не меньше 100px), чтобы всё помещалось без прокрутки
       if (avail < 300) { const nh = Math.max(100, ch - (300 - avail)); btn.style.height = nh + "px"; avail += ch - nh; }
       card.style.setProperty("--zk-h", Math.round(Math.max(240, Math.min(640, avail))) + "px");
@@ -4652,7 +4660,7 @@ function inkCenter(plate) {
     if (iw > room && !ink.style.fontSize) { ink.style.fontSize = (parseFloat(cs.fontSize) * room / iw).toFixed(1) + "px"; return fit(); }
     ink.style.transform = "";
     let mk = ink.querySelector(":scope > i.bl"); if (!mk) { mk = h("i", { class: "bl", "aria-hidden": "true" }); ink.append(mk); }
-    const p = plate.getBoundingClientRect(), base = mk.getBoundingClientRect().top;
+    const p = rectOf(plate), base = rectOf(mk).top;
     const dy = (p.top + p.height / 2) - (base + (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2);
     const dx = -m.width / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
     ink.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`;
@@ -5736,23 +5744,23 @@ async function pageNames(v) {
     };
     const go = d => { settle(); if (reduce()) { swap(d); return; } deal(d, 0); };
     card.onclick = () => { if (moved) return; doFlip(); };
-    let x0 = null, y0 = 0, dx = 0, moved = false, lastX = 0, lastT = 0, v = 0, raf = 0, snapT = 0;
+    let x0 = null, y0 = 0, dx = 0, moved = false, lastX = 0, lastT = 0, v = 0, raf = 0, snapT = 0, z = 1;
     const paint = () => { raf = 0; card.style.transform = pose(dx); setUnder((N99_I + (dx < 0 ? 1 : -1) + 99) % 99); stack(Math.min(1, Math.abs(dx) / (W() * 0.6))); };
     card.addEventListener("pointerdown", e => {
       if (e.button > 0 || !e.isPrimary) return;
       settle(); clearTimeout(snapT); card.style.transition = "none"; card.style.transform = "";
-      x0 = lastX = e.clientX; y0 = e.clientY; lastT = e.timeStamp; dx = 0; v = 0; moved = false;
+      z = uiZ(); x0 = lastX = e.clientX / z; y0 = e.clientY / z; lastT = e.timeStamp; dx = 0; v = 0; moved = false;
     });
     card.addEventListener("pointermove", e => {
       if (x0 == null || !e.isPrimary) return;
-      const ddx = e.clientX - x0, ddy = e.clientY - y0;
+      const ex = e.clientX / z, ddx = ex - x0, ddy = e.clientY / z - y0;
       if (!moved) {
         if (Math.abs(ddy) > 10 && Math.abs(ddy) > Math.abs(ddx)) { x0 = null; return; } // палец пошёл вверх-вниз — это прокрутка страницы
         if (Math.abs(ddx) <= 8) return;
         moved = true; stopFlip(); try { card.setPointerCapture(e.pointerId); } catch (er) {}
       }
       dx = ddx; if (!raf) raf = requestAnimationFrame(paint);
-      const dt = e.timeStamp - lastT; if (dt > 0) v = 0.7 * ((e.clientX - lastX) / dt) + 0.3 * v; lastX = e.clientX; lastT = e.timeStamp;
+      const dt = e.timeStamp - lastT; if (dt > 0) v = 0.7 * ((ex - lastX) / dt) + 0.3 * v; lastX = ex; lastT = e.timeStamp;
     });
     const end = commit => () => {
       if (x0 == null) return; x0 = null; if (raf) { cancelAnimationFrame(raf); raf = 0; paint(); }
@@ -6073,12 +6081,12 @@ async function openTableZoom(meta) {
   const init = () => { base = stage.clientWidth / img.naturalWidth; s = 1; tx = 0; ty = 0; clamp(); apply(); };
   if (img.complete) init(); else img.onload = init;
   const pts = new Map(); let last = null, lastTap = 0;
-  stage.addEventListener("pointerdown", e => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = null;
-    if (pts.size === 1) { const t = Date.now(); if (t - lastTap < 300) { const r = stage.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, ns = s > 1.2 ? 1 : 2.5;
+  stage.addEventListener("pointerdown", e => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX / uiZ(), y: e.clientY / uiZ() }); last = null;
+    if (pts.size === 1) { const t = Date.now(); if (t - lastTap < 300) { const r = rectOf(stage), px = e.clientX / uiZ() - r.left, py = e.clientY / uiZ() - r.top, ns = s > 1.2 ? 1 : 2.5;
       tx = px - (px - tx) * ns / s; ty = py - (py - ty) * ns / s; s = ns; clamp(); img.style.transition = "transform .2s"; apply(); setTimeout(() => img.style.transition = "", 220); } lastTap = t; } });
   stage.addEventListener("pointermove", e => {
-    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    const p = [...pts.values()], r = stage.getBoundingClientRect();
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX / uiZ(), y: e.clientY / uiZ() });
+    const p = [...pts.values()], r = rectOf(stage);
     if (p.length >= 2) { const cx = (p[0].x + p[1].x) / 2 - r.left, cy = (p[0].y + p[1].y) / 2 - r.top, d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
       if (last && last.d) { const ns = Math.min(4, Math.max(1, s * d / last.d)); tx = cx - (cx - tx) * ns / s + (cx - last.cx); ty = cy - (cy - ty) * ns / s + (cy - last.cy); s = ns; }
       last = { d, cx, cy }; }
@@ -6086,7 +6094,7 @@ async function openTableZoom(meta) {
     clamp(); apply(); });
   const up = e => { pts.delete(e.pointerId); last = null; };
   stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
-  stage.addEventListener("wheel", e => { e.preventDefault(); const r = stage.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; const ns = Math.min(4, Math.max(1, s * (e.deltaY < 0 ? 1.15 : 0.87)));
+  stage.addEventListener("wheel", e => { e.preventDefault(); const r = rectOf(stage), px = e.clientX / uiZ() - r.left, py = e.clientY / uiZ() - r.top; const ns = Math.min(4, Math.max(1, s * (e.deltaY < 0 ? 1.15 : 0.87)));
     tx = px - (px - tx) * ns / s; ty = py - (py - ty) * ns / s; s = ns; clamp(); apply(); }, { passive: false });
 }
 // картинка таблицы (A4, 1240×1754): то же, что на экране, — все столбцы, значок, «начало месяца» и пояснения цветов

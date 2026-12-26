@@ -1,4 +1,4 @@
-/* iqra-build:175 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:176 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4034,4 +4034,99 @@ body::after{z-index:-1;background:var(--fon-uz);opacity:var(--fon-o);-webkit-mas
   .side>:not(.snav){display:none}.snav span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .snav{gap:6px}
   .snav a,.snav-more{justify-content:center;padding:0;height:44px;gap:0}
+}
+/* ═════════════ v176: раскладушки и огромные экраны ═════════════ */
+/* подпись в рисунке плитки: украшение, крупнее рамки не растёт, иначе края слова срезаны */
+:is(.practice-shelf .exercise-sample,.qz-tile .qz-cover) [lang="ar"]:not([lang="ar"] [lang="ar"]){zoom:min(1,var(--arz))}
+/* длинное название в шапке узкого телефона: в две строки, а не с многоточием */
+@media (max-width:389px){.top.has-back .top-title{white-space:normal;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}}
+/* внешний экран Galaxy Fold (344) и телефоны 320: подписи целиком */
+@media (max-width:359px){
+  .top.has-back .top-title{font-size:15px}
+  .np-row .np-card{padding:12px;gap:10px}
+  .np-row .np-card .np-t small,.np-row .np-card .np-t small:first-child,.hq-t small{white-space:normal;overflow:visible;line-height:1.3}
+  .np-row .np-card .np-t b{font-size:17px;line-height:1.25}
+  .hq{gap:8px}.hq-ic.has-pic{width:38px!important;height:38px!important}.hq-t small{font-size:11.5px}
+  .nz-five small{padding:0 1px}
+}
+/* старые Galaxy Fold, внешний экран 280: рисунок над подписью, меньше поля */
+@media (max-width:300px){
+  .top.has-back .top-title{font-size:13px;letter-spacing:-.01em;-webkit-line-clamp:3}
+  .np-row{gap:8px}.np-row .np-card{padding:12px 10px;gap:8px}.np-row .np-ic.has-pic{width:38px;height:38px}
+  .np-row .np-card .np-t b{font-size:16px}.np-row .ram-tile{width:80px}
+  .hq{flex-direction:column;align-items:flex-start;gap:6px}.hq-t{align-self:stretch}.hq-ic.has-pic{width:44px!important;height:44px!important}
+  .nz-five{gap:5px}.nz-five a{border-radius:14px}.nz-five small{font-size:10.5px}
+  .zk-tabs{gap:0;padding:4px 3px}.zk-tabs a{font-size:11px;letter-spacing:-.01em;border-radius:14px;padding-left:0;padding-right:0}
+  .pf .pf-today{gap:12px}.pf .pf-ring{width:74px;height:74px}.pf-ring b{font-size:19px}.pf-week{gap:3px}.pf-week div{min-width:0;font-size:10px}
+  .nr-list .kn-line .ar{flex:0 1 auto;max-width:50%;white-space:normal}
+  .info-facts{gap:6px}.info-facts>div{padding:14px 8px}.info-facts span{font-size:11px}
+  .up-r-ar{white-space:normal;overflow:visible}
+  .qz-cover.pic .qz-word{font-size:25px}
+  .qz-hero{padding:18px}.qz-hero-t p{margin-right:-104px}.qz-hero-t .btn{white-space:nowrap}
+}
+/* огромные мониторы и телевизоры: страница та же, что на обычном компьютере, но крупнее (раньше на 4K всё было мелким посреди пустого поля).
+   Ступени по размеру окна браузера, поэтому 4K с масштабом Windows 200 % и ноутбуки сюда не попадают.
+   --vh считается у корня, вне увеличения: vh внутри zoom в Chrome и Safari означает разное */
+@property --vh{syntax:"<length>";inherits:true;initial-value:0px}
+@media screen and (min-width:2400px) and (min-height:1160px){
+  :root{--z:1.2;--vh:1vh}
+  body{zoom:var(--z);min-height:calc(100*var(--vh)/var(--z))}
+  body::after{height:100%}
+  footer.site{top:calc(100*var(--vh)/var(--z))}
+  .loading{min-height:calc(50*var(--vh)/var(--z))}
+  #view:empty{min-height:calc(100*var(--vh)/var(--z))}
+  .kn-pane.off,.kn-pane.near{height:calc(100*var(--vh)/var(--z))}
+  .sura-side{max-height:calc(100*var(--vh)/var(--z) - 40px)}
+  .sheet{max-height:calc(86*var(--vh)/var(--z))}
+  .zk-modal{max-height:calc(100*var(--vh)/var(--z) - 48px)}
+  .as-card{max-height:calc(100*var(--vh)/var(--z) - 24px)}
+  .more{max-height:calc(100*var(--vh)/var(--z) - 36px)}
+  .flow{min-height:calc(70*var(--vh)/var(--z))}
+  .flow-foot{padding-left:max(24px,calc((100% - 876px)/2));padding-right:max(24px,calc((100% - 876px)/2))}
+}
+@media screen and (min-width:2700px) and (min-height:1420px){:root{--z:1.35}}
+@media screen and (min-width:2900px) and (min-height:1540px){:root{--z:1.5}}
+@media screen and (min-width:3200px) and (min-height:1760px){:root{--z:1.7}}
+@media screen and (min-width:3600px) and (min-height:1960px){:root{--z:1.9}}
+@media screen and (min-width:4800px) and (min-height:2560px){:root{--z:2.4}}
+/* сверхширокий монитор (21:9, 32:9): страницы с плитками и списками шире; чтение, уроки и окна остаются обычной колонкой */
+@media screen and (min-width:3000px) and (min-height:1160px) and (min-aspect-ratio:21/10){
+  main.kn-page,main.kn-page~footer.site,
+  main:has(>.home-grid,>*>.home-grid,.kn-page,.practice-shelf,.zk-tabs,.nz-grid,.qz-themes,.cal-main),
+  main.kn-page,main.kn-page~footer.site,
+  main:has(>.home-grid,>*>.home-grid,.kn-page,.practice-shelf,.zk-tabs,.nz-grid,.qz-themes,.cal-main)~footer.site{max-width:1440px}
+  .qz-themes:not(.all){grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* Safari: слово, раскрашенное по таджвиду, состоит из нескольких кусков, и внутри content-visibility:auto движок Safari такие слова не рисует —
+   в аяте пустые места. Поэтому в нём (узнаём по hanging-punctuation) аяты рисуются обычным способом; Chrome и Firefox не затронуты */
+@supports (hanging-punctuation:first){.ay{content-visibility:visible}}
+/* ── раскладушка, согнутая наполовину ── работает там, где браузер сообщает о сгибе (Chrome и Edge 138+ на Android);
+   остальные этих правил не видят. Развёрнутый экран и обычные телефоны не меняются */
+/* сгиб сверху вниз, как раскрытая книга: слева список сур, справа аяты; окна и нижняя панель целиком на правой половине */
+@media (horizontal-viewport-segments:2) and (min-width:600px) and (max-width:899px) and (min-height:501px){
+  .auth-sheet,.sheet-bg{padding-left:env(viewport-segment-left 1 0,50%)}
+  .tabbar.glass-ui{left:calc(env(viewport-segment-left 1 0,50%) + 10px);right:10px;width:auto;max-width:none;margin:0;transform:none}
+  .lp{left:calc(env(viewport-segment-left 1 0,50%) + 10px)!important;right:10px!important;width:auto;transform:none}
+  body[data-page="sura"] main{max-width:none;margin:0;padding-left:0;padding-right:0}
+  .sura-layout{display:grid;align-items:start;gap:0 calc(env(viewport-segment-left 1 0,50vw) - env(viewport-segment-right 0 0,50vw));grid-template-columns:env(viewport-segment-width 0 0,50vw) env(viewport-segment-width 1 0,50vw)}
+  .sura-layout>.read{max-width:none;min-width:0;margin:0;padding:0 14px}
+  .sura-side{display:grid;gap:10px;grid-template-rows:auto minmax(0,1fr);position:sticky;top:calc(64px + env(safe-area-inset-top,0px));height:calc(100dvh - 76px - env(safe-area-inset-top,0px));padding:0 14px;min-width:0}
+  .sura-side .sfind{margin:0}.sura-side .sfind .seg{display:none}
+  .sura-side .slist{grid-template-columns:1fr;overflow-y:auto;padding:2px;gap:6px;align-content:start}
+}
+/* сгиб поперёк, телефон стоит на столе или на полу: «Как совершать намаз?» — рисунок на верхней половине, слова и кнопки на нижней */
+@media (vertical-viewport-segments:2) and (max-width:899px) and (min-height:501px){
+  .auth-sheet .as-card,.sheet{max-height:calc(env(viewport-segment-height 0 1,50vh) - 10px)}
+  .auth-sheet{align-items:flex-end}
+  main:has(>.slide-clip>.nz-steps.car){display:flex;flex-direction:column;padding-top:0}
+  main:has(>.slide-clip>.nz-steps.car)>:is(.bhead,.wd-hint,.gseg){display:none}
+  main:has(>.slide-clip>.nz-steps.car)>.st-nav{order:3;position:static;margin:12px 0 0}
+  main:has(>.slide-clip>.nz-steps.car)>.st-foot{order:2}
+  .slide-clip>.nz-steps.car{max-width:none}
+  .slide-clip>.nz-steps.car>li{padding-top:0;gap:6px;background:none;box-shadow:none;border:0;align-content:start}
+  .slide-clip>.nz-steps.car .nz-st-pic{order:-1;display:grid;place-items:center;margin:10px 0 calc(env(viewport-segment-top 0 1,50vh) - env(viewport-segment-bottom 0 0,50vh) + 12px);
+    height:calc(env(viewport-segment-height 0 0,50vh) - 58px - 22px - env(safe-area-inset-top,0px))}
+  .slide-clip>.nz-steps.car .nz-st-pic>*{max-width:100%;max-height:100%}
+  .slide-clip>.nz-steps.car .nz-st-pic>.nz-pic{height:100%;width:auto}
+  .slide-clip>.nz-steps.car .nz-pic img{object-fit:contain}
 }
