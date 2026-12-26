@@ -1,4 +1,4 @@
-/* iqra-build:171 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:172 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -1152,7 +1152,7 @@ function ayahOfDay() {
   const arEl = h("div", { class: "aod-ar", lang: "ar" }, "…"), tlEl = h("p", { class: "aod-tl" });
   box.append(arEl, tlEl, h("a", { class: "aod-src", href: `#/sura/${as}/${aa}` }, `${LX("Сура", "Сүре", "Sure")} ${L(su.name)} · ${LX("аят", "аят", "ayet")} ${aa}`));
   // текст 100 аятов дня лежит в маленьком файле data/aod.json — не качаем ради одного аята всю суру (до 400 КБ)
-  const showAr = t => { arEl.innerHTML = esc(t) + " " + ayahMark(aa); };
+  const showAr = t => { box.classList.toggle("long", t.replace(/[^\u0621-\u064A\u0671]/g, "").length > 85); arEl.innerHTML = esc(t) + " " + ayahMark(aa); }; // длинный аят на компьютере набран чуть мельче
   loadAOD().then(m => { const t = m[as + ":" + aa]; if (!t) throw 0; showAr(t); })
     .catch(() => loadSura(as).then(d => showAr(d.ayat[aa - 1].sp.map(x => x[0]).join(""))))
     .catch(() => { arEl.textContent = ""; });

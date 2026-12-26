@@ -1,4 +1,4 @@
-/* iqra-build:171 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:172 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -3954,3 +3954,20 @@ html.route-wait::after{content:"";position:fixed;z-index:60;left:0;top:calc(56px
 .pw-none .pw-top{padding-bottom:52px}.pw-none h2{margin:0;font-size:24px;line-height:1.2;color:inherit}.pw-none .btn{margin-top:16px;background:#fbf4e3;color:#12352b;border-color:transparent}
 @media(max-width:374px){.pw-top{padding:12px 15px 12px}.pw-act .btn{font-size:14px;padding:0 11px}.pw-sky::after{background:linear-gradient(transparent calc(100% - 34px),var(--g)),linear-gradient(90deg,rgba(var(--v),.76) 40%,rgba(var(--v),.6) 58%,rgba(var(--v),.22) 72%,rgba(var(--v),0) 86%)}}
 @media(min-width:900px){.pt-l{display:grid;gap:12px}.pw{--free:760px}.pw-now b{font-size:32px}}
+/* v172: компьютер — колонки рядом заканчиваются на одной линии: длинный аят дня, узкое окно, короткий месяц не оставляют пустого места под соседней колонкой */
+@media (min-width:900px) and (min-height:501px){
+  .hg-quick,.hg-path{flex:1 0 auto;display:flex}
+  .hg-quick .home-quick{flex:1;grid-auto-rows:1fr}
+  .hg-path .home-path{flex:1;align-content:space-between}
+  .hg-ayah .aod.long .aod-ar[lang="ar"]{font-size:calc(24px * var(--arz));line-height:2.15}
+  .hg-ayah .aod.long .aod-tl{font-size:15px;line-height:1.6}
+  .nz-rlist{flex:1;display:flex;flex-direction:column}
+  .nz-rlist a{flex:1}
+  .cal:not(:has(.cal-up.all)){align-items:stretch}
+  .cal:not(:has(.cal-up.all)) .cal-main{display:flex;flex-direction:column}
+  .cal:not(:has(.cal-up.all)) .cal-grid{flex:1;grid-template-rows:auto;grid-auto-rows:1fr}
+  .cal:not(:has(.cal-up.all)) .cal-up{height:100%;grid-template-rows:auto auto 1fr}
+  .cal:not(:has(.cal-up.all)) .up-list{grid-auto-rows:1fr}
+}
+/* четыре темы викторины: в узком окне компьютера 2×2, а не три и одна */
+@media (min-width:900px) and (max-width:1150px) and (min-height:501px){.qz-themes:not(.all){grid-template-columns:repeat(2,minmax(0,1fr))}}
