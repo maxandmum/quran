@@ -1,4 +1,4 @@
-/* iqra-build:181 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:182 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -5730,7 +5730,16 @@ async function pageCalendar(v, sub, arg) {
   const box = h("div", { class: "cal" }); v.append(box);
   const wdNames = Array.from({ length: 7 }, (_, k) => wdShort(new Date(2024, 0, 1 + k)));
   const I = () => ({ ru: 0, kk: 1, tr: 2 }[S.lang]);
-  let showAll = false;
+  // «все» только дописывает строки под первыми пятью: сам календарь и эти пять не меняются ни на пиксель.
+  // Высоту закрытого вида меряем и держим (--ch, --lh), пока список раскрыт
+  const fit = () => {
+    if (!box.classList.contains("all")) return;
+    v.style.minHeight = v.offsetHeight + "px"; box.classList.remove("all");
+    const ht = sel => { const el = box.querySelector(sel); return el ? getComputedStyle(el).height : "0px"; }, ch = ht(".cal-main"), lh = ht(".up-list");
+    box.style.setProperty("--ch", ch); box.style.setProperty("--lh", lh);
+    box.classList.add("all"); v.style.minHeight = "";
+  };
+  if (window.ResizeObserver) { let w = 0; const ro = new ResizeObserver(() => { if (box.clientWidth !== w) { w = box.clientWidth; fit(); } }); ro.observe(box); onRouteLeave(() => ro.disconnect()); }
   const draw = () => {
     const y = CAL_MONTH.getFullYear(), m = CAL_MONTH.getMonth(), first = new Date(y, m, 1, 12), days = new Date(y, m + 1, 0).getDate();
     const p1 = hijriParts(first), p2 = hijriParts(new Date(y, m, days, 12));
@@ -5753,7 +5762,7 @@ async function pageCalendar(v, sub, arg) {
     }
     // ближайшие события: первое — большая плашка, остальные — строки с датой-«листком»; «все» раскрывает список на год
     const upAll = holiList().filter(x => !x.e.month && daysUntil(x.date) >= 0);
-    const up = showAll ? upAll : upAll.slice(0, 5);
+    const up = upAll.slice(0, 5), rest = upAll.slice(5);
     const art = x => HOLI_PIC.has(x.e.id) ? h("span", { class: "up-hero-r" }, h("span", { class: "up-art has-pic", html: holiImg(x.e.id) }), h("span", { class: "up-hero-ar2", lang: "ar", dir: "rtl" }, x.e.ar)) : null;
     const monShort = d => S.lang === "kk" ? KK_MON[d.getMonth()].slice(0, 3) : new Intl.DateTimeFormat(LX("ru-RU", "kk-KZ", "tr-TR"), { month: "short" }).format(d).replace(".", "");
     const leaf = x => h("span", { class: "up-leaf" }, h("b", { class: "num" }, String(x.date.getDate())), h("small", {}, monShort(x.date)));
@@ -5764,11 +5773,15 @@ async function pageCalendar(v, sub, arg) {
     const rowCard = x => h("button", { class: "up-r", type: "button", onclick: () => openHoliday(x) },
       leaf(x), h("span", { class: "up-r-t" }, h("b", {}, x.e.t[I()]), h("small", {}, holiWhen(x)), h("span", { class: "up-r-ar", lang: "ar", dir: "rtl" }, x.e.ar)),
       h("em", {}, fmtDays(daysUntil(x.date))));
-    const upcoming = h("section", { class: "cal-up" + (showAll ? " all" : "") },
+    const allBtn = rest.length ? h("button", { class: "linkbtn", type: "button", onclick: () => { box.classList.toggle("all"); fit(); allLbl(); } }) : null;
+    const allLbl = () => { const on = box.classList.contains("all"); allBtn.setAttribute("aria-expanded", String(on)); allBtn.textContent = on ? LX("свернуть", "жию", "kapat") : LX(`все ${upAll.length} →`, `барлығы ${upAll.length} →`, `tümü ${upAll.length} →`); };
+    if (allBtn) allLbl();
+    const upcoming = h("section", { class: "cal-up" },
       h("div", { class: "cal-up-h" }, h("h2", {}, LX("Ближайшие события", "Жақын күндер", "Yaklaşan günler")),
-        upAll.length > 5 ? h("button", { class: "linkbtn", type: "button", onclick: () => { showAll = !showAll; draw(); } }, showAll ? LX("свернуть", "жию", "kapat") : LX(`все ${upAll.length} →`, `барлығы ${upAll.length} →`, `tümü ${upAll.length} →`)) : null),
+        allBtn),
       up[0] ? heroCard(up[0]) : null,
-      up.length > 1 ? h("div", { class: "up-list" }, up.slice(1).map(rowCard)) : null);
+      up.length > 1 ? h("div", { class: "up-list" }, up.slice(1).map(rowCard)) : null,
+      rest.length ? h("div", { class: "up-list rest" }, rest.map(rowCard)) : null);
     const fresh = [h("div", { class: "cal-main" },
       h("div", { class: "cal-mh" }, h("span", { class: "cal-luna has-pic", "aria-hidden": "true", html: holiImg("luna") }), h("div", { class: "cal-mt" }, h("b", {}, capFirst(monthYear(first))), h("small", {}, hs), ha ? h("span", { class: "cal-ar", lang: "ar", dir: "rtl" }, ha) : null), h("div", { class: "cal-nav" }, tbl, prev, next)),
       grid, h("div", { class: "cal-leg" },
@@ -5779,7 +5792,7 @@ async function pageCalendar(v, sub, arg) {
     // перерисовка (свернуть/развернуть, смена дня или месяца) берёт уже загруженные картинки из старой разметки,
     // иначе новые <img> декодируются заново и картинка праздника на мгновение пропадает
     keepImgs(box, fresh);
-    box.replaceChildren(...fresh);
+    box.replaceChildren(...fresh); fit();
   };
   draw();
 }

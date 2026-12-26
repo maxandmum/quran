@@ -1,4 +1,4 @@
-/* iqra-build:181 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:182 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -3513,6 +3513,7 @@ body.flow-on .tabbar,body.flow-on footer.site{display:none!important}
 .up-hero-ar{font-family:"Iqra Naskh","Iqra Quran",var(--ar),serif;font-size:24px;line-height:1.6;color:#E2B877;max-width:44%;text-align:center;opacity:.95}
 .up-art{display:block;width:120px;height:120px}
 .up-list{display:grid;gap:8px}
+.up-list.rest{margin-top:-2px}.cal:not(.all) .up-list.rest{display:none}
 .up-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);border-radius:20px;padding:10px 14px 10px 10px;background:var(--surface);box-shadow:var(--shadow);color:var(--ink);font:inherit;cursor:pointer}
 .up-leaf{display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:56px;border-radius:14px;background:linear-gradient(180deg,var(--gold-soft),var(--surface-2));box-shadow:inset 0 0 0 1px rgba(196,145,78,.45);position:relative}
 .up-leaf::before{content:"";position:absolute;top:0;left:10px;right:10px;height:4px;border-radius:0 0 4px 4px;background:var(--brass)}
@@ -3865,14 +3866,19 @@ html.route-wait::after{content:"";position:fixed;z-index:60;left:0;top:calc(56px
   .hg-ayah .aod.long .aod-tl{font-size:15px;line-height:1.6}
   .nz-rlist{flex:1;display:flex;flex-direction:column}
   .nz-rlist a{flex:1}
-  .cal:not(:has(.cal-up.all)){align-items:stretch}
-  .cal:not(:has(.cal-up.all)) .cal-main{display:flex;flex-direction:column}
-  .cal:not(:has(.cal-up.all)) .cal-grid{flex:1;grid-template-rows:auto;grid-auto-rows:1fr}
-  .cal:not(:has(.cal-up.all)) .cal-up{height:100%;grid-template-rows:auto auto 1fr}
-  .cal:not(:has(.cal-up.all)) .up-list{grid-auto-rows:1fr}
+  .cal{align-items:stretch}
+  .cal-main{display:flex;flex-direction:column}
+  .cal-grid{flex:1;grid-template-rows:auto;grid-auto-rows:1fr}
+  .cal-up{height:100%;grid-template-rows:auto auto 1fr}
+  .up-list:not(.rest){grid-auto-rows:1fr}
+  /* список раскрыт: календарь той же высоты и остаётся на виду, пока листаются события; высокий встаёт так, чтобы был виден низ */
+  .cal.all{align-items:start}
+  .cal.all .cal-main{min-height:var(--ch);position:sticky;top:min(20px,calc(100vh - var(--ch) - 20px))}
+  .cal.all .cal-up{height:auto;grid-template-rows:none}
+  .cal.all .up-list:not(.rest){min-height:var(--lh)}
 }
-/* четыре темы викторины: в узком окне компьютера 2×2, а не три и одна */
-@media (min-width:900px) and (max-width:1150px) and (min-height:501px){.qz-themes:not(.all){grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* темы викторины: в узком окне компьютера по четыре в ряд и закрытые, и раскрытые — «Показать все» не меняет размер плиток */
+@media (min-width:900px) and (max-width:1150px) and (min-height:501px){.qz-themes{grid-template-columns:repeat(4,minmax(0,1fr))}.qz-tile{padding:9px}.qz-copy b{font-size:14.5px;line-height:1.25}.qz-cover.pic .qz-word{font-size:calc(27px + (100vw - 900px)*.044)}}
 
 /* ═════════════ v173: один фон для всего сайта, «Резной узор» ═════════════
    Два неподвижных слоя под страницей: изумрудный градиент с мелким зерном (без него на больших градиентах видны полосы)
@@ -3995,6 +4001,7 @@ body::after{z-index:-1;background:var(--fon-uz);opacity:var(--fon-o);-webkit-mas
   .as-card{max-height:calc(100*var(--vh)/var(--z) - 24px)}
   .more{max-height:calc(100*var(--vh)/var(--z) - 36px)}
   .more.mw{max-height:calc(100*var(--vh)/var(--z) - 48px)}
+  .cal.all .cal-main{top:min(20px,calc(100*var(--vh)/var(--z) - var(--ch) - 20px))}
   .flow{min-height:calc(70*var(--vh)/var(--z))}
   .flow-foot{padding-left:max(24px,calc((100% - 876px)/2));padding-right:max(24px,calc((100% - 876px)/2))}
 }
@@ -4009,7 +4016,7 @@ body::after{z-index:-1;background:var(--fon-uz);opacity:var(--fon-o);-webkit-mas
   main:has(>.sk-h,>.sk-k,>.home-grid,>*>.home-grid,.kn-page,.practice-shelf,.zk-tabs,.nz-grid,.qz-themes,.cal-main),
   main.kn-page,main.kn-page~footer.site,
   main:has(>.sk-h,>.sk-k,>.home-grid,>*>.home-grid,.kn-page,.practice-shelf,.zk-tabs,.nz-grid,.qz-themes,.cal-main)~footer.site{max-width:1440px}
-  .qz-themes:not(.all){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .qz-themes{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 /* Safari: слово, раскрашенное по таджвиду, состоит из нескольких кусков, и внутри content-visibility:auto движок Safari такие слова не рисует —
    в аяте пустые места. Поэтому в нём (узнаём по hanging-punctuation) аяты рисуются обычным способом; Chrome и Firefox не затронуты */
