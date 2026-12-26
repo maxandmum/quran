@@ -672,7 +672,7 @@ test('design: home preserves next lesson and progress with open destinations', a
     const c = load(menuHelpers() + section('async function pageHome(', '/* ═════════════ карта курса'), {
       ...ui, S: { lang: 'ru', lessons: {} }, COURSE: { lessons: Array.from({ length: 110 }, (_, i) => ({ n: i + 1, title: `Lesson ${i + 1}` })), modules: [{ id: 1, title: 'Alphabet', from: 1, to: 30 }] },
       homeLearningState: () => ({ n, completed, allDone, started: completed > 0, total: 110, points: 12, goal: 30, percent: 0, module: { id: 1 } }),
-      rvDue: () => [], mistakeEntries: () => [], heroGlyph: () => 'ا', fetchJSON: () => new Promise(() => {}), AR_RUN: /[\u0600-\u06FF]+/, suraBy: () => null, nextPrayer: () => new Promise(() => {}), ramadanDays: () => [], nextPrayerCard: () => h('a', { class: 'np-card' }), today: () => '2026-11-28', fmtN: String, plRu: (n, a) => a,
+      rvDue: () => [], mistakeEntries: () => Array(7), heroGlyph: () => 'ا', fetchJSON: () => new Promise(() => {}), AR_RUN: /[\u0600-\u06FF]+/, suraBy: () => null, nextPrayer: () => new Promise(() => {}), ramadanDays: () => [], nextPrayerCard: () => h('a', { class: 'np-card' }), today: () => '2026-11-28', fmtN: String, plRu: (n, a) => a,
       reviewInfo: () => null, prayerRow: () => h('div', { class: 'np-row' }), ayahOfDay: () => h('div', {}, 'Daily ayah'),
       homeQuick: () => h('nav', { class: 'home-quick' }, ['#/suras', '#/namaz', '#/zikr', '#/practice'].map(href => h('a', { href }))),
       homePath: d => h('section', {}, h('progress', { max: d.total, value: d.completed }))
@@ -682,6 +682,8 @@ test('design: home preserves next lesson and progress with open destinations', a
     assert.equal(start.length, 1); assert.equal(start[0].attrs.href, allDone ? '#/practice' : `#/lesson/${n}`);
     const choices = v.all().find(x => x.className === 'home-quick');
     assert.deepEqual(choices.children.map(x => x.attrs.href), ['#/suras', '#/namaz', '#/zikr', '#/practice']);
+    // «Повторить» на Главной — только кнопка в карточке урока, отдельной плитки нет
+    assert.deepEqual(v.all().filter(x => x.attrs?.href === '#/mistakes').map(x => x.className), ['hero-rev']);
     assert.equal(v.all().filter(x => x.tag === 'details').length, 0);
     assert.ok(v.all().some(x => x.tag === 'progress' && x.attrs.max === 110 && x.attrs.value === completed));
   }

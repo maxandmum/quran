@@ -1,4 +1,4 @@
-/* iqra-build:173 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:174 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -1234,16 +1234,10 @@ function ramadanTile() {
     h("span", { class: "ram-ic has-pic", "aria-hidden": "true", html: pic("ic-ramadan", "moon") }), h("b", {}, LX("Рамадан", "Рамазан", "Ramazan")), sub ? h("small", {}, sub) : null);
 }
 const prayerRow = () => h("div", { class: "np-row" }, nextPrayerCard("np-narrow"), ramadanTile());
-// «Повторить сегодня»: карточки повторения и ошибки
+// что пора повторить: кнопка «Повторить» в карточке урока на компьютере; на телефоне и планшете это есть в «Профиле» и «Практике»
 function reviewInfo() {
   const due = rvDue().length, miss = mistakeEntries(S).length;
-  if (miss) return { href: "#/mistakes", n: miss, text: LX(`${miss} ${plRu(miss, "задание", "задания", "заданий")} с ошибками`, `Қатемен ${miss} тапсырма`, `${miss} hatalı alıştırma`) };
-  if (due) return { href: "#/review", n: due, text: LX(`${due} ${plRu(due, "карточка", "карточки", "карточек")} · ${Math.max(1, Math.round(due / 2))} мин`, `${due} карточка · ${Math.max(1, Math.round(due / 2))} мин`, `${due} kart · ${Math.max(1, Math.round(due / 2))} dk`) };
-  return null;
-}
-function reviewCard(r) {
-  return h("a", { class: "home-review", href: r.href }, h("span", { class: "hr-ic", "aria-hidden": "true", html: icon("check") }),
-    h("span", { class: "hr-t" }, h("b", {}, LX("Повторить сегодня", "Бүгін қайталау", "Bugün tekrar et")), h("small", {}, r.text)), h("span", { class: "hr-go", "aria-hidden": "true", html: icon("chev") }));
+  return miss ? { href: "#/mistakes", n: miss } : due ? { href: "#/review", n: due } : null;
 }
 function homeQuick() {
   const ls = S.last && suraBy(S.last.s);
@@ -1289,8 +1283,8 @@ async function pageHome(v) {
       h("div", { class: "hero-actions" }, start, rev ? h("a", { class: "hero-rev", href: rev.href, html: icon("check") + esc(LX(`Повторить · ${rev.n}`, `Қайталау · ${rev.n}`, `Tekrar · ${rev.n}`)) }) : null)),
     glyph);
   // слева — учёба, справа — «сегодня»; на телефоне колонки раскрываются в один поток
-  v.append(h("div", { class: "home-grid" + (rev ? "" : " no-review") },
-    h("div", { class: "hg-l" }, h("div", { class: "hg-hero" }, hero), rev ? h("div", { class: "hg-rev" }, reviewCard(rev)) : null, h("div", { class: "hg-quick" }, homeQuick()), h("div", { class: "hg-path" }, homePath(d))),
+  v.append(h("div", { class: "home-grid" },
+    h("div", { class: "hg-l" }, h("div", { class: "hg-hero" }, hero), h("div", { class: "hg-quick" }, homeQuick()), h("div", { class: "hg-path" }, homePath(d))),
     h("div", { class: "hg-r" }, h("div", { class: "hg-np" }, prayerRow()), h("div", { class: "hg-ayah" }, ayahOfDay()))));
 }
 
