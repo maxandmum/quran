@@ -1,4 +1,4 @@
-/* iqra-build:180 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:181 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -2561,6 +2561,62 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   .more-bg.in .more{transform:none;opacity:1}.more-bg.out .more{transform:translateX(24px);opacity:0}}
 @media (orientation:landscape) and (max-height:500px){.more{top:8px;left:auto;right:8px;bottom:8px;width:min(420px,70vw);border-radius:26px}}
 @media (prefers-reduced-motion:reduce){.more,.more-bg{transition:none}}
+/* «Ещё» от 900 px: большое окно посередине; шапка с крестиком стоит на месте, прокручивается только содержимое */
+.more-bg.mw-bg{display:grid;place-items:center;padding:24px}
+.more-bg.mw-bg.in{background:rgba(0,0,0,.5)}
+.more.mw{position:relative;inset:auto;display:flex;flex-direction:column;width:min(1000px,100%);max-height:calc(100dvh - 48px);padding:0;overflow:hidden;border-radius:30px;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);transform:translateY(14px) scale(.985)}
+.more-bg.in .more.mw{transform:none}.more-bg.out .more.mw{transform:translateY(14px) scale(.985)}
+@media (min-width:1180px){.more-bg.mw-bg{padding-left:260px}}
+.mw .more-h{flex:none;margin:0;padding:20px 24px 6px 26px}
+.mw-b{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 24px 24px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}
+.mw-l,.mw-s{display:flex;flex-direction:column;gap:14px;min-width:0}
+.mw-c{position:relative;display:flex;flex-direction:column;border-radius:24px;padding:18px 20px;background:var(--surface);box-shadow:var(--shadow);color:var(--ink);text-decoration:none;min-width:0}
+.mw-c>.new-tag{position:absolute;top:-7px;right:20px;z-index:1}
+.mw-k{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;line-height:1.2}.mw-k .mic{width:40px;height:40px;flex:none}.mw-k b{min-width:0}
+.mw-k i{margin-left:auto;color:var(--muted);display:flex;flex:none}.mw-k i svg{width:20px;height:20px}
+.mw-cal{color:#F4F1E8;background:radial-gradient(130% 150% at 0% 0%,#1E7A5E,#0F5A47 60%,#0B4537)}
+.mw-cal::after{content:"";position:absolute;inset:7px;border:1px solid rgba(226,184,119,.4);border-radius:18px;pointer-events:none}
+.mw-cal .mw-k i{color:rgba(244,241,232,.75)}
+.mw-cal .wk7{gap:8px;margin-top:14px}.mw-cal .wk7 span{background:rgba(255,255,255,.1);padding:9px 0 10px;border-radius:14px;font-size:20px;color:#fff}
+.mw-cal .wk7 span i{font-size:12px;color:rgba(244,241,232,.75);margin-bottom:1px}
+.mw-cal .wk7 .on{background:#F4F1E8;color:#0F5A47}.mw-cal .wk7 .on i{color:#0F5A47;opacity:.8}
+.mw-cal .wk7 .ev:after{background:#E2B877;bottom:4px}.mw-cal .wk7 .on.ev:after{background:#0F5A47}
+.mw-ev{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;margin-top:12px}
+.mw-ev b{display:block;font-size:22px;line-height:1.2}.mw-ev small{display:block;font-size:14px;color:rgba(244,241,232,.82);margin-top:3px}
+.mw-ev em{display:inline-block;margin-top:9px;font-style:normal;font-weight:800;font-size:13.5px;padding:5px 13px;border-radius:999px;background:#E2B877;color:#3B2A10}
+.mw-ev img{display:block;height:100px;width:auto;margin-right:14px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.25))}
+.mw-2{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.mw-t{gap:4px}.mw-pic{flex:1;display:grid;place-items:center;margin:6px 0 8px}
+.mw-pic img{display:block;height:120px;width:auto;max-width:100%;object-fit:contain}
+.mw-n{position:relative;display:block;width:112px;height:128px}
+.mw-n>i{position:absolute;inset:4px 10px 4px 0;border-radius:15px;background:linear-gradient(160deg,#B07444,#7A4A26);box-shadow:inset 0 0 0 2px rgba(226,184,119,.55);transform:rotate(-11deg)}
+.mw-n>span{position:absolute;inset:0 0 0 12px;border-radius:15px;display:grid;place-items:center;padding:0 10px;overflow:hidden;background:#145c46 url("img/ui/n99-karta.webp") center/100% 100% no-repeat;box-shadow:0 10px 18px -8px rgba(0,0,0,.7)}
+.mw-ar{display:block;width:100%;font-family:"Iqra Naskh","Iqra Quran",var(--ar),serif;font-size:31px;line-height:1.6;color:#F2E2B8;text-align:center;white-space:nowrap;overflow:hidden}
+.mw-ar.two{white-space:normal;line-height:1.4}
+.mw-t>b{font-size:18px;line-height:1.25;text-align:center}.mw-t>small{font-size:14px;color:var(--muted);text-align:center}
+.mw-s h3{margin:0 4px -6px;font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.mw-s h3:not(:first-child){margin-top:4px}
+.mw-list{border-radius:22px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.mw-list.a{flex:2 0 auto}.mw-list.b{flex:4 0 auto}
+.mw-r{flex:1;display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:9px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.mw-r+.mw-r{border-top:1px solid var(--line)}
+.mw-r .mic,.mw-ig{width:34px;height:34px;flex:none}.mw-ig{display:grid;place-items:center;color:var(--primary)}.mw-ig svg{width:25px;height:25px}
+.mw-r>span:not(.mic,.mw-ig){flex:1;min-width:0}.mw-r b{display:block;font-size:15.5px;font-weight:600;line-height:1.3}.mw-r small{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
+.mw-r>svg{width:18px;height:18px;color:var(--muted);flex:none}
+.mw-r:focus-visible{outline-offset:-3px;border-radius:18px}
+@media (hover:hover){.mw-r:hover{background:color-mix(in srgb,var(--primary) 9%,transparent)}.mw-c:hover .mw-k i,.mw-r:hover>svg{transform:translateX(2px)}.mw-k i,.mw-r>svg{transition:transform .15s}}
+/* невысокое окно браузера: тот же вид плотнее, чтобы помещалось без прокрутки */
+@media (min-width:900px) and (max-height:755px){
+  .mw .more-h{padding-top:14px;padding-bottom:2px}.mw .more-h h2{font-size:23px}.mw .more-x{width:36px;height:36px}
+  .mw-b{padding-bottom:18px;gap:12px}.mw-l,.mw-s,.mw-2{gap:12px}.mw-c{padding:13px 18px}.mw-k .mic{width:32px;height:32px}.mw-k{font-size:17px}
+  .mw-cal .wk7{margin-top:9px}.mw-cal .wk7 span{padding:6px 0 7px;font-size:17px}.mw-cal .wk7 span i{font-size:11px}.mw-ev{margin-top:8px}.mw-ev b{font-size:19px}.mw-ev em{margin-top:6px;padding:3px 11px}.mw-ev img{height:78px}
+  .mw-pic{margin:3px 0 4px}.mw-pic img{height:88px}.mw-n{zoom:.72}.mw-t>b{font-size:16px}.mw-t>small{font-size:13px}
+  .mw-r{min-height:46px;padding:5px 14px}.mw-r .mic,.mw-ig{width:30px;height:30px}
+}
+/* пока окно открыто, в левом меню выделено «Ещё» */
+body.mw-on .snav-more{background:var(--hero);color:var(--hero-ink);opacity:1;font-weight:650}
+body.mw-on .snav a[aria-current="page"]{background:none;color:var(--ink);opacity:.85;font-weight:550}
+body.mw-on .snav a[aria-current="page"] svg .fs{fill:none}body.mw-on .snav a[aria-current="page"] svg .ko{stroke:currentColor}
 .more-h{display:flex;align-items:center;justify-content:space-between;margin:0 2px 14px}
 .more-h h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
 .more-x{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--gl-in-line);background:var(--gl-in);color:var(--ink);cursor:pointer}
@@ -3938,6 +3994,7 @@ body::after{z-index:-1;background:var(--fon-uz);opacity:var(--fon-o);-webkit-mas
   .zk-modal{max-height:calc(100*var(--vh)/var(--z) - 48px)}
   .as-card{max-height:calc(100*var(--vh)/var(--z) - 24px)}
   .more{max-height:calc(100*var(--vh)/var(--z) - 36px)}
+  .more.mw{max-height:calc(100*var(--vh)/var(--z) - 48px)}
   .flow{min-height:calc(70*var(--vh)/var(--z))}
   .flow-foot{padding-left:max(24px,calc((100% - 876px)/2));padding-right:max(24px,calc((100% - 876px)/2))}
 }

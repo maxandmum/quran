@@ -1,4 +1,4 @@
-/* iqra-build:180 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:181 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -5965,16 +5965,30 @@ const MN_PIC = { target: "pf-cel", pfsave: "pf-sohranenie", pfdel: "pf-udalenie"
 const MN_FB = { pfsave: "download", pfdel: "alert" }; // запасные значки кодом
 const mic = k => MN_PIC[k] ? `<span class="mic has-pic" aria-hidden="true">${pic(MN_PIC[k])}<span class="pic-fb">${cic(MN_FB[k] || k)}</span></span>` : cic(MN_FB[k] || k);
 // арабское имя на маленькой карточке: уменьшаем шрифт, пока имя не влезет в ширину карточки
-function fitAr(el) { requestAnimationFrame(() => { let f = 17; el.style.fontSize = f + "px"; while (f > 9 && el.scrollWidth > el.clientWidth + 1) el.style.fontSize = (f -= 1) + "px"; }); }
+function fitAr(el, max = 17) { requestAnimationFrame(() => { let f = max; el.style.fontSize = f + "px"; while (f > 9 && el.scrollWidth > el.clientWidth + 1) el.style.fontSize = (f -= 1) + "px"; }); }
+// от 900 px «Ещё» — большое окно посередине; телефон (и лёжа) и планшет — прежнее меню
+const MORE_WIDE = matchMedia("(min-width:900px)"), MORE_LOW = matchMedia("(orientation:landscape) and (max-height:500px)");
+const moreBig = () => MORE_WIDE.matches && !MORE_LOW.matches;
 async function openMore(instant = false) {
   if (MORE_CLOSE) { if (instant === true) return; MORE_CLOSE(); return; }
   markSeen("menu");
-  const bg = h("div", { class: "more-bg" }), card = h("div", { class: "more glass-ui", role: "dialog", "aria-modal": "true", "aria-label": LX("Ещё", "Тағы", "Daha fazla") });
+  const big = moreBig();
+  const bg = h("div", { class: "more-bg" + (big ? " mw-bg" : "") }), card = h("div", { class: "more " + (big ? "mw" : "glass-ui"), role: "dialog", "aria-modal": "true", "aria-label": LX("Ещё", "Тағы", "Daha fazla") });
   const prevFocus = document.activeElement;
-  const close = now => { if (!bg.isConnected) return; MORE_CLOSE = null; document.removeEventListener("keydown", onKey); if (now === true) bg.remove(); else { bg.classList.remove("in"); bg.classList.add("out"); setTimeout(() => bg.remove(), 280); } try { prevFocus?.isConnected && prevFocus.focus({ preventScroll: true }); } catch (e) {} };
-  const onKey = e => { if (e.key === "Escape") close(); };
+  const close = now => { if (!bg.isConnected) return; MORE_CLOSE = null; document.removeEventListener("keydown", onKey); [MORE_WIDE, MORE_LOW].forEach(m => m.removeEventListener("change", onSize)); document.body.classList.remove("mw-on"); if (now === true) bg.remove(); else { bg.classList.remove("in"); bg.classList.add("out"); setTimeout(() => bg.remove(), 280); } try { prevFocus?.isConnected && prevFocus.focus({ preventScroll: true }); } catch (e) {} };
+  const onKey = e => {
+    if (e.key === "Escape") return close();
+    if (e.key !== "Tab" || !big) return; // в большом окне Tab ходит по кругу внутри окна
+    const f = [...card.querySelectorAll("a[href],button")], a = document.activeElement, first = f[0], last = f[f.length - 1];
+    if (!card.contains(a) || (e.shiftKey ? a === first || a === card : a === last)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  };
+  // окно браузера стало уже или шире, планшет повернули: то же меню, но в подходящем виде
+  const onSize = () => { if (moreBig() !== big && MORE_CLOSE === close) { close(true); openMore(true); } };
   MORE_CLOSE = close; document.addEventListener("keydown", onKey); onRouteLeave(close);
+  [MORE_WIDE, MORE_LOW].forEach(m => m.addEventListener("change", onSize));
   bg.addEventListener("pointerdown", e => { if (e.target === bg) close(); });
+  // страница под большим окном не прокручивается
+  if (big) ["wheel", "touchmove"].forEach(t => bg.addEventListener(t, e => { const b = e.target.closest?.(".mw-b"); if (!e.ctrlKey && !(b && b.scrollHeight > b.clientHeight + 1) && e.cancelable) e.preventDefault(); }, { passive: false }));
   sheetSwipe(bg, card, close, () => matchMedia("(max-width:599px)").matches);
   const go = href => h("a", { href, onclick: () => close() });
   // календарь
@@ -6009,7 +6023,32 @@ async function openMore(instant = false) {
   tRem.onclick = () => { close(); const rc = remindCard(); rc.classList.add("bare"); rc.querySelector("h2")?.remove(); openSheet(LX("Напоминание об уроке", "Сабақ туралы еске салу", "Ders hatırlatması"), rc); };
   const x = h("button", { class: "more-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("close"), onclick: close });
   const row = (ic, t, fn, href) => href ? h("a", { href, onclick: () => close(), html: mic(ic) + `<span>${esc(t)}</span>` }) : h("button", { type: "button", onclick: fn, html: mic(ic) + `<span>${esc(t)}</span>` });
-  card.append(...[h("div", { class: "more-h" }, h("h2", {}, LX("Ещё", "Тағы", "Daha fazla")), x),
+  if (big) {
+    document.body.classList.add("mw-on");
+    const top = (ic, t) => h("span", { class: "mw-k", html: mic(ic) + `<b>${esc(t)}</b><i>${icon("chev")}</i>` });
+    const cal = h("a", { class: "mw-c mw-cal", href: "#/calendar", "data-new": "cal", onclick: () => close() }, top("calendar", LX("Календарь", "Күнтізбе", "Takvim")), calWeekStrip(),
+      nx ? h("span", { class: "mw-ev" }, h("span", {}, h("b", {}, nx.e.t[i]), h("small", {}, holiWhen(nx)), h("em", {}, fmtDays(daysUntil(nx.date)))), HOLI_PIC.has(nx.e.id) ? h("span", { html: holiImg(nx.e.id) }) : null) : null);
+    const ar = h("span", { class: "mw-ar", lang: "ar" }), nm = h("b", {}, LX("99 имён", "99 есім", "99 isim")), nd = h("small", {}, LX("Имя дня", "Күннің есімі", "Günün ismi"));
+    const names = h("a", { class: "mw-c mw-t", href: "#/names", "data-new": "names", onclick: () => close() }, top("star", LX("99 имён", "99 есім", "99 İsim")), h("span", { class: "mw-pic", "aria-hidden": "true" }, h("span", { class: "mw-n" }, h("i"), h("span", {}, ar))), nm, nd);
+    loadNames().then(list => { const k = nameIdxOfDay(), n = list[k]; ar.textContent = n[0]; nm.textContent = nameTl(n); nd.textContent += ` · ${k + 1} / 99`; const two = n[0].includes(" "); ar.classList.toggle("two", two); fitAr(ar, two ? 26 : 31); }).catch(() => {});
+    const quiz = h("a", { class: "mw-c mw-t", href: "#/quiz", "data-new": "quiz", onclick: () => close() }, top("quiz", LX("Викторина", "Викторина", "Bilgi yarışması")), h("span", { class: "mw-pic", html: `<img src="img/quiz/header.webp" alt="" decoding="sync" draggable="false">` }),
+      h("b", {}, qd != null ? `${qd} / 10` : LX("Вопросы дня", "Күн сұрақтары", "Günün soruları")), h("small", {}, qd != null ? LX("Завтра — новые вопросы", "Ертең — жаңа сұрақтар", "Yarın yeni sorular") : LX("10 вопросов о религии", "Дін туралы 10 сұрақ", "Din üzerine 10 soru")));
+    const line = (pic, t, sub, at) => h(at.href ? "a" : "button", { class: "mw-r", ...(at.href ? {} : { type: "button" }), ...at, html: pic + `<span><b>${esc(t)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>` + icon("chev") });
+    const part = (t, cls, ...rows) => [h("h3", {}, t), h("div", { class: "mw-list " + cls }, ...rows.filter(Boolean))];
+    // языка здесь нет: его переключатель всегда виден внизу левого меню
+    card.append(h("div", { class: "more-h" }, h("h2", {}, LX("Ещё", "Тағы", "Daha fazla")), x), h("div", { class: "mw-b" },
+      h("div", { class: "mw-l" }, cal, h("div", { class: "mw-2" }, names, quiz)),
+      h("div", { class: "mw-s" },
+        ...part(LX("Настройки", "Баптаулар", "Ayarlar"), "a",
+          line(mic(isDark() ? "moon" : "sun"), LX("Оформление", "Көрініс", "Görünüm"), TH[S.theme || "light"] + LX(", размер арабского", ", араб мәтінінің өлшемі", ", Arapça boyutu"), { onclick: tTheme.onclick }),
+          line(mic("bell"), LX("Напоминания", "Еске салу", "Hatırlatma"), S.remT ? LX("Вкл.", "Қосулы", "Açık") + " · " + S.remT : LX("Выкл.", "Өшірулі", "Kapalı"), { onclick: tRem.onclick }),
+          canOfferInstall() ? line(mic("phone"), LX("Установить Iqra", "Iqra орнату", "Iqra'yı yükle"), LX("На главный экран", "Басты экранға", "Ana ekrana"), { onclick: () => { close(); installApp(); } }) : null),
+        ...part(LX("Помощь и связь", "Көмек және байланыс", "Yardım ve iletişim"), "b",
+          line(mic("share"), LX("Поделиться Iqra", "Iqra-мен бөлісу", "Iqra'yı paylaş"), "", { onclick: () => { shareIqra(); } }),
+          line(mic("help"), LX("Частые вопросы", "Жиі қойылатын сұрақтар", "Sık sorulan sorular"), "", { href: "#/faq", onclick: () => close() }),
+          line(mic("mail"), LX("Сообщить об ошибке", "Қате туралы хабарлау", "Hata bildir"), "", { href: helpMailto(), onclick: () => close() }),
+          line(`<span class="mw-ig">${icon("insta")}</span>`, "Instagram", "iqra.quran.official", { href: INSTAGRAM, target: "_blank", rel: "noopener noreferrer" })))));
+  } else card.append(...[h("div", { class: "more-h" }, h("h2", {}, LX("Ещё", "Тағы", "Daha fazla")), x),
     h("div", { class: "more-bento" }, calCard, nameCard, quizCard),
     h("div", { class: "more-tog" }, tTheme, tLang, tRem),
     canOfferInstall() ? h("button", { class: "more-inst", type: "button", onclick: () => { close(); installApp(); } }, h("span", { class: "mi-ic ci", html: mic("phone") }), h("span", {}, h("b", {}, LX("Установить на телефон", "Телефонға орнату", "Telefona yükle")), h("small", {}, LX("Iqra на главном экране, как приложение", "Iqra басты экранда, қолданба сияқты", "Iqra ana ekranda, uygulama gibi")))) : null,
