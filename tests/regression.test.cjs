@@ -1073,3 +1073,8 @@ test('accounts: no sign-in, no Firebase or reCAPTCHA loading, old name is carrie
   const h = load(section('function profileInitial(', '// вход убран'), { S: { lang: 'ru' }, cleanName: x => String(x || '').replace(/\s+/g, ' ').trim() });
   assert.equal(h.nameInitials(' Амина  Каримова '), 'АК');
 });
+
+test('certificate: every language has its sheet and nothing refers to a missing picture', () => {
+  for (const l of ['ru', 'kk', 'tr']) assert.ok(fs.statSync(path.join(__dirname, `../img/ui/sertifikat-${l}.webp`)).size < 130000);
+  assert.equal(/sertifikat-(ugol|pechat)/.test(source + fs.readFileSync(path.join(__dirname, '../app.css'), 'utf8')), false);
+});

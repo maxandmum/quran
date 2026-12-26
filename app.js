@@ -1,4 +1,4 @@
-/* iqra-build:179 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:180 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -4848,37 +4848,59 @@ function certData(M, list) {
   if (list.some(x => !x.at)) { for (const x of list) x.at = x.at || today(); save(); }
   const all = !M, N = EXAM_N * list.length, score = list.reduce((n, x) => n + (x.score || x.best || 0), 0), at = list.map(x => x.at).sort().pop();
   return { all, no: certNumber(all ? "course" : M.id, at),
-    school: LX("Онлайн-курс чтения Корана", "Құран оқу онлайн-курсы", "Çevrim içi Kur'an okuma kursu"), title: LX("Сертификат", "Сертификат", "Sertifika"),
     kicker: all ? LX("об окончании курса", "курсты аяқтағаны туралы", "kursu tamamlama belgesi") : LX(`об окончании модуля ${M.id}`, `${M.id}-модульді аяқтағаны туралы`, `${M.id}. modülü tamamlama belgesi`),
-    lead: LX("Настоящим подтверждается, что", "Осымен расталады:", "Bu belge ile onaylanır ki"),
     text: all ? LX("успешно сдал(а) все четыре экзамена курса", "курстың барлық төрт емтиханын сәтті тапсырды", "kursun dört sınavının tamamını başarıyla geçmiştir") : LX("успешно сдал(а) итоговый экзамен по модулю", "модуль бойынша қорытынды емтиханды сәтті тапсырды", "aşağıdaki modülün bitirme sınavını başarıyla geçmiştir"),
     mod: all ? LX("«Чтение Корана с нуля»", "«Құранды нөлден оқу»", "«Sıfırdan Kur'an okuma»") : `«${L(M.title)}»`,
     mods: all ? COURSE.modules.map(x => L(x.title)).join(" · ") : "",
-    k1: LX("Результат", "Нәтиже", "Sonuç"), v1: `${score} / ${N} · ${Math.round(score / N * 100)}%`, k2: LX("Номер", "Нөмірі", "Belge no"),
-    by: LX("Онлайн-курс Iqra", "Iqra онлайн-курсы", "Iqra çevrim içi kursu"), dl: LX("Дата выдачи", "Берілген күні", "Veriliş tarihi"),
+    v1: `${score} / ${N} · ${Math.round(score / N * 100)}%`,
     date: at.split("-").reverse().join(".") };
 }
 const cleanName = x => String(x || "").replace(/\s+/g, " ").trim().slice(0, 60);
 const certName = () => cleanName(S.certName) || LX("Имя Фамилия", "Аты-жөні", "Ad Soyad");
+// лист с рамкой, печатью и общими словами — готовая картинка на каждом языке (1024×1536, срезан бледный край по 8 точек).
+// Всё, что у людей разное, стоит поверх него текстом. Места в координатах листа одни и те же для страницы, печати и картинки
+const CERT_BOX = [8, 9, 1009, 1518], CERT_COL = [219, 511, 800], CERT_SERIF = '"Spectral","PT Serif",Georgia,serif', CERT_UI = '"Commissioner","Noto Sans",system-ui,sans-serif';
+const certSheet = () => `img/ui/sertifikat-${LX("ru", "kk", "tr")}.webp`;
+let CERT_PEN = null;
+const certWidth = (t, font, size, sp) => { CERT_PEN = CERT_PEN || document.createElement("canvas").getContext("2d"); CERT_PEN.font = font[0] + " " + size + "px " + font[1]; return CERT_PEN.measureText(t).width + sp * size * Math.max(0, [...t].length - 1); };
+function certLayout(d) {
+  const out = [], up = t => t.toLocaleUpperCase(S.lang === "tr" ? "tr" : "ru"), name = certName();
+  // строка по центру x; длинная уменьшается до ширины max
+  const put = (t, x, y, font, size, color, max, sp = 0) => { const w = certWidth(t, font, size, sp); if (w > max) size = Math.floor(size * max / w * 10) / 10; out.push({ t, x, y, font, size, color, sp: sp * size }); };
+  const IT = ["italic 500", CERT_SERIF], ROM = ["400", CERT_SERIF], MED = ["700", CERT_SERIF], NUM = ["700", CERT_UI], INK = "#14332a", GREEN = "#04442f";
+  put(up(d.kicker), 512, 604, MED, 27, "#8a5a2b", 780, .14);
+  // имя: длинное встаёт в две строки, а не мелким шрифтом
+  const ws = name.split(" ");
+  if (certWidth(name, IT, 82, 0) > 760 * 1.6 && ws.length > 1) {
+    const len = i => Math.max(certWidth(ws.slice(0, i).join(" "), IT, 50, 0), certWidth(ws.slice(i).join(" "), IT, 50, 0));
+    let k = 1; for (let i = 2; i < ws.length; i++) if (len(i) < len(k)) k = i;
+    put(ws.slice(0, k).join(" "), 512, 741, IT, 50, GREEN, 760); put(ws.slice(k).join(" "), 512, 798, IT, 50, GREEN, 760);
+  } else put(name, 512, 791, IT, 82, GREEN, 760);
+  put(d.text, 512, d.mods ? 884 : 898, ROM, 34, INK, 800); put(d.mod, 512, d.mods ? 948 : 966, MED, 50, GREEN, 800);
+  if (d.mods) put(d.mods, 512, 998, ROM, 28, "#4d5e56", 800);
+  [d.v1, d.no, d.date].forEach((t, i) => put(t, CERT_COL[i], 1137, NUM, 31, INK, 236));
+  return out;
+}
+const CERT_MARK = [[512, 193, 132, "#04442f", "#c4914e"], [511, 1332, 128, "#f4f1e8", "#e2b877"]]; // знак Iqra в арке и в печати: центр, размер, цвета
+const markSVG = (c, b) => MARK.replaceAll("var(--primary)", c).replaceAll("var(--brass)", b).replace(' class="mark"', "");
+function certSVG(d) {
+  const mark = ([x, y, z, c, b]) => markSVG(c, b).replace("<svg ", `<svg x="${x - z / 2}" y="${y - z / 2}" width="${z}" height="${z}" `);
+  return `<svg viewBox="${CERT_BOX.join(" ")}" aria-hidden="true" text-anchor="middle">${CERT_MARK.map(mark).join("")}
+    <text x="512" y="322" font-family="Sora" font-weight="600" font-size="66" fill="#04442f">iqra<tspan fill="#c4914e">.</tspan></text>
+    ${certLayout(d).map(l => `<text x="${l.x + l.sp / 2}" y="${l.y}" style='font:${l.font[0]} ${l.size}px ${l.font[1]};letter-spacing:${l.sp}px' fill="${l.color}">${esc(l.t)}</text>`).join("")}</svg>`;
+}
 function certCard(d) {
-  const nameEl = h("div", { class: "c-name" }, certName()), cell = (k, v) => h("div", { class: "c-cell" }, h("small", {}, k), h("b", {}, v));
-  const card = h("section", { class: "cert" + (d.all ? " all" : "") },
-    ...["tl", "tr", "bl", "br"].map(k => h("img", { class: "c-corner " + k, src: "img/ui/sertifikat-ugol.webp", alt: "", draggable: "false", "aria-hidden": "true" })),
-    h("div", { class: "c-in" }, h("div", { class: "c-brand", html: MARK + `<span class="wm">iqra<i>.</i></span>` }), h("small", { class: "c-school" }, d.school),
-      h("h2", { class: "c-title" }, d.title), h("small", { class: "c-kicker" }, d.kicker), h("p", { class: "c-lead" }, d.lead), nameEl, h("p", {}, d.text), h("b", { class: "c-mod" }, d.mod),
-      d.mods ? h("small", { class: "c-mods" }, d.mods) : null,
-      h("div", { class: "c-meta" }, cell(d.k1, d.v1), cell(d.k2, d.no)),
-      h("div", { class: "c-bottom" }, h("div", { class: "c-sign" }, h("span", { class: "c-sig" }, "Iqra"), h("small", {}, d.by)),
-        h("div", { class: "c-mark has-seal", html: `<img class="c-seal" src="img/ui/sertifikat-pechat.webp" alt="" draggable="false">` + MARK }),
-        h("div", { class: "c-sign" }, h("span", { class: "c-date" }, d.date), h("small", {}, d.dl)))));
-  return { card, nameEl };
+  const ink = h("div", { class: "c-ink" }), card = h("section", { class: "cert", role: "img" }, h("img", { class: "c-sheet", src: certSheet(), width: CERT_BOX[2], height: CERT_BOX[3], alt: "", draggable: "false" }), ink);
+  const paint = () => { ink.innerHTML = certSVG(d); card.setAttribute("aria-label", [LX("Сертификат", "Сертификат", "Sertifika"), d.kicker, certName(), d.text, d.mod, d.v1, d.no, d.date].join(". ")); };
+  paint(); certFonts(d).then(paint); // ширина строк зависит от шрифта: приехал — раскладываем ещё раз
+  return { card, paint };
 }
 function showCert(box, d, back) {
   box.innerHTML = "";
-  const { card, nameEl } = certCard(d);
-  certAssets(d.title + d.text + certName()).catch(() => {});
+  const { card, paint } = certCard(d);
+  certImgs().catch(() => {}); // греем заранее: iPhone открывает «Поделиться» только сразу после нажатия
   const nm = h("input", { type: "text", value: S.certName || "", placeholder: LX("Имя и фамилия", "Аты-жөні", "Ad ve soyad"), "aria-label": LX("Имя и фамилия", "Аты-жөні", "Ad ve soyad"), autocomplete: "name", maxlength: "60" });
-  nm.oninput = () => { S.certName = nm.value; save(); nameEl.textContent = certName(); };
+  nm.oninput = () => { S.certName = nm.value; save(); paint(); };
   const pic = h("button", { class: "btn", type: "button", html: icon("picture") + esc(LX("Сохранить картинкой", "Сурет етіп сақтау", "Resim olarak kaydet")) });
   pic.onclick = async () => { pic.disabled = true; try { await saveCertPicture(d); } catch (e) { console.warn("cert", e); toast(LX("Не удалось сделать картинку. Попробуйте ещё раз.", "Сурет жасалмады. Қайталап көріңіз.", "Resim oluşturulamadı. Tekrar deneyin.")); } pic.disabled = false; };
   appendAll(box, h("label", { class: "c-input" }, h("span", { class: "muted small" }, LX("Имя и фамилия на сертификате", "Сертификаттағы аты-жөні", "Sertifikadaki ad ve soyad")), nm, h("small", { class: "muted small" }, LX("Хранится только на этом устройстве и никуда не отправляется.", "Тек осы құрылғыда сақталады және ешқайда жіберілмейді.", "Yalnızca bu cihazda saklanır ve hiçbir yere gönderilmez."))), card,
@@ -4894,58 +4916,32 @@ async function saveCertPicture(d) {
   const url = URL.createObjectURL(blob), a = h("a", { href: url, download: file.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("img " + src)); i.src = src; });
-const markImg = (main, brass) => loadImg("data:image/svg+xml," + encodeURIComponent(MARK.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" ').replaceAll("var(--primary)", main).replaceAll("var(--brass)", brass)));
-let CERT_IMG = null;
-function certAssets(t) {
-  CERT_IMG = CERT_IMG || Promise.all([loadImg("img/ui/sertifikat-ugol.webp"), loadImg("img/ui/sertifikat-pechat.webp"), markImg("#0f5a47", "#c4914e"), markImg("#f4f1e8", "#e2b877"),
-    loadImg(/url\("(data:[^]*?)"\)/.exec(getComputedStyle(document.documentElement).getPropertyValue("--rz"))[1])]).catch(e => { CERT_IMG = null; throw e; });
-  return Promise.all([CERT_IMG, ...["600 80px Spectral", "italic 400 80px Spectral", "400 30px Commissioner", "600 30px Commissioner", "700 30px Commissioner", "600 40px Sora"].map(f => document.fonts.load(f, t).catch(() => {}))]);
+const certFonts = d => Promise.all([["700 27px Spectral", d.kicker + d.mod], ["400 34px Spectral", d.text + d.mods], ["italic 500 82px Spectral", certName()], ["700 31px Commissioner", "0123456789-/%·."], ["600 66px Sora", "iqra."]]
+  .map(([f, t]) => document.fonts.load(f, t + t.toUpperCase()).catch(() => {})));
+const CERT_IMG = {};
+function certImgs() {
+  const k = certSheet();
+  return CERT_IMG[k] = CERT_IMG[k] || Promise.all([loadImg(k), ...CERT_MARK.map(m => loadImg("data:image/svg+xml," + encodeURIComponent(markSVG(m[3], m[4]).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" ')))),
+    loadImg(/url\("(data:[^]*?)"\)/.exec(getComputedStyle(document.documentElement).getPropertyValue("--rz"))[1])]).catch(e => { delete CERT_IMG[k]; throw e; });
 }
 async function drawCert(d) {
-  const SERIF = '"Spectral","PT Serif",Georgia,serif', UIF = '"Commissioner","Noto Sans",system-ui,sans-serif', name = certName();
-  await certAssets(d.title + d.lead + name + d.mod + d.text + d.mods + d.school + d.k1 + d.k2 + d.kicker + d.by + d.dl + "Iqra. 0123456789-/%·");
-  const [corner, seal, mark, markW, rz] = await CERT_IMG;
-  const W = 1080, H = 1920, X = 60, Y = 250, w = W - 120, hh = 1420, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const [[sheet, m1, m2, rz]] = await Promise.all([certImgs(), certFonts(d)]);
+  const W = 1080, H = 1920, [bx, by, bw, bh] = CERT_BOX, w = 920, k = w / bw, hh = Math.round(bh * k), X = (W - w) / 2, Y = Math.round((H - hh) / 2), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const c = cv.getContext("2d");
   const g = c.createLinearGradient(0, 0, W * .5, H); g.addColorStop(0, "#0d3a2e"); g.addColorStop(.55, "#092820"); g.addColorStop(1, "#06190f"); c.fillStyle = g; c.fillRect(0, 0, W, H);
   c.globalAlpha = .9; for (let y = -60; y < H; y += 270) for (let x = -135; x < W; x += 270) c.drawImage(rz, x, y, 270, 270); c.globalAlpha = 1;
   const r = c.createRadialGradient(W, 0, 0, W, 0, 1000); r.addColorStop(0, "rgba(240,196,120,.30)"); r.addColorStop(1, "rgba(240,196,120,0)"); c.fillStyle = r; c.fillRect(0, 0, W, H);
-  // сверху и снизу место под кнопки сторис
-  c.save(); c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 60; c.shadowOffsetY = 24; c.fillStyle = "#fbf8f0"; c.beginPath(); rrect(c, X, Y, w, hh, 44); c.fill(); c.restore();
-  c.save(); c.beginPath(); rrect(c, X, Y, w, hh, 44); c.clip();
-  const pg = c.createRadialGradient(X + w / 2, Y, 0, X + w / 2, Y, hh); pg.addColorStop(0, "#fffdf7"); pg.addColorStop(.6, "#fbf8f0"); pg.addColorStop(1, "#f6efdf"); c.fillStyle = pg; c.fillRect(X, Y, w, hh); c.restore();
-  const m = 46, cs = 190;
-  c.strokeStyle = "#0f5a47"; c.lineWidth = 2.5; c.beginPath(); rrect(c, X + m - 12, Y + m - 12, w - 2 * m + 24, hh - 2 * m + 24, 18); c.stroke();
-  c.strokeStyle = "#c4914e"; c.lineWidth = 4; c.beginPath(); rrect(c, X + m, Y + m, w - 2 * m, hh - 2 * m, 12); c.stroke();
-  for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { c.save(); c.translate(sx > 0 ? X + 16 : X + w - 16, sy > 0 ? Y + 16 : Y + hh - 16); c.scale(sx, sy); c.drawImage(corner, 0, 0, cs, cs); c.restore(); }
-  const cx = X + w / 2, max = w - 2 * m - 70; c.textAlign = "center"; c.textBaseline = "alphabetic";
-  const text = (t, y, font, color, sp = 0, lim = max) => { let k = 1; const px = +/(\d+)px/.exec(font)[1]; do { c.font = font.replace(px + "px", px * k + "px"); if ("letterSpacing" in c) c.letterSpacing = sp * px * k + "px"; k -= .04; } while (c.measureText(t).width > lim && k > .4); c.fillStyle = color; c.fillText(t, cx + ("letterSpacing" in c ? sp * px / 2 : 0), y); if ("letterSpacing" in c) c.letterSpacing = "0px"; };
-  let y = Y + 118;
-  c.drawImage(mark, cx - 118, y, 96, 96); c.font = "600 62px Sora"; c.textAlign = "left"; c.fillStyle = "#0f5a47"; c.fillText("iqra", cx - 4, y + 66); const iw = c.measureText("iqra").width; c.fillStyle = "#c4914e"; c.fillText(".", cx - 4 + iw, y + 66); c.textAlign = "center";
-  text(d.school.toLocaleUpperCase(S.lang === "tr" ? "tr" : "ru"), y += 156, "600 25px " + UIF, "#56695e", .14);
-  text(d.title.toLocaleUpperCase(S.lang === "tr" ? "tr" : "ru"), y += 138, "600 100px " + SERIF, "#0f5a47", .13);
-  text(d.kicker.toLocaleUpperCase(S.lang === "tr" ? "tr" : "ru"), y += 62, "700 28px " + UIF, "#8a5a2b", .2);
-  text(d.lead, y += 104, "italic 400 36px " + SERIF, "#56695e");
-  // длинное имя — в две строки, а не мелким шрифтом
-  c.font = "italic 400 84px " + SERIF; const ws = name.split(" ");
-  if (c.measureText(name).width > max * 1.5 && ws.length > 1) {
-    let k = 1; const len = i => Math.max(c.measureText(ws.slice(0, i).join(" ")).width, c.measureText(ws.slice(i).join(" ")).width);
-    for (let i = 2; i < ws.length; i++) if (len(i) < len(k)) k = i;
-    text(ws.slice(0, k).join(" "), y + 60, "italic 400 47px " + SERIF, "#0f5a47"); text(ws.slice(k).join(" "), y += 112, "italic 400 47px " + SERIF, "#0f5a47"); y -= 14;
-  } else text(name, y += 98, "italic 400 84px " + SERIF, "#0f5a47");
-  c.strokeStyle = "#c4914e"; c.lineWidth = 3; c.beginPath(); c.moveTo(cx - 300, y + 32); c.lineTo(cx + 300, y + 32); c.stroke();
-  text(d.text, y += 98, "400 34px " + UIF, "#3d4a43");
-  text(d.mod, y += 72, "600 50px " + SERIF, "#1b2a22");
-  if (d.mods) text(d.mods, y += 50, "400 26px " + UIF, "#56695e");
-  const my = d.mods ? y + 44 : y + 60, mw = 760, mx = cx - mw / 2; c.strokeStyle = "#e2cfa5"; c.lineWidth = 2; c.beginPath(); c.moveTo(mx, my); c.lineTo(mx + mw, my); c.moveTo(mx, my + 124); c.lineTo(mx + mw, my + 124); c.moveTo(cx, my); c.lineTo(cx, my + 124); c.stroke();
-  const cell = (k, v, x) => { c.save(); c.translate(x - cx, 0); text(k.toLocaleUpperCase(S.lang === "tr" ? "tr" : "ru"), my + 46, "700 23px " + UIF, "#8a5a2b", .12, 340); text(v, my + 94, "700 32px " + UIF, "#1b2a22", 0, 350); c.restore(); };
-  cell(d.k1, d.v1, cx - mw / 4); cell(d.k2, d.no, cx + mw / 4);
-  const by = Y + hh - 186; c.drawImage(seal, cx - 112, by - 128, 224, 224); c.drawImage(markW, cx - 54, by - 70, 108, 108);
-  const sign = (t, f, lab, x) => { c.save(); c.translate(x - cx, 0); text(t, by + 22, f, "#0f5a47", 0, 230); c.strokeStyle = "#3d4a43"; c.lineWidth = 2; c.beginPath(); c.moveTo(cx - 112, by + 40); c.lineTo(cx + 112, by + 40); c.stroke(); text(lab, by + 76, "400 23px " + UIF, "#56695e", 0, 260); c.restore(); };
-  const sx0 = 268; sign("Iqra", "italic 400 62px " + SERIF, d.by, cx - sx0); sign(d.date, "700 33px " + UIF, d.dl, cx + sx0);
+  c.save(); c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 60; c.shadowOffsetY = 24; c.fillStyle = "#04442f"; c.fillRect(X, Y, w, hh); c.restore();
+  c.imageSmoothingQuality = "high"; c.drawImage(sheet, X, Y, w, hh);
+  c.translate(X - bx * k, Y - by * k); c.scale(k, k);
+  [m1, m2].forEach((im, i) => { const [x, y, z] = CERT_MARK[i]; c.drawImage(im, x - z / 2, y - z / 2, z, z); });
+  // буквы вразрядку ставим по одной: letter-spacing у canvas умеют не все браузеры
+  const line = (t, x, y, font, color, sp = 0) => { c.font = font; c.fillStyle = color; if (!sp) { c.textAlign = "center"; c.fillText(t, x, y); return; }
+    c.textAlign = "left"; const cs = [...t], ws = cs.map(q => c.measureText(q).width); let q = x - (ws.reduce((a, b) => a + b, 0) + sp * (cs.length - 1)) / 2; cs.forEach((ch, i) => { c.fillText(ch, q, y); q += ws[i] + sp; }); };
+  c.font = "600 66px Sora"; const wi = c.measureText("iqra").width, wd = c.measureText(".").width; line("iqra", 512 - wd / 2, 322, "600 66px Sora", "#04442f"); line(".", 512 + wi / 2, 322, "600 66px Sora", "#c4914e");
+  for (const l of certLayout(d)) line(l.t, l.x, l.y, `${l.font[0]} ${l.size}px ${l.font[1]}`, l.color, l.sp);
   return cv;
 }
-const rrect = (c, x, y, w, hh, r) => c.roundRect ? c.roundRect(x, y, w, hh, r) : c.rect(x, y, w, hh);
 function pageCourseCert(v) {
   const got = courseExams().length, all = COURSE.modules.length, box = h("div", { class: "read exam" });
   v.append(backHead("#/course", LX("Сертификат за курс", "Курс сертификаты", "Kurs sertifikası"), LX("Все четыре модуля", "Барлық төрт модуль", "Dört modülün tamamı")), box);

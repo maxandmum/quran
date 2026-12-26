@@ -1,4 +1,4 @@
-/* iqra-build:179 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:180 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -1180,22 +1180,10 @@ body[data-page="tasbih"] main{overflow-x:clip}
 .ex-t small{color:var(--muted);font-size:13px}
 .c-input{display:grid;gap:4px;margin-bottom:12px;max-width:420px}
 .c-input input{height:46px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;padding:0 14px}
-.cert{position:relative;max-width:620px;padding:36px 28px 26px;border-radius:24px;background:#fbf8f0;color:#1b2a22;text-align:center;display:grid;justify-items:center;gap:10px;
-  border:2px solid #c4914e;box-shadow:inset 0 0 0 6px #fbf8f0,inset 0 0 0 7px #e2cfa5,var(--shadow)}
-.cert .c-mark{width:64px;height:64px}
-.cert .c-mark svg{width:100%;height:100%}
-.cert .c-mark svg [stroke]{stroke:#0f5a47}
-.cert .c-kicker{letter-spacing:.24em;text-transform:uppercase;font-weight:700;color:#8a5a2b;font-size:12.5px}
-.cert .c-name{font-family:var(--serif);font-size:34px;line-height:1.15;color:#0f5a47;border-bottom:1px solid #e2cfa5;padding:0 18px 8px;min-width:60%}
-.cert p{max-width:440px;color:#3d4a43}
-.cert .c-mod{font-size:19px}
-.cert .c-row{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;font-size:14px;color:#56695e;margin-top:6px}
-.cert .c-foot{display:flex;gap:12px;align-items:baseline;margin-top:10px;font-size:12.5px;color:#56695e}
-.cert .wm{font-family:"Sora",var(--ui);font-weight:600;font-size:18px;color:#0f5a47}.cert .wm i{font-style:normal;color:#c4914e}
 @media print{
   body *{visibility:hidden!important}
   .cert,.cert *{visibility:visible!important}
-  .cert{position:fixed;left:50%;top:40px;transform:translateX(-50%);width:640px;max-width:none;box-shadow:inset 0 0 0 6px #fbf8f0,inset 0 0 0 7px #e2cfa5}
+  section.cert{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:182mm;max-width:none;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
   body{background:#fff!important}
 }
 
@@ -2964,42 +2952,6 @@ table.mt{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;fo
 .lesson-result-icon.has-pic{background:none;color:var(--primary);border-radius:0}
 .zk-empty span.has-pic{background:none;border-radius:0;width:150px;height:150px}
 /* сертификат (новый вид): двойная рамка, уголки, заголовок, данные, подпись и печать */
-.cert{overflow:hidden;padding:26px 22px;display:block;background:radial-gradient(ellipse at 50% 0,#fffdf7 0%,#fbf8f0 60%,#f6efdf 100%);box-shadow:0 8px 30px rgba(15,90,71,.12)}
-.cert .c-in{position:relative;width:100%;box-sizing:border-box;border:1.5px solid #c4914e;outline:1px solid #0f5a47;outline-offset:4px;border-radius:6px;padding:30px 18px 22px;display:grid;justify-items:center;gap:6px;text-align:center}
-.cert .c-corner{position:absolute;width:92px;height:92px;pointer-events:none;z-index:1}
-.cert .c-corner.tl{left:6px;top:6px}
-.cert .c-corner.tr{right:6px;top:6px;transform:scaleX(-1)}
-.cert .c-corner.bl{left:6px;bottom:6px;transform:scaleY(-1)}
-.cert .c-corner.br{right:6px;bottom:6px;transform:scale(-1)}
-.cert .c-brand{display:flex;align-items:center;gap:8px}
-.cert .c-brand svg{width:34px;height:34px}
-.cert .c-brand svg [stroke]{stroke:#0f5a47}
-.cert .c-brand .wm{font-size:22px}
-.cert .c-school{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#56695e;font-weight:600}
-.cert .c-title{font-family:var(--serif);font-size:40px;line-height:1.05;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#0f5a47;margin:14px 0 0}
-.cert .c-kicker{letter-spacing:.2em;font-size:12px;color:#8a5a2b;margin-bottom:8px}
-.cert .c-lead{font-family:var(--serif);font-style:italic;color:#56695e;font-size:15px;margin:6px 0 0}
-.cert .c-name{font-family:var(--serif);font-style:italic;font-size:36px;line-height:1.15;color:#0f5a47;border-bottom:1.5px solid #c4914e;padding:0 18px 6px;min-width:70%;margin-bottom:6px}
-.cert p{max-width:440px;color:#3d4a43;font-size:15px;margin:0}
-.cert .c-mod{font-family:var(--serif);font-size:22px;color:#1b2a22}
-.cert .c-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:420px;margin-top:16px;border-top:1px solid #e2cfa5;border-bottom:1px solid #e2cfa5}
-.cert .c-cell{padding:10px 6px;display:grid;gap:3px}
-.cert .c-cell+.c-cell{border-left:1px solid #e2cfa5}
-.cert .c-cell small{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a5a2b;font-weight:700}
-.cert .c-cell b{font-size:13.5px;color:#1b2a22;font-weight:700;overflow-wrap:anywhere}
-.cert .c-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:10px;width:100%;max-width:540px;margin-top:16px}
-.cert .c-sign{display:grid;gap:4px;justify-items:center}
-.cert .c-sign>span{border-bottom:1px solid #3d4a43;padding:0 6px 4px;min-width:90%;color:#0f5a47}
-.cert .c-sig{font-family:var(--serif);font-style:italic;font-size:26px;line-height:1}
-.cert .c-date{font-size:14px;font-weight:700}
-.cert .c-cell b{white-space:nowrap}
-.cert .c-sign small{font-size:10.5px;color:#56695e;letter-spacing:.06em}
-.cert .c-mark.has-seal{position:relative;width:96px;height:96px;display:grid;place-items:center}
-.cert .c-mark.has-seal .c-seal{position:absolute;inset:0;width:100%;height:100%}
-.cert .c-mark.has-seal svg{position:relative;width:46px;height:46px}
-.cert .c-mark.has-seal svg [stroke]{stroke:#f4f1e8}
-.cert .c-mark.has-seal svg>rect:not([transform]){fill:#ffffff}
-@media (max-width:480px){.cert{padding:18px 12px}.cert .c-in{padding:26px 10px 18px}.cert .c-title{font-size:30px}.cert .c-name{font-size:30px}.cert .c-corner{width:70px;height:70px}.cert .c-mark.has-seal{width:78px;height:78px}.cert .c-mark.has-seal svg{width:38px;height:38px}.cert .c-cell b{font-size:12px}.cert .c-sig{font-size:22px}.cert .c-date{font-size:12px}.cert .c-bottom{gap:6px}}
 /* огонёк серии в стиле меню: пустой контур, при серии залит */
 .chip svg .fs,.side-streak svg .fs{fill:none}
 .chip.on svg .fs,.side-streak.on svg .fs{fill:currentColor}
@@ -4048,8 +4000,9 @@ main.sk-wait{min-height:100vh;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.sk-line{animation:none;background:var(--kl)}}
 
 /* ═════════════ v179: сертификат картинкой и за весь курс, имя в профиле вместо входа ═════════════ */
+.cert{position:relative;max-width:560px;aspect-ratio:1009/1518;background:#fcf7ee;box-shadow:0 14px 40px rgba(4,30,22,.28)}
+.c-sheet{display:block;width:100%;height:100%}.c-ink{position:absolute;inset:0}.c-ink svg{display:block;width:100%;height:100%}
 .c-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.cert .c-mods{font-size:12px;color:#56695e;line-height:1.4;max-width:440px}
 .cert-row{margin-top:14px}.cr-bar{display:block;height:5px;border-radius:3px;background:var(--surface-2);margin-top:8px;overflow:hidden}.cr-bar i{display:block;height:100%;border-radius:3px;background:var(--brass)}.cert-row.passed .cr-bar{display:none}
 @media (max-width:480px){.c-acts .btn:first-child{flex:1 1 100%}.c-acts .btn{flex:1 1 0;justify-content:center;white-space:nowrap;padding-inline:12px}}
 .pf-id h1{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
