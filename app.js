@@ -1,4 +1,4 @@
-/* iqra-build:178 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:179 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -4922,9 +4922,9 @@ async function drawCert(d) {
   const text = (t, y, font, color, sp = 0, lim = max) => { let k = 1; const px = +/(\d+)px/.exec(font)[1]; do { c.font = font.replace(px + "px", px * k + "px"); if ("letterSpacing" in c) c.letterSpacing = sp * px * k + "px"; k -= .04; } while (c.measureText(t).width > lim && k > .4); c.fillStyle = color; c.fillText(t, cx + ("letterSpacing" in c ? sp * px / 2 : 0), y); if ("letterSpacing" in c) c.letterSpacing = "0px"; };
   let y = Y + 118;
   c.drawImage(mark, cx - 118, y, 96, 96); c.font = "600 62px Sora"; c.textAlign = "left"; c.fillStyle = "#0f5a47"; c.fillText("iqra", cx - 4, y + 66); const iw = c.measureText("iqra").width; c.fillStyle = "#c4914e"; c.fillText(".", cx - 4 + iw, y + 66); c.textAlign = "center";
-  text(d.school.toUpperCase(), y += 156, "600 25px " + UIF, "#56695e", .14);
-  text(d.title.toUpperCase(), y += 138, "600 100px " + SERIF, "#0f5a47", .13);
-  text(d.kicker.toUpperCase(), y += 62, "700 28px " + UIF, "#8a5a2b", .2);
+  text(d.school.toLocaleUpperCase(S.lang === "tr" ? "tr" : "ru"), y += 156, "600 25px " + UIF, "#56695e", .14);
+  text(d.title.toLocaleUpperCase(S.lang === "tr" ? "tr" : "ru"), y += 138, "600 100px " + SERIF, "#0f5a47", .13);
+  text(d.kicker.toLocaleUpperCase(S.lang === "tr" ? "tr" : "ru"), y += 62, "700 28px " + UIF, "#8a5a2b", .2);
   text(d.lead, y += 104, "italic 400 36px " + SERIF, "#56695e");
   // длинное имя — в две строки, а не мелким шрифтом
   c.font = "italic 400 84px " + SERIF; const ws = name.split(" ");
@@ -4938,7 +4938,7 @@ async function drawCert(d) {
   text(d.mod, y += 72, "600 50px " + SERIF, "#1b2a22");
   if (d.mods) text(d.mods, y += 50, "400 26px " + UIF, "#56695e");
   const my = d.mods ? y + 44 : y + 60, mw = 760, mx = cx - mw / 2; c.strokeStyle = "#e2cfa5"; c.lineWidth = 2; c.beginPath(); c.moveTo(mx, my); c.lineTo(mx + mw, my); c.moveTo(mx, my + 124); c.lineTo(mx + mw, my + 124); c.moveTo(cx, my); c.lineTo(cx, my + 124); c.stroke();
-  const cell = (k, v, x) => { c.save(); c.translate(x - cx, 0); text(k.toUpperCase(), my + 46, "700 23px " + UIF, "#8a5a2b", .12, 340); text(v, my + 94, "700 32px " + UIF, "#1b2a22", 0, 350); c.restore(); };
+  const cell = (k, v, x) => { c.save(); c.translate(x - cx, 0); text(k.toLocaleUpperCase(S.lang === "tr" ? "tr" : "ru"), my + 46, "700 23px " + UIF, "#8a5a2b", .12, 340); text(v, my + 94, "700 32px " + UIF, "#1b2a22", 0, 350); c.restore(); };
   cell(d.k1, d.v1, cx - mw / 4); cell(d.k2, d.no, cx + mw / 4);
   const by = Y + hh - 186; c.drawImage(seal, cx - 112, by - 128, 224, 224); c.drawImage(markW, cx - 54, by - 70, 108, 108);
   const sign = (t, f, lab, x) => { c.save(); c.translate(x - cx, 0); text(t, by + 22, f, "#0f5a47", 0, 230); c.strokeStyle = "#3d4a43"; c.lineWidth = 2; c.beginPath(); c.moveTo(cx - 112, by + 40); c.lineTo(cx + 112, by + 40); c.stroke(); text(lab, by + 76, "400 23px " + UIF, "#56695e", 0, 260); c.restore(); };
