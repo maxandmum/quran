@@ -1,4 +1,4 @@
-/* iqra-build:187 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:188 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -774,10 +774,10 @@ function shell() {
     h("button", { class: "tab-more", type: "button", "data-new": "menu", "aria-label": LX("Ещё", "Тағы", "Daha fazla"), onclick: () => openMore(), html: icon("menu") }));
   const main = h("main", { id: "view", tabindex: "-1" });
   const foot = siteFooter();
-  document.body.append(side, top, main, foot, tabbar, toasts);
+  document.body.append(h("div", { class: "side-gl", "aria-hidden": "true" }, h("div", { class: "sg-l" }, h("i"))), side, top, main, foot, tabbar, toasts);
   document.documentElement.lang = LX("ru", "kk", "tr");
   document.title = LX("Iqra — учимся читать Коран с нуля", "Iqra — Құранды нөлден оқып үйрену", "Iqra — Kur'an okumayı sıfırdan öğreniyoruz");
-  renderTopStats(); lpRender(); syncNewBadges(); tbPill.init(tabbar);
+  renderTopStats(); lpRender(); syncNewBadges(); tbPill.init(tabbar); sbPill.init(side.querySelector(".snav"));
 }
 // шапка на телефоне и планшете: на внутренних страницах вместо логотипа — кнопка «назад» и название страницы
 // На экранах без своей шапки (сура, правило, буква, тренажёр, викторина, справка…) раньше слева был только логотип,
@@ -825,7 +825,85 @@ function setTheme(th) {
   $$("[data-theme-opt]").forEach(b => b.setAttribute("aria-pressed", String((S.theme || "light") === b.dataset.themeOpt)));
 }
 function toggleTheme() { setTheme(isDark() ? "light" : "dark"); }
-function markNav(k) { $$("[data-k]").forEach(a => { if (a.dataset.k === k) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); tbPill.sync(true); }
+function markNav(k) { $$("[data-k]").forEach(a => { if (a.dataset.k === k) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); tbPill.sync(true); sbPill.sync(true); }
+/* Левое меню на компьютере: одна стеклянная плашка на все разделы, она переезжает к открытому.
+   Движение — пружина, заранее разложенная на кадры: её ведёт видеокарта, поэтому сборка страницы не дёргает плашку. */
+const sbPill = (() => {
+  const MQ = matchMedia("(min-width:1024px), (min-width:900px) and (min-height:501px)");
+  const RM = matchMedia("(prefers-reduced-motion: reduce)");
+  // w — скорость пружины, z — затухание (1 — без отскока), k — насколько капля вытягивается на ходу
+  const f = { w: 12.5, z: .7, k: .00035, max: .42, sx: .05 }, wd = f.w * Math.sqrt(1 - f.z * f.z);
+  let nav, pill, cur = null, run = null;
+  const at = ({ x0, v0, to }, t) => { // положение и скорость пружины через t секунд
+    const d = x0 - to, q = f.z * f.w, c = (v0 + q * d) / wd, e = Math.exp(-q * t), C = Math.cos(wd * t), N = Math.sin(wd * t);
+    return { x: to + e * (d * C + c * N), v: e * ((c * wd - q * d) * C - (d * wd + q * c) * N) };
+  };
+  const tf = (x, v) => { const s = Math.min(f.max, Math.abs(v) * f.k); return `translate3d(0,${x.toFixed(2)}px,0) scale(${(1 - s * f.sx / f.max).toFixed(4)},${(1 + s).toFixed(4)})`; };
+  const target = () => document.body.classList.contains("mw-on") ? nav.querySelector(".snav-more") : nav.querySelector('a[data-k][aria-current="page"]');
+  function move(a, animate) {
+    if (!nav || !MQ.matches) return;
+    nav.classList.add("has-pill");
+    if (!a) { if (cur) { pill.style.opacity = "0"; cur = null; } return; }
+    const to = a.offsetTop, hgt = a.offsetHeight;
+    if (cur === a && run?.to === to) return;
+    const was = cur; cur = a; pill.style.height = hgt + "px";
+    let x0 = to, v0 = 0;
+    if (was && run) { const p = run.an && run.an.playState === "running" ? at(run, (run.an.currentTime || 0) / 1000) : { x: run.to, v: 0 }; x0 = p.x; v0 = p.v; }
+    run?.an?.cancel();
+    const r = run = { x0, v0, to, an: null };
+    pill.style.transform = tf(to, 0); pill.style.opacity = "1";
+    if (!animate || !was || Math.abs(x0 - to) < .5) { if (animate && !was) pill.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" }); return; }
+    if (RM.matches) { pill.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" }); return; }
+    const kf = []; let t = 0;
+    for (; t < 1.4; t += 1 / 60) { const p = at(r, t); kf.push({ transform: tf(p.x, p.v) }); if (t > .1 && Math.abs(p.x - to) < .25 && Math.abs(p.v) < 6) break; }
+    kf.push({ transform: tf(to, 0) });
+    r.an = pill.animate(kf, { duration: (kf.length - 1) * 1000 / 60, easing: "linear" });
+    const an = r.an; nav.classList.add("run"); an.onfinish = an.oncancel = () => { if (run?.an === an || !run?.an) nav.classList.remove("run"); };
+  }
+  const sync = animate => nav && move(target(), animate);
+  /* преломление на краю стекла: карта смещений под размер панели, сама панель преломляет копию фона (.sg-l) */
+  function lensMap(w, hh, r, bez) {
+    const c = document.createElement("canvas"); c.width = w; c.height = hh; const x = c.getContext("2d"), im = x.createImageData(w, hh), d = im.data;
+    for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) {
+      const px = i + .5 - w / 2, py = j + .5 - hh / 2, qx = Math.abs(px) - (w / 2 - r), qy = Math.abs(py) - (hh / 2 - r);
+      let nx = 0, ny = 0, dist;
+      if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; dist = r - l; nx = qx / l; ny = qy / l; } else if (qx > qy) { dist = r - qx; nx = 1; } else { dist = r - qy; ny = 1; }
+      const t = Math.max(0, Math.min(1, dist / bez)), m = (1 - t) ** 2, o = (j * w + i) * 4;
+      d[o] = 128 - Math.sign(px) * nx * m * 127; d[o + 1] = 128 - Math.sign(py) * ny * m * 127; d[o + 2] = 128; d[o + 3] = 255;
+    }
+    x.putImageData(im, 0, 0);
+    // защита от слежки в некоторых браузерах подменяет точки холста: тогда обходимся без преломления
+    const q = (i, j) => x.getImageData(i, j, 1, 1).data; if (Math.abs(q(w >> 1, hh >> 1)[0] - 128) > 3 || q(1, hh >> 1)[0] < 230) return null;
+    return c.toDataURL();
+  }
+  let lensKey = "", lensSvg = "";
+  function lens() {
+    const g = $(".side-gl"), root = document.documentElement; if (!g || !MQ.matches || root.classList.contains("no-glass")) return;
+    const w = g.offsetWidth, hh = g.offsetHeight, z = uiZ();
+    // фон сайта считается от окна; копия внутри панели берёт те же размеры
+    g.style.setProperty("--sg-w", root.clientWidth / z + "px"); g.style.setProperty("--sg-h", innerHeight / z + "px");
+    if (lensKey !== w + "x" + hh) {
+      lensKey = w + "x" + hh; const map = lensMap(w, hh, 26, 40); g.classList.toggle("on", !!map); if (!map) { lensSvg = ""; return; }
+      lensSvg = `<svg width="0" height="0"><filter id="sg-lens" x="0" y="0" width="${w}" height="${hh}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${map}" x="0" y="0" width="${w}" height="${hh}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="24" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
+    } else if (!lensSvg || $("#sg-svg")) return;
+    $("#sg-svg")?.remove();
+    document.body.append(h("div", { id: "sg-svg", "aria-hidden": "true", style: "position:absolute;width:0;height:0;overflow:hidden", html: lensSvg }));
+    g.classList.add("on");
+  }
+  function init(el) {
+    nav = el; cur = null; run = null; pill = h("i", { class: "sb-pill", "aria-hidden": "true" }); nav.prepend(pill); lens();
+    // плашка трогается сразу по нажатию, а страница начинает собираться следующим кадром
+    nav.addEventListener("click", e => {
+      const a = e.target.closest("a[data-k]");
+      if (!a || !MQ.matches || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.hash === routeHash()) return;
+      e.preventDefault(); move(a, true);
+      requestAnimationFrame(() => setTimeout(() => { location.hash = a.hash; }));
+    });
+  }
+  const place = () => { if (!nav) return; if (!MQ.matches) { nav.classList.remove("has-pill"); cur = null; run?.an?.cancel(); run = null; return; } lens(); if (!cur || cur.offsetTop !== run?.to) { cur = null; run?.an?.cancel(); run = null; sync(false); } };
+  MQ.addEventListener("change", place); addEventListener("resize", place);
+  return { init, sync };
+})();
 /* Стеклянная «капля» под активной вкладкой: перетекает между вкладками, растёт при нажатии, ведётся пальцем */
 const tbPill = (() => {
   const MQ = matchMedia("(max-width:899px) and (min-height:501px)");
@@ -5990,7 +6068,7 @@ async function openMore(instant = false) {
   const big = moreBig();
   const bg = h("div", { class: "more-bg" + (big ? " mw-bg" : "") }), card = h("div", { class: "more " + (big ? "mw" : "glass-ui"), role: "dialog", "aria-modal": "true", "aria-label": LX("Ещё", "Тағы", "Daha fazla") });
   const prevFocus = document.activeElement;
-  const close = now => { if (!bg.isConnected) return; MORE_CLOSE = null; document.removeEventListener("keydown", onKey); [MORE_WIDE, MORE_LOW].forEach(m => m.removeEventListener("change", onSize)); document.body.classList.remove("mw-on"); if (now === true) bg.remove(); else { bg.classList.remove("in"); bg.classList.add("out"); setTimeout(() => bg.remove(), 280); } try { prevFocus?.isConnected && prevFocus.focus({ preventScroll: true }); } catch (e) {} };
+  const close = now => { if (!bg.isConnected) return; MORE_CLOSE = null; document.removeEventListener("keydown", onKey); [MORE_WIDE, MORE_LOW].forEach(m => m.removeEventListener("change", onSize)); document.body.classList.remove("mw-on"); sbPill.sync(true); if (now === true) bg.remove(); else { bg.classList.remove("in"); bg.classList.add("out"); setTimeout(() => bg.remove(), 280); } try { prevFocus?.isConnected && prevFocus.focus({ preventScroll: true }); } catch (e) {} };
   const onKey = e => {
     if (e.key === "Escape") return close();
     if (e.key !== "Tab" || !big) return; // в большом окне Tab ходит по кругу внутри окна
@@ -6039,7 +6117,7 @@ async function openMore(instant = false) {
   const x = h("button", { class: "more-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("close"), onclick: close });
   const row = (ic, t, fn, href) => href ? h("a", { href, onclick: () => close(), html: mic(ic) + `<span>${esc(t)}</span>` }) : h("button", { type: "button", onclick: fn, html: mic(ic) + `<span>${esc(t)}</span>` });
   if (big) {
-    document.body.classList.add("mw-on");
+    document.body.classList.add("mw-on"); sbPill.sync(true);
     const top = (ic, t) => h("span", { class: "mw-k", html: mic(ic) + `<b>${esc(t)}</b><i>${icon("chev")}</i>` });
     const cal = h("a", { class: "mw-c mw-cal", href: "#/calendar", "data-new": "cal", onclick: () => close() }, top("calendar", LX("Календарь", "Күнтізбе", "Takvim")), calWeekStrip(),
       nx ? h("span", { class: "mw-ev" }, h("span", {}, h("b", {}, nx.e.t[i]), h("small", {}, holiWhen(nx)), h("em", {}, fmtDays(daysUntil(nx.date)))), HOLI_PIC.has(nx.e.id) ? h("span", { html: holiImg(nx.e.id) }) : null) : null);

@@ -1,4 +1,4 @@
-/* iqra-build:187 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:188 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4224,3 +4224,63 @@ body.flow-on main{padding-bottom:0}
   .pw-wrap:has(>.pw-src)>.pw{display:flex;flex-direction:column}.pw-wrap:has(>.pw-src) .pw-list{flex:1;display:flex;flex-direction:column}.pw-wrap:has(>.pw-src) .pw-list li{flex:1}
 }
 @media (min-width:640px) and (max-width:899px) and (min-height:501px){.slide-clip>.nz-steps.car>li>.nz-st-pic{align-self:center}}
+/* ═════════════ v188: левое меню на компьютере — жидкое стекло ═════════════
+   .side-gl — стекло отдельным слоем под меню. Под ним всегда только фон сайта, поэтому внутри (.sg-l > i) лежит точная копия фона,
+   а край её преломляет обычный filter: он считается один раз, а не на каждом кадре, и работает не только в Chrome.
+   .sb-pill — плашка открытого раздела, её двигает sbPill (app.js). Телефон и планшет стоя сюда не попадают. */
+.side-gl,.sb-pill{display:none}
+@media (min-width:1024px),(min-width:900px) and (min-height:501px){
+  :root{--sg-ink:#1b2a22;--sg-on:#0f5a47;--sg-ko:#f3f8f5;--sg-line:rgba(15,70,52,.14);--sg-in:rgba(255,255,255,.5);--sg-hov:rgba(255,255,255,.42);--sg-br:1;
+    --sg-bg:linear-gradient(165deg,rgba(255,255,255,.5),rgba(255,255,255,.12) 40%,rgba(255,255,255,.26));--sg-rim:rgba(255,255,255,.95);--sg-rim2:rgba(255,255,255,.7);
+    --sg-sh:0 20px 48px rgba(16,60,45,.16);--sg-glow:inset 0 0 22px rgba(255,255,255,.7);
+    --sp-bg:radial-gradient(110% 150% at 0 0,rgba(255,255,255,.95),transparent 60%),radial-gradient(110% 150% at 100% 100%,rgba(255,255,255,.8),transparent 60%),rgba(255,255,255,.5);
+    --sp-sh:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.7),0 8px 20px rgba(16,60,45,.13),0 1px 3px rgba(16,60,45,.1)}
+  :root[data-theme="dark"]{--sg-ink:#e6ede8;--sg-on:#a4ecce;--sg-ko:#2b4a40;--sg-line:rgba(255,255,255,.1);--sg-in:rgba(255,255,255,.07);--sg-hov:rgba(255,255,255,.055);--sg-br:1.08;
+    --sg-bg:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 38%,rgba(255,255,255,.035));--sg-rim:rgba(255,255,255,.72);--sg-rim2:rgba(255,255,255,.16);
+    --sg-sh:0 24px 54px rgba(0,0,0,.34);--sg-glow:inset 0 0 22px rgba(255,255,255,.075),inset 0 0 5px rgba(255,255,255,.1);
+    --sp-bg:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.045) 40%,rgba(255,255,255,.11));--sp-sh:inset 0 0 10px rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.3)}
+  .side-gl{display:block;position:fixed;z-index:29;left:calc(12px + env(safe-area-inset-left,0px));top:12px;bottom:12px;width:212px;border-radius:26px;pointer-events:none;box-shadow:var(--sg-sh)}
+  .sg-l{position:absolute;inset:0;border-radius:inherit;overflow:hidden;contain:strict}
+  .side-gl.on .sg-l{filter:url(#sg-lens) blur(.5px) saturate(1.16) brightness(var(--sg-br))}
+  .sg-l i{position:absolute;left:calc(-12px - env(safe-area-inset-left,0px));top:-12px;width:var(--sg-w,100vw);height:var(--sg-h,100vh);background:url("img/ui/zerno.png"),var(--fon)}
+  .sg-l i::after{content:"";position:absolute;inset:0;background:var(--fon-uz);opacity:var(--fon-o);-webkit-mask-image:linear-gradient(#000 12%,rgba(0,0,0,.42) 62%);mask-image:linear-gradient(#000 12%,rgba(0,0,0,.42) 62%)}
+  .side-gl::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;background:var(--sg-bg);box-shadow:var(--sg-glow)}
+  /* кромка: светлее сверху слева и снизу справа, как у настоящего стекла */
+  .side-gl::after,.sb-pill::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;padding:1px;background:linear-gradient(155deg,var(--sg-rim),var(--sg-rim2) 30%,var(--sg-rim2) 72%,var(--sg-rim));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  .side{left:calc(12px + env(safe-area-inset-left,0px));top:12px;bottom:12px;width:212px;padding:20px 12px 12px;border:0;border-radius:26px;background:none;scrollbar-width:none}
+  .side::-webkit-scrollbar{display:none}
+  .side .brand{padding:0 12px 20px}
+  .side .brand .mark{width:36px;height:36px}
+  .snav{position:relative;gap:5px}
+  .snav a,.snav-more{position:relative;z-index:1;height:47px;padding:0 14px;gap:13px;border-radius:23.5px;color:var(--sg-ink);opacity:1;font-weight:560;white-space:nowrap;transition:color .22s ease-out,background-color .15s}
+  .snav a svg,.snav-more svg{width:22px;height:22px}
+  .snav a:hover,.snav-more:hover{background:var(--sg-hov);opacity:1}
+  .snav a[aria-current="page"],body.mw-on .snav-more{background:none;color:var(--sg-on);font-weight:560}
+  .snav a svg .fs,.side-streak svg .fs{color:inherit}
+  .snav a svg .fs{fill:currentColor;fill-opacity:0;transition:fill-opacity .22s ease-out}
+  .snav a svg .ko{transition:stroke .22s ease-out}
+  .snav a[aria-current="page"] svg .fs{fill-opacity:1}
+  .snav a[aria-current="page"] svg .ko{stroke:var(--sg-ko)}
+  body.mw-on .snav a[aria-current="page"]{color:var(--sg-ink);opacity:1;font-weight:560}
+  body.mw-on .snav a[aria-current="page"] svg .fs{fill:currentColor;fill-opacity:0}
+  .snav-more{margin-top:23px}
+  .snav-more .new-tag{margin-right:-7px}
+  .snav-more::before{content:"";position:absolute;left:14px;right:14px;top:-15px;height:1px;background:linear-gradient(90deg,transparent,var(--sg-line) 14%,var(--sg-line) 86%,transparent)}
+  .sb-pill{display:block;position:absolute;z-index:0;left:0;right:0;top:0;height:47px;border-radius:23.5px;pointer-events:none;opacity:0;transition:opacity .18s;background:var(--sp-bg);box-shadow:var(--sp-sh)}
+  .snav.run .sb-pill{will-change:transform}
+  .side-streak,.side-streak.on{padding:12px 14px;border-radius:17px;background:var(--sg-in);box-shadow:inset 0 0 0 1px var(--sg-line)}
+  .side-f{margin-top:2px}
+  .side-f .lang,.side-f .iconbtn{background:var(--sg-in);box-shadow:inset 0 0 0 1px var(--sg-line)}
+  .side-f .lang button{padding:0 4px}
+}
+@media (min-width:1024px) and (prefers-color-scheme:dark),(min-width:900px) and (min-height:501px) and (prefers-color-scheme:dark){:root[data-theme="system"]{--sg-ink:#e6ede8;--sg-on:#a4ecce;--sg-ko:#2b4a40;--sg-line:rgba(255,255,255,.1);--sg-in:rgba(255,255,255,.07);--sg-hov:rgba(255,255,255,.055);--sg-br:1.08;
+    --sg-bg:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 38%,rgba(255,255,255,.035));--sg-rim:rgba(255,255,255,.72);--sg-rim2:rgba(255,255,255,.16);
+    --sg-sh:0 24px 54px rgba(0,0,0,.34);--sg-glow:inset 0 0 22px rgba(255,255,255,.075),inset 0 0 5px rgba(255,255,255,.1);
+    --sp-bg:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.045) 40%,rgba(255,255,255,.11));--sp-sh:inset 0 0 10px rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.3)}}
+/* слабый компьютер и «уменьшить прозрачность»: та же панель, но плотная и без преломления */
+:root.no-glass .sg-l{display:none}
+:root.no-glass .side-gl{background:var(--surface)}
+@media (prefers-reduced-transparency:reduce){.sg-l{display:none}.side-gl{background:var(--surface)}}
+@media (prefers-reduced-motion:reduce){.snav a,.snav-more,.snav a svg *{transition:none!important}}
+@media print{.side-gl{display:none!important}}
