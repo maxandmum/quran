@@ -1,4 +1,4 @@
-/* iqra-build:186 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:187 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -566,14 +566,16 @@ function addXP(n, at) {
 // варианты ответа — ровной сеткой: 2 и 4 по два в ряд, 3 в один ряд (не влезают подписи — столбиком), 6 по три
 const optRO = typeof ResizeObserver === "function" ? new ResizeObserver(es => es.forEach(e => fitRow(e.target))) : null;
 function fitRow(box) {
-  if (!box.isConnected || box.dataset.n !== "3") return;
-  box.classList.remove("stack");
-  box.classList.toggle("stack", [...box.children].some(b => b.scrollWidth > b.clientWidth + 1));
+  if (!box.isConnected) return;
+  const over = () => [...box.children].some(b => b.scrollWidth > b.clientWidth + 1);
+  box.classList.remove("stack", "tight");
+  if (box.dataset.n === "3") box.classList.toggle("stack", over());
+  box.classList.toggle("tight", over()); // длинное слово не помещается в кнопку — буквы чуть мельче, а не срезаны
 }
 function fitOpts(box) {
   const n = box.children.length;
   box.classList.add("ogrid"); box.dataset.n = n;
-  if (n === 3 && optRO) { optRO.observe(box); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitRow(box)); }
+  if (optRO) { optRO.observe(box); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitRow(box)); }
   return box;
 }
 const BADGES = [ // от простого к сложному — в таком порядке и показываем

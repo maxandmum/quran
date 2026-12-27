@@ -1,4 +1,4 @@
-/* iqra-build:186 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:187 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4093,7 +4093,12 @@ body.flow-on main{padding-bottom:0}
 .flow-stage>.flow-card{width:100%}
 .flow-stage:has(.fc-open,.flow-key,.flow-final)::before{content:"";flex:1 1 0;max-height:calc(2*var(--sv))}
 .flow-stage:has(.fc-open,.flow-key,.flow-final)>.flow-card{margin-bottom:auto}
-.qz .flow-opts.txt:not(.long) .opt{min-height:clamp(64px,12.5*var(--sv),124px)}
+.fc-ex .opts.tight .opt:not(.ar-o),.flow-opts.txt.tight .opt{font-size:16.5px;padding-inline:7px;overflow-wrap:break-word}
+@media (max-width:319px){.fc-ex .opts.tight .opt:not(.ar-o),.flow-opts.txt.tight .opt{font-size:13.5px;padding-inline:5px}}
+/* ответы словами одинаково крупные и в викторине, и в уроках; буквы (.ar-o) своего размера. Под рисунком, столбиком и по шесть — ниже, чтобы всё было видно сразу */
+.flow-opts.txt:not(.long) .opt,.fc-ex .opts .opt:not(.ar-o){min-height:clamp(64px,12.5*var(--sv),124px)}
+.fc-ex .opts[data-n="6"] .opt:not(.ar-o),.fc-ex .ex>.prompt~.opts .opt:not(.ar-o){min-height:clamp(64px,9.5*var(--sv),96px)}
+.fc-ex .opts.stack .opt:not(.ar-o){min-height:clamp(58px,7.4*var(--sv),84px)}
 .qz .flow-opts.long .opt{min-height:clamp(58px,7.4*var(--sv),84px)}
 @media (min-width:900px){.flow{min-height:calc(100*var(--sv) - 32px)}}
 /* телефон лёжа: кнопка внизу ниже ростом, первый экран урока в две колонки — название видно сразу */
