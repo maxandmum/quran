@@ -1,4 +1,4 @@
-/* iqra-build:185 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:186 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4084,20 +4084,21 @@ main.sk-wait{min-height:100vh;pointer-events:none}
 main{min-height:0}
 main:has(.sk-rows,.sk-line),main.sk-wait{min-height:100vh;min-height:100lvh}
 footer.site{position:sticky;top:100vh}
-/* уроки и викторина по шагам: содержимое распределено по высоте экрана, а не прижато к верху над пустым полем.
-   Отступ зависит только от высоты окна, поэтому после ответа вопрос с места не сдвигается */
-.flow{--sv:1svh;--air:clamp(0px,(100*var(--sv) - 640px)*.24,96px);display:flex;flex-direction:column;min-height:calc(100*var(--sv) - 58px)}
+/* уроки и викторина по шагам: вопрос стоит сразу под полосой хода, без пустоты над ним; высоту экрана занимают крупные
+   кнопки. --fh — нынешняя высота нижней панели: под ней всегда остаётся место, и пояснение не прячется под «Дальше» */
+body.flow-on main{padding-bottom:0}
+.flow{--sv:1svh;display:flex;flex-direction:column;min-height:calc(100*var(--sv) - 64px);padding-bottom:calc(var(--fh,126px) + 20px)}
 .flow-top{align-self:stretch}
 .flow-stage{flex:1;display:flex;flex-direction:column}
 .flow-stage>.flow-card{width:100%}
-.flow-stage:has(.flow-opts,.fc-ex .opts)>.flow-card{padding-top:var(--air)}
-.flow-stage:has(.fc-open,.flow-key,.flow-final)>.flow-card{margin-block:auto}
+.flow-stage:has(.fc-open,.flow-key,.flow-final)::before{content:"";flex:1 1 0;max-height:calc(2*var(--sv))}
+.flow-stage:has(.fc-open,.flow-key,.flow-final)>.flow-card{margin-bottom:auto}
 .qz .flow-opts.txt:not(.long) .opt{min-height:clamp(64px,12.5*var(--sv),124px)}
-.qz .flow-opts.long .opt{min-height:clamp(58px,8.2*var(--sv),84px)}
+.qz .flow-opts.long .opt{min-height:clamp(58px,7.4*var(--sv),84px)}
 @media (min-width:900px){.flow{min-height:calc(100*var(--sv) - 32px)}}
 /* телефон лёжа: кнопка внизу ниже ростом, первый экран урока в две колонки — название видно сразу */
 @media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
-  .flow{padding-bottom:78px;min-height:calc(100*var(--sv) - 14px)}
+  .flow{padding-bottom:calc(var(--fh,62px) + 14px);min-height:calc(100*var(--sv) - 14px)}
   .flow-top{padding-block:6px}
   .flow-foot{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px),calc((100vw - 640px)/2));padding-right:max(16px,env(safe-area-inset-right,0px),calc((100vw - 640px)/2))}
   .flow-foot .flow-go{min-height:44px;height:44px}
@@ -4111,7 +4112,6 @@ footer.site{position:sticky;top:100vh}
   .fc-open .flow-plan span{padding:8px 10px;font-size:13px;line-height:1.25}
 }
 @media screen and (min-width:2400px) and (min-height:1160px),screen and (min-width:1400px) and (min-height:2200px) and (orientation:portrait){.flow{--sv:calc(var(--vh)/var(--z))}}
-@media (min-width:600px) and (min-height:900px){.flow{--air:clamp(0px,(100*var(--sv) - 640px)*.38,360px)}}
 /* низ сайта на телефоне: «Помощь» в те же две колонки, без пустого места справа от неё */
 @media (max-width:599px){.footer-grid>.footer-col:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 20px}.footer-grid>.footer-col:last-child h2{grid-column:1/-1;margin-bottom:9px}}
 /* телефон лёжа: в уроке полоса меню спрятана, поэтому и место под неё не держим — всё по середине экрана */

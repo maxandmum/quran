@@ -1,4 +1,4 @@
-/* iqra-build:185 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:186 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -6150,6 +6150,12 @@ function cvTl(syl) {
   return s + LX(...VOWEL_TL[ch[1]]);
 }
 const plainAr = s => String(s).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\s]/g, "");
+// высота нижней панели «Дальше» (с ответом она выше) — запас под содержимым шага, см. --fh в app.css
+function flowRoom(foot) {
+  if (typeof ResizeObserver !== "function") return;
+  const ro = new ResizeObserver(() => foot.parentElement?.style.setProperty("--fh", foot.offsetHeight + "px"));
+  ro.observe(foot); onRouteLeave(() => ro.disconnect());
+}
 // изразец с буквой: тёмная пластина с узором и золотой рамкой, одна буква рисуется контуром
 function flowPlate(ch, cls = "") {
   const g = h("span", { class: "fp-g", lang: "ar", role: "img", "aria-label": ch });
@@ -6179,7 +6185,7 @@ async function pageLessonFlow(v, n, les, M) {
   const msg = h("div", { class: "flow-msg", role: "status", "aria-live": "polite" });
   const go = h("button", { class: "btn flow-go", type: "button" });
   const skip = h("button", { class: "flow-skip", type: "button", hidden: "" }, LX("Пропустить", "Өткізу", "Atla"));
-  const foot = h("footer", { class: "flow-foot" }, msg, h("div", { class: "flow-acts" }, skip, go));
+  const foot = h("footer", { class: "flow-foot" }, msg, h("div", { class: "flow-acts" }, skip, go)); flowRoom(foot);
   const wrap = h("article", { class: "flow", lang: S.lang, "data-audio-rate": "1" }, top, stage, foot);
   v.append(wrap);
 
@@ -6814,7 +6820,7 @@ async function qzPlay(v, mode) {
   const bar = h("i"), combo = h("span", { class: "flow-combo", "aria-live": "polite", html: icon("flame") + "<b class=num>0</b>" });
   const top = h("header", { class: "flow-top" }, h("a", { class: "iconbtn flow-x", href: "#/quiz", title: LX("Выйти", "Шығу", "Çık"), html: icon("close") }), h("span", { class: "flow-bar", "aria-hidden": "true" }, bar), combo);
   const stage = h("div", { class: "flow-stage" }), msg = h("div", { class: "flow-msg", role: "status", "aria-live": "polite" });
-  const go = h("button", { class: "btn flow-go", type: "button" }), foot = h("footer", { class: "flow-foot" }, msg, h("div", { class: "flow-acts" }, go));
+  const go = h("button", { class: "btn flow-go", type: "button" }), foot = h("footer", { class: "flow-foot" }, msg, h("div", { class: "flow-acts" }, go)); flowRoom(foot);
   v.append(h("article", { class: "flow qz", lang: S.lang }, top, stage, foot));
   const setCombo = () => { combo.querySelector("b").textContent = st.combo; combo.classList.toggle("hot", st.combo >= 3); };
   const hanafi = () => h("span", { class: "qz-hf" }, LX("По ханафитскому мазхабу", "Ханафи мәзһабы бойынша", "Hanefî mezhebine göre"));
@@ -6842,6 +6848,8 @@ async function qzPlay(v, mode) {
         msg.innerHTML = `<span class="fm-ic">${icon(good ? "check" : "close")}</span><span>${good ? esc(st.combo >= 3 ? LX(`${st.combo} подряд!`, `Қатарынан ${st.combo}!`, `Üst üste ${st.combo}!`) : pick([LX("Верно!", "Дұрыс!", "Doğru!"), LX("Отлично!", "Керемет!", "Harika!"), LX("Точно!", "Дәл!", "Tam isabet!")])) : LX("Правильный ответ: ", "Дұрыс жауап: ", "Doğru cevap: ") + `<b class="${q.ar ? "ar" : ""}">${esc(q.options[q.answer])}</b>`}</span>`;
         go.disabled = false; if (st.i === qs.length - 1) go.innerHTML = esc(LX("Результат", "Нәтиже", "Sonuç")) + icon("arrow");
         go.focus({ preventScroll: true });
+        // пояснение целиком над нижней панелью: если не помещается, страница сама подвигается к нему
+        if (!why.hidden) setTimeout(() => { const d = why.getBoundingClientRect().bottom + 14 - foot.getBoundingClientRect().top; if (d > 0) window.scrollBy({ top: d, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); }, 280);
       };
       box.append(b);
     });
