@@ -1,4 +1,4 @@
-/* iqra-build:194 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:195 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -923,7 +923,7 @@ const glDrop = (() => {
     const list = items(n), i = list.findIndex(c => ATTR.some(k => ON.includes(c.getAttribute(k)))), a = list[i];
     let s = st.get(n), p = s?.p;
     if (!a) { if (p) p.style.opacity = "0"; if (s) s.i = -1; return; }
-    if (!a.offsetWidth) return;
+    if (!a.offsetWidth) { RO.observe(n); return; } // блок пока скрыт (меню ПК на телефоне): капля появится, когда его покажут
     if (!p || p.parentNode !== n) {
       p = h("i", { class: "gl-drop", "aria-hidden": "true" }); n.prepend(p); n.classList.add("gl-sw");
       const k = kind(n), was = kinds.get(k); kinds.set(k, n);
