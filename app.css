@@ -1,4 +1,4 @@
-/* iqra-build:192 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:193 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4231,13 +4231,13 @@ body.flow-on main{padding-bottom:0}
 .side-gl,.sb-pill{display:none}
 @media (min-width:1024px),(min-width:900px) and (min-height:501px){
   :root{--sg-ink:#1b2a22;--sg-on:#0f5a47;--sg-ko:#f3f8f5;--sg-line:rgba(15,70,52,.14);--sg-in:rgba(255,255,255,.5);--sg-hov:rgba(255,255,255,.42);--sg-br:1;
-    --sg-bg:linear-gradient(165deg,rgba(255,255,255,.5),rgba(255,255,255,.12) 40%,rgba(255,255,255,.26));--sg-rim:rgba(255,255,255,.95);--sg-rim2:rgba(255,255,255,.7);
-    --sg-sh:0 20px 48px rgba(16,60,45,.16);--sg-glow:inset 0 0 22px rgba(255,255,255,.7);
+    --sg-bg:linear-gradient(165deg,rgba(255,255,255,.34),rgba(255,255,255,.07) 40%,rgba(255,255,255,.17)),rgba(230,240,235,.62);--sg-r1:#fff;--sg-r2:rgba(255,255,255,.75);--sg-rim:rgba(255,255,255,.95);--sg-rim2:rgba(255,255,255,.7);
+    --sg-sh:0 12px 32px rgba(16,60,45,.11);--sg-glow:none;
     --sp-bg:radial-gradient(110% 150% at 0 0,rgba(255,255,255,.95),transparent 60%),radial-gradient(110% 150% at 100% 100%,rgba(255,255,255,.8),transparent 60%),rgba(255,255,255,.5);
     --sp-sh:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.7),0 8px 20px rgba(16,60,45,.13),0 1px 3px rgba(16,60,45,.1)}
-  :root[data-theme="dark"]{--sg-ink:#e6ede8;--sg-on:#a4ecce;--sg-ko:#2b4a40;--sg-line:rgba(255,255,255,.1);--sg-in:rgba(255,255,255,.07);--sg-hov:rgba(255,255,255,.055);--sg-br:1.08;
-    --sg-bg:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 38%,rgba(255,255,255,.035));--sg-rim:rgba(255,255,255,.72);--sg-rim2:rgba(255,255,255,.16);
-    --sg-sh:0 24px 54px rgba(0,0,0,.34);--sg-glow:inset 0 0 22px rgba(255,255,255,.075),inset 0 0 5px rgba(255,255,255,.1);
+  :root[data-theme="dark"]{--sg-ink:#e6ede8;--sg-on:#a4ecce;--sg-ko:#2b4a40;--sg-line:rgba(255,255,255,.1);--sg-in:rgba(255,255,255,.07);--sg-hov:rgba(255,255,255,.055);--sg-br:1;
+    --sg-bg:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 38%,rgba(255,255,255,.04)),rgba(9,38,29,.65);--sg-r1:rgba(255,255,255,.3);--sg-r2:rgba(255,255,255,.09);--sg-rim:rgba(255,255,255,.72);--sg-rim2:rgba(255,255,255,.16);
+    --sg-sh:0 14px 36px rgba(0,14,9,.28);--sg-glow:inset 0 0 18px rgba(255,255,255,.03);
     --sp-bg:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.045) 40%,rgba(255,255,255,.11));--sp-sh:inset 0 0 10px rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.3)}
   .side-gl{display:block;position:fixed;z-index:29;left:calc(12px + env(safe-area-inset-left,0px));top:12px;bottom:12px;width:212px;border-radius:26px;overflow:hidden;pointer-events:none;box-shadow:var(--sg-sh)}
   .sg-l{position:absolute;inset:0;overflow:hidden;contain:strict;filter:blur(.5px) saturate(1.16) brightness(var(--sg-br))} /* углы скругляет .side-gl, уже после преломления */
@@ -4248,6 +4248,8 @@ body.flow-on main{padding-bottom:0}
   /* кромка: светлее сверху слева и снизу справа, как у настоящего стекла */
   .side-gl::after,.sb-pill::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;padding:1px;background:linear-gradient(155deg,var(--sg-rim),var(--sg-rim2) 30%,var(--sg-rim2) 72%,var(--sg-rim));
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  /* v193: у самой панели кромка тише, как у карточек «Главной»; яркая остаётся только у открытого раздела */
+  .side-gl::after{background:linear-gradient(155deg,var(--sg-r1),var(--sg-r2) 30%,var(--sg-r2) 72%,var(--sg-r1))}
   .side{left:calc(12px + env(safe-area-inset-left,0px));top:12px;bottom:12px;width:212px;padding:20px 12px 12px;border:0;border-radius:26px;background:none;scrollbar-width:none}
   .side::-webkit-scrollbar{display:none}
   .side .brand{padding:0 12px 20px}
@@ -4274,9 +4276,9 @@ body.flow-on main{padding-bottom:0}
   .side-f .lang,.side-f .iconbtn{background:var(--sg-in);box-shadow:inset 0 0 0 1px var(--sg-line)}
   .side-f .lang button{padding:0 4px}
 }
-@media (min-width:1024px) and (prefers-color-scheme:dark),(min-width:900px) and (min-height:501px) and (prefers-color-scheme:dark){:root[data-theme="system"]{--sg-ink:#e6ede8;--sg-on:#a4ecce;--sg-ko:#2b4a40;--sg-line:rgba(255,255,255,.1);--sg-in:rgba(255,255,255,.07);--sg-hov:rgba(255,255,255,.055);--sg-br:1.08;
-    --sg-bg:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 38%,rgba(255,255,255,.035));--sg-rim:rgba(255,255,255,.72);--sg-rim2:rgba(255,255,255,.16);
-    --sg-sh:0 24px 54px rgba(0,0,0,.34);--sg-glow:inset 0 0 22px rgba(255,255,255,.075),inset 0 0 5px rgba(255,255,255,.1);
+@media (min-width:1024px) and (prefers-color-scheme:dark),(min-width:900px) and (min-height:501px) and (prefers-color-scheme:dark){:root[data-theme="system"]{--sg-ink:#e6ede8;--sg-on:#a4ecce;--sg-ko:#2b4a40;--sg-line:rgba(255,255,255,.1);--sg-in:rgba(255,255,255,.07);--sg-hov:rgba(255,255,255,.055);--sg-br:1;
+    --sg-bg:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 38%,rgba(255,255,255,.04)),rgba(9,38,29,.65);--sg-r1:rgba(255,255,255,.3);--sg-r2:rgba(255,255,255,.09);--sg-rim:rgba(255,255,255,.72);--sg-rim2:rgba(255,255,255,.16);
+    --sg-sh:0 14px 36px rgba(0,14,9,.28);--sg-glow:inset 0 0 18px rgba(255,255,255,.03);
     --sp-bg:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.045) 40%,rgba(255,255,255,.11));--sp-sh:inset 0 0 10px rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.3)}}
 /* «уменьшить прозрачность»: та же панель, но плотная и без преломления. На слабом компьютере (.no-glass) стекло остаётся:
    размытия здесь нет, преломление считается один раз */
