@@ -1,4 +1,4 @@
-/* iqra-build:191 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:192 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -64,7 +64,8 @@ const applyTheme = () => {
 };
 applyTheme();
 // стекло: на слабых телефонах размытие тормозит прокрутку — там плотный фон
-try { if ((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) document.documentElement.classList.add("no-glass"); } catch (e) {}
+// iPhone и iPad в части версий iOS всегда сообщают «2 ядра», поэтому по ядрам их не судим
+try { if ((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2 && !/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))) document.documentElement.classList.add("no-glass"); } catch (e) {}
 // светлая тема по умолчанию; «system» — как в настройках устройства
 const isDark = () => S.theme === "dark" || (S.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
 // цвета таджвида: на тёмном фоне — светлее и насыщеннее
