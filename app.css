@@ -1,4 +1,4 @@
-/* iqra-build:188 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:189 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4278,9 +4278,8 @@ body.flow-on main{padding-bottom:0}
     --sg-bg:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 38%,rgba(255,255,255,.035));--sg-rim:rgba(255,255,255,.72);--sg-rim2:rgba(255,255,255,.16);
     --sg-sh:0 24px 54px rgba(0,0,0,.34);--sg-glow:inset 0 0 22px rgba(255,255,255,.075),inset 0 0 5px rgba(255,255,255,.1);
     --sp-bg:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.045) 40%,rgba(255,255,255,.11));--sp-sh:inset 0 0 10px rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.3)}}
-/* слабый компьютер и «уменьшить прозрачность»: та же панель, но плотная и без преломления */
-:root.no-glass .sg-l{display:none}
-:root.no-glass .side-gl{background:var(--surface)}
+/* «уменьшить прозрачность»: та же панель, но плотная и без преломления. На слабом компьютере (.no-glass) стекло остаётся:
+   размытия здесь нет, преломление считается один раз */
 @media (prefers-reduced-transparency:reduce){.sg-l{display:none}.side-gl{background:var(--surface)}}
 @media (prefers-reduced-motion:reduce){.snav a,.snav-more,.snav a svg *{transition:none!important}}
 @media print{.side-gl{display:none!important}}

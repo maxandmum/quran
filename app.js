@@ -1,4 +1,4 @@
-/* iqra-build:188 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:189 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -878,7 +878,7 @@ const sbPill = (() => {
   }
   let lensKey = "", lensSvg = "";
   function lens() {
-    const g = $(".side-gl"), root = document.documentElement; if (!g || !MQ.matches || root.classList.contains("no-glass")) return;
+    const g = $(".side-gl"), root = document.documentElement; if (!g || !MQ.matches) return;
     const w = g.offsetWidth, hh = g.offsetHeight, z = uiZ();
     // фон сайта считается от окна; копия внутри панели берёт те же размеры
     g.style.setProperty("--sg-w", root.clientWidth / z + "px"); g.style.setProperty("--sg-h", innerHeight / z + "px");
