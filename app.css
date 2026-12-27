@@ -1,4 +1,4 @@
-/* iqra-build:189 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:190 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4239,8 +4239,8 @@ body.flow-on main{padding-bottom:0}
     --sg-bg:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 38%,rgba(255,255,255,.035));--sg-rim:rgba(255,255,255,.72);--sg-rim2:rgba(255,255,255,.16);
     --sg-sh:0 24px 54px rgba(0,0,0,.34);--sg-glow:inset 0 0 22px rgba(255,255,255,.075),inset 0 0 5px rgba(255,255,255,.1);
     --sp-bg:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.045) 40%,rgba(255,255,255,.11));--sp-sh:inset 0 0 10px rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.3)}
-  .side-gl{display:block;position:fixed;z-index:29;left:calc(12px + env(safe-area-inset-left,0px));top:12px;bottom:12px;width:212px;border-radius:26px;pointer-events:none;box-shadow:var(--sg-sh)}
-  .sg-l{position:absolute;inset:0;border-radius:inherit;overflow:hidden;contain:strict}
+  .side-gl{display:block;position:fixed;z-index:29;left:calc(12px + env(safe-area-inset-left,0px));top:12px;bottom:12px;width:212px;border-radius:26px;overflow:hidden;pointer-events:none;box-shadow:var(--sg-sh)}
+  .sg-l{position:absolute;inset:0;overflow:hidden;contain:strict;filter:blur(.5px) saturate(1.16) brightness(var(--sg-br))} /* углы скругляет .side-gl, уже после преломления */
   .side-gl.on .sg-l{filter:url(#sg-lens) blur(.5px) saturate(1.16) brightness(var(--sg-br))}
   .sg-l i{position:absolute;left:calc(-12px - env(safe-area-inset-left,0px));top:-12px;width:var(--sg-w,100vw);height:var(--sg-h,100vh);background:url("img/ui/zerno.png"),var(--fon)}
   .sg-l i::after{content:"";position:absolute;inset:0;background:var(--fon-uz);opacity:var(--fon-o);-webkit-mask-image:linear-gradient(#000 12%,rgba(0,0,0,.42) 62%);mask-image:linear-gradient(#000 12%,rgba(0,0,0,.42) 62%)}

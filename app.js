@@ -1,4 +1,4 @@
-/* iqra-build:189 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:190 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -876,19 +876,22 @@ const sbPill = (() => {
     const q = (i, j) => x.getImageData(i, j, 1, 1).data; if (Math.abs(q(w >> 1, hh >> 1)[0] - 128) > 3 || q(1, hh >> 1)[0] < 230) return null;
     return c.toDataURL();
   }
-  let lensKey = "", lensSvg = "";
+  let lensKey = "", lensSvg = "", lensMapUrl = "", lensT = 0;
   function lens() {
     const g = $(".side-gl"), root = document.documentElement; if (!g || !MQ.matches) return;
     const w = g.offsetWidth, hh = g.offsetHeight, z = uiZ();
     // фон сайта считается от окна; копия внутри панели берёт те же размеры
     g.style.setProperty("--sg-w", root.clientWidth / z + "px"); g.style.setProperty("--sg-h", innerHeight / z + "px");
     if (lensKey !== w + "x" + hh) {
-      lensKey = w + "x" + hh; const map = lensMap(w, hh, 26, 40); g.classList.toggle("on", !!map); if (!map) { lensSvg = ""; return; }
-      lensSvg = `<svg width="0" height="0"><filter id="sg-lens" x="0" y="0" width="${w}" height="${hh}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${map}" x="0" y="0" width="${w}" height="${hh}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="24" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
+      lensKey = w + "x" + hh; const map = lensMapUrl = lensMap(w, hh, 26, 40); if (!map) { lensSvg = ""; g.classList.remove("on"); return; }
+      // размеры только в процентах: точки Safari отсчитывает от угла страницы, а не панели
+      lensSvg = `<svg width="0" height="0"><filter id="sg-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage href="${map}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="24" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
     } else if (!lensSvg || $("#sg-svg")) return;
-    $("#sg-svg")?.remove();
+    $("#sg-svg")?.remove(); g.classList.remove("on");
     document.body.append(h("div", { id: "sg-svg", "aria-hidden": "true", style: "position:absolute;width:0;height:0;overflow:hidden", html: lensSvg }));
-    g.classList.add("on");
+    // Safari рисует фильтр один раз и не ждёт карту внутри него: включаем преломление, когда карта уже точно загружена
+    const on = () => g.classList.add("on");
+    if (navigator.userAgentData) on(); else { clearTimeout(lensT); const im = new Image(), later = () => { lensT = setTimeout(on, 150); }; im.src = lensMapUrl; im.decode().then(later, later); }
   }
   function init(el) {
     nav = el; cur = null; run = null; pill = h("i", { class: "sb-pill", "aria-hidden": "true" }); nav.prepend(pill); lens();
