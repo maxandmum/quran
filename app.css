@@ -1,4 +1,4 @@
-/* iqra-build:184 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:185 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -3987,7 +3987,7 @@ body::after{z-index:-1;background:var(--fon-uz);opacity:var(--fon-o);-webkit-mas
    Ступени по размеру окна браузера, поэтому 4K с масштабом Windows 200 % и ноутбуки сюда не попадают.
    --vh считается у корня, вне увеличения: vh внутри zoom в Chrome и Safari означает разное */
 @property --vh{syntax:"<length>";inherits:true;initial-value:0px}
-@media screen and (min-width:2400px) and (min-height:1160px){
+@media screen and (min-width:2400px) and (min-height:1160px),screen and (min-width:1400px) and (min-height:2200px) and (orientation:portrait){
   :root{--z:1.2;--vh:1vh}
   body{zoom:var(--z);min-height:calc(100*var(--vh)/var(--z))}
   body::after{height:100%}
@@ -4078,3 +4078,144 @@ main.sk-wait{min-height:100vh;pointer-events:none}
 .pf-nf input{width:100%;height:52px;border-radius:16px;border:1.5px solid var(--primary);background:var(--surface-2);color:var(--ink);font:inherit;font-size:17px;padding:0 16px;outline:none}
 .pf-nf input:focus{box-shadow:0 0 0 3px var(--primary-soft)}
 .pf-nf small{color:var(--muted);font-size:13px;line-height:1.45}.pf-nf .row{display:flex;gap:10px;margin-top:2px}
+/* ═════════════ v185: без пустых мест, всё на своих местах на любом экране стоя и лёжа ═════════════ */
+/* низ сайта идёт сразу за содержимым и на телефоне, и на планшете (раньше страница была не короче экрана, и под ней оставалась полоса);
+   запас высоты держится, только пока раздел ещё собирается: стоят заготовки */
+main{min-height:0}
+main:has(.sk-rows,.sk-line),main.sk-wait{min-height:100vh;min-height:100lvh}
+footer.site{position:sticky;top:100vh}
+/* уроки и викторина по шагам: содержимое распределено по высоте экрана, а не прижато к верху над пустым полем.
+   Отступ зависит только от высоты окна, поэтому после ответа вопрос с места не сдвигается */
+.flow{--sv:1svh;--air:clamp(0px,(100*var(--sv) - 640px)*.24,96px);display:flex;flex-direction:column;min-height:calc(100*var(--sv) - 58px)}
+.flow-top{align-self:stretch}
+.flow-stage{flex:1;display:flex;flex-direction:column}
+.flow-stage>.flow-card{width:100%}
+.flow-stage:has(.flow-opts,.fc-ex .opts)>.flow-card{padding-top:var(--air)}
+.flow-stage:has(.fc-open,.flow-key,.flow-final)>.flow-card{margin-block:auto}
+.qz .flow-opts.txt:not(.long) .opt{min-height:clamp(64px,12.5*var(--sv),124px)}
+.qz .flow-opts.long .opt{min-height:clamp(58px,8.2*var(--sv),84px)}
+@media (min-width:900px){.flow{min-height:calc(100*var(--sv) - 32px)}}
+/* телефон лёжа: кнопка внизу ниже ростом, первый экран урока в две колонки — название видно сразу */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
+  .flow{padding-bottom:78px;min-height:calc(100*var(--sv) - 14px)}
+  .flow-top{padding-block:6px}
+  .flow-foot{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px),calc((100vw - 640px)/2));padding-right:max(16px,env(safe-area-inset-right,0px),calc((100vw - 640px)/2))}
+  .flow-foot .flow-go{min-height:44px;height:44px}
+  .flow-foot.ok .flow-msg,.flow-foot.bad .flow-msg{margin-bottom:6px}
+  .fc-open .flow-open{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 26px;align-items:start;text-align:left;padding:0}
+  .fc-open .flow-open>*{grid-column:2;justify-self:start}
+  .fc-open .flow-open>.flow-plate{grid-column:1;grid-row:1/8;width:132px}
+  .fc-open .flow-open h1{font-size:23px;margin:2px 0 6px}
+  .fc-open .flow-open>p{margin:0 0 10px}
+  .fc-open .flow-plan{margin:0;width:100%;max-width:none;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fc-open .flow-plan span{padding:8px 10px;font-size:13px;line-height:1.25}
+}
+@media screen and (min-width:2400px) and (min-height:1160px),screen and (min-width:1400px) and (min-height:2200px) and (orientation:portrait){.flow{--sv:calc(var(--vh)/var(--z))}}
+@media (min-width:600px) and (min-height:900px){.flow{--air:clamp(0px,(100*var(--sv) - 640px)*.38,360px)}}
+/* низ сайта на телефоне: «Помощь» в те же две колонки, без пустого места справа от неё */
+@media (max-width:599px){.footer-grid>.footer-col:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 20px}.footer-grid>.footer-col:last-child h2{grid-column:1/-1;margin-bottom:9px}}
+/* телефон лёжа: в уроке полоса меню спрятана, поэтому и место под неё не держим — всё по середине экрана */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
+  body.flow-on{padding-left:0}
+  /* подписи целиком, без многоточий */
+  .np-row .np-card .np-t small,.np-row .np-card .np-t small:first-child{white-space:normal;overflow:visible;line-height:1.3}
+  .home-grid :is(.hg-ayah,.hg-path){grid-column:1/-1}.hp-mods{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .hq-t small{white-space:normal;overflow:visible}
+  .home-grid>.hg-r{align-self:stretch}.hg-r>.hg-ayah{flex:1;display:flex}.hg-r>.hg-ayah>*{flex:1;align-content:space-between}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:760px){
+  .hq{padding:8px;gap:8px}.hq-ic,.hq-ic.has-pic{width:32px!important;height:32px!important}.hq-t b{font-size:13.5px}.hq-t small{font-size:11.5px}
+  .np-row{gap:8px}.np-row .np-card{padding:10px;gap:8px}.np-row .np-card .np-t b{font-size:15px;line-height:1.25}
+  .nz-five{gap:6px}.nz-five a{border-radius:14px}.nz-five small{font-size:11px;padding:0;letter-spacing:-.01em}
+}
+/* «Аят дня» на компьютере: аят и перевод вместе посередине карточки, а не по краям с пустотой между ними */
+@media (min-width:900px) and (min-height:501px){
+  .hg-ayah .aod{grid-template-rows:auto 1fr auto auto 1fr auto;align-content:stretch;row-gap:7px}
+  .hg-ayah .aod>.aod-tl{grid-row:4}.hg-ayah .aod>.aod-src{grid-row:6}
+  .hg-ayah .aod .aod-ar[lang="ar"]{grid-row:3;font-size:calc(clamp(30px,2.7vw,38px)*var(--arz))}
+  .hg-ayah .aod .aod-tl{font-size:17px}
+}
+/* время намазов на узком ноутбуке и планшете лёжа: неделя целиком, без выхода за край */
+@media (min-width:900px) and (max-width:1179px){
+  .pt-wrap.pt-pc{grid-template-columns:minmax(0,.66fr) minmax(0,1fr);gap:14px}
+  .pt-week{padding:16px 12px 8px}
+  .pt-week td{font-size:13px;padding:11px 2px}.pt-week th{font-size:10px;letter-spacing:.02em;padding:8px 2px}.pt-wh-h{font-size:12px!important}
+  .pt-wh{flex-wrap:wrap}
+}
+.pt-wrap{max-width:none}
+/* омовение: рисунки в ряду на одной высоте, последняя карточка закрывает ряд */
+@media (min-width:600px){
+  .wd-st-h{min-height:49px}
+  .wd-steps>li>.wd-pic-box{flex:1 0 auto;max-height:240px}
+  .nz-rlist{flex:1;display:flex;flex-direction:column}.nz-rlist a{flex:1}
+  .wd-steps>li:last-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:18px;align-content:start}
+  .wd-steps>li:last-child>.wd-st-h{grid-column:1/-1}
+  .wd-steps>li:last-child>.wd-pic-box{grid-row:2/span 5;max-height:none;align-self:start}
+  .wd-steps>li:last-child>:not(.wd-st-h,.wd-pic-box){grid-column:2}
+}
+@media (min-width:600px) and (max-width:1099px){.wd-steps>li:last-child:nth-child(odd){grid-column:1/-1}}
+@media (min-width:1300px){.wd-steps>li>.wd-pic-box{max-height:290px}}
+@media (min-width:1100px){.wd-steps>li:last-child{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.wd-steps>li:last-child:nth-child(3n+2){grid-column:span 2}.wd-steps>li:last-child:nth-child(3n+1){grid-column:1/-1}}
+/* имя вечера по-арабски — целиком */
+.up-r-ar{white-space:normal;overflow:visible;overflow-wrap:break-word}
+/* значки не сжимаются рядом с длинной подписью */
+.wd-hint-ic,.wd-hint-ic svg,.lnav .btn svg,.btn>svg,.linkbtn>svg,.wd-btn-ic{flex:none}
+/* плитки с рисунком: рисунок и подпись стоят на одной линии во всём ряду */
+.nz-links{align-items:stretch}
+@media (max-width:760px){.nz-links-phone .nz-link{justify-content:flex-start}.nz-links-phone .nz-link-t{flex:1;justify-content:center}}
+/* мелкие ссылки в заголовках: по ним легко попасть пальцем */
+.pf-h .linkbtn,.cal-up-h .linkbtn{position:relative}
+.pf-h .linkbtn::after,.cal-up-h .linkbtn::after{content:"";position:absolute;inset:-11px -8px}
+/* справочник на самых узких экранах: ничего не уходит за край */
+.read.stack{grid-template-columns:minmax(0,1fr)}
+@media (max-width:319px){
+  .forms .f{font-size:34px}.forms .c{font-size:10px;letter-spacing:-.02em}.forms div{padding:10px 1px 8px}
+  .lnav{gap:8px}.lnav .btn{padding-inline:12px;font-size:13.5px;min-width:0}
+}
+/* награды: ряд начинается ровно под заголовком, а не съезжает к краю карточки */
+.pf-aw{scroll-padding-inline:18px}
+/* счётчик стоит у угла рисунка, а не на нём */
+@media (min-width:360px){.pf-qi em{top:-9px;right:-17px}}
+/* «Как совершать намаз» на компьютере: рисунок слева, слова справа, во всю ширину — без пустой правой трети */
+@media (min-width:640px) and (min-height:501px){
+  main:has(>.slide-clip>.nz-steps.car)>:is(.bhead,.wd-hint,.st-nav,.st-foot),.slide-clip>.nz-steps.car{max-width:none}
+  .slide-clip>.nz-steps.car>li:not([hidden]):has(>.nz-st-pic){grid-template-columns:clamp(340px,(100vh - 400px)*1.4545,52%) minmax(0,1fr);grid-template-rows:repeat(9,auto) 1fr;column-gap:24px;row-gap:0;padding:20px}
+  .slide-clip>.nz-steps.car>li>.nz-st-pic{grid-column:1;grid-row:1/11;align-self:start}
+  .slide-clip>.nz-steps.car>li>.nz-st-pic>*{max-width:none}
+  .slide-clip>.nz-steps.car>li:has(>.nz-st-pic)>:not(.nz-st-pic){grid-column:2;margin-bottom:12px}
+}
+/* повторение и ошибки на широком экране: карточка посередине, а не прижата к левому краю */
+@media (min-width:900px) and (min-height:501px){.rv-top,.rv-box>*,.mistake-empty{margin-inline:auto}.rv-box>.btn,.rv-acts{width:100%}}
+/* окно зикра: кружок счёта целиком и на низком ноутбуке */
+.zk-modal{--zk-h:clamp(230px,calc(100vh - 424px),min(52vh,480px))}
+@media (max-height:699px){.zk-modal .ts-count{height:136px}}
+/* самые узкие экраны (сложенный Galaxy Fold, 280): «Ещё», профиль и цель дня без обрезанных слов */
+.mc-quiz,.mc-name{grid-template-columns:minmax(0,1fr)}
+@media (max-width:319px){
+  .more-bento .mc:not(.mc-cal){padding:12px 9px}.more-bento .mc:not(.mc-cal) .mc-k{flex-direction:column;gap:4px;font-size:14px;text-align:center}.more-bento .mc:not(.mc-cal) .mc-go{display:none}
+  .mc-pill{font-size:11.5px;padding:3px 8px}
+  .pf-top{gap:10px}.pf-ava{width:46px;height:46px;border-radius:15px}.pf-id h1{font-size:19px}.pf-pen{width:38px;height:38px}
+  .pf-row{flex-wrap:nowrap;gap:8px;padding:12px}.pf-row>*{min-width:0}
+  .as-card .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;border-radius:18px}.as-card .seg button{padding:8px 2px;font-size:12.5px;border-radius:14px}
+}
+/* высокий экран стоя (монитор, повёрнутый набок): карточки главной выше, без пустоты над вопросами */
+@media (min-width:900px) and (min-height:1400px) and (orientation:portrait){
+  .home-grid{--sp:clamp(0px,(100vh - 1330px)/3,260px)}
+  .home-hero{min-height:calc(200px + var(--sp));align-items:center}
+  .hq{min-height:calc(74px + var(--sp)*.75);padding-inline:20px}.hq-ic.has-pic{width:60px!important;height:60px!important}.hq-t b{font-size:18px}.hq-t small{font-size:14px}
+  .home-path{padding-block:calc(16px + var(--sp)*.2);gap:calc(10px + var(--sp)*.08);align-content:center}
+  .hg-ayah .aod .aod-ar[lang="ar"]{font-size:calc(40px*var(--arz))}.hg-ayah .aod .aod-tl{font-size:19px}
+}
+@media screen and (min-width:1400px) and (min-height:2200px) and (orientation:portrait){.home-grid{--sp:clamp(0px,(100*var(--vh)/var(--z) - 1330px)/3,260px)}}
+/* «Слоги» в узкой плитке: три слога помещаются целиком */
+@media (min-width:701px) and (max-width:1279px){.tile-harakat .exercise-sample{container-type:inline-size}.tile-harakat .exercise-sample [lang="ar"]:not([lang="ar"] *){font-size:min(1em*2.6,19cqi)}}
+/* время намазов на планшете и раскрытой раскладушке: время слева, кибла справа; небо доходит до края карточки */
+@media (min-width:600px){.pw-sky img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}}
+@media (min-width:640px) and (max-width:899px) and (min-height:501px){
+  .pw-wrap:has(>.pw-src){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr}
+  .pw-wrap:has(>.pw-src)>*{grid-column:2}.pw-wrap:has(>.pw-src)>.pw{grid-column:1;grid-row:1/4}
+  .pw-wrap:has(>.pw-src):has(>.warn){grid-template-rows:auto auto auto 1fr}.pw-wrap:has(>.pw-src):has(>.warn)>.pw{grid-row:1/5}
+  .pw-wrap:has(>.pw-src)>.qb{align-content:center}
+  .pw-wrap:has(>.pw-src)>.pw{display:flex;flex-direction:column}.pw-wrap:has(>.pw-src) .pw-list{flex:1;display:flex;flex-direction:column}.pw-wrap:has(>.pw-src) .pw-list li{flex:1}
+}
+@media (min-width:640px) and (max-width:899px) and (min-height:501px){.slide-clip>.nz-steps.car>li>.nz-st-pic{align-self:center}}

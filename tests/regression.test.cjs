@@ -1078,3 +1078,8 @@ test('certificate: every language has its sheet and nothing refers to a missing 
   for (const l of ['ru', 'kk', 'tr']) assert.ok(fs.statSync(path.join(__dirname, `../img/ui/sertifikat-${l}.webp`)).size < 130000);
   assert.equal(/sertifikat-(ugol|pechat)/.test(source + fs.readFileSync(path.join(__dirname, '../app.css'), 'utf8')), false);
 });
+test('layout: no page holds an empty screen above the footer once its content is ready', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../app.css'), 'utf8'), last = [...css.matchAll(/(?:^|\n)main\{min-height:([^;}]+)/g)].pop();
+  assert.equal(last[1], '0');
+  assert.ok(css.lastIndexOf('main:has(.sk-rows') > last.index, 'запас высоты остаётся только у заготовок');
+});

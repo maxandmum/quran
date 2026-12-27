@@ -120,12 +120,11 @@ html{background:var(--kf) fixed}body{margin:0}
 @media(min-width:1280px){.sk-h .g{grid-template-columns:minmax(0,1fr) 380px;gap:28px}.sk-h .np .c+.c{width:108px}}
 @media(orientation:landscape) and (max-height:500px) and (max-width:1023px){
 #sk{padding-left:calc(68px + env(safe-area-inset-left,0px))}.sk-main{padding-top:14px}.sk-side{width:calc(68px + env(safe-area-inset-left,0px));padding:10px 10px 10px calc(10px + env(safe-area-inset-left,0px));justify-content:center;gap:6px}.sk-side>:not(.r),.sk-side .r .l{display:none}.sk-side .r{height:44px;padding:0;justify-content:center}
-.sk-h .hh{display:none}.sk-h .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:12px 16px}.sk-h .he{grid-column:1;grid-row:1/3;height:auto;min-height:var(--hh,var(--hd));padding:16px}.sk-h .q{grid-column:2;grid-row:1}.sk-h .q .c{height:66px}.sk-h .np{grid-column:2;grid-row:2}.sk-h .np .c+.c{width:92px}.sk-h :is(.ad,.pa){height:244px}
+.sk-h .hh{display:none}.sk-h .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:12px 16px}.sk-h .he{grid-column:1;grid-row:1/3;height:auto;min-height:var(--hh,var(--hd));padding:16px}.sk-h .q{grid-column:2;grid-row:1}.sk-h .q .c{height:66px}.sk-h .np{grid-column:2;grid-row:2}.sk-h .np .c+.c{width:92px}.sk-h :is(.ad,.pa){grid-column:1/-1;height:244px}.sk-h .pa{height:182px}
 .sk-s .pb{height:56px;padding:6px 12px}.sk-s .pb .l{display:none}.sk-s .rs{margin-top:10px}.sk-s .sh{height:93px}}
-@media(orientation:landscape) and (max-height:500px) and (max-width:899px){.sk-h .ad{height:325px}:root .sk-side .r.r{background:none}}
-@media(orientation:landscape) and (max-height:500px) and (max-width:699px){.sk-h .q .c{height:70px}}
-@media(orientation:landscape) and (max-height:500px) and (min-width:900px) and (max-width:1023px){.sk-h .a,.sk-h .b{display:flex;flex-direction:column;gap:14px}.sk-h .he{min-height:0;height:var(--hh,var(--hd))}}
-@media screen and (min-width:2400px) and (min-height:1160px){:root{--kz:1.2}body{zoom:var(--kz)}}@media screen and (min-width:2700px) and (min-height:1420px){:root{--kz:1.35}}@media screen and (min-width:2900px) and (min-height:1540px){:root{--kz:1.5}}@media screen and (min-width:3200px) and (min-height:1760px){:root{--kz:1.7}}@media screen and (min-width:3600px) and (min-height:1960px){:root{--kz:1.9}}@media screen and (min-width:4800px) and (min-height:2560px){:root{--kz:2.4}}
+@media(orientation:landscape) and (max-height:500px) and (max-width:760px){:root{--hd:239px}[lang=kk]{--hd:252px}[lang=tr]{--hd:210px}.sk-h .q .c{height:64px}[lang=tr] .sk-h .q .c{height:49px}}@media(orientation:landscape) and (max-height:500px) and (max-width:899px){:root .sk-side .r.r{background:none}}
+@media(orientation:landscape) and (max-height:500px) and (min-width:900px) and (max-width:1023px){.sk-h .a,.sk-h .b{display:flex;flex-direction:column;gap:14px}.sk-h .he{min-height:0;height:var(--hh,var(--hd))}.sk-h .pa{height:198px}.sk-h .ad{flex:1;height:auto}}
+@media screen and (min-width:2400px) and (min-height:1160px),screen and (min-width:1400px) and (min-height:2200px) and (orientation:portrait){:root{--kz:1.2}body{zoom:var(--kz)}}@media screen and (min-width:2700px) and (min-height:1420px){:root{--kz:1.35}}@media screen and (min-width:2900px) and (min-height:1540px){:root{--kz:1.5}}@media screen and (min-width:3200px) and (min-height:1760px){:root{--kz:1.7}}@media screen and (min-width:3600px) and (min-height:1960px){:root{--kz:1.9}}@media screen and (min-width:4800px) and (min-height:2560px){:root{--kz:2.4}}
 @media screen and (min-width:3000px) and (min-height:1160px) and (min-aspect-ratio:21/10){:is([data-sk=home],[data-sk=koran]) .sk-main{max-width:1440px}}
 /* долгая загрузка и ошибка */
 #sk-n{position:fixed;z-index:70;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100% - 32px));box-sizing:border-box;padding:12px 18px;border-radius:20px;background:var(--kc);color:var(--ki);border:1px solid var(--kl);box-shadow:0 12px 34px rgba(8,36,27,.32);font:500 15px/1.45 system-ui,"Segoe UI",sans-serif;text-align:center}
@@ -170,8 +169,8 @@ addEventListener("error",function(e){var g=e.target;if(d.getElementById("sk")&&(
 <div class="sk-tab"><span><i class="o"></i><i class="l"></i></span><span><i class="o"></i><i class="l"></i></span><span><i class="o"></i><i class="l"></i></span><span><i class="o"></i><i class="l"></i></span><span><i class="o"></i><i class="l"></i></span></div>
 </div>
 <!-- после скелета: стиль в начале страницы держал бы экран пустым, пока не доедет -->
-<link rel="stylesheet" href="app.css?v=184">
+<link rel="stylesheet" href="app.css?v=185">
 <noscript><style>#sk{display:none}</style>Бұл сайт JavaScript-ті қажет етеді. / Для работы сайта нужен JavaScript.</noscript>
-<script src="app.js?v=184" defer></script>
+<script src="app.js?v=185" defer></script>
 </body>
 </html>
