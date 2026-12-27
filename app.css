@@ -1,4 +1,4 @@
-/* iqra-build:193 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:194 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4302,7 +4302,7 @@ body.flow-on main{padding-bottom:0}
   --pin:rgba(255,255,255,.075);--pinl:rgba(255,255,255,.1);--pill:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.065) 45%,rgba(255,255,255,.12));--pills:inset 0 0 10px rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.3);--pon:#a4ecce;--gev:#ecc98f;
   --cg:linear-gradient(160deg,rgba(255,255,255,.105),rgba(255,255,255,.035) 42%,rgba(255,255,255,.06)),rgba(12,46,35,.5);--cga:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03) 42%,rgba(255,255,255,.05)),rgba(12,46,35,.8);--cs:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.085),inset 0 0 18px rgba(255,255,255,.03),0 12px 30px rgba(0,14,9,.26)}}
 /* слабые устройства, «уменьшить прозрачность», браузеры без размытия: те же формы, но плотный фон */
-:root.no-glass{--pg:var(--surface);--pgw:var(--surface);--pg4:var(--surface);--pwd:var(--surface);--pf:none;--pf4:none;--pwf:none}
+:root.no-glass{--pwd:var(--surface);--pf:none;--pf4:none;--pwf:none}
 @media (prefers-reduced-transparency:reduce){:root:root{--pg:var(--surface);--pgw:var(--surface);--pg4:var(--surface);--pwd:var(--surface);--pf:none;--pf4:none;--pwf:none;--cg:var(--surface);--cga:var(--surface)}}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){:root:root{--pg:var(--surface);--pgw:var(--surface);--pg4:var(--surface);--pwd:var(--surface);--pf:none;--pf4:none;--pwf:none}}
 
@@ -4370,3 +4370,41 @@ body.flow-on main{padding-bottom:0}
 .mistake-tabs{width:auto}.mistake-tabs .tog{flex:1 0 auto;min-height:44px}
 .duas-nav{gap:2px;padding:4px;margin-bottom:12px;border-radius:999px}.duas-nav button{background:none;color:var(--muted)}
 .kn-find .seg{background:var(--pin);padding:3px;gap:2px;margin-block:-3px}
+
+/* ═════════════ v194: стекло на остальных страницах — намаз, профиль, учёба, окна, настройки в суре, зикр и календарь, буквы и викторина ═════════════
+   Карточки без размытия, как на «Главной» (--cg/--cs), окна — как «Ещё» (--pgw/--pwf). Не трогаем аяты, дуа, ответы, списки сур, таблицы намазов, карточки с рисунком.
+   --tr — дорожка полос, колец и пустые ячейки на стекле (--surface-2 на нём сливалась), --cgp — стекло с зелёным акцентом */
+:root{--tr:rgba(15,82,62,.13);--cgp:linear-gradient(160deg,rgba(255,255,255,.6),rgba(255,255,255,.25) 45%,rgba(255,255,255,.4)),var(--primary-soft)}
+:root[data-theme="dark"]{--tr:rgba(255,255,255,.13);--cgp:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 42%,rgba(255,255,255,.06)),rgba(38,104,80,.62)}
+@media (prefers-color-scheme:dark){:root[data-theme="system"]{--tr:rgba(255,255,255,.13);--cgp:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 42%,rgba(255,255,255,.06)),rgba(38,104,80,.62)}}
+@media (prefers-reduced-transparency:reduce){:root:root{--cgp:var(--primary-soft);--tr:var(--surface-2)}}
+:root body :is(.np-card,.nz-five a,.nz-rlist,.nz-today,.nz-link,.qb,.qb-mini,.pw-act .btn.ghost,
+  .pf .pf-card,.pf .pf-today,.pf .pf-awc,.pf-q,.pf-list,
+  .menu-card,.menu-fold,details.path-mod,.exercise-tile,.exam-row,.read.exam>.card,.pl-intro,.rv-c,.rv-card.ok,.rv-card.empty,.rv-card.pl-card,.mistake-empty,.flow-stats>div,.flow-can,
+  .reading-panel,.reading-settings,
+  .zk-item,.zk-empty,.cal-main,.up-r,
+  .alt,.tj-card,.qz-tile,.info-faq-item,.info-source-card,.info-facts>div,.photo-credit){background:var(--cg);border-color:transparent;box-shadow:var(--cs)}
+:root body :is(.practice-recall>a,.lesson-result){background:var(--cgp);border-color:transparent;box-shadow:var(--cs)}
+:root body .ram-tile{box-shadow:inset 0 1px 0 rgba(255,235,200,.3),inset 0 0 0 1px rgba(226,184,119,.16),0 10px 28px rgba(0,14,9,.14)}
+:root body .cal-d:not(.today,.fri,.sel){background:var(--pin);border-color:transparent}
+/* полосы, кольца, пустые дни и ненадетые награды */
+:root body :is(.bar,.hp-bar,.pm-bar,.pf-bar,.pf-week div:not(.on)>i,.pf-aw .b:not(.on)>i:not(.has-pic)){background-color:var(--tr)}
+.pf-ring .tr{stroke:var(--tr)}
+:root body .home-path .study-meter{background-color:var(--tr)}:root body .home-path .study-meter::-webkit-progress-bar{background:var(--tr)}
+.pf-qi em:not(.on){background:var(--surface-2)}
+/* скругления как у карточек «Главной» */
+:root body :is(.practice-recall>a,.menu-card,.menu-fold,.exercise-tile){border-radius:20px}
+.exercise-tile .exercise-sample{border-radius:12px}
+@media (hover:hover){:root body :is(a.np-card,.nz-five a,.pf-q,.menu-card,.exercise-tile,.exam-row,.zk-item,.up-r,.alt,.tj-card,.qz-tile,.practice-recall>a):hover{filter:brightness(1.06)}.pf-row:hover{background:var(--pin)}}
+:root[data-theme="light"] body :is(a.np-card,.nz-five a,.pf-q,.menu-card,.exercise-tile,.exam-row,.zk-item,.up-r,.alt,.tj-card,.qz-tile,.practice-recall>a):hover{filter:brightness(.985)}
+/* окна: предупреждение, выбор города, счётчик зикра на ПК; подсказка правила лежит на аятах, поэтому плотнее */
+:root body :is(.modal,.sheet,.zk-modal){background:var(--pgw);-webkit-backdrop-filter:var(--pwf);backdrop-filter:var(--pwf);border-color:transparent;box-shadow:inset 0 1px 0 var(--pr),inset 0 0 0 1px var(--pr2),var(--pglow)}
+:root body :is(.modal-bg,.zk-modal-bg){background:var(--pws)}
+:root body .rtip{background:var(--pg4);-webkit-backdrop-filter:var(--pf4);backdrop-filter:var(--pf4);border-color:transparent;box-shadow:inset 0 1px 0 var(--pr),inset 0 0 0 1px var(--pr2),var(--pglow)}
+.sheet .sbox{background:var(--pin);border-color:transparent;box-shadow:inset 0 0 0 1px var(--pinl)}
+:root body :is(.as-x,.rtip-x,.zk-modal-x,.zk-modal .iconbtn,.modal .iconbtn,.sheet .iconbtn){background:var(--pin);border-color:transparent;box-shadow:inset 0 0 0 1px var(--pinl);color:var(--ink)}
+/* слабые устройства: размытия нет, но тон, блик и кромка те же, просто фон плотный */
+:root.no-glass{--ng:linear-gradient(168deg,rgba(255,255,255,.7),rgba(255,255,255,.25) 45%,rgba(255,255,255,.5)),#e9f2ed;--pg:var(--ng);--pgw:var(--ng);--pg4:var(--ng)}
+:root.no-glass[data-theme="dark"]{--ng:linear-gradient(168deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 42%,rgba(255,255,255,.055)),#0f2f25}
+@media (prefers-color-scheme:dark){:root.no-glass[data-theme="system"]{--ng:linear-gradient(168deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 42%,rgba(255,255,255,.055)),#0f2f25}}
+@media (prefers-reduced-transparency:reduce){:root:root.no-glass{--pg:var(--surface);--pgw:var(--surface);--pg4:var(--surface)}}
