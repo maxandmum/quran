@@ -1,4 +1,4 @@
-/* iqra-build:190 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:191 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -907,6 +907,55 @@ const sbPill = (() => {
   MQ.addEventListener("change", place); addEventListener("resize", place);
   return { init, sync };
 })();
+/* Переключатели («Уроки / Повторить», тема, язык, вкладки «Корана»…): одна стеклянная капля на все пункты.
+   Она сама появляется в каждом таком блоке и переезжает к выбранному пункту той же пружиной, что и левое меню. */
+const glDrop = (() => {
+  const SEL = ".subtabs,.kn-tabs,.seg,.lang,.n99-seg,.gseg,.zk-tabs,.duas-nav,.tabs,.hifz-guide,.reading-hide-levels", ON = ["page", "true"], ATTR = ["aria-current", "aria-pressed", "aria-selected"];
+  const RM = matchMedia("(prefers-reduced-motion: reduce)"), W = 12.5, Z = .74, wd = W * Math.sqrt(1 - Z * Z);
+  const at = (a, b, t) => { const d = a - b, q = Z * W; return b + Math.exp(-q * t) * (d * Math.cos(wd * t) + q * d / wd * Math.sin(wd * t)); };
+  const st = new WeakMap(), kinds = new Map(); // где капля стоит сейчас; последний блок каждого вида — новая страница или новое окно продолжают его движение
+  const items = n => [...n.children].filter(c => !c.classList.contains("gl-drop"));
+  const kind = n => [...n.classList].filter(c => c !== "gl-sw").join(".") + items(n).map(c => c.getAttribute("href") || "").join();
+  const css = (x, y) => `translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`;
+  function sync(n) {
+    if (!n.isConnected || n.closest("main.v-next,main.v-old")) return;
+    const list = items(n), i = list.findIndex(c => ATTR.some(k => ON.includes(c.getAttribute(k)))), a = list[i];
+    let s = st.get(n), p = s?.p;
+    if (!a) { if (p) p.style.opacity = "0"; if (s) s.i = -1; return; }
+    if (!a.offsetWidth) return;
+    if (!p || p.parentNode !== n) {
+      p = h("i", { class: "gl-drop", "aria-hidden": "true" }); n.prepend(p); n.classList.add("gl-sw");
+      const k = kind(n), was = kinds.get(k); kinds.set(k, n);
+      s = { ...(was && was !== n && !was.isConnected && st.get(was) || { i: -1 }), p, an: null }; st.set(n, s); RO.observe(n);
+    }
+    const g = { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight }, o = s.g, move = o && s.i >= 0 && s.i !== i && s.n === list.length;
+    if (o && s.i === i && o.x === g.x && o.y === g.y && o.w === g.w && o.h === g.h && p.style.width) return;
+    let from = o; if (move && s.an?.playState === "running") { const t = s.an.currentTime / 1000, f = s.from; from = { x: at(f.x, o.x, t), y: at(f.y, o.y, t), w: at(f.w, o.w, t), h: at(f.h, o.h, t) }; }
+    s.an?.cancel(); s.an = null; s.g = g; s.i = i; s.n = list.length; s.from = from;
+    p.style.cssText = `width:${g.w}px;height:${g.h}px;transform:${css(g.x, g.y)};border-radius:${getComputedStyle(a).borderTopLeftRadius}`;
+    if (!move) return;
+    if (RM.matches) { p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" }); return; }
+    // на ходу капля чуть вытягивается, но за край дорожки не выходит
+    const maxX = Math.max(...list.map(c => c.offsetLeft + c.offsetWidth)), minX = Math.min(...list.map(c => c.offsetLeft)), maxY = Math.max(...list.map(c => c.offsetTop + c.offsetHeight)), minY = Math.min(...list.map(c => c.offsetTop));
+    const kf = []; let px = from.x, py = from.y;
+    for (let t = 0; t < .95; t += 1 / 60) {
+      const w0 = at(from.w, g.w, t), h0 = at(from.h, g.h, t), x = at(from.x, g.x, t), y = at(from.y, g.y, t), vx = Math.min(.22, Math.abs(x - px) * .0132), vy = Math.min(.22, Math.abs(y - py) * .0132); px = x; py = y;
+      const w = w0 * (1 + vx - vy * .18), hh = h0 * (1 + vy - vx * .18), X = Math.min(maxX - w, Math.max(minX, x - (w - w0) / 2)), Y = Math.min(maxY - hh, Math.max(minY, y - (hh - h0) / 2));
+      kf.push({ transform: css(X, Y), width: w.toFixed(2) + "px", height: hh.toFixed(2) + "px" });
+    }
+    kf.push({ transform: css(g.x, g.y), width: g.w + "px", height: g.h + "px" });
+    s.an = p.animate(kf, { duration: 950, easing: "linear" });
+  }
+  const scan = root => { if (root.matches?.(SEL)) sync(root); root.querySelectorAll?.(SEL).forEach(sync); };
+  const RO = new ResizeObserver(es => es.forEach(e => { if (e.target.isConnected) sync(e.target); else RO.unobserve(e.target); }));
+  new MutationObserver(ms => {
+    const hit = new Set();
+    for (const m of ms) if (m.type === "attributes") { const n = m.target.parentElement; if (n?.matches(SEL)) hit.add(n); }
+      else for (const e of m.addedNodes) if (e.nodeType === 1 && !e.classList.contains("gl-drop")) { if (e.parentElement?.matches(SEL)) hit.add(e.parentElement); if (e.matches(SEL)) hit.add(e); if (e.firstElementChild) e.querySelectorAll(SEL).forEach(x => hit.add(x)); }
+    hit.forEach(sync);
+  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ATTR });
+  return { scan };
+})();
 /* Стеклянная «капля» под активной вкладкой: перетекает между вкладками, растёт при нажатии, ведётся пальцем */
 const tbPill = (() => {
   const MQ = matchMedia("(max-width:899px) and (min-height:501px)");
@@ -1195,7 +1244,7 @@ async function route() {
   if (SK) SK.done();
   document.body.dataset.page = p0 || "home";
   document.querySelectorAll("main.v-old").forEach(el => el.remove());
-  view.classList.remove("v-next"); view.removeAttribute("style"); view.inert = false;
+  view.classList.remove("v-next"); view.removeAttribute("style"); view.inert = false; glDrop.scan(view);
   syncTopBack(view);
   window.scrollTo(0, nav.y > 0 ? nav.y : ROUTE_Y || 0); ROUTE_Y = null;
   view.focus({ preventScroll: true });

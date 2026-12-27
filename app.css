@@ -1,4 +1,4 @@
-/* iqra-build:190 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:191 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4283,3 +4283,88 @@ body.flow-on main{padding-bottom:0}
 @media (prefers-reduced-transparency:reduce){.sg-l{display:none}.side-gl{background:var(--surface)}}
 @media (prefers-reduced-motion:reduce){.snav a,.snav-more,.snav a svg *{transition:none!important}}
 @media print{.side-gl{display:none!important}}
+
+/* ═════════════ v191: жидкое стекло — «Главная», нижнее меню, плеер, панель «Слушать», «Ещё», окна, переключатели ═════════════
+   --pg/--pf — стекло и размытие под ним, --pg4/--pf4 — плотнее (под панелью едут аяты), --pwf — окна, --pr/--pr2 — кромка,
+   --pin/--pinl — углубление и его линия, --pill/--pills/--pon — капля выбранного пункта, --cg/--cs — карточки «Главной» (без размытия) */
+:root{--pg:linear-gradient(168deg,rgba(255,255,255,.52),rgba(255,255,255,.2) 45%,rgba(255,255,255,.36)),rgba(238,246,241,.42);--pf:blur(14px) saturate(180%) brightness(1.06);--pr:#fff;--pr2:rgba(255,255,255,.6);--pglow:inset 0 0 16px rgba(255,255,255,.6),0 14px 36px rgba(16,60,45,.2);
+  --pwf:blur(22px) saturate(150%) brightness(1.1);--pgw:linear-gradient(168deg,rgba(255,255,255,.52),rgba(255,255,255,.2) 45%,rgba(255,255,255,.36)),rgba(240,247,243,.66);--pws:rgba(30,70,55,.22);--pwd:#f3f8f5;--pg4:linear-gradient(168deg,rgba(255,255,255,.6),rgba(255,255,255,.3) 45%,rgba(255,255,255,.45)),rgba(238,246,241,.8);--pf4:blur(20px) saturate(170%);
+  --pin:rgba(255,255,255,.5);--pinl:rgba(15,70,52,.13);--pill:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.62));--pills:inset 0 1px 0 #fff,0 5px 16px rgba(16,60,45,.17);--pon:#0f5a47;--gev:#7f5122;
+  --cg:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.62) 45%,rgba(255,255,255,.7));--cga:linear-gradient(160deg,rgba(255,255,255,.86),rgba(255,255,255,.74));--cs:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.75),0 10px 28px rgba(16,60,45,.1)}
+:root[data-theme="dark"]{--pg:linear-gradient(168deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 42%,rgba(255,255,255,.075)),rgba(9,38,29,.44);--pf:blur(14px) saturate(170%) brightness(.82);--pr:rgba(255,255,255,.5);--pr2:rgba(255,255,255,.13);--pglow:inset 0 0 18px rgba(255,255,255,.05),0 16px 40px rgba(0,0,0,.42);
+  --pwf:blur(22px) saturate(170%) brightness(.62);--pgw:var(--pg);--pws:rgba(2,18,13,.28);--pwd:#16302a;--pg4:linear-gradient(168deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 42%,rgba(255,255,255,.07)),rgba(9,38,29,.8);--pf4:blur(20px) saturate(160%) brightness(.8);
+  --pin:rgba(255,255,255,.075);--pinl:rgba(255,255,255,.1);--pill:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.065) 45%,rgba(255,255,255,.12));--pills:inset 0 0 10px rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.3);--pon:#a4ecce;--gev:#ecc98f;
+  --cg:linear-gradient(160deg,rgba(255,255,255,.105),rgba(255,255,255,.035) 42%,rgba(255,255,255,.06)),rgba(12,46,35,.5);--cga:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03) 42%,rgba(255,255,255,.05)),rgba(12,46,35,.8);--cs:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.085),inset 0 0 18px rgba(255,255,255,.03),0 12px 30px rgba(0,14,9,.26)}
+@media (prefers-color-scheme:dark){:root[data-theme="system"]{--pg:linear-gradient(168deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 42%,rgba(255,255,255,.075)),rgba(9,38,29,.44);--pf:blur(14px) saturate(170%) brightness(.82);--pr:rgba(255,255,255,.5);--pr2:rgba(255,255,255,.13);--pglow:inset 0 0 18px rgba(255,255,255,.05),0 16px 40px rgba(0,0,0,.42);
+  --pwf:blur(22px) saturate(170%) brightness(.62);--pgw:var(--pg);--pws:rgba(2,18,13,.28);--pwd:#16302a;--pg4:linear-gradient(168deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 42%,rgba(255,255,255,.07)),rgba(9,38,29,.8);--pf4:blur(20px) saturate(160%) brightness(.8);
+  --pin:rgba(255,255,255,.075);--pinl:rgba(255,255,255,.1);--pill:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.065) 45%,rgba(255,255,255,.12));--pills:inset 0 0 10px rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.3);--pon:#a4ecce;--gev:#ecc98f;
+  --cg:linear-gradient(160deg,rgba(255,255,255,.105),rgba(255,255,255,.035) 42%,rgba(255,255,255,.06)),rgba(12,46,35,.5);--cga:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03) 42%,rgba(255,255,255,.05)),rgba(12,46,35,.8);--cs:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.085),inset 0 0 18px rgba(255,255,255,.03),0 12px 30px rgba(0,14,9,.26)}}
+/* слабые устройства, «уменьшить прозрачность», браузеры без размытия: те же формы, но плотный фон */
+:root.no-glass{--pg:var(--surface);--pgw:var(--surface);--pg4:var(--surface);--pwd:var(--surface);--pf:none;--pf4:none;--pwf:none}
+@media (prefers-reduced-transparency:reduce){:root:root{--pg:var(--surface);--pgw:var(--surface);--pg4:var(--surface);--pwd:var(--surface);--pf:none;--pf4:none;--pwf:none;--cg:var(--surface);--cga:var(--surface)}}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){:root:root{--pg:var(--surface);--pgw:var(--surface);--pg4:var(--surface);--pwd:var(--surface);--pf:none;--pf4:none;--pwf:none}}
+
+/* карточки «Главной» */
+.home-grid :is(.hq,.np-card,.home-path,.aod),body[data-page="home"] .info-faq-item{background:var(--cg);border-color:transparent;box-shadow:var(--cs)}
+.home-grid .aod{background:var(--cga)}
+.home-grid .home-hero.art{box-shadow:var(--cs)}
+.home-grid .home-hero.art::before{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 1px rgba(255,255,255,.1)}
+.home-grid .ram-tile{box-shadow:inset 0 1px 0 rgba(255,235,200,.3),inset 0 0 0 1px rgba(226,184,119,.16),0 10px 28px rgba(0,14,9,.14)}
+
+/* кромка: светлее сверху слева и снизу справа */
+.tabbar.glass-ui.has-pill::after,.tb-pill::after,.lp::after,.reading-playbar::after,.gl-drop::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(155deg,var(--pr),var(--pr2) 30%,var(--pr2) 72%,var(--pr));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+
+/* нижнее меню (телефон, планшет стоя) */
+@media (max-width:899px) and (min-height:501px){
+  .tabbar.glass-ui{background:var(--pg);-webkit-backdrop-filter:var(--pf);backdrop-filter:var(--pf);border-color:transparent;border-radius:33px;box-shadow:var(--pglow)}
+  :root .tabbar.has-pill .tb-pill{background:var(--pill)!important;box-shadow:var(--pills)!important;border-radius:27px}
+  .tabbar.glass-ui a{color:var(--ink)}
+  .tabbar.glass-ui a[aria-current="page"],.tabbar.tb-press a.tb-hover{color:var(--pon)}
+}
+
+/* телефон лёжа: то же меню полосой слева */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
+  .tabbar.glass-ui{background:var(--pg);-webkit-backdrop-filter:none;backdrop-filter:none;border-right-color:var(--pinl)!important}
+  .tabbar.glass-ui a[aria-current="page"]{color:var(--pon)}
+  .tabbar.glass-ui a[aria-current="page"] svg{border-radius:18px;background:var(--pill);box-shadow:inset 0 0 0 1px var(--pr2),var(--pills)}
+}
+
+/* плеер */
+.lp{background:var(--pg);-webkit-backdrop-filter:var(--pf);backdrop-filter:var(--pf)}
+@media (max-width:899px) and (min-height:501px),(min-width:900px){.lp{background:var(--pg);border-color:transparent;border-radius:28px;box-shadow:var(--pglow)}}
+.lp .lp-b:not([disabled]){background:var(--pin);box-shadow:inset 0 0 0 1px var(--pinl)}
+.lp :is(small,.lp-t){color:color-mix(in srgb,var(--ink) 82%,transparent)}
+
+/* панель «Слушать» в суре: под ней едут аяты, поэтому стекло плотнее */
+.reading-playbar{background:var(--pg4);-webkit-backdrop-filter:var(--pf4);backdrop-filter:var(--pf4);border-color:transparent;border-radius:26px;box-shadow:0 6px 18px rgba(0,20,13,.14)}
+
+/* «Ещё» и небольшие окна. Кромка — тенью внутрь: у прокручиваемого окна слой уехал бы вместе с содержимым */
+.more-bg.in,.more-bg.mw-bg.in,.auth-sheet.in{background:var(--pws)}
+.more.more,.as-card{background:var(--pgw);-webkit-backdrop-filter:var(--pwf);backdrop-filter:var(--pwf);border-color:transparent;box-shadow:inset 0 1px 0 var(--pr),inset 0 0 0 1px var(--pr2),var(--pglow)}
+.more :is(.mc,.mt-tog,.more-list,.more-ig,.mw-t,.mw-list){background:var(--pin);border-color:transparent;box-shadow:inset 0 0 0 1px var(--pinl)}
+.more .mc-ev,.more .mc-ev span:last-child{color:var(--gev)}
+.mw-r+.mw-r{border-top-color:var(--pinl)}
+/* палец тянет окно: размытие на движущемся окне дрожит, поэтому на это время плотный фон того же тона */
+.as-card.dragging,.more.more.dragging{background:linear-gradient(168deg,var(--pin),transparent 42%),var(--pwd);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* переключатели: одна капля на все пункты, переезжает к выбранному (glDrop в app.js) */
+:is(.subtabs,.kn-tabs,.seg,.lang,.n99-seg,.gseg,.zk-tabs,.duas-nav,.tabs){background:var(--pin);box-shadow:inset 0 0 0 1px var(--pinl)}
+.gseg:not(.light){background:rgba(0,32,22,.26);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}.gseg:not(.light) button{color:#e3efe8}
+.gl-sw{position:relative;isolation:isolate}
+.gl-drop{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;background:var(--pill);box-shadow:var(--pills)}
+.gl-sw>:is([aria-current=page],[aria-pressed=true],[aria-selected=true]){background:none!important;color:var(--pon)!important;border-color:transparent!important}
+/* на зелёной карточке намаза стекло одинаковое в обеих темах */
+.gseg:not(.light){--pr:rgba(255,255,255,.55);--pr2:rgba(255,255,255,.16);--pill:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.07) 45%,rgba(255,255,255,.13));--pills:0 5px 14px rgba(0,25,17,.22);--pon:#fff}
+/* шаги заучивания и уровни подсказок */
+.hifz-guide button{background:var(--pin);border-color:transparent}
+/* вкладки «Корана» и «Буквы и правила» — такая же дорожка, как «Уроки / Повторить» */
+.kn-tabs{border:0;border-radius:999px;padding:4px;gap:0}
+.kn-tabs a{flex:1 1 auto;margin:0;border:0;padding:10px 6px;border-radius:999px;text-align:center}
+.tabs{display:flex;flex-wrap:nowrap;width:max-content;max-width:100%;gap:2px;padding:3px;border-radius:999px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar,.subtabs::-webkit-scrollbar{display:none}.subtabs{scrollbar-width:none}
+.tabs .tog{flex:none;height:auto;min-height:38px;padding:8px 14px;border:0;border-radius:999px;background:none;color:var(--muted);font-weight:650;font-size:14px;white-space:nowrap}
+@media (max-width:389px){.tabs{width:auto}.tabs .tog{flex:1 1 auto;justify-content:center;text-align:center;white-space:normal;padding:6px 7px;font-size:13px;line-height:1.2}}
+.mistake-tabs{width:auto}.mistake-tabs .tog{flex:1 0 auto;min-height:44px}
+.duas-nav{gap:2px;padding:4px;margin-bottom:12px;border-radius:999px}.duas-nav button{background:none;color:var(--muted)}
+.kn-find .seg{background:var(--pin);padding:3px;gap:2px;margin-block:-3px}
