@@ -111,3 +111,7 @@ test('translations: every text in data/*.json has all three languages', () => {
   for (const f of fs.readdirSync(path.join(root, 'data')).filter(x => x.endsWith('.json') && x !== 'names99.json')) walk(JSON.parse(fs.readFileSync(path.join(root, 'data', f), 'utf8')), f, false);
   assert.deepEqual(bad.slice(0, 40), []);
 });
+test('translations: dates and numbers never borrow another language', () => {
+  const src = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  assert.equal(/"kk" \? "ru"|"tr" \? "ru"/.test(src), false);
+});

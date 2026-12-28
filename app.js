@@ -1,4 +1,4 @@
-/* iqra-build:197 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:198 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -4170,12 +4170,11 @@ async function nzRamadan(v) {
     calc = true; if (c.src === "dy") try { return dyCalc(c, d, rows); } catch (e) {}
     if (!hasCityCoords(c)) return Object.fromEntries(PT_KEYS.map(k => [k, "—"])); return c.src === "dumk" ? calcTimes(d, +c.lat, +c.lng, cityOff(c, d), 15, 15) : calcTimes(d, +c.lat, +c.lng, cityOff(c, d)); });
   loading.remove();
-  const wd = new Intl.DateTimeFormat(S.lang === "kk" ? "ru" : S.lang, { weekday: "short" }), dm = new Intl.DateTimeFormat(S.lang === "kk" ? "ru" : S.lang, { day: "numeric", month: "short" });
   const td = ymd(new Date());
   // все времена намаза по дням; сухур (имсак) и ифтар (магриб) выделены
   const cols = [["fajr", LX("Сухур", "Сәресі", "İmsak"), "suh"], ["sunrise", LX("Восход", "Күн шығу", "Güneş")], ["dhuhr", LX("Зухр", "Бесін", "Öğle")], ["asr", LX("Аср", "Екінті", "İkindi")], ["maghrib", LX("Ифтар", "Ауызашар", "İftar"), "ift"], ["isha", LX("Иша", "Құптан", "Yatsı")]];
   const body = R.map(([d, p], i) => { const t = T0[i], q = p.d === 27;
-    return `<tr class="${ymd(d) === td ? "now" : ""}${q ? " qadr" : ""}"><td class="rd"><b class="num">${p.d}</b><small>${esc(dm.format(d))}<br>${esc(wd.format(d))}</small></td>${cols.map(([k, , cl]) => `<td class="num${cl ? " " + cl : ""}">${esc(t[k] || "")}</td>`).join("")}</tr>`; }).join("");
+    return `<tr class="${ymd(d) === td ? "now" : ""}${q ? " qadr" : ""}"><td class="rd"><b class="num">${p.d}</b><small>${esc(dayMon(d))}<br>${esc(wdShort(d))}</small></td>${cols.map(([k, , cl]) => `<td class="num${cl ? " " + cl : ""}">${esc(t[k] || "")}</td>`).join("")}</tr>`; }).join("");
   const year = R[0][1].y;
   v.append(h("div", { class: "ram-box" }, h("div", { class: "ram-h" }, h("span", { class: "ar", lang: "ar" }, "رَمَضَان"), h("div", {}, h("b", {}, `${LX("Рамадан", "Рамазан", "Ramazan")} ${year}`), h("small", { class: "muted" }, cityT(c))), h("button", { class: "pill ram-city", type: "button", onclick: chooseCity, html: icon("pin") + `<span class="rc-full">${esc(LX("Сменить город", "Қаланы ауыстыру", "Şehri değiştir"))}</span><span class="rc-short">${esc(LX("Город", "Қала", "Şehir"))}</span>` })),
     h("div", { class: "rk-wrap ram-wrap", html: `<table class="ram"><thead><tr><th>${esc(LX("День", "Күн", "Gün"))}</th>${cols.map(([, n, cl]) => `<th class="${cl || ""}">${esc(n)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>` })),
@@ -5862,6 +5861,8 @@ const dateLong = (d, opt = { day: "numeric", month: "long" }) => {
   return new Intl.DateTimeFormat(LX("ru-RU", "kk-KZ", "tr-TR"), opt).format(d);
 };
 const monthYear = d => S.lang === "kk" ? `${KK_MON[d.getMonth()]} ${d.getFullYear()}` : new Intl.DateTimeFormat(LX("ru-RU", "kk-KZ", "tr-TR"), { month: "long", year: "numeric" }).format(d).replace(/\s*г\.?$/, "");
+// «8 февр.», «8 ақп.», «8 Şub»
+const dayMon = d => S.lang === "kk" ? `${d.getDate()} ${KK_MON[d.getMonth()].slice(0, 3)}.` : new Intl.DateTimeFormat(LX("ru-RU", "kk-KZ", "tr-TR"), { day: "numeric", month: "short" }).format(d);
 const wdShort = d => S.lang === "kk" ? KK_WDS[d.getDay()] : new Intl.DateTimeFormat(S.lang, { weekday: "short" }).format(d).replace(".", "");
 const holiWhen = x => x.e.night ? LX(`в ночь на ${dateLong(x.date)}`, `${dateLong(x.date)} түні`, `${dateLong(addDays(x.date, -1))} akşamı`) : dateLong(x.date, { weekday: "long", day: "numeric", month: "long" });
 // желательный пост: пн, чт и «белые дни» 13–15; кроме Рамадана, праздников и дней ташрика
