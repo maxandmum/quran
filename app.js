@@ -1,4 +1,4 @@
-/* iqra-build:198 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:199 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -5751,6 +5751,8 @@ async function pageNames(v) {
       if (e.button > 0 || !e.isPrimary) return;
       settle(); clearTimeout(snapT); card.style.transition = "none"; card.style.transform = "";
       z = uiZ(); x0 = lastX = e.clientX / z; y0 = e.clientY / z; lastT = e.timeStamp; dx = 0; v = 0; moved = false;
+      // мышь: резкий рывок уводит указатель с колоды за одно событие — без захвата отпускание потерялось бы
+      if (e.pointerType === "mouse") try { card.setPointerCapture(e.pointerId); } catch (er) {}
     });
     stage.addEventListener("pointermove", e => {
       if (x0 == null || !e.isPrimary) return;
