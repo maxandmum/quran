@@ -234,7 +234,8 @@ function backupFixture() {
     lessonSteps: { 2: 'practice' }, place: { lv: 2, at: '2026-11-05', sc: [90, 40, null, 0] }, placeFrom: 31, goal: 60,
     tsb: { k: 1, day: '2026-11-05', d: { sub: 33 }, t: { sub: 99 }, vib: true, goal: '2026-11-05' },
     zkFav: ['tawhid'], azk: { day: '2026-11-05', c: { ev_one: 'done' } }, duaG: 2,
-    lang: 'ru', theme: 'dark', city: { title: 'Private city', lat: 41 }, certName: 'Private name', off: { 1: { complete: true } } };
+    lang: 'ru', theme: 'dark', stars: { 1: 3, 2: 1 }, qz: { d: { '2026-11-05': 9 }, b: { iman: 10 }, s: { iman: 3 } },
+    city: { id: '9541', title: 'İstanbul', sub: '', lat: '41.0138', lng: '28.9497', tz: 3, src: 'dy' }, certName: 'Тест Имя', off: { 1: { complete: true } } };
 }
 const plain = value => JSON.parse(JSON.stringify(value));
 function readingHarness() { return load(section('function readingAudioPreferences(', 'async function pageSura('), {}); }
@@ -289,7 +290,7 @@ test('reading: read and hifz defaults differ while invalid saved preferences fal
   assert.deepEqual(plain(ctx.readingAudioPreferences({ rate: 99, repeats: -1, mode: '<script>' }, false)), { rate: 1, repeats: 1, mode: 'ayah' });
   assert.deepEqual(plain(ctx.readingAudioPreferences({ rate: 0.75, repeats: 5, mode: 'range' }, true)), { rate: 0.75, repeats: 5, mode: 'range' });
 });
-test('backup: export/import preserves learning, review, bookmarks and award history without device or personal data', () => {
+test('backup: export/import preserves learning, review, bookmarks and award history, plus stars, quiz, name and city but no device data', () => {
   const ctx = backupHarness(), backup = ctx.makeProgressBackup(backupFixture());
   const parsed = ctx.parseProgressBackup(JSON.stringify(backup));
   assert.deepEqual(plain(parsed), plain(backup));
@@ -299,7 +300,7 @@ test('backup: export/import preserves learning, review, bookmarks and award hist
   const legacy = plain(backup); legacy.progress.hifz[1][1] = true;
   assert.equal(ctx.parseProgressBackup(JSON.stringify(legacy)).progress.hifz[1][1], true);
   assert.equal(parsed.progress.exams[2].score, undefined);
-  for (const key of ['city', 'certName', 'off', 'lang', 'theme']) assert.equal(Object.hasOwn(parsed.progress, key), false);
+  for (const key of ['off', 'lang', 'theme']) assert.equal(Object.hasOwn(parsed.progress, key), false);
 });
 test('backup: a beginner backup is valid and includes empty optional progress sections', () => {
   const ctx = backupHarness();
@@ -1120,10 +1121,16 @@ test('places: every city of Kazakhstan and Russia is offered and found in three 
   const h = load(section('const IST_ID =', 'let CITY_SHEET_CLOSE') + ';this.o = { placesLoad, placeFind, placeKey, placeCity, placeNearRu, cityLat };', { S: { lang: 'ru' }, L: o => o.ru, fetchJSON: async () => d }).o;
   const P = await h.placesLoad();
   assert.equal(P.kz.length, 90); assert.equal(P.ru.length, 1100); assert.equal(P.tr.length, 81); assert.equal(new Set(P.kz.map(r => r.x[0])).size, 90);
-  for (const r of [...P.kz, ...P.ru, ...P.tr]) for (const l of ['kk', 'ru', 'tr']) {
+  for (const r of [...P.kz, ...P.ru, ...P.tr, ...P.il.filter(r => r.tr !== r.prov.tr)]) for (const l of ['kk', 'ru', 'tr']) {
     const n = r[l]; assert.ok(n, JSON.stringify(r.x)); assert.equal(/[а-яё]/i.test(n), l !== 'tr', `${l}: ${n}`);
-    assert.ok(h.placeFind(r.k === 'kz' ? P.kz : r.k === 'ru' ? P.ru : P.tr, n).some(x => x[l] === n), `«${n}» не находится`);
+    assert.ok(h.placeFind(r.k === 'kz' ? P.kz : r.k === 'ru' ? P.ru : r.k === 'il' ? P.dist : P.tr, n).some(x => x[l] === n), `«${n}» не находится`);
   }
+  // Турция: 973 района = 39 стамбульских в app.js и 934 здесь; плюс центры 29 провинций, поделённых на районы
+  assert.equal(P.il.length, 963); assert.equal(P.dist.length, 883); assert.equal(new Set(P.il.map(r => r.prov.x[0])).size, 80);
+  for (const r of P.il) { assert.ok(r.x[4] > 35.8 && r.x[4] < 42.2 && r.x[5] > 25.6 && r.x[5] < 44.9 && r.x[6] > 9000, r.tr); }
+  const alanya = h.placeCity(P.dist.find(r => r.tr === 'Alanya')); assert.equal(alanya.id, '9224'); assert.equal(alanya.sub, 'Antalya'); assert.equal(alanya.src, 'dy');
+  for (const q of ['Аланья', 'Алания', 'alanya', 'Аланя']) assert.equal(h.placeFind([...P.tr, ...P.dist], q)[0].tr, 'Alanya', q);
+  assert.equal(h.placeCity(P.dist.find(r => r.tr === 'Çankaya')).id, '9206', 'район Анкары без своего расписания — по расписанию Анкары');
   const top = (k, q) => h.placeFind(P[k], q)[0]?.ru;
   for (const [q, n] of Object.entries({ 'талдыкорган': 'Талдыкорган', 'Нур-Султан': 'Астана', 'капчагай': 'Конаев', 'Семипалатинск': 'Семей', 'Çimkent': 'Шымкент', 'Щымкент': 'Шымкент', 'Кокчетав': 'Кокшетау', 'усть каменогорск': 'Усть-Каменогорск' })) assert.equal(top('kz', q), n, q);
   for (const [q, n] of Object.entries({ 'Ленинград': 'Санкт-Петербург', 'Kazan': 'Казань', 'Moskova': 'Москва', 'екатеренбург': 'Екатеринбург', 'ростов на дону': 'Ростов-на-Дону', 'челны': 'Набережные Челны', 'щелково': 'Щёлково', 'мохачкала': 'Махачкала' })) assert.equal(top('ru', q), n, q);
@@ -1191,4 +1198,17 @@ test('Коран: транскрипция слово в слово и без с
     if ((ay.n <= 2 && letters.has(i + 1)) || /Бисм|бисмилл/.test(ay.tr[l])) continue;
     assert.equal(ay.tr[l].split(' ').length, ayText(ay).split(' ').length, `${i + 1}:${ay.n} ${l}: число слов`);
   } }));
+});
+
+test('backup: звёзды, викторина, имя и город переносятся; старые файлы открываются и ничего лишнего не стирают', () => {
+  const ctx = backupHarness(), live = backupFixture(), file = plain(ctx.makeProgressBackup(live));
+  const empty = ctx.restoreProgressBackup({ setItem() {} }, { xp: 0, lessons: {} }, ctx.parseProgressBackup(JSON.stringify(file)).progress);
+  for (const k of ['stars', 'qz', 'certName', 'city']) assert.deepEqual(plain(empty[k]), plain(live[k]), k);
+  const old = plain(file); for (const k of ['stars', 'qz', 'certName', 'city']) delete old.progress[k];
+  const kept = ctx.restoreProgressBackup({ setItem() {} }, live, ctx.parseProgressBackup(JSON.stringify(old)).progress);
+  for (const k of ['stars', 'qz', 'certName', 'city']) assert.deepEqual(plain(kept[k]), plain(live[k]), 'старый файл: ' + k);
+  assert.equal(ctx.makeProgressBackup({ ...live, city: { id: 'x', title: '<b>', src: 'dy' } }).progress.city, undefined);
+  for (const mutate of [x => x.progress.stars = { 1: 4 }, x => x.progress.city.title = '<img>', x => x.progress.city.src = 'http', x => x.progress.certName = 5, x => x.progress.qz.d = { bad: 1 }]) {
+    const bad = plain(file); mutate(bad); assert.throws(() => ctx.parseProgressBackup(JSON.stringify(bad)));
+  }
 });

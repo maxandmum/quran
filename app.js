@@ -1,4 +1,4 @@
-/* iqra-build:204 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:205 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -129,7 +129,7 @@ const UI = {
   settings: ["Баптаулар", "Настройки", "Ayarlar"], theme: ["Тақырып", "Тема", "Tema"], light: ["Күндізгі", "Дневная", "Açık"],
   dark: ["Түнгі", "Ночная", "Koyu"], system: ["Жүйелік", "Системная", "Sistem"], language: ["Тіл", "Язык", "Dil"],
   resetAll: ["Барлық прогресті өшіру", "Удалить весь прогресс", "Tüm ilerlemeyi sil"],
-  resetAsk: ["Прогресс, ұпайлар мен марапаттар өшеді. Сенімдісіз бе?", "Прогресс, очки и награды будут удалены. Вы уверены?", "İlerleme, puanlar ve ödüller silinecek. Emin misiniz?"],
+  resetAsk: ["Прогресс, ұпайлар мен марапаттар өшеді. Тіл мен қала қалады. Сенімдісіз бе?", "Прогресс, очки и награды будут удалены. Язык и город останутся. Вы уверены?", "İlerleme, puanlar ve ödüller silinecek. Dil ve şehir kalacak. Emin misiniz?"],
   yesReset: ["Иә, өшіру", "Да, удалить", "Evet, sil"], cancel: ["Болдырмау", "Отмена", "İptal"], resetDone: ["Прогресс өшірілді", "Прогресс удалён", "İlerleme silindi"],
   savedHere: ["Прогресс осы құрылғыдағы браузерде сақталады.", "Прогресс хранится в браузере на этом устройстве.", "İlerleme bu cihazdaki tarayıcıda saklanır."],
   badgeGot: ["Жаңа марапат", "Новая награда", "Yeni ödül"],
@@ -768,7 +768,7 @@ function pageSources(v, section) {
     sourceCard(["Переводы смыслов", "Мағына аудармалары", "Mealler"], ["Русский — Эльмир Кулиев. Қазақша — Халифа Алтай. Türkçe — Diyanet İşleri Başkanlığı. Перевод помогает понять смысл и не заменяет арабский текст.", "Орысша — Эльмир Кулиев. Қазақша — Халифа Алтай. Түрікше — Diyanet İşleri Başkanlığı. Аударма мағынаны түсінуге көмектеседі және араб мәтінін алмастырмайды.", "Rusça: Elmir Kuliyev. Kazakça: Halife Altay. Türkçe: Diyanet İşleri Başkanlığı. Meal anlamayı kolaylaştırır; Arapça metnin yerini tutmaz."], [["https://alquran.cloud", "AlQuran Cloud"]]),
     sourceCard(["Голоса чтецов", "Қарилардың дауыстары", "Kurraların sesleri"], ["Аудио аятов — EveryAyah. Пословное аудио — Quran.com. Полные записи сур — mp3quran.net.", "Аяттардың аудиосы — EveryAyah. Жеке сөздердің аудиосы — Quran.com. Сүрелердің толық жазбалары — mp3quran.net.", "Ayet sesleri EveryAyah, kelime sesleri Quran.com, tam sure kayıtları mp3quran.net kaynaklıdır."], [["https://everyayah.com", "EveryAyah"], ["https://quran.com", "Quran.com"], ["https://mp3quran.net", "mp3quran.net"]]),
     sourceCard(["Дуа и азкары", "Дұға және зікірлер", "Dualar ve zikirler"], ["Используются материалы «Хиснуль-муслим». Источники хадисов указаны рядом с соответствующими текстами.", "«Хисну-л-муслим» материалдары пайдаланылады. Хадис дереккөздері тиісті мәтіндердің жанында көрсетілген.", "Hısnü'l-Müslim içeriklerinden yararlanılmıştır. Hadis kaynakları ilgili metinlerin yanında belirtilmiştir."], [["https://www.hisnmuslim.com", "Hisn al-Muslim"]]),
-    sourceCard(["Города и время намаза", "Қалалар мен намаз уақыты", "Şehirler ve namaz vakitleri"], ["Казахстан: города и расписание ДУМК. Турция: расписание Diyanet, координаты районов Стамбула — GeoNames (CC BY 4.0). Россия: список городов HFLabs, лицензия CC BY-SA 4.0; время намаза рассчитывается по солнцу. Остальной мир: поиск Open-Meteo по базе GeoNames.", "Қазақстан: ҚМДБ қалалары мен кестесі. Түркия: Diyanet кестесі, Стамбул аудандарының координаттары — GeoNames (CC BY 4.0). Ресей: HFLabs қалалар тізімі, CC BY-SA 4.0 лицензиясы; намаз уақыты күн бойынша есептеледі. Басқа елдер: GeoNames базасы бойынша Open-Meteo іздеуі.", "Kazakistan: DUMK'un şehirleri ve vakitleri. Türkiye: Diyanet vakitleri; İstanbul ilçelerinin koordinatları GeoNames (CC BY 4.0). Rusya: HFLabs şehir listesi, CC BY-SA 4.0 lisansı; vakitler güneşe göre hesaplanır. Diğer ülkeler: GeoNames verileriyle Open-Meteo araması."], [["https://www.muftyat.kz", "muftyat.kz"], ["https://github.com/hflabs/city", "HFLabs"], ["https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"], ["https://www.geonames.org", "GeoNames"], ["https://open-meteo.com", "Open-Meteo"]])));
+    sourceCard(["Города и время намаза", "Қалалар мен намаз уақыты", "Şehirler ve namaz vakitleri"], ["Казахстан: города и расписание ДУМК. Турция: расписание Diyanet, координаты районов Стамбула — GeoNames (CC BY 4.0), остальных районов — © участники OpenStreetMap (ODbL). Россия: список городов HFLabs, лицензия CC BY-SA 4.0; время намаза рассчитывается по солнцу. Остальной мир: поиск Open-Meteo по базе GeoNames.", "Қазақстан: ҚМДБ қалалары мен кестесі. Түркия: Diyanet кестесі, Стамбул аудандарының координаттары — GeoNames (CC BY 4.0), қалған аудандар — © OpenStreetMap қатысушылары (ODbL). Ресей: HFLabs қалалар тізімі, CC BY-SA 4.0 лицензиясы; намаз уақыты күн бойынша есептеледі. Басқа елдер: GeoNames базасы бойынша Open-Meteo іздеуі.", "Kazakistan: DUMK'un şehirleri ve vakitleri. Türkiye: Diyanet vakitleri; İstanbul ilçelerinin koordinatları GeoNames (CC BY 4.0), diğer ilçeler © OpenStreetMap katkıda bulunanlar (ODbL). Rusya: HFLabs şehir listesi, CC BY-SA 4.0 lisansı; vakitler güneşe göre hesaplanır. Diğer ülkeler: GeoNames verileriyle Open-Meteo araması."], [["https://www.muftyat.kz", "muftyat.kz"], ["https://github.com/hflabs/city", "HFLabs"], ["https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"], ["https://www.geonames.org", "GeoNames"], ["https://www.openstreetmap.org/copyright", "OpenStreetMap"], ["https://open-meteo.com", "Open-Meteo"]])));
   const photos = h("section", { class: "info-section", id: "photo-credits" }, h("h2", {}, FT(["Фото чтецов и лицензии", "Қарилардың фотолары және лицензиялар", "Kurra fotoğrafları ve lisanslar"])),
     h("p", { class: "muted" }, FT(["Реальные фотографии из Wikimedia Commons. На сайте применены кадрирование и единое чёрно-белое оформление; исходники и условия использования доступны по ссылкам ниже.", "Wikimedia Commons мұрағатынан алынған нақты фотосуреттер. Сайтта кадрлау және бірыңғай ақ-қара өңдеу қолданылған; түпнұсқалар мен пайдалану шарттары төмендегі сілтемелерде.", "Wikimedia Commons'taki gerçek fotoğraflar kullanılmıştır. Sitede kadrajlama ve ortak siyah-beyaz görünüm uygulanır. Orijinaller ve kullanım koşulları aşağıdaki bağlantılardadır."])),
     h("div", { class: "photo-credits-list" }, READERS.filter(r => r.img).map(r => h("article", { class: "photo-credit" },
@@ -1094,7 +1094,7 @@ const fmtN = n => Number(n || 0).toLocaleString(LX("ru-RU", "kk-KZ", "tr-TR"));
 /* ───── всплывающее напоминание о правиле таджвида ───── */
 let RTIP = null;
 async function ruleTip(k, at) {
-  if (RTIP) { const same = RTIP.k === k; RTIP.el.remove(); RTIP = null; if (same) return; }
+  if (RTIP) { const same = RTIP.k === k; tipGo(RTIP.el); RTIP = null; if (same) return; }
   const c = CORE.rules[k]; let r = null; try { r = (await loadTJ()).rules[k]; } catch (e) {}
   if (!at.isConnected) return;
   const el = h("div", { class: "rtip", role: "dialog", style: `--rc:${RC(k)}` },
@@ -1108,7 +1108,7 @@ async function ruleTip(k, at) {
   const below = b.bottom + 8 + el.offsetHeight < innerHeight / z - 90;
   el.style.top = (below ? b.bottom + 8 : Math.max(8, b.top - 8 - el.offsetHeight)) + window.scrollY / z + "px";
   requestAnimationFrame(() => el.classList.add("in"));
-  const close = () => { el.remove(); RTIP = null; document.removeEventListener("pointerdown", out, true); };
+  const close = () => { tipGo(el); if (RTIP && RTIP.el === el) RTIP = null; document.removeEventListener("pointerdown", out, true); };
   const out = e => { if (!el.contains(e.target) && e.target !== at) close(); };
   setTimeout(() => document.addEventListener("pointerdown", out, true), 0);
   RTIP = { k, el };
@@ -2117,7 +2117,7 @@ async function mistakeSession(v, only) {
       const r = S.mistakes[item.id];
       status.textContent = r.clean >= 2 ? LX("Закреплено: 2 / 2", "Бекітілді: 2 / 2", "Pekiştirildi: 2 / 2") : LX(`Верно без подсказки: ${r.clean} / 2. Продолжим в следующей тренировке.`, `Көмексіз дұрыс: ${r.clean} / 2. Келесі жаттығуда жалғастырамыз.`, `İpucusuz doğru: ${r.clean} / 2. Sonraki çalışmada devam edelim.`);
     } });
-    if (q.promptHTML) el.querySelector(".q").after(h("div", { class: "prompt", html: q.promptHTML }));
+    if (q.promptHTML) el.querySelector(".q").after(h("div", { class: promptCls(q.promptHTML), html: q.promptHTML }));
     if (q.listen) { const b = h("button", { class: "btn ghost", type: "button", onclick: () => playURL(wordURL(q.listen), b), html: icon("sound") + esc(T("play")) }); el.querySelector(".q").after(b); }
     box.append(el, status, h("div", { class: "mistake-item-actions" }, h("a", { class: "btn ghost", href: item.href }, LX("Открыть объяснение", "Түсіндірмені ашу", "Açıklamayı aç")), next));
   };
@@ -2150,7 +2150,7 @@ function exEl(b, key, ctx, opts = {}) {
     el.classList.add("solved"); if (ctx && ctx.onSolve) ctx.onSolve("e" + key, hitAt && hitAt.isConnected ? hitAt : el, xp); if (opts.onDone) opts.onDone(true); };
   const fail = () => { if (settled) return; settled = true; if (opts.onDone) opts.onDone(false); };
   if (b.kind === "mcq") {
-    if (b.prompt) el.append(h("div", { class: "prompt" }, b.prompt));
+    if (b.prompt) el.append(h("div", { class: promptCls(b.prompt) }, b.prompt));
     const box = h("div", { class: "opts" });
     let tries = 0, over = false;
     b.options.forEach((o, i) => {
@@ -2363,6 +2363,8 @@ async function testBank(n, M) {
 const BASMALA = "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ";
 const spansHTML = sp => sp.map(([t, r]) => r ? `<span class="tj" style="color:${RC(r)}">${esc(t)}</span>` : esc(t)).join("");
 const spansTarget = sp => sp.map(([t, r]) => r ? `<span class="tgt">${esc(t)}</span>` : esc(t)).join("");
+// плитка с арабским в упражнении: букве и короткому слогу — квадрат, длинному слову и двум словам — широкая плитка с буквами помельче
+const promptCls = t => { const s = String(t).replace(/<[^>]*>/g, ""), n = s.replace(/[^\u0621-\u064A\u0671 ]/g, "").trim().length + (/\u0636[\u064B-\u0652\u06E1]*$/.test(s) ? 1 : 0); return "prompt" + (n > 14 ? " wide w3" : n > 8 ? " wide w2" : n > 3 ? " wide" : ""); };
 function ayahWordsHTML(sp) {
   // разбить спаны на слова, сохраняя раскраску
   const words = [[]];
@@ -2374,13 +2376,21 @@ function ayahWordsHTML(sp) {
 }
 // перевод слов по тапу — только турецкий (проверенный набор QUL): data/wbw/NNN.json, аят → [слова]; ru/kk убраны до проверки
 const WBWC = {};
+// подсказки у слов и правил уходят так же плавно, как появляются
+function tipGo(el) {
+  if (!el || el.dataset.go) return; el.dataset.go = "1";
+  if (!el.isConnected || !el.animate) { el.remove(); return; }
+  el.style.pointerEvents = "none";
+  const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.animate(quiet ? { opacity: [1, 0] } : { opacity: [1, 0], transform: ["none", "translateY(-6px) scale(.98)"] }, { duration: 170, easing: "ease-in", fill: "forwards" }).finished.catch(() => {}).then(() => el.remove());
+}
 const loadWbw = n => WBWC[n] || (WBWC[n] = fetchJSON(`data/wbw/${pad3(n)}.json`).catch(e => { delete WBWC[n]; throw e; }));
 async function showGloss(sp, s, a, i, arText, words) {
   // тап по слову в режиме чтения: подсказка с переводом (если есть) и кнопкой «прослушать»; звук сам не включается
-  document.querySelectorAll(".wbw-tip").forEach(x => x.remove());
+  document.querySelectorAll(".wbw-tip").forEach(tipGo);
   let d = null; try { d = await loadWbw(s); } catch (e) {}
   if (!sp.isConnected) return;
-  document.querySelectorAll(".wbw-tip").forEach(x => x.remove());
+  document.querySelectorAll(".wbw-tip").forEach(tipGo);
   const g = d && d[a - 1] && d[a - 1][i];
   const gl = S.lang === "tr" ? (Array.isArray(g) ? g[2] : g) : null;
   const play = h("button", { class: "wbw-play", type: "button", html: icon("play") + `<span>${esc(LX("Прослушать", "Тыңдау", "Dinle"))}</span>` });
@@ -2390,7 +2400,7 @@ async function showGloss(sp, s, a, i, arText, words) {
   const z = uiZ(), r = rectOf(sp), w = tip.offsetWidth;
   tip.style.left = Math.max(8, Math.min(innerWidth / z - w - 8, r.left + r.width / 2 - w / 2)) + "px";
   tip.style.top = (r.bottom + window.scrollY / z + 6) + "px";
-  const off = e => { if (!tip.contains(e.target) && e.target !== sp && !sp.contains(e.target)) { tip.remove(); document.removeEventListener("pointerdown", off, true); } };
+  const off = e => { if (!tip.contains(e.target) && e.target !== sp && !sp.contains(e.target)) { tipGo(tip); document.removeEventListener("pointerdown", off, true); } };
   routeDelay(() => document.addEventListener("pointerdown", off, true), 0);
   onRouteLeave(() => { tip.remove(); document.removeEventListener("pointerdown", off, true); });
 }
@@ -2587,7 +2597,7 @@ async function pageSura(v, n, hifz, goto) {
   const textBody = h("div", { class: "reading-fold-body" }, arzRow(false), h("div", { class: "reading-toggles" }, colorT, trT, hifz ? null : tlT));
   const levelButtons = [];
   const setLevel = level => {
-    stopAll(); hzLevel = level; draw(); list.classList.toggle("hide-transcript", hifz && level > 0);
+    stopAll(); hzLevel = level; relevel(); list.classList.toggle("hide-transcript", hifz && level > 0);
     levelButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === level)));
   };
   if (hifz) {
@@ -2682,10 +2692,19 @@ async function pageSura(v, n, hifz, goto) {
   const cards = [], playButtons = [];
   let tlData = null;
   const fillTl = () => { if (!tlData) return; cards.forEach((c, i) => { const el = $(".tl", c); if (el) el.textContent = tlData[i] || ""; }); };
-  const draw = () => {
-    list.innerHTML = ""; cards.length = 0; playButtons.length = 0;
-    d.ayat.forEach((a, i) => {
-      const card = h("div", { class: "ay", id: "a" + a.n, "data-n": a.n, tabindex: "-1" });
+  // «Аль-Бакара» — 286 аятов: собрать все сразу — заметная заминка на телефоне. Первые собираются до показа, остальные — порциями
+  // по несколько миллисекунд; если аят понадобился раньше (переход, воспроизведение), need достраивает до него сразу
+  let watchCard = null, buildRun = 0;
+  const slices = async (more, ms = 10) => {
+    const run = ++buildRun; let go = true;
+    while (go) {
+      const t = performance.now(); while ((go = more()) && performance.now() - t < ms);
+      if (go) { await new Promise(r => setTimeout(r)); if (run !== buildRun || !v.isConnected) return; }
+    }
+  };
+  const need = count => { while (cards.length < Math.min(count, s.c)) addCard(cards.length); };
+  const addCard = i => {
+      const a = d.ayat[i], card = h("div", { class: "ay", id: "a" + a.n, "data-n": a.n, tabindex: "-1" });
       card.append(ayahLine(s, a, hifz ? hzLevel : 0));
       const pb = h("button", { class: "pa", type: "button", html: icon("play"), "aria-label": LX(`Слушать аят ${a.n}`, `${a.n}-аятты тыңдау`, `${a.n}. ayeti dinle`) });
       pb.onclick = () => { if (playing && idx === i) stopAll(); else startPlayback(true, i); };
@@ -2724,10 +2743,18 @@ async function pageSura(v, n, hifz, goto) {
       card.append(meta);
       card.prepend(h("span", { class: "ay-no num", "aria-label": `${LX("Аят", "Аят", "Ayet")} ${a.n}` }, a.n));
       if (!hifz) card.append(h("p", { class: "tl" }, tlData ? tlData[i] || "" : ""));
-      cards.push(card); list.append(card);
-    });
+      cards.push(card); list.append(card); if (watchCard) watchCard(card);
   };
-  draw();
+  const buildRest = () => slices(() => { need(cards.length + 1); return cards.length < s.c; });
+  // другой уровень скрытия слов: меняются только строки аятов, сначала те, что на экране
+  const relevel = () => {
+    const at = Math.max(0, cards.findIndex(c => c.getBoundingClientRect().bottom > 0)), old = cards.length;
+    const order = Array.from({ length: old }, (_, k) => k).sort((x, y) => (x < at) - (y < at) || (x < at ? y - x : x - y)); let k = 0;
+    const one = () => { const i = order[k++]; if (i == null) return; $(".at", cards[i]).replaceWith(ayahLine(s, d.ayat[i], hzLevel)); };
+    for (let n = 0; n < 14; n++) one();
+    slices(() => { if (k < old) one(); else need(cards.length + 1); return k < old || cards.length < s.c; });
+  };
+  need(14);
   const tlNote = h("p", { class: "muted small tlby" }, T("tlBy"));
   const getTl = () => { if (hifz || tlData) return; loadTl(n).then(t => { tlData = t; fillTl(); }).catch(() => { tlNote.textContent = T("tlErr"); }); };
   if (S.view.tl) getTl();
@@ -2742,12 +2769,13 @@ async function pageSura(v, n, hifz, goto) {
   if ("IntersectionObserver" in window) {
     let dwellT = 0, cand = 0;
     const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { cand = +e.target.dataset.n; clearTimeout(dwellT); dwellT = setTimeout(() => { if (cand) mark(cand); }, 3000); } }, { rootMargin: "-45% 0px -50% 0px" });
-    cards.forEach(c => io.observe(c));
+    cards.forEach(c => io.observe(c)); watchCard = c => io.observe(c);
     onRouteLeave(() => { clearTimeout(dwellT); io.disconnect(); });
   }
 
   const underBar = () => ((Number.parseFloat(getComputedStyle(playBar).top) || 0) + playBar.offsetHeight + 18) * uiZ(); // где начинается место для аятов под закреплённой панелью
   const jumpTo = ayah => {
+    need(ayah + 8);
     const card = cards[ayah - 1]; if (!card) return;
     idx = ayah - 1; mark(ayah); card.classList.add("flash");
     routeDelay(() => {
@@ -2781,7 +2809,7 @@ async function pageSura(v, n, hifz, goto) {
   const controller = readingPlaybackController({
     play: ayah => playURL(ayahURL(n, ayah), null, rate),
     onItem: ({ ayah, repeat }) => {
-      idx = ayah - 1; mark(ayah); light(idx);
+      idx = ayah - 1; need(ayah + 1); mark(ayah); light(idx);
       audioStatus.textContent = LX(`Аят ${ayah} из ${s.c} · ${repeatMode === "range" ? "круг" : "повтор"} ${repeat} / ${rep}`, `${s.c} аяттың ${ayah}-і · қайталау ${repeat} / ${rep}`, `${s.c} ayetten ${ayah}. ayet · tekrar ${repeat} / ${rep}`);
       if (following && lastPlayed !== ayah) follow(cards[idx]); // ▶ у аята нажимают, когда он уже на экране: его не двигаем
       lastPlayed = ayah;
@@ -2818,7 +2846,12 @@ async function pageSura(v, n, hifz, goto) {
   suraFilter(sl, "", "all", sHref); markCur();
   v.append(h("div", { class: "sura-layout" }, side, wrap));
   routeDelay(() => { const a = sl.querySelector(".now"); if (a && sl.offsetParent) sl.scrollTop = a.offsetTop - sl.offsetTop - 140; }, 40);
-  if (goto && cards[goto - 1]) routeDelay(() => jumpTo(goto), 60);
+  // «Назад» возвращает на прежнюю высоту, ссылка на аят — к нему: тогда нужные аяты готовим до показа, тоже порциями, чтобы прежний экран не замирал
+  const till = goto ? Math.min(s.c, goto + 8) : ROUTE_ENTRY && SCROLLS[ROUTE_ENTRY.id] > 0 ? s.c : 0;
+  if (cards.length < till) await slices(() => { need(cards.length + 1); return cards.length < till; });
+  if (!v.isConnected) return;
+  if (cards.length < s.c) buildRest();
+  if (goto && goto <= s.c) routeDelay(() => jumpTo(goto), 60);
 }
 
 /* ═════════════ «Коран» ═════════════
@@ -3078,6 +3111,20 @@ function knPager(v, head, cur, fill) {
 let NZ = null;
 const loadNZ = () => NZ || (NZ = fetchJSON("data/namaz.json").catch(e => { NZ = null; throw e; }));
 const hisnURL = id => `https://www.hisnmuslim.com/audio/ar/${id}.mp3`;
+// длинная дуа: внизу рамки текст плавно гаснет, под рамкой кнопка «Показать полностью» — видно, что это ещё не всё
+function duaMore(body) {
+  const btn = h("button", { class: "dua-more", type: "button", hidden: true, "aria-expanded": "false" }), full = () => body.classList.contains("open");
+  const label = () => { btn.innerHTML = `<span>${esc(full() ? LX("Свернуть", "Жинау", "Daralt") : LX("Показать полностью", "Толық көрсету", "Tamamını göster"))}</span>` + icon("chevd"); btn.setAttribute("aria-expanded", String(full())); };
+  const upd = () => { if (full() || !body.clientHeight) return; const more = body.scrollHeight - body.clientHeight; btn.hidden = more < 12; body.classList.toggle("rest-below", more - body.scrollTop > 12); };
+  btn.onclick = () => {
+    const from = body.offsetHeight; body.classList.toggle("open"); body.classList.remove("rest-below"); body.scrollTop = 0; label(); upd();
+    const to = body.offsetHeight; if (!full()) { const r = body.getBoundingClientRect(); if (r.top < 90) body.closest(".dua").scrollIntoView({ block: "start", behavior: "smooth" }); }
+    if (body.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) body.animate([{ maxHeight: from + "px", height: from + "px", overflow: "hidden" }, { maxHeight: to + "px", height: to + "px", overflow: "hidden" }], { duration: 320, easing: "cubic-bezier(.3,.7,.3,1)" });
+  };
+  label(); body.addEventListener("scroll", upd, { passive: true });
+  if (window.ResizeObserver) { const ro = new ResizeObserver(upd); [...body.children].forEach(e => ro.observe(e)); ro.observe(body); } else routeDelay(upd, 400);
+  return btn;
+}
 function duaCard(t, opts = {}) {
   const ru = S.lang === "ru";
   const card = h("div", { class: "dua" });
@@ -3096,7 +3143,7 @@ function duaCard(t, opts = {}) {
   const arLen = t.quran ? ((SURA_D[t.quran.s] && SURA_D[t.quran.s].ayat[t.quran.a - 1] || { sp: [] }).sp.map(x => x[0]).join("").length) : String(t.ar || "").length;
   if (arLen > 170 && card.querySelectorAll) {
     const body = h("div", { class: "dua-body" }); [...card.querySelectorAll(":scope > .dua-ar, :scope > .dua-tr, :scope > .dua-m")].forEach(e => body.append(e));
-    card.insertBefore(body, card.children[1] || null); card.classList.add("dua-long");
+    card.insertBefore(body, card.children[1] || null); card.classList.add("dua-long"); body.after(duaMore(body));
   }
   if (t.note) card.append(h("p", { class: "dua-note", html: icon("bulb") + esc(L(t.note)) }));
   if (t.src) card.append(h("p", { class: "dua-src" }, L(t.src)));
@@ -4042,9 +4089,14 @@ let PLACES = null;
 const placesLoad = () => PLACES ||= fetchJSON("data/places.json").then(d => {
   const row = (k, x, kk, ru, tr, al) => ({ k, x, kk, ru, tr, al });
   const reg = i => ({ ru: d.reg[i][0], kk: d.reg[i][1], tr: d.reg[i][2] }), one = r => r.reg.ru === r.ru ? Object.assign(r, { reg: null }) : r; // Москва и Петербург сами себе регион
-  return { kz: d.kz.map(x => row("kz", x, x[1], x[2], x[3], x[6])), tr: d.tr.map(x => row("tr", x, x[1], x[2], x[3], x[4])),
+  // районы Турции: [провинция, название по-турецки, по-русски, по-казахски, широта, долгота, номер расписания Diyanet];
+  // строка с названием самой провинции — её центр. У района без своего расписания стоит номер центра или соседа
+  const tr = d.tr.map(x => row("tr", x, x[1], x[2], x[3], x[4])), prov = new Map(tr.map(r => [r.x[0], r]));
+  const il = (d.ilce || []).map(x => Object.assign(row("il", x, x[3], x[2], x[1]), { prov: prov.get(x[0]) }));
+  return { tr, il, dist: il.filter(r => r.tr !== r.prov.tr), kz: d.kz.map(x => row("kz", x, x[1], x[2], x[3], x[6])),
     ru: d.ru.map(x => one(Object.assign(row("ru", x, x[5] || x[0], x[0], x[6] || cityLat(x[0]), x[7]), { reg: reg(x[4]) }))) };
 }).catch(e => { PLACES = null; throw e; });
+const ilceCity = r => { const p = r.prov, main = r.tr === p.tr; return { id: String(r.x[6]), title: r.tr, nm: { kk: r.kk, ru: r.ru, tr: r.tr }, ...(main ? { sub: "" } : { sub: p.tr, snm: { kk: p.kk, ru: p.ru, tr: p.tr } }), lat: r.x[4].toFixed(4), lng: r.x[5].toFixed(4), tz: 3, src: "dy" }; };
 // русское название города турецкими буквами: «Ярославль» — Yaroslavl, «Елец» — Yelets, «Щёлково» — Şçyolkovo
 const CITY_LAT = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ç", ш: "ş", щ: "şç", ъ: "", ы: "ı", ь: "", э: "e", ю: "yu", я: "ya" };
 const cityLat = s => String(s).replace(/(^|[\s\-аеёиоуыэюяьъ])е/gi, (m, a) => a + (m.slice(-1) === "Е" ? "Ye" : "ye")).replace(/(ый|ий)(?=$|[\s-])/g, m => m[0] === "ы" ? "ıy" : "iy")
@@ -4079,13 +4131,14 @@ function placeFind(list, q) {
   return got.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
 }
 const placeCity = r => { const nm = { kk: r.kk, ru: r.ru, tr: r.tr }, x = r.x;
-  return r.k === "kz" ? { id: x[0], title: r.kk, nm, lat: x[4], lng: x[5], tz: "5", src: "dumk" }
+  return r.k === "il" ? ilceCity(r) : r.k === "kz" ? { id: x[0], title: r.kk, nm, lat: x[4], lng: x[5], tz: "5", src: "dumk" }
     : { id: "ru" + placeKey(r.ru) + x[4], title: r.ru, nm, ...(r.reg ? { sub: r.reg.ru, snm: r.reg } : { sub: "" }), lat: x[1].toFixed(4), lng: x[2].toFixed(4), tzName: "Etc/GMT-" + x[3], cc: "RU", src: "calc" }; };
 const kmBetween = (a, b, c, d) => { const r = Math.PI / 180; return 6371 * Math.acos(Math.min(1, Math.sin(a * r) * Math.sin(c * r) + Math.cos(a * r) * Math.cos(c * r) * Math.cos((b - d) * r))); };
 // город, выбранный раньше или найденный по координатам, приходит с одним именем (ДУМК — казахским, Diyanet — турецким): добавляем остальные
 async function placeNamed(c) {
-  if (!c || c.nm || c.src !== "dumk" && !(c.src === "dy" && !c.sub && !istBy(c.title))) return c;
-  const P = await placesLoad().catch(() => ({ kz: [], tr: [] }));
+  if (!c || c.nm || c.src !== "dumk" && !(c.src === "dy" && !istBy(c.title))) return c;
+  const P = await placesLoad().catch(() => ({ kz: [], tr: [], il: [] }));
+  if (c.src === "dy" && c.sub) { const d = P.il.find(x => placeKey(x.tr) === placeKey(c.title) && placeKey(x.prov.tr) === placeKey(c.sub)); return d ? { ...c, nm: ilceCity(d).nm, snm: ilceCity(d).snm } : c; }
   const r = c.src === "dy" ? P.tr.find(x => placeKey(x.tr) === placeKey(c.title)) : P.kz.find(x => String(x.x[0]) === String(c.id) || x.kk === c.title);
   return r ? { ...c, nm: { kk: r.kk, ru: r.ru, tr: r.tr } } : c;
 }
@@ -4102,7 +4155,7 @@ function cityPicker(onPick) {
   const inp = h("input", { type: "search", autocomplete: "off", "aria-label": LX("Поиск места", "Орынды іздеу", "Yer ara") });
   const res = h("div", { class: "pt-res" });
   const seg = h("div", { class: "seg pt-cc", role: "group" });
-  const setPh = () => { inp.placeholder = cc === "kz" ? (LX("Город или село Казахстана", "Қазақстандағы қала не ауыл", "Kazakistan'da şehir ya da köy")) : cc === "ru" ? (LX("Город России, например Казань", "Ресей қаласы, мысалы Қазан", "Rusya'da şehir, örneğin Kazan")) : cc === "tr" ? (LX("Провинция Турции или район Стамбула", "Түркия провинциясы не Стамбул ауданы", "İl ya da İstanbul ilçesi")) : (LX("Любой город мира", "Әлемнің кез келген қаласы", "Dünyanın herhangi bir şehri")); };
+  const setPh = () => { inp.placeholder = cc === "kz" ? (LX("Город или село Казахстана", "Қазақстандағы қала не ауыл", "Kazakistan'da şehir ya da köy")) : cc === "ru" ? (LX("Город России, например Казань", "Ресей қаласы, мысалы Қазан", "Rusya'da şehir, örneğin Kazan")) : cc === "tr" ? (LX("Город или район Турции, например Аланья", "Түркия қаласы не ауданы, мысалы Аланья", "İl ya da ilçe, örneğin Alanya")) : (LX("Любой город мира", "Әлемнің кез келген қаласы", "Dünyanın herhangi bir şehri")); };
   PT_CC.forEach(([k, nm]) => { const b = h("button", { type: "button", "aria-pressed": String(k === cc) }, L({ kk: nm[0], ru: nm[1], tr: nm[2] }));
     b.onclick = () => { cc = k; S.ptc = k; save(); seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); setPh(); run(); inp.focus(); }; seg.append(b); });
   setPh();
@@ -4121,7 +4174,7 @@ function cityPicker(onPick) {
   const grow = () => { if (sheet.classList.contains("open")) return; const h0 = sheet.offsetHeight; sheet.classList.add("open"); const h1 = sheet.offsetHeight;
     if (sheet.animate && h1 > h0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) sheet.animate({ height: [h0 + "px", h1 + "px"] }, { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" }); };
   const country = k => { const c = PT_CC.find(x => x[0] === k)[1]; return L({ kk: c[0], ru: c[1], tr: c[2] }); };
-  const placeBtn = r => btn(L(r), r.k === "ru" ? [r.reg && L(r.reg), cc === "all" && country("ru")].filter(Boolean).join(", ") : r.k === "tr" ? LX("Провинция — выберите район", "Провинция — ауданды таңдаңыз", "İl — ilçe seçin") : cc === "all" ? country("kz") : "",
+  const placeBtn = r => btn(L(r), r.k === "il" ? [S.lang === "tr" ? "" : r.tr, L(r.prov), cc === "all" && country("tr")].filter(Boolean).join(" · ") : r.k === "ru" ? [r.reg && L(r.reg), cc === "all" && country("ru")].filter(Boolean).join(", ") : r.k === "tr" ? LX("Провинция — выберите район", "Провинция — ауданды таңдаңыз", "İl — ilçe seçin") : cc === "all" ? country("kz") : "",
     () => r.k === "tr" ? openProv(r) : choose(placeCity(r)));
   const istBtn = x => { const c = istCity(x); return btn(cityT(c), (S.lang === "tr" ? "" : x[2] + " · ") + cityS(c), () => choose(c)); };
   const om = (q, k) => fetchJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=${LX("ru", "kk", "tr")}${k ? "&countryCode=" + k : ""}`).then(j => j.results || []);
@@ -4136,8 +4189,8 @@ function cityPicker(onPick) {
     if (!q) { rest = []; res.replaceChildren(); placesLoad().catch(() => {}); return; }
     grow();
     placesLoad().then(P => { if (my !== turn) return;
-      const list = k === "all" ? [...P.kz, ...P.tr, ...P.ru] : P[k], hit = placeFind(list, q), pk = placeKey(q);
-      const ist = k !== "tr" || pk.length < 2 ? [] : IST_ILCE.filter(x => x.slice(0, 3).some(n => placeKey(n).startsWith(pk)));
+      const list = k === "all" ? [...P.kz, ...P.tr, ...P.ru, ...P.dist] : k === "tr" ? [...P.tr, ...P.dist] : P[k], hit = placeFind(list, q), pk = placeKey(q);
+      const ist = k !== "tr" && k !== "all" || pk.length < 2 ? [] : IST_ILCE.filter(x => x.slice(0, 3).some(n => placeKey(n).startsWith(pk)));
       show([...ist.map(x => () => istBtn(x)), ...hit.map(r => () => placeBtn(r))]);
       if (q.length < 2) return;
       if (!hit.length && !ist.length) res.append(note("…"));
@@ -4160,7 +4213,6 @@ function cityPicker(onPick) {
   inp.oninput = run;
   // Турция: 81 провинция (Diyanet), затем район; координаты для киблы — из Open-Meteo
   const trNorm = x => String(x).toLocaleLowerCase("tr").replace(/[ıi̇]/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const trCap = w => String(w).toLocaleLowerCase("tr").replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase("tr"));
   async function openProv(r, want) {
     const my = ++turn, pn = r.tr, back = () => h("button", { type: "button", class: "pt-back", html: icon("back") + `<b>${esc(L(r))}</b>`, "aria-label": LX("Назад к результатам", "Нәтижелерге қайту", "Sonuçlara dön"), onclick: run });
     clearTimeout(tmr);
@@ -4169,19 +4221,11 @@ function cityPicker(onPick) {
       return show([back, () => btn(cityT(all), LX("Весь город", "Бүкіл қала", "Şehrin geneli"), () => choose(all)),
         ...[...IST_ILCE].sort((a, b) => (b === mine) - (a === mine) || cityT(istCity(a)).localeCompare(cityT(istCity(b)), S.lang)).map(x => () => istBtn(x))]);
     }
-    show([back, () => note("…")]);
-    try {
-      const ds = await fetchJSON(`${DY_API}/ilceler/${r.x[0]}`); if (my !== turn) return;
-      const w = want ? trNorm(want) : trNorm(pn), main = x => trNorm(x.IlceAdi) === trNorm(pn);
-      const nm = { kk: r.kk, ru: r.ru, tr: r.tr };
-      show([back, ...ds.sort((a, b) => (trNorm(b.IlceAdi) === w) - (trNorm(a.IlceAdi) === w) || main(b) - main(a) || a.IlceAdi.localeCompare(b.IlceAdi, "tr")).map(x => () => btn(main(x) ? L(nm) : trCap(x.IlceAdi), main(x) ? LX("Центр провинции", "Провинция орталығы", "İl merkezi") : L(nm), async () => {
-        let lat = null, lng = null;
-        try { const g = await fetchJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(x.IlceAdiEn || x.IlceAdi)}&count=10&countryCode=TR`);
-          const hit = (g.results || []).find(z => trNorm(z.admin1 || "").includes(trNorm(pn)) || trNorm(pn).includes(trNorm(z.admin1 || "-"))) || (g.results || [])[0];
-          if (hit) { lat = (+hit.latitude).toFixed(4); lng = (+hit.longitude).toFixed(4); } } catch (e) {}
-        choose({ id: x.IlceID, title: trCap(x.IlceAdi), ...(main(x) ? { nm, sub: "" } : { sub: pn, snm: nm }), lat, lng, tz: 3, src: "dy" });
-      }))]);
-    } catch (e) { if (my === turn) show([back, () => note(LX("Нет связи с сервером расписания.", "Кесте серверіне қосылу мүмкін болмады.", "Vakit sunucusuna bağlanılamadı."))]); }
+    // центр провинции, затем её районы по алфавиту языка сайта; выбранный в поиске — первым
+    const P = await placesLoad().catch(() => null); if (my !== turn) return;
+    const ds = P ? P.il.filter(x => x.prov.x[0] === r.x[0]) : [], w = want ? placeKey(want) : "", main = x => x.tr === pn;
+    if (!ds.length) return show([back, () => note(OFFLINE())]);
+    show([back, ...ds.sort((a, b) => (placeKey(b.tr) === w) - (placeKey(a.tr) === w) || main(b) - main(a) || L(a).localeCompare(L(b), S.lang)).map(x => () => btn(L(x), main(x) ? LX("Центр провинции", "Провинция орталығы", "İl merkezi") : [S.lang === "tr" ? "" : x.tr, L(r)].filter(Boolean).join(" · "), () => choose(ilceCity(x))))]);
   }
   // автоопределение вне Казахстана: название места по координатам; в Турции — сразу район Diyanet с официальным расписанием
   const namedByCoords = async (lat, lng) => {
@@ -4193,17 +4237,17 @@ function cityPicker(onPick) {
     if (rg.countryCode === "TR") {
       try {
         const rt = await fetchJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=tr`);
-        let prov = lsGet("iqra.dy.prov"); if (!prov) { prov = (await fetchJSON(`${DY_API}/sehirler/2`)).map(x => [x.SehirID, x.SehirAdi]); lsSet("iqra.dy.prov", prov); }
-        const pName = trNorm(String(rt.principalSubdivision || "").replace(/\s+(ili|province)$/i, ""));
-        const pv = prov.find(([, n]) => trNorm(n) === pName) || prov.find(([, n]) => pName && (pName.includes(trNorm(n)) || trNorm(n).includes(pName)));
-        if (pv) {
-          const ds = await fetchJSON(`${DY_API}/ilceler/${pv[0]}`);
-          const names = [rt.locality, rt.city, ...((rt.localityInfo && rt.localityInfo.administrative) || []).map(x => x.name)].filter(Boolean).map(trNorm);
-          const ist = String(pv[0]) === "539" && IST_ILCE.find(x => names.some(n => placeKey(n) === placeKey(x[2]) || (x[2] === "Eyüpsultan" && placeKey(n) === "eup")));
-          if (ist) return { ...istCity(ist), lat: (+lat).toFixed(4), lng: (+lng).toFixed(4) };
-          const d = ds.find(x => names.includes(trNorm(x.IlceAdi))) || ds.find(x => trNorm(x.IlceAdi) === trNorm(pv[1])) || ds[0];
-          if (d) return { id: d.IlceID, title: trCap(d.IlceAdi), sub: trNorm(d.IlceAdi) === trNorm(pv[1]) ? "" : trCap(pv[1]), lat: (+lat).toFixed(4), lng: (+lng).toFixed(4), tz: 3, src: "dy" };
+        const P = await placesLoad(), pName = trNorm(String(rt.principalSubdivision || "").replace(/\s+(ili|province)$/i, ""));
+        const pv = P.tr.find(r => trNorm(r.tr) === pName) || P.tr.find(r => pName && (pName.includes(trNorm(r.tr)) || trNorm(r.tr).includes(pName)));
+        const names = [rt.locality, rt.city, ...((rt.localityInfo && rt.localityInfo.administrative) || []).map(x => x.name)].filter(Boolean), here = { lat: (+lat).toFixed(4), lng: (+lng).toFixed(4) };
+        if (pv && pv.x[0] === 539) {
+          const ist = IST_ILCE.find(x => names.some(n => placeKey(n) === placeKey(x[2]) || (x[2] === "Eyüpsultan" && placeKey(n) === "eup")));
+          return { ...(ist ? istCity(ist) : { ...istCity([pv.kk, pv.ru, pv.tr, 41.0138, 28.9497]), sub: "", snm: null }), ...here };
         }
+        // район по названию, а если названия нет в списке — ближайший в этой провинции
+        const ds = pv ? P.il.filter(r => r.prov === pv) : [], far = r => kmBetween(lat, lng, r.x[4], r.x[5]);
+        const d = ds.filter(r => r.tr !== pv.tr).find(r => names.some(n => trNorm(n) === trNorm(r.tr))) || ds.sort((a, b) => far(a) - far(b))[0];
+        if (d) return { ...ilceCity(d), ...here };
       } catch (e) {}
     }
     const place = rg.city || rg.locality; if (!place) return null;
@@ -4242,7 +4286,11 @@ function hijriStr(d) {
   } catch (e) { return ""; }
 }
 /* ───── Рамадан: имсакия для выбранного города ───── */
-const hijriParts = d => { try { const f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric" });
+// Intl.DateTimeFormat создаётся долго (календарь просит дату хиджры 800 раз подряд): держим готовый.
+// Смещение часового пояса — в ключе: после переезда или перевода часов берётся новый
+const DTF = new Map();
+const dtf = (loc, opt, d) => { const k = loc + JSON.stringify(opt) + d.getTimezoneOffset(); let f = DTF.get(k); if (!f) DTF.set(k, f = new Intl.DateTimeFormat(loc, opt)); return f; };
+const hijriParts = d => { try { const f = dtf("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric" }, d);
   if (!/islamic/.test(f.resolvedOptions().calendar)) return null; const p = f.formatToParts(d).reduce((o, x) => (o[x.type] = x.value, o), {}); return { d: +p.day, m: +p.month, y: +String(p.year).replace(/\D/g, "") }; } catch (e) { return null; } };
 function ramadanDays() { // дни ближайшего (или текущего) Рамадана
   const d = new Date(); d.setHours(12, 0, 0, 0);
@@ -4627,7 +4675,7 @@ async function pageRule(v, k) {
     h("div", { class: "rule-when" }, h("h3", {}, LX("Когда?", "Қашан?", "Ne zaman?")), mdEl(r.when),
       h("div", { class: "rule-letters", lang: "ar" }, r.letters.split(" ").map(x => h("span", {}, x)))),
     h("div", {}, h("h3", { style: "margin-bottom:8px" }, LX("Как читать — шаг за шагом", "Қалай оқимыз — қадам бойынша", "Nasıl okunur — adım adım")),
-      h("ol", { class: "rule-steps" }, r.how.map(x => h("li", { html: mdInline(x) })))),
+      h("ol", { class: "rule-steps" }, r.how.map(x => h("li", {}, h("div", { html: mdInline(x) }))))),
     h("div", { class: "box kz" }, h("h4", { html: icon("bridge") + `<span>${LX("Представьте…", "Елестетіп көріңіз…", "Düşünün…")}</span>` }), mdEl(r.image)));
   if (r.note) wrap.append(h("div", { class: "box tip" }, h("h4", { html: icon("rule") + `<span>${LX("Важно", "Маңызды", "Önemli")}</span>` }), mdEl(r.note)));
   if (r.examples && r.examples.length) wrap.append(h("h3", {}, LX("Послушайте примеры из Корана", "Құраннан мысалдарды тыңдаңыз", "Kur'an'dan örnekler dinleyin")),
@@ -4784,7 +4832,7 @@ function rvCard() { // плитка «Повторить сегодня»
   const pool = rvPool(), due = rvDue(), n = Math.min(due.length, RV_MAX);
   if (!pool.length) return h("div", { class: "rv-card empty", html: `<span class="rv-ic ci">${cic("repeat")}</span><span><b>${esc(LX("Повторение", "Қайталау", "Tekrar"))}</b><small>${esc(LX("Пройдите первые уроки — здесь появятся буквы и правила для повторения", "Алғашқы сабақтардан өтіңіз — мұнда қайталайтын әріптер мен ережелер шығады", "İlk dersleri bitirin — tekrar edilecek harfler ve kurallar burada görünecek"))}</small></span>` });
   return h("a", { class: "rv-card" + (n ? "" : " ok"), href: n ? "#/review" : null, html: `<span class="rv-ic">${icon(n ? "clock" : "check")}</span><span><b>${esc(n ? LX("Повторить сегодня", "Бүгін қайталау", "Bugün tekrar et") : LX("На сегодня всё повторено", "Бүгінге бәрі қайталанды", "Bugünlük tekrar tamam"))}</b>` +
-    `<small>${esc(n ? LX(`${n} ${plRu(n, "карточка", "карточки", "карточек")} · ${n > 6 ? "3–5" : "1–2"} минуты`, `${n} карточка · ${n > 6 ? "3–5" : "1–2"} минут`, `${n} kart · ${n > 6 ? "3–5" : "1–2"} dakika`) : LX(`В памяти: ${pool.length}. Следующие — завтра`, `Есте: ${pool.length}. Келесісі — ертең`, `Hafızada: ${pool.length}. Sonrakiler yarın`))}</small></span>${n ? `<b class="rv-n num">${n}</b>` : ""}` });
+    `<small>${esc(n ? LX(`${n} ${plRu(n, "карточка", "карточки", "карточек")} · ${n > 6 ? "3–5 минут" : "1–2 минуты"}`, `${n} карточка · ${n > 6 ? "3–5" : "1–2"} минут`, `${n} kart · ${n > 6 ? "3–5" : "1–2"} dakika`) : LX(`В памяти: ${pool.length}. Следующие — завтра`, `Есте: ${pool.length}. Келесісі — ертең`, `Hafızada: ${pool.length}. Sonrakiler yarın`))}</small></span>${n ? `<b class="rv-n num">${n}</b>` : ""}` });
 }
 async function pageReview(v) {
   v.append(backHead("#/practice", LX("Повторение", "Қайталау", "Tekrar"), LX("Вспомните — затем проверьте себя", "Есіңізге түсіріңіз — сосын тексеріңіз", "Hatırlayın — sonra kendinizi kontrol edin")));
@@ -5273,6 +5321,14 @@ function backupProgressDefaults() {
     tr: { n: 0, ok: 0 }, last: null, bm: {}, rv: {}, exams: {}, lessonSteps: {}, place: null, placeFrom: 1, goal: 30,
     tsb: { k: 0, day: "", d: {}, t: {}, vib: true }, zkFav: [], azk: { day: "", c: {} }, duaG: 0 };
 }
+function backupText(value, max) { backupAssert(typeof value === "string" && value.length <= max && !/[<>\u0000-\u001F]/.test(value)); return value; }
+function backupCity(value) {
+  const text = v => backupText(v, 120), names = v => backupRecord(v, { ru: text, kk: text, tr: text });
+  const near = max => v => { backupAssert((typeof v === "number" || typeof v === "string") && v !== "" && Math.abs(+v) <= max); return v; };
+  const id = v => { backupAssert(Number.isSafeInteger(v) || typeof v === "string" && v.length > 0); return typeof v === "string" ? backupText(v, 80) : v; };
+  return backupRecord(value, { id, title: text, sub: text, nm: names, snm: names, lat: near(90), lng: near(180), tz: near(15), tzName: v => { backupAssert(/^[A-Za-z0-9_+/-]{1,60}$/.test(v)); return v; },
+    cc: v => { backupAssert(/^[A-Z]{2}$/.test(v)); return v; }, src: v => backupEnum(v, ["dumk", "dy", "calc"]) }, ["id", "title", "src"]);
+}
 function validateBackupProgress(progress) {
   const lessonKey = k => /^[1-9]\d{0,2}$/.test(k) && +k <= COURSE.lessons.length;
   const suraKey = k => /^[1-9]\d{0,2}$/.test(k) && CORE.suras.some(s => s.n === +k);
@@ -5317,7 +5373,11 @@ function validateBackupProgress(progress) {
     tsb: v => ({ k: 0, ...backupRecord(v, { k: n => backupInt(n, 0, 2000), day: backupDay, d: counts, t: counts, vib: backupBool, goal: backupDay }, ["day", "d", "t", "vib"]) }),
     zkFav: v => { backupAssert(Array.isArray(v) && v.length <= 2000 && v.every(smallKey)); return [...new Set(v)]; },
     azk: v => backupRecord(v, { day: backupDay, c: x => backupMap(x, smallKey, n => n === "done" ? n : count(n), 2000) }, ["day", "c"]),
-    duaG: v => backupInt(v, 0, 2000)
+    duaG: v => backupInt(v, 0, 2000),
+    // добавлено в v205: в старых файлах этих полей нет, тогда остаётся то, что на устройстве
+    stars: v => backupMap(v, lessonKey, n => backupInt(n, 1, 3), COURSE.lessons.length),
+    qz: v => backupRecord(v, { d: x => backupMap(x, k => { try { backupDate(k); return true; } catch { return false; } }, n => backupInt(n, 0, 100), 20000), b: counts, s: counts }),
+    certName: v => backupText(v, 60), city: backupCity
   };
   fields.hifz = v => {
     const outer = backupMap(v, suraKey, x => x, 114);
@@ -5327,6 +5387,10 @@ function validateBackupProgress(progress) {
 }
 function makeProgressBackup(state) {
   const progress = Object.fromEntries(Object.keys(backupProgressDefaults()).filter(k => state[k] !== undefined).map(k => [k, state[k]]));
+  progress.stars = state.stars || {}; progress.qz = state.qz || {};
+  // имя и город — если указаны; незнакомая запись города не должна мешать сохранить сам прогресс
+  if (state.certName) try { progress.certName = backupText(String(state.certName).slice(0, 60), 60); } catch {}
+  if (state.city) try { progress.city = backupCity(state.city); } catch {}
   return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), progress: validateBackupProgress(progress) };
 }
 function parseProgressBackup(text) {
@@ -5430,7 +5494,7 @@ function progressBackupCard() {
     finally { if (token === request) { select.disabled = false; input.value = ""; } }
   };
   card.append(h("div", { class: "backup-actions" }, h("button", { class: "btn backup-export", type: "button", onclick: exportFile, html: icon("download") + esc(LX("Сохранить прогресс", "Прогресті сақтау", "İlerlemeyi yedekle")) }), select), input,
-    h("p", { class: "muted small backup-includes" }, LX("В копии: уроки, задания, результаты, повторение и ошибки, закладки, заучивание и счётчики зикра. Аудио для офлайн-режима скачайте на новом устройстве.", "Көшірмеде: сабақтар, тапсырмалар, нәтижелер, қайталау және қателер, бетбелгілер, жаттау және зікір санауыштары. Офлайн аудионы жаңа құрылғыда қайта жүктеңіз.", "Yedek; dersler, görevler, sonuçlar, tekrarlar ve hatalar, yer imleri, ezber ve zikir sayaçlarını içerir. Çevrimdışı sesleri yeni cihazda yeniden indirin.")), status, preview);
+    h("p", { class: "muted small backup-includes" }, LX("В копии: уроки, задания, результаты, повторение и ошибки, закладки, заучивание и счётчики зикра, звёзды уроков, викторина, имя и город. Аудио для офлайн-режима скачайте на новом устройстве.", "Көшірмеде: сабақтар, тапсырмалар, нәтижелер, қайталау және қателер, бетбелгілер, жаттау және зікір санауыштары, сабақ жұлдыздары, викторина, атыңыз бен қала. Офлайн аудионы жаңа құрылғыда қайта жүктеңіз.", "Yedek; dersler, görevler, sonuçlar, tekrarlar ve hatalar, yer imleri, ezber ve zikir sayaçları, ders yıldızları, bilgi yarışması, adınız ve şehriniz. Çevrimdışı sesleri yeni cihazda yeniden indirin.")), status, preview);
   try { if (localStorage.getItem(BACKUP_PREVIOUS_KEY)) card.append(h("button", { class: "backup-undo", type: "button", onclick: () => {
     try { clearPreview(); prepare(localStorage.getItem(BACKUP_PREVIOUS_KEY), LX("Копия перед последним восстановлением", "Соңғы қалпына келтіру алдындағы көшірме", "Son geri yüklemeden önceki yedek")); }
     catch (e) { errorMessage(e); }
@@ -5578,10 +5642,10 @@ function pageMe(v) {
     h("div", { class: "seg" }, [[15, "goals"], [30, "goalm"], [60, "goalh"]].map(([g, k]) => h("button", { type: "button", "aria-pressed": String(S.goal === g), onclick: async () => { if (S.goal === g) return; S.goal = g; save(); await rerender(); goalSheet(true); } }, `${T(k)} · ${g}`)))), instant);
   // перенос прогресса файлом: это единственный способ продолжить на другом устройстве
   const saveSheet = () => { const c = progressBackupCard(); c.classList.add("bare"); c.querySelector("h2")?.remove(); c.querySelector("p").prepend(T("savedHere") + " "); openSheet(LX("Сохранение прогресса", "Прогресті сақтау", "İlerlemeyi yedekle"), c); };
-  // удаление: окно само и есть подтверждение, без второго нажатия ничего не стирается; язык, вид и напоминание остаются
+  // удаление: окно само и есть подтверждение, без второго нажатия ничего не стирается; язык, вид, напоминание и город остаются
   const delSheet = () => { const shut = openSheet(LX("Удаление прогресса", "Прогресті өшіру", "İlerlemeyi sil"), h("div", { class: "stack" }, h("p", { class: "pf-del-ask" }, T("resetAsk")),
     h("div", { class: "pf-del-b" }, h("button", { class: "btn ghost", type: "button", onclick: () => shut() }, T("cancel")),
-      h("button", { class: "btn danger", type: "button", onclick: () => { const keep = { lang: S.lang, langManual: S.langManual, theme: S.theme, arz: S.arz, remT: S.remT, seen: S.seen }; S = Object.assign(blank(), keep); save(); toast(T("resetDone")); shell(); route(); } }, T("yesReset"))))); };
+      h("button", { class: "btn danger", type: "button", onclick: () => { const keep = { lang: S.lang, langManual: S.langManual, theme: S.theme, arz: S.arz, remT: S.remT, seen: S.seen, city: S.city, ptc: S.ptc, nzg: S.nzg }; S = Object.assign(blank(), keep); save(); toast(T("resetDone")); shell(); route(); } }, T("yesReset"))))); };
   const sets = h("div", { class: "pf-sec pf-set" }, h("h3", { class: "pf-st" }, LX("Цель и прогресс", "Мақсат пен прогресс", "Hedef ve ilerleme")), h("div", { class: "pf-list" },
     row("target", T("dailyGoal"), `${goalName} · ${S.goal}`, goalSheet),
     row("pfsave", LX("Сохранение прогресса", "Прогресті сақтау", "İlerlemeyi yedekle"), h("span", { class: "pf-w" }, LX("Файл для переноса", "Басқа құрылғыға файл", "Başka cihaz için dosya")), saveSheet),
@@ -5945,12 +6009,12 @@ const KK_MON = ["қаңтар", "ақпан", "наурыз", "сәуір", "м�
 const KK_WD = ["жексенбі", "дүйсенбі", "сейсенбі", "сәрсенбі", "бейсенбі", "жұма", "сенбі"], KK_WDS = ["жс", "дс", "сс", "ср", "бс", "жм", "сб"];
 const dateLong = (d, opt = { day: "numeric", month: "long" }) => {
   if (S.lang === "kk") return `${d.getDate()} ${KK_MON[d.getMonth()]}` + (opt.weekday ? `, ${KK_WD[d.getDay()]}` : "");
-  return new Intl.DateTimeFormat(LX("ru-RU", "kk-KZ", "tr-TR"), opt).format(d);
+  return dtf(LX("ru-RU", "kk-KZ", "tr-TR"), opt, d).format(d);
 };
 const monthYear = d => S.lang === "kk" ? `${KK_MON[d.getMonth()]} ${d.getFullYear()}` : new Intl.DateTimeFormat(LX("ru-RU", "kk-KZ", "tr-TR"), { month: "long", year: "numeric" }).format(d).replace(/\s*г\.?$/, "");
 // «8 февр.», «8 ақп.», «8 Şub»
 const dayMon = d => S.lang === "kk" ? `${d.getDate()} ${KK_MON[d.getMonth()].slice(0, 3)}.` : new Intl.DateTimeFormat(LX("ru-RU", "kk-KZ", "tr-TR"), { day: "numeric", month: "short" }).format(d);
-const wdShort = d => S.lang === "kk" ? KK_WDS[d.getDay()] : new Intl.DateTimeFormat(S.lang, { weekday: "short" }).format(d).replace(".", "");
+const wdShort = d => S.lang === "kk" ? KK_WDS[d.getDay()] : dtf(S.lang, { weekday: "short" }, d).format(d).replace(".", "");
 const holiWhen = x => x.e.night ? LX(`в ночь на ${dateLong(x.date)}`, `${dateLong(x.date)} түні`, `${dateLong(addDays(x.date, -1))} akşamı`) : dateLong(x.date, { weekday: "long", day: "numeric", month: "long" });
 // желательный пост: пн, чт и «белые дни» 13–15; кроме Рамадана, праздников и дней ташрика
 function sunnaFast(d) {
@@ -7190,7 +7254,7 @@ async function qzPlay(v, mode) {
       h("div", { class: "flow-stats" },
         h("div", {}, h("b", { class: "num" }, `${ok}/${n}`), h("span", {}, LX("верных ответов", "дұрыс жауап", "doğru cevap"))),
         h("div", {}, h("b", { class: "num" }, String(st.best)), h("span", {}, LX("лучшая серия", "ең ұзақ серия", "en uzun seri"))),
-        daily ? h("div", {}, h("b", { class: "num" }, String(qzStreak())), h("span", {}, LX("дней подряд", "күн қатарынан", "gün üst üste")))
+        daily ? h("div", {}, h("b", { class: "num" }, String(qzStreak())), h("span", {}, streakLabel(qzStreak())))
           : h("div", {}, h("b", { class: "num" }, `${qzStore().b[mode]}/${n}`), h("span", {}, LX("ваш рекорд", "рекордыңыз", "rekorunuz")))),
       daily && !counted ? h("p", { class: "flow-note" }, LX("Повторное прохождение — в счёт идёт первая попытка.", "Қайта өту — есепке бірінші әрекет алынады.", "Tekrar çözüm: ilk deneme sayılır.")) : null,
       daily ? h("button", { class: "btn qz-share", type: "button", onclick: share, html: cic("share") + esc(LX("Поделиться результатом", "Нәтижемен бөлісу", "Sonucu paylaş")) }) : null,
