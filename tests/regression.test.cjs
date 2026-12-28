@@ -132,7 +132,7 @@ test('Diyanet: past official days are kept, and a whole month asks the server on
 });
 test('month table: the note says which days are official, and the legend names a day from this table', () => {
   for (const [src, official, want] of [['dy', () => true, /^Официальное расписание Diyanet \(Турция\)\.$/], ['dy', d => d >= 18, /дни 18–31\. Остальные дни рассчитаны по правилам Diyanet/], ['dy', d => d < 3 || d > 29, /дни 1–2, 30–31\./], ['dy', () => false, /рассчитано по правилам Diyanet/], ['dumk', () => false, /^Расчёт по солнцу, фаджр 15°/], ['calc', () => false, /фаджр 18°/]]) {
-    const h = load(section('const dyCalcNote =', 'async function nextPrayer(') + section('function tableSrc(', 'async function pageMonthTable(') + '\nthis.meta = tableMeta;', { S: { lang: 'ru', city: { title: 'X', src } }, LX: ru => ru, capFirst: x => x, monthYear: () => '', hMonthNom: m => 'm' + m, hMonthGen: m => 'm' + m,
+    const h = load(section('const dyCalcNote =', 'async function nextPrayer(') + section('function tableSrc(', 'async function pageMonthTable(') + '\nthis.meta = tableMeta;', { cityT: c => c.title, cityS: c => c.sub || '', S: { lang: 'ru', city: { title: 'X', src } }, LX: ru => ru, capFirst: x => x, monthYear: () => '', hMonthNom: m => 'm' + m, hMonthGen: m => 'm' + m,
       hijriParts: d => { const n = d.getDate() + 20; return n > 29 ? { d: n - 29, m: 7, y: 1448 } : { d: n, m: 6, y: 1448 }; } });
     const rows = Array.from({ length: 31 }, (_, i) => [new Date(2026, 11, i + 1, 12), { source: official(i + 1) ? src : 'calc' }]), m = h.meta(2026, 11, rows);
     assert.match(m.srcNote, want); assert.doesNotMatch(m.srcNote, src === 'dy' ? /ханафит|не вышло/ : /не вышло/); assert.equal(m.white, '13 m7');
@@ -1082,4 +1082,29 @@ test('layout: no page holds an empty screen above the footer once its content is
   const css = fs.readFileSync(path.join(__dirname, '../app.css'), 'utf8'), last = [...css.matchAll(/(?:^|\n)main\{min-height:([^;}]+)/g)].pop();
   assert.equal(last[1], '0');
   assert.ok(css.lastIndexOf('main:has(.sk-rows') > last.index, 'запас высоты остаётся только у заготовок');
+});
+test('places: all 39 districts of Istanbul are offered, 18 with their own Diyanet row and 21 on the common one', () => {
+  const h = load(section('const IST_ID =', 'let CITY_SHEET_CLOSE') + ';this.o = { IST_ILCE, istCity, istBy, placeKey, cityT };', { S: { lang: 'tr' }, L: o => o.tr }).o;
+  assert.equal(h.IST_ILCE.length, 39); assert.equal(new Set(h.IST_ILCE.map(x => x[2])).size, 39);
+  const own = h.IST_ILCE.filter(x => x[5]); assert.equal(own.length, 18); assert.equal(new Set(own.map(x => x[5])).size, 18);
+  assert.equal(h.istCity(h.istBy('Kadıköy')).id, '9541'); assert.equal(h.istCity(h.istBy('PENDİK')).id, '9545');
+  for (const x of h.IST_ILCE) { assert.ok(x[3] > 40.7 && x[3] < 41.4 && x[4] > 28.1 && x[4] < 29.8, x[2]); }
+  for (const q of ['Кадыкёй', 'Қадыкөй', 'kadikoy', 'KADIKÖY']) assert.equal(h.placeKey(q), h.placeKey('Kadıköy'), q);
+  for (const q of ['Шымкент', 'Чимкент', 'Çimkent', 'Shymkent']) assert.equal(h.placeKey(q), 'simkent', q);
+  assert.equal(h.cityT({ src: 'dy', title: 'Arnavutkoy' }), 'Arnavutköy', 'раньше выбранный район показывается правильно');
+  assert.equal(h.cityT({ src: 'dumk', title: 'Алматы' }), 'Алматы');
+});
+test('toasts: a message leaves upwards past the edge, the ones below take its place, reduced motion only fades', () => {
+  const run = calm => {
+    const log = [], el = (name, top) => ({ name, dataset: {}, isConnected: true, style: {}, getBoundingClientRect: () => ({ top, bottom: top + 49, left: 20, width: 200 }), remove() { this.gone = true; },
+      animate(frames, opt) { log.push([name, frames, opt]); return { finished: Promise.resolve() }; } });
+    const a = el('a', 68), b = el('b', 125);
+    b.getBoundingClientRect = (() => { let n = 0; return () => ({ top: n++ ? 68 : 125 }); })();
+    const h = load(section('function toastGo(', '/* ═════════════ оболочка'), { toasts: { children: [a, b] }, matchMedia: () => ({ matches: calm }), document: { body: { append() {} } } });
+    h.toastGo(a); h.toastGo(a); return log;
+  };
+  const [first, second, more] = run(false);
+  assert.equal(more, undefined, 'второй вызов ничего не делает');
+  assert.match(JSON.stringify(first[1]), /translateY\(-141px\)/); assert.equal(second[0], 'b'); assert.match(JSON.stringify(second[1]), /translateY\(57px\)/);
+  const calm = run(true); assert.equal(calm.length, 1); assert.equal(/translate/.test(JSON.stringify(calm)), false);
 });

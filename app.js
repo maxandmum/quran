@@ -1,4 +1,4 @@
-/* iqra-build:195 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:196 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -132,7 +132,7 @@ const UI = {
   savedHere: ["Прогресс осы құрылғыдағы браузерде сақталады.", "Прогресс хранится в браузере на этом устройстве.", "İlerleme bu cihazdaki tarayıcıda saklanır."],
   badgeGot: ["Жаңа марапат", "Новая награда", "Yeni ödül"],
   alphabet: ["Әліпби", "Алфавит", "Alfabe"], tajweed: ["Тәжуид ережелері", "Правила таджвида", "Tecvid kuralları"], makhraj: ["Махраж картасы", "Карта махраджей", "Mahreç haritası"],
-  forms4: ["жеке", "басында", "ортасында", "соңында"], formsTr: ["ayrı", "başta", "ortada", "sonda"], forms4ru: ["отдельно", "в начале", "в середине", "в конце"],
+  forms4: { ru: ["отдельно", "в начале", "в середине", "в конце"], kk: ["жеке", "басында", "ортасында", "соңында"], tr: ["ayrı", "başta", "ortada", "sonda"] },
   sound: ["Дыбысы", "Звук", "Ses"], name: ["Аты", "Название", "Adı"], mk: ["Махраж", "Махрадж", "Mahreç"], sifat: ["Сипаттары", "Сифаты", "Sıfatlar"],
   joins: ["Қосылуы", "Соединение", "Bitişme"], joinsY: ["екі жағынан", "с обеих сторон", "iki taraftan"], joinsN: ["солға қосылмайды", "не соединяется слева", "soldan bitişmez"],
   openLesson: ["Сабақты ашу", "Открыть урок", "Dersi aç"], examples: ["Мысалдар", "Примеры", "Örnekler"],
@@ -141,7 +141,7 @@ const UI = {
   orderHint: ["Әріптерді басып, сөзді құрыңыз", "Собирайте слово, нажимая на буквы", "Harflere dokunarak kelimeyi kurun"],
   listenFirst: ["Алдымен тыңдаңыз", "Сначала послушайте", "Önce dinleyin"],
   wordsLearned: ["Бүкіл курс 110 сабақтан тұрады.", "Весь курс — 110 уроков.", "Tüm kurs — 110 ders."],
-  dayTr: ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"], dayNames: [["Дс","Сс","Ср","Бс","Жм","Сб","Жс"],["Пн","Вт","Ср","Чт","Пт","Сб","Вс"]],
+  dayNames: { ru: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"], kk: ["Дс", "Сс", "Ср", "Бс", "Жм", "Сб", "Жс"], tr: ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"] },
   goals: ["Жеңіл", "Лёгкая", "Hafif"], goalm: ["Қалыпты", "Обычная", "Normal"], goalh: ["Қарқынды", "Интенсивная", "Yoğun"],
   ayahN: ["аят", "аят", "ayet"], playAll: ["Барлығын тыңдау", "Слушать всё", "Hepsini dinle"],
   stopAt: ["Тоқтағанда", "При остановке", "Durunca"],
@@ -611,7 +611,20 @@ function toast(msg, glyph) {
   const t = h("div", { class: "toast" });
   if (glyph) t.insertAdjacentHTML("beforeend", rosette(glyph));
   t.append(h("span", {}, msg));
-  toasts.append(t); setTimeout(() => t.remove(), 3600);
+  toasts.append(t); setTimeout(() => toastGo(t), 3600);
+}
+// сообщение уходит наверх, за край экрана; те, что были под ним, плавно поднимаются на его место
+function toastGo(t) {
+  if (!t.isConnected || t.dataset.go) return;
+  t.dataset.go = "1";
+  if (!t.animate) { t.remove(); return; }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { t.animate({ opacity: [1, 0] }, { duration: 160, fill: "forwards" }).finished.catch(() => {}).then(() => t.remove()); return; }
+  const rest = [...toasts.children].filter(x => x !== t && !x.dataset.go), was = rest.map(x => x.getBoundingClientRect().top), r = t.getBoundingClientRect();
+  t.style.cssText = `position:fixed;z-index:60;margin:0;animation:none;pointer-events:none;top:${r.top}px;left:${r.left}px;width:${r.width}px`;
+  document.body.append(t);
+  const up = -(r.bottom + 24);
+  t.animate([{ transform: "translateY(0)", opacity: 1, easing: "cubic-bezier(.3,0,.6,.4)" }, { opacity: 1, offset: .55 }, { transform: `translateY(${up}px)`, opacity: 0 }], { duration: 420, fill: "forwards" }).finished.catch(() => {}).then(() => t.remove());
+  rest.forEach((x, i) => { const d = was[i] - x.getBoundingClientRect().top; if (Math.abs(d) > .5) x.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.22,.8,.3,1)" }); });
 }
 
 /* ═════════════ оболочка ═════════════ */
@@ -1304,7 +1317,7 @@ function ayahOfDay() {
 }
 function nextPrayerTile() {
   const ru = S.lang === "ru";
-  const a = h("a", { class: "tile", href: "#/namaz/times", html: `<span class="t-ic has-pic">${pic("ic-vremya-namazov", "clock")}</span><b>${esc(LX("Время намазов", "Намаз уақыты", "Namaz vakitleri"))}</b><small>${esc(S.city ? S.city.title : (LX("Выберите город", "Қаланы таңдаңыз", "Şehir seçin")))}</small>` });
+  const a = h("a", { class: "tile", href: "#/namaz/times", html: `<span class="t-ic has-pic">${pic("ic-vremya-namazov", "clock")}</span><b>${esc(LX("Время намазов", "Намаз уақыты", "Namaz vakitleri"))}</b><small>${esc(S.city ? cityT(S.city) : (LX("Выберите город", "Қаланы таңдаңыз", "Şehir seçin")))}</small>` });
   if (S.city) nextPrayer(S.city).then(n => { a.querySelector("b").innerHTML = `${esc(ptName(n.k))} <span class="num">${esc(n.at)}</span>`; a.querySelector("small").textContent = fmtLeft(n.left); }).catch(() => {});
   return a;
 }
@@ -1771,7 +1784,7 @@ function renderBlock(b, key, ctx) {
   }
 }
 function formsEl(Lt) {
-  const names = Lt.ar === "ء" ? HAMZA_N.map(x => L({ kk: x[0], ru: x[1], tr: x[2] })) : S.lang === "ru" ? UI.forms4ru : S.lang === "tr" ? UI.formsTr : UI.forms4;
+  const names = Lt.ar === "ء" ? HAMZA_N.map(x => L({ kk: x[0], ru: x[1], tr: x[2] })) : L(UI.forms4);
   return h("div", { class: "forms" }, Lt.forms.map((f, i) => h("div", {}, h("div", { class: "f" }, f), h("div", { class: "c" }, names[i]))));
 }
 const nameParts = s => { const m = String(s).match(/^(.*?)\s*\((.+)\)$/); return m ? [m[1], m[2]] : [String(s), ""]; };
@@ -1845,17 +1858,16 @@ function makhrajSVG(lang, hl) {
   // Точки и подписи кладём поверх в координатах этих картинок (пиксели исходника).
   hl = new Set(hl || []);
   const u = "mk" + (++MK_UID), id = s => `${u}${s}`;
-  const A = lang === "tr"
-    ? { nose: "burun boşluğu", conch: "burun kemikçikleri", hard: "sert damak", soft: "yumuşak damak", uvula: "küçük dil", tongue: "dil",
-        alv: "diş eti", teeth: "kesici dişler", lips: "dudaklar", phar: "yutak", epi: "gırtlak kapağı", lar: "gırtlak", folds: "ses telleri",
-        trach: "soluk borusu", eso: "yemek borusu", zoom: "büyütülmüş" }
-    : lang === "ru"
-    ? { nose: "носовая полость", conch: "носовые раковины", hard: "твёрдое нёбо", soft: "мягкое нёбо", uvula: "язычок", tongue: "язык",
+  const A = L({
+    ru: { nose: "носовая полость", conch: "носовые раковины", hard: "твёрдое нёбо", soft: "мягкое нёбо", uvula: "язычок", tongue: "язык",
         alv: "альвеолы", teeth: "резцы", lips: "губы", phar: "глотка", epi: "надгортанник", lar: "гортань", folds: "голосовые связки",
-        trach: "трахея", eso: "пищевод", zoom: "увеличено" }
-    : { nose: "мұрын қуысы", conch: "мұрын қалқандары", hard: "қатты таңдай", soft: "жұмсақ таңдай", uvula: "тілшік", tongue: "тіл",
+        trach: "трахея", eso: "пищевод", zoom: "увеличено" },
+    kk: { nose: "мұрын қуысы", conch: "мұрын қалқандары", hard: "қатты таңдай", soft: "жұмсақ таңдай", uvula: "тілшік", tongue: "тіл",
         alv: "қызыл иек", teeth: "күрек тістер", lips: "ерін", phar: "жұтқыншақ", epi: "көмей қақпағы", lar: "көмей", folds: "дауыс желбезектері",
-        trach: "кеңірдек", eso: "өңеш", zoom: "үлкейтілген" };
+        trach: "кеңірдек", eso: "өңеш", zoom: "үлкейтілген" },
+    tr: { nose: "burun boşluğu", conch: "burun kemikçikleri", hard: "sert damak", soft: "yumuşak damak", uvula: "küçük dil", tongue: "dil",
+        alv: "diş eti", teeth: "kesici dişler", lips: "dudaklar", phar: "yutak", epi: "gırtlak kapağı", lar: "gırtlak", folds: "ses telleri",
+        trach: "soluk borusu", eso: "yemek borusu", zoom: "büyütülmüş" } });
   const K = 620 / 1254, OY = 6;                       // главная картинка: 620×620 в начале координат
   const M = (x, y) => [x * K, y * K + OY];
   const IX = 532, IY = 214, IS = 254, KI = IS / 1254; // вставка
@@ -2244,7 +2256,7 @@ function testEl(b, key, ctx) {
       stop(); box.innerHTML = "";
       if (i >= qs.length) return finish(score, qs.length, wrong);
       const q = qs[i];
-      const clock = h("span", { class: "num t-clock" }, TEST_SEC + " с");
+      const clock = h("span", { class: "num t-clock" }, secS(TEST_SEC));
       box.append(h("div", { class: "tprog" }, h("span", {}, `${T("question")} ${i + 1} / ${qs.length}`), clock, h("span", { class: "num" }, `${score} ✓`)),
         h("div", { class: "bar" }, h("i", { style: `width:${i / qs.length * 100}%` })));
       let answered = false;
@@ -2256,7 +2268,7 @@ function testEl(b, key, ctx) {
       if (typeof setInterval === "function") {
         let left = TEST_SEC;
         timers.t = setInterval(() => {
-          left--; clock.textContent = left + " с"; clock.classList.toggle("low", left <= 10);
+          left--; clock.textContent = secS(left); clock.classList.toggle("low", left <= 10);
           if (left > 0 || answered) return;
           if (q.ref && typeof recordMistake === "function") { recordMistake(S, q.ref, false, today()); save(); }
           el.classList.add("timeout"); settle(false, true);
@@ -2291,6 +2303,7 @@ function testEl(b, key, ctx) {
   intro();
   return box;
 }
+const secS = n => n + LX(" с", " с", " sn");
 const TEST_SEC = 60; // секунд на вопрос в контрольных и экзаменах
 // вопросы контрольной добираются из заданий с выбором ответа в уроках модуля (до урока контрольной)
 async function testBank(n, M) {
@@ -3189,7 +3202,7 @@ function qiblaMini() {
 // время на сегодня с ракаатами фарда; ближайший намаз выделен
 function nzToday(d) {
   const box = h("section", { class: "nz-today" });
-  const head = h("div", { class: "nzt-h" }, h("b", {}, LX("Сегодня", "Бүгін", "Bugün") + (S.city ? " · " + S.city.title : "")), h("a", { href: "#/namaz/times" }, S.city ? LX("Подробнее", "Толығырақ", "Ayrıntılar") : LX("Выбрать город", "Қаланы таңдау", "Şehir seç")));
+  const head = h("div", { class: "nzt-h" }, h("b", {}, LX("Сегодня", "Бүгін", "Bugün") + (S.city ? " · " + cityT(S.city) : "")), h("a", { href: "#/namaz/times" }, S.city ? LX("Подробнее", "Толығырақ", "Ayrıntılar") : LX("Выбрать город", "Қаланы таңдау", "Şehir seç")));
   box.append(head);
   const keys = ["fajr", "dhuhr", "asr", "maghrib", "isha"], fard = d.prayers.map(p => (p.r.find(([k]) => k === "f") || [0, 0])[1]);
   const rows = h("div", { class: "nzt-rows" }, keys.map((k, i) => h("a", { class: "nzt-r", href: "#/namaz/prayers", "data-k": k },
@@ -3236,99 +3249,100 @@ const wuduHint = () => h("a", { class: "wd-hint", href: "#/namaz/wudu" },
   h("span", {}, LX("Перед намазом нужно омовение", "Намаз алдында дәрет алу керек", "Namazdan önce abdest gerekir")),
   h("small", {}, h("span", {}, LX("Как совершать", "Қалай алынады", "Nasıl alınır")), " →"));
 // k: f — фард (обязательно), s — сунна, m — желательно; x — сколько раз; m/w — пояснение для мужчин/женщин
-// TODO: переводы kk/tr для текстов шагов
+// все тексты — сразу на трёх языках { ru, kk, tr }, читать через L(): язык можно сменить без перезагрузки
 // картинки шагов: иллюстрации из img/wudu (webp + png для старых браузеров), ленивая загрузка
+const WD_RL = { ar: { ru: "Правая рука", kk: "Оң қол", tr: "Sağ kol" }, al: { ru: "Левая рука", kk: "Сол қол", tr: "Sol kol" }, fr: { ru: "Правая нога", kk: "Оң аяқ", tr: "Sağ ayak" }, fl: { ru: "Левая нога", kk: "Сол аяқ", tr: "Sol ayak" } };
 const WD_IMG = {
-  niyyah: [["01", "Мужчина у раковины держит правую ладонь у сердца"]],
-  hands: [["02", "Мужчина моет кисти рук под струёй воды, растирая пальцы"]],
-  mouth: [["03", "Мужчина подносит правой ладонью воду ко рту, левая рука на раковине"]],
-  nose: [["04", "Мужчина подносит правой ладонью воду к носу"]],
-  face: [["05", "Мужчина умывает лицо обеими ладонями"]],
-  arms: [["06-pravaya", "Правая рука под струёй, левая ладонь моет её до локтя", "Правая рука"], ["06-levaya", "Левая рука под струёй, правая ладонь моет её до локтя", "Левая рука"]],
-  head: [["07", "Мужчина без тюбетейки проводит мокрыми ладонями по голове"]],
-  ears: [["08", "Мужчина протирает уши указательными пальцами"]],
-  neck: [["09", "Мужчина, вид со спины, протирает шею сзади тыльной стороной пальцев"]],
-  feet: [["10-pravaya", "Мужчина сидит на скамье и левой рукой моет правую стопу под краном", "Правая нога"], ["10-levaya", "Мужчина сидит на скамье и левой рукой моет левую стопу под краном", "Левая нога"]],
-  dua: [["11", "Мужчина стоит с поднятыми ладонями и читает дуа"]],
+  niyyah: [["01", { ru: "Мужчина у раковины держит правую ладонь у сердца", kk: "Ер адам қолжуғыштың жанында оң алақанын жүрегіне қойып тұр", tr: "Lavabonun yanındaki erkek sağ elini kalbinin üzerinde tutuyor" }]],
+  hands: [["02", { ru: "Мужчина моет кисти рук под струёй воды, растирая пальцы", kk: "Ер адам ағын су астында қолын жуып, саусақтарын ысқылап тұр", tr: "Erkek akan suyun altında ellerini yıkıyor, parmaklarını ovuyor" }]],
+  mouth: [["03", { ru: "Мужчина подносит правой ладонью воду ко рту, левая рука на раковине", kk: "Ер адам оң алақанымен аузына су апарып тұр, сол қолы қолжуғышта", tr: "Erkek sağ avucuyla ağzına su götürüyor, sol eli lavaboda" }]],
+  nose: [["04", { ru: "Мужчина подносит правой ладонью воду к носу", kk: "Ер адам оң алақанымен мұрнына су апарып тұр", tr: "Erkek sağ avucuyla burnuna su götürüyor" }]],
+  face: [["05", { ru: "Мужчина умывает лицо обеими ладонями", kk: "Ер адам екі алақанымен бетін жуып тұр", tr: "Erkek iki avucuyla yüzünü yıkıyor" }]],
+  arms: [["06-pravaya", { ru: "Правая рука под струёй, левая ладонь моет её до локтя", kk: "Оң қол ағын су астында, сол алақан оны шынтаққа дейін жуып тұр", tr: "Sağ kol suyun altında, sol el onu dirseğe kadar yıkıyor" }, WD_RL.ar], ["06-levaya", { ru: "Левая рука под струёй, правая ладонь моет её до локтя", kk: "Сол қол ағын су астында, оң алақан оны шынтаққа дейін жуып тұр", tr: "Sol kol suyun altında, sağ el onu dirseğe kadar yıkıyor" }, WD_RL.al]],
+  head: [["07", { ru: "Мужчина без тюбетейки проводит мокрыми ладонями по голове", kk: "Тақиясын шешкен ер адам дымқыл алақанымен басын сипап тұр", tr: "Takkesiz erkek ıslak elleriyle başını meshediyor" }]],
+  ears: [["08", { ru: "Мужчина протирает уши указательными пальцами", kk: "Ер адам сұқ саусақтарымен құлағына мәсіх тартып тұр", tr: "Erkek işaret parmaklarıyla kulaklarını meshediyor" }]],
+  neck: [["09", { ru: "Мужчина, вид со спины, протирает шею сзади тыльной стороной пальцев", kk: "Арқасынан көрінген ер адам саусақтарының сыртымен желкесіне мәсіх тартып тұр", tr: "Arkadan görünen erkek parmaklarının dışıyla ensesini meshediyor" }]],
+  feet: [["10-pravaya", { ru: "Мужчина сидит на скамье и левой рукой моет правую стопу под краном", kk: "Ер адам орындықта отырып, шүмек астында оң аяғын сол қолымен жуып тұр", tr: "Taburede oturan erkek sağ ayağını musluğun altında sol eliyle yıkıyor" }, WD_RL.fr], ["10-levaya", { ru: "Мужчина сидит на скамье и левой рукой моет левую стопу под краном", kk: "Ер адам орындықта отырып, шүмек астында сол аяғын сол қолымен жуып тұр", tr: "Taburede oturan erkek sol ayağını musluğun altında sol eliyle yıkıyor" }, WD_RL.fl]],
+  dua: [["11", { ru: "Мужчина стоит с поднятыми ладонями и читает дуа", kk: "Ер адам алақан жайып, дұға оқып тұр", tr: "Erkek ayakta ellerini açmış, dua ediyor" }]],
 };
 const WD_IMG_F = {
-  niyyah: [["zh-01", "Женщина в платке у раковины держит правую ладонь у сердца"]],
-  hands: [["zh-02", "Женщина моет кисти рук под струёй воды"]],
-  mouth: [["zh-03", "Женщина подносит правой ладонью воду ко рту"]],
-  nose: [["zh-04", "Женщина подносит правой ладонью воду к носу"]],
-  face: [["zh-05", "Женщина в платке умывает лицо обеими ладонями"]],
-  arms: [["zh-06-pravaya", "Рука под струёй, другая ладонь моет её до локтя, рукав поднят", "Правая рука"], ["zh-06-levaya", "Вторая рука под струёй, ладонь моет её до локтя, рукав поднят", "Левая рука"]],
-  head: [["zh-07", "Женщина в платке проводит мокрыми ладонями по голове", "На картинке ладони поверх платка, чтобы было видно движение. Протирают сами волосы: платок снимите или сдвиньте."]],
-  ears: [["zh-08", "Женщина протирает уши, пальцы под платком"]],
-  neck: [["zh-09", "Женщина протирает шею сзади, руки под платком"]],
-  feet: [["zh-10-pravaya", "Женщина сидит на скамье и левой рукой моет правую стопу под краном", "Правая нога"], ["zh-10-levaya", "Женщина сидит на скамье и левой рукой моет левую стопу под краном", "Левая нога"]],
-  dua: [["zh-11", "Женщина в платке стоит с поднятыми ладонями и читает дуа"]],
+  niyyah: [["zh-01", { ru: "Женщина в платке у раковины держит правую ладонь у сердца", kk: "Орамалды әйел қолжуғыштың жанында оң алақанын жүрегіне қойып тұр", tr: "Lavabonun yanındaki başörtülü kadın sağ elini kalbinin üzerinde tutuyor" }]],
+  hands: [["zh-02", { ru: "Женщина моет кисти рук под струёй воды", kk: "Әйел ағын су астында қолын жуып тұр", tr: "Kadın akan suyun altında ellerini yıkıyor" }]],
+  mouth: [["zh-03", { ru: "Женщина подносит правой ладонью воду ко рту", kk: "Әйел оң алақанымен аузына су апарып тұр", tr: "Kadın sağ avucuyla ağzına su götürüyor" }]],
+  nose: [["zh-04", { ru: "Женщина подносит правой ладонью воду к носу", kk: "Әйел оң алақанымен мұрнына су апарып тұр", tr: "Kadın sağ avucuyla burnuna su götürüyor" }]],
+  face: [["zh-05", { ru: "Женщина в платке умывает лицо обеими ладонями", kk: "Орамалды әйел екі алақанымен бетін жуып тұр", tr: "Başörtülü kadın iki avucuyla yüzünü yıkıyor" }]],
+  arms: [["zh-06-pravaya", { ru: "Рука под струёй, другая ладонь моет её до локтя, рукав поднят", kk: "Жеңі түрілген қол ағын су астында, екінші алақан оны шынтаққа дейін жуып тұр", tr: "Yeni sıvanmış kol suyun altında, diğer el onu dirseğe kadar yıkıyor" }, WD_RL.ar], ["zh-06-levaya", { ru: "Вторая рука под струёй, ладонь моет её до локтя, рукав поднят", kk: "Жеңі түрілген екінші қол ағын су астында, алақан оны шынтаққа дейін жуып тұр", tr: "Yeni sıvanmış ikinci kol suyun altında, diğer el onu dirseğe kadar yıkıyor" }, WD_RL.al]],
+  head: [["zh-07", { ru: "Женщина в платке проводит мокрыми ладонями по голове", kk: "Орамалды әйел дымқыл алақанымен басын сипап тұр", tr: "Başörtülü kadın ıslak elleriyle başını meshediyor" }, { ru: "На картинке ладони поверх платка, чтобы было видно движение. Протирают сами волосы: платок снимите или сдвиньте.", kk: "Қимыл көрінуі үшін суретте алақан орамалдың үстінде тұр. Мәсіх шаштың өзіне тартылады: орамалды шешіңіз немесе ысырыңыз.", tr: "Hareket görünsün diye resimde eller başörtüsünün üzerinde. Mesh saçın kendisine yapılır: başörtüsünü çıkarın ya da kaydırın." }]],
+  ears: [["zh-08", { ru: "Женщина протирает уши, пальцы под платком", kk: "Әйел саусақтарын орамалдың астынан кіргізіп, құлағына мәсіх тартып тұр", tr: "Kadın parmakları başörtüsünün altında kulaklarını meshediyor" }]],
+  neck: [["zh-09", { ru: "Женщина протирает шею сзади, руки под платком", kk: "Әйел қолын орамалдың астынан кіргізіп, желкесіне мәсіх тартып тұр", tr: "Kadın elleri başörtüsünün altında ensesini meshediyor" }]],
+  feet: [["zh-10-pravaya", { ru: "Женщина сидит на скамье и левой рукой моет правую стопу под краном", kk: "Әйел орындықта отырып, шүмек астында оң аяғын сол қолымен жуып тұр", tr: "Taburede oturan kadın sağ ayağını musluğun altında sol eliyle yıkıyor" }, WD_RL.fr], ["zh-10-levaya", { ru: "Женщина сидит на скамье и левой рукой моет левую стопу под краном", kk: "Әйел орындықта отырып, шүмек астында сол аяғын сол қолымен жуып тұр", tr: "Taburede oturan kadın sol ayağını musluğun altında sol eliyle yıkıyor" }, WD_RL.fl]],
+  dua: [["zh-11", { ru: "Женщина в платке стоит с поднятыми ладонями и читает дуа", kk: "Орамалды әйел алақан жайып, дұға оқып тұр", tr: "Başörtülü kadın ayakta ellerini açmış, dua ediyor" }]],
 };
 const wdPic = ([f, alt]) => h("picture", {}, h("source", { type: "image/webp", srcset: `img/wudu/${f}.webp` }),
-  h("img", { src: `img/wudu/${f}.png`, alt, width: "960", height: "660", decoding: "sync" }));
+  h("img", { src: `img/wudu/${f}.png`, alt: L(alt), width: "960", height: "660", decoding: "sync" }));
 function wdPics(k, g) {
-  const L = (g === "f" ? WD_IMG_F : WD_IMG)[k];
-  if (!L) return h("div", { class: "wd-pic-box wd-pic-ph", role: "img", "aria-label": "Картинка к этому шагу скоро появится", html: icon("drop") + "<span>Картинка скоро появится</span>" });
-  if (L.length === 1) return L[0][2] ? h("figure", { class: "wd-pic1" }, h("div", { class: "wd-pic-box" }, wdPic(L[0])), h("figcaption", {}, L[0][2])) : h("div", { class: "wd-pic-box" }, wdPic(L[0]));
-  return h("div", { class: "wd-pics2" }, L.map(x => h("figure", {}, h("div", { class: "wd-pic-box" }, wdPic(x)), h("figcaption", {}, x[2]))));
+  const P = (g === "f" ? WD_IMG_F : WD_IMG)[k];
+  if (!P) return h("div", { class: "wd-pic-box wd-pic-ph", role: "img", "aria-label": LX("Картинка к этому шагу скоро появится", "Бұл қадамның суреті жақында шығады", "Bu adımın resmi yakında eklenecek"), html: icon("drop") + `<span>${esc(LX("Картинка скоро появится", "Сурет жақында шығады", "Resim yakında eklenecek"))}</span>` });
+  if (P.length === 1) return P[0][2] ? h("figure", { class: "wd-pic1" }, h("div", { class: "wd-pic-box" }, wdPic(P[0])), h("figcaption", {}, L(P[0][2]))) : h("div", { class: "wd-pic-box" }, wdPic(P[0]));
+  return h("div", { class: "wd-pics2" }, P.map(x => h("figure", {}, h("div", { class: "wd-pic-box" }, wdPic(x)), h("figcaption", {}, L(x[2])))));
 }
 const WUDU = [
-  { p: "niyyah", k: "s", t: "Намерение и «Бисмиллях»", d: "Намерьтесь в сердце совершить омовение ради Аллаха и скажите «Бисмилляхи». Вслух намерение произносить не нужно.", ar: "بِسْمِ ٱللَّٰهِ", tl: "Бисмилляхи" },
-  { p: "hands", k: "s", x: 3, t: "Кисти рук", d: "Вымойте кисти до запястий, сначала правую. Промойте между пальцами.", m: "Свободное кольцо подвигайте. Тесное кольцо или часы сдвиньте обязательно, иначе вода не дойдёт до кожи.", w: "Свободные кольца и браслеты подвигайте. Тесные сдвиньте обязательно, иначе вода не дойдёт до кожи." },
-  { p: "mouth", k: "s", x: 3, t: "Рот", d: "Каждый раз набирайте новую воду правой рукой и полощите весь рот. Желательно почистить зубы мисваком или пальцем.", n: "Если вы не поститесь, полощите тщательно, до горла. В пост — осторожно, чтобы вода не попала внутрь." },
-  { p: "nose", k: "s", x: 3, t: "Нос", d: "Каждый раз новой водой: втяните воду в нос правой рукой и высморкайте её левой.", n: "Если вы не поститесь, втягивайте воду глубже. В пост — неглубоко." },
-  { p: "face", k: "f", x: 3, t: "Лицо", d: "Вымойте всё лицо: от линии роста волос до низа подбородка и от уха до уха. Один раз полностью — фард, три раза — сунна.", m: "Кожу под редкой бородой и видимую часть густой бороды промыть обязательно. Провести мокрыми пальцами между волосками бороды — сунна.", w: "Уберите волосы с лица. Водостойкую косметику, которая не пропускает воду, смойте заранее." },
-  { p: "arms", k: "f", x: 3, t: "Руки до локтей", d: "Вымойте правую руку от кончиков пальцев до локтя включительно, затем левую. Один раз полностью — фард, три раза — сунна. Промойте между пальцами.", m: "Тесное кольцо или часы сдвиньте обязательно: под ними кожа тоже должна намокнуть.", w: "Лак для ногтей не пропускает воду, и с ним омовение не засчитывается. Снимите его заранее, тесные кольца сдвиньте." },
-  { p: "head", k: "f", x: 1, t: "Голова (масх)", d: "Проведите мокрыми руками по голове один раз. Обязательно протереть хотя бы четверть головы, по сунне — всю голову, ото лба к затылку.", m: "Протирают волосы, а не головной убор: тюбетейку или шапку снимите.", w: "Протирают сами волосы на голове, а не платок: снимите или сдвиньте его. Если протереть только косы ниже головы, это не засчитывается." },
-  { p: "ears", k: "s", x: 1, t: "Уши", d: "Той же влагой, без новой воды, протрите уши: указательными пальцами внутри, большими пальцами снаружи." },
-  { p: "neck", k: "m", x: 1, t: "Шея", d: "Тыльной стороной пальцев протрите шею сзади. Горло не протирают: так в сунне не делали." },
-  { p: "feet", k: "f", x: 3, t: "Ноги до щиколоток", d: "Вымойте правую ногу до щиколотки включительно, затем левую. Один раз полностью — фард, три раза — сунна. Ногу мойте левой рукой. Мизинцем левой руки промойте между пальцами ног: начните с мизинца правой ноги, закончите мизинцем левой.", n: "Обычные носки и колготки снимите. Протирать вместо мытья можно кожаные носки-махси и плотные носки, если они отвечают условиям (уточните у имама)." },
-  { p: "dua", k: "s", t: "Дуа после омовения", d: "Произнесите свидетельство веры. Можно добавить мольбу из хадиса ат-Тирмизи.", ar: "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، ٱللَّٰهُمَّ ٱجْعَلْنِي مِنَ ٱلتَّوَّابِينَ وَٱجْعَلْنِي مِنَ ٱلْمُتَطَهِّرِينَ", tl: "Ашхаду ан ля иляха илляЛлаху вахдаху ля шарика лях, ва ашхаду анна Мухаммадан ‘абдуху ва расулюх. Аллахумма-дж‘альни мина-т-таууабина ва-дж‘альни мина-ль-мутатаххирин", src: "Муслим (234), ат-Тирмизи (55)" },
+  { p: "niyyah", k: "s", t: { ru: "Намерение и «Бисмиллях»", kk: "Ниет және «Бисмилләһ»", tr: "Niyet ve «Bismillâh»" }, d: { ru: "Намерьтесь в сердце совершить омовение ради Аллаха и скажите «Бисмилляхи». Вслух намерение произносить не нужно.", kk: "Аллаһ разылығы үшін дәрет алуды жүрекпен ниет етіп, «Бисмилләһ» деңіз. Ниетті дауыстап айту қажет емес.", tr: "Allah rızası için abdest almaya kalben niyet edin ve «Bismillâh» deyin. Niyeti sesli söylemek gerekmez." }, ar: "بِسْمِ ٱللَّٰهِ", tl: { ru: "Бисмилляхи", kk: "Бисмилләһ", tr: "Bismillâh" } },
+  { p: "hands", k: "s", x: 3, t: { ru: "Кисти рук", kk: "Қолдың басы", tr: "Eller" }, d: { ru: "Вымойте кисти до запястий, сначала правую. Промойте между пальцами.", kk: "Қолыңызды білезікке дейін жуыңыз, алдымен оң қолды. Саусақтардың арасын салалап жуыңыз.", tr: "Ellerinizi bileklere kadar yıkayın, önce sağ eli. Parmak aralarını da ovarak yıkayın." }, m: { ru: "Свободное кольцо подвигайте. Тесное кольцо или часы сдвиньте обязательно, иначе вода не дойдёт до кожи.", kk: "Кең сақинаны қозғаңыз. Тар сақинаны не сағатты міндетті түрде жылжытыңыз, әйтпесе су теріге жетпейді.", tr: "Geniş yüzüğü oynatın. Dar yüzüğü veya saati mutlaka kaydırın, yoksa su deriye ulaşmaz." }, w: { ru: "Свободные кольца и браслеты подвигайте. Тесные сдвиньте обязательно, иначе вода не дойдёт до кожи.", kk: "Кең сақина мен білезікті қозғаңыз. Тарын міндетті түрде жылжытыңыз, әйтпесе су теріге жетпейді.", tr: "Geniş yüzük ve bilezikleri oynatın. Dar olanları mutlaka kaydırın, yoksa su deriye ulaşmaz." } },
+  { p: "mouth", k: "s", x: 3, t: { ru: "Рот", kk: "Ауыз", tr: "Ağız" }, d: { ru: "Каждый раз набирайте новую воду правой рукой и полощите весь рот. Желательно почистить зубы мисваком или пальцем.", kk: "Әр жолы оң қолмен жаңа су алып, ауызды толық шайыңыз. Тісті мисуакпен немесе саусақпен тазалаған абзал.", tr: "Her defasında sağ elle yeni su alıp ağzın tamamını çalkalayın. Dişleri misvakla ya da parmakla temizlemek güzeldir." }, n: { ru: "Если вы не поститесь, полощите тщательно, до горла. В пост — осторожно, чтобы вода не попала внутрь.", kk: "Ораза болмасаңыз, тамаққа дейін жеткізіп, жақсылап шайыңыз. Ораза кезінде су жұтылып кетпеуі үшін абайлаңыз.", tr: "Oruçlu değilseniz boğaza kadar iyice çalkalayın. Oruçluyken su kaçmaması için dikkatli olun." } },
+  { p: "nose", k: "s", x: 3, t: { ru: "Нос", kk: "Мұрын", tr: "Burun" }, d: { ru: "Каждый раз новой водой: втяните воду в нос правой рукой и высморкайте её левой.", kk: "Әр жолы жаңа сумен: оң қолмен мұрынға су тартып, сол қолмен сіңбіріңіз.", tr: "Her defasında yeni suyla: sağ elle burna su çekin, sol elle sümkürün." }, n: { ru: "Если вы не поститесь, втягивайте воду глубже. В пост — неглубоко.", kk: "Ораза болмасаңыз, суды тереңірек тартыңыз. Ораза кезінде терең тартпаңыз.", tr: "Oruçlu değilseniz suyu daha derine çekin. Oruçluyken derine çekmeyin." } },
+  { p: "face", k: "f", x: 3, t: { ru: "Лицо", kk: "Бет", tr: "Yüz" }, d: { ru: "Вымойте всё лицо: от линии роста волос до низа подбородка и от уха до уха. Один раз полностью — фард, три раза — сунна.", kk: "Бетті толық жуыңыз: шаш шыққан жерден иектің астына дейін және екі құлақтың арасын. Бір рет толық жуу — парыз, үш рет жуу — сүннет.", tr: "Yüzün tamamını yıkayın: saç bitiminden çene altına, bir kulaktan öbür kulağa kadar. Bir kez tam yıkamak farz, üç kez yıkamak sünnettir." }, m: { ru: "Кожу под редкой бородой и видимую часть густой бороды промыть обязательно. Провести мокрыми пальцами между волосками бороды — сунна.", kk: "Сирек сақалдың астындағы теріні және қалың сақалдың көрініп тұрған бөлігін жуу міндетті. Дымқыл саусақпен сақалды салалау — сүннет.", tr: "Seyrek sakalın altındaki deriyi ve sık sakalın görünen kısmını yıkamak gerekir. Islak parmaklarla sakalı aralamak sünnettir." }, w: { ru: "Уберите волосы с лица. Водостойкую косметику, которая не пропускает воду, смойте заранее.", kk: "Беттегі шашты жинап қойыңыз. Су өткізбейтін косметиканы алдын ала кетіріңіз.", tr: "Saçları yüzünüzden çekin. Su geçirmeyen makyajı önceden temizleyin." } },
+  { p: "arms", k: "f", x: 3, t: { ru: "Руки до локтей", kk: "Қолды шынтаққа дейін", tr: "Dirseklere kadar kollar" }, d: { ru: "Вымойте правую руку от кончиков пальцев до локтя включительно, затем левую. Один раз полностью — фард, три раза — сунна. Промойте между пальцами.", kk: "Оң қолды саусақ ұшынан шынтақпен қоса жуыңыз, содан кейін сол қолды. Бір рет толық жуу — парыз, үш рет жуу — сүннет. Саусақтардың арасын жуыңыз.", tr: "Sağ kolu parmak uçlarından dirsek dahil yıkayın, sonra sol kolu. Bir kez tam yıkamak farz, üç kez yıkamak sünnettir. Parmak aralarını da yıkayın." }, m: { ru: "Тесное кольцо или часы сдвиньте обязательно: под ними кожа тоже должна намокнуть.", kk: "Тар сақинаны не сағатты міндетті түрде жылжытыңыз: оның астындағы теріге де су тиюі керек.", tr: "Dar yüzüğü veya saati mutlaka kaydırın: altındaki deri de ıslanmalıdır." }, w: { ru: "Лак для ногтей не пропускает воду, и с ним омовение не засчитывается. Снимите его заранее, тесные кольца сдвиньте.", kk: "Тырнақ лагі су өткізбейді, онымен дәрет жарамайды. Лакты алдын ала кетіріңіз, тар сақиналарды жылжытыңыз.", tr: "Oje su geçirmez, ojeyle abdest geçerli olmaz. Ojeyi önceden çıkarın, dar yüzükleri kaydırın." } },
+  { p: "head", k: "f", x: 1, t: { ru: "Голова (масх)", kk: "Бас (мәсіх)", tr: "Baş (mesh)" }, d: { ru: "Проведите мокрыми руками по голове один раз. Обязательно протереть хотя бы четверть головы, по сунне — всю голову, ото лба к затылку.", kk: "Дымқыл қолмен басты бір рет сипаңыз. Бастың кемінде төрттен біріне мәсіх тарту — міндетті, ал сүннет бойынша маңдайдан желкеге дейін бүкіл басқа тартылады.", tr: "Islak ellerle başı bir kez meshedin. Başın en az dörtte birini meshetmek farzdır; sünnet olan, alından enseye doğru başın tamamını meshetmektir." }, m: { ru: "Протирают волосы, а не головной убор: тюбетейку или шапку снимите.", kk: "Мәсіх бас киімге емес, шашқа тартылады: тақияны не бөрікті шешіңіз.", tr: "Mesh başlığa değil, saça yapılır: takkeyi veya şapkayı çıkarın." }, w: { ru: "Протирают сами волосы на голове, а не платок: снимите или сдвиньте его. Если протереть только косы ниже головы, это не засчитывается.", kk: "Мәсіх орамалға емес, бастағы шаштың өзіне тартылады: орамалды шешіңіз немесе ысырыңыз. Бастан төмен түскен бұрымға ғана тартылған мәсіх есептелмейді.", tr: "Mesh başörtüsüne değil, baştaki saçın kendisine yapılır: örtüyü çıkarın ya da kaydırın. Yalnızca baştan aşağı sarkan örgüleri meshetmek yeterli olmaz." } },
+  { p: "ears", k: "s", x: 1, t: { ru: "Уши", kk: "Құлақ", tr: "Kulaklar" }, d: { ru: "Той же влагой, без новой воды, протрите уши: указательными пальцами внутри, большими пальцами снаружи.", kk: "Жаңа су алмай, сол дымқылмен құлаққа мәсіх тартыңыз: ішін сұқ саусақпен, сыртын бас бармақпен.", tr: "Yeni su almadan aynı ıslaklıkla kulakları meshedin: içini işaret parmaklarıyla, dışını başparmaklarla." } },
+  { p: "neck", k: "m", x: 1, t: { ru: "Шея", kk: "Мойын", tr: "Boyun" }, d: { ru: "Тыльной стороной пальцев протрите шею сзади. Горло не протирают: так в сунне не делали.", kk: "Саусақтардың сыртымен мойынның артына мәсіх тартыңыз. Тамаққа мәсіх тартылмайды: сүннетте ондай болмаған.", tr: "Parmakların dışıyla enseyi meshedin. Boğaz meshedilmez: sünnette böyle bir uygulama yoktur." } },
+  { p: "feet", k: "f", x: 3, t: { ru: "Ноги до щиколоток", kk: "Аяқты тобыққа дейін", tr: "Topuklara kadar ayaklar" }, d: { ru: "Вымойте правую ногу до щиколотки включительно, затем левую. Один раз полностью — фард, три раза — сунна. Ногу мойте левой рукой. Мизинцем левой руки промойте между пальцами ног: начните с мизинца правой ноги, закончите мизинцем левой.", kk: "Оң аяқты тобықпен қоса жуыңыз, содан кейін сол аяқты. Бір рет толық жуу — парыз, үш рет жуу — сүннет. Аяқты сол қолмен жуыңыз. Башайлардың арасын сол қолдың шынашағымен жуыңыз: оң аяқтың кішкентай башайынан бастап, сол аяқтың кішкентай башайымен аяқтаңыз.", tr: "Sağ ayağı topuklarla (aşık kemikleriyle) birlikte yıkayın, sonra sol ayağı. Bir kez tam yıkamak farz, üç kez yıkamak sünnettir. Ayakları sol elle yıkayın. Parmak aralarını sol elin serçe parmağıyla yıkayın: sağ ayağın serçe parmağından başlayıp sol ayağın serçe parmağında bitirin." }, n: { ru: "Обычные носки и колготки снимите. Протирать вместо мытья можно кожаные носки-махси и плотные носки, если они отвечают условиям (уточните у имама).", kk: "Кәдімгі шұлық пен колготкиді шешіңіз. Жуудың орнына былғары мәсіге және шарттарына сай келетін қалың шұлыққа мәсіх тартуға болады (имамнан нақтылаңыз).", tr: "Normal çorabı ve külotlu çorabı çıkarın. Yıkamak yerine deri mestlere ve şartlarına uygun kalın çoraplara mesh yapılabilir (imama danışın)." } },
+  { p: "dua", k: "s", t: { ru: "Дуа после омовения", kk: "Дәреттен кейінгі дұға", tr: "Abdestten sonraki dua" }, d: { ru: "Произнесите свидетельство веры. Можно добавить мольбу из хадиса ат-Тирмизи.", kk: "Шаһадат айтыңыз. Тирмизи хадисіндегі тілекті қосуға болады.", tr: "Kelime-i şehadet getirin. Tirmizî hadisindeki duayı da ekleyebilirsiniz." }, ar: "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، ٱللَّٰهُمَّ ٱجْعَلْنِي مِنَ ٱلتَّوَّابِينَ وَٱجْعَلْنِي مِنَ ٱلْمُتَطَهِّرِينَ", tl: { ru: "Ашхаду ан ля иляха илляЛлаху вахдаху ля шарика лях, ва ашхаду анна Мухаммадан ‘абдуху ва расулюх. Аллахумма-дж‘альни мина-т-таууабина ва-дж‘альни мина-ль-мутатаххирин", kk: "Әшһәду әллә иләһә илләллаһу уахдаһу лә шәрикә ләһ, уә әшһәду әннә Мухаммадан ғабдуһу уә расулуһ. Аллаһуммәжғәлни минәт-тәууәбинә уәжғәлни минәл-мутәтаһһирин", tr: "Eşhedü en lâ ilâhe illallâhü vahdehû lâ şerîke leh, ve eşhedü enne Muhammeden abdühû ve resûlüh. Allâhümmec'alnî mine't-tevvâbîne vec'alnî mine'l-mütetahhirîn" }, src: { ru: "Муслим (234), ат-Тирмизи (55)", kk: "Муслим (234), Тирмизи (55)", tr: "Müslim (234), Tirmizî (55)" } },
 ];
 const WUDU_BREAKS = [
-  "Всё, что выходит из двух путей: моча, кал, газы",
-  "Кровь или гной, вытекшие за пределы раны",
-  "Рвота полным ртом",
-  "Сон лёжа, на боку или облокотившись",
-  "Потеря сознания, обморок, опьянение",
-  "Громкий смех во время намаза с поклонами (у взрослого)",
+  { ru: "Всё, что выходит из двух путей: моча, кал, газы", kk: "Екі жолдан шыққан кез келген нәрсе: несеп, нәжіс, жел", tr: "Önden ve arkadan çıkan her şey: idrar, dışkı, gaz" },
+  { ru: "Кровь или гной, вытекшие за пределы раны", kk: "Жарадан сыртқа ағып шыққан қан немесе ірің", tr: "Yaranın dışına akan kan veya irin" },
+  { ru: "Рвота полным ртом", kk: "Ауыз толтырып құсу", tr: "Ağız dolusu kusmak" },
+  { ru: "Сон лёжа, на боку или облокотившись", kk: "Жатып, қырынан жатып немесе сүйеніп ұйықтау", tr: "Sırtüstü veya yan yatarak ya da bir yere dayanarak uyumak" },
+  { ru: "Потеря сознания, обморок, опьянение", kk: "Естен айырылу, талып қалу, мас болу", tr: "Bilinç kaybı, bayılma, sarhoşluk" },
+  { ru: "Громкий смех во время намаза с поклонами (у взрослого)", kk: "Рукуғ пен сәждесі бар намазда дауыстап күлу (ересек адам)", tr: "Rükûlu ve secdeli namazda sesli gülmek (yetişkinler için)" },
 ];
-const WUDU_BREAKS_W = "Начало месячных (хайд) или послеродовых выделений (нифас). В эти дни намаз не совершают, а после них нужно полное омовение — гусль.";
+const WUDU_BREAKS_W = { ru: "Начало месячных (хайд) или послеродовых выделений (нифас). В эти дни намаз не совершают, а после них нужно полное омовение — гусль.", kk: "Етеккірдің (хайыз) немесе босанғаннан кейінгі қанның (нифас) келуі. Бұл күндері намаз оқылмайды, ал аяқталғаннан кейін бүкіл денені жуу — ғұсыл алу керек.", tr: "Âdet (hayız) veya lohusalık (nifas) kanamasının başlaması. Bu günlerde namaz kılınmaz, bitince boy abdesti (gusül) almak gerekir." };
 function nzWudu(v) {
   const box = h("div", { class: "wd-page" });
-  const kind = { f: ["Фард", "обязательно"], s: ["Сунна", ""], m: ["Желательно", ""] };
+  const kind = { f: LX("Фард", "Парыз", "Farz"), s: LX("Сунна", "Сүннет", "Sünnet"), m: LX("Желательно", "Мұстахап", "Müstehap") };
   // переключатель «Мужчины / Женщины» общий с главным экраном намаза (S.nzg): картинки и пояснения по выбору
   const draw = () => {
     const g = S.nzg === "f" ? "f" : "m";
     const out = [];
-    out.push(h("div", { class: "wd-legend" }, h("span", {}, h("span", { class: "pill gold" }, "Фард"), h("small", {}, "без этого омовение не засчитывается")), h("span", {}, h("span", { class: "pill" }, "Сунна"), h("small", {}, "так делал Пророк ﷺ")), h("span", {}, h("span", { class: "wd-x num" }, "×3"), h("small", {}, "по сунне; обязательное — промыть один раз полностью"))));
+    out.push(h("div", { class: "wd-legend" }, h("span", {}, h("span", { class: "pill gold" }, kind.f), h("small", {}, LX("без этого омовение не засчитывается", "онсыз дәрет жарамайды", "bu olmadan abdest geçerli olmaz"))), h("span", {}, h("span", { class: "pill" }, kind.s), h("small", {}, LX("так делал Пророк ﷺ", "Пайғамбар ﷺ осылай жасаған", "Peygamber ﷺ böyle yapardı"))), h("span", {}, h("span", { class: "wd-x num" }, "×3"), h("small", {}, LX("по сунне; обязательное — промыть один раз полностью", "сүннет бойынша; парызы — бір рет толық жуу", "sünnete göre; farz olan bir kez tam yıkamaktır")))));
     const ol = h("ol", { class: "wd-steps" });
     WUDU.forEach((st, i) => {
       const li = h("li", { class: st.k === "f" ? "wd-fard" : "" },
-        h("div", { class: "wd-st-h" }, h("i", { class: "num" }, String(i + 1)), h("h3", {}, st.t),
-          h("span", { class: "wd-tags" }, st.x ? h("span", { class: "wd-x num" }, "×" + st.x) : null, h("span", { class: "pill" + (st.k === "f" ? " gold" : "") }, kind[st.k][0]))),
+        h("div", { class: "wd-st-h" }, h("i", { class: "num" }, String(i + 1)), h("h3", {}, L(st.t)),
+          h("span", { class: "wd-tags" }, st.x ? h("span", { class: "wd-x num" }, "×" + st.x) : null, h("span", { class: "pill" + (st.k === "f" ? " gold" : "") }, kind[st.k]))),
         wdPics(st.p, g),
-        h("p", { class: "wd-d" }, st.d),
+        h("p", { class: "wd-d" }, L(st.d)),
         st.ar ? h("p", { class: "wd-ar", lang: "ar", dir: "rtl" }, st.ar) : null,
-        st.tl ? h("p", { class: "wd-tl" }, st.tl + (st.src ? " · " + st.src : "")) : null,
-        st.n ? h("p", { class: "wd-note", html: icon("bulb") + `<span>${esc(st.n)}</span>` }) : null,
-        st[g === "f" ? "w" : "m"] ? h("p", { class: "wd-note " + (g === "f" ? "w" : "m"), html: icon("user") + `<span><b>${g === "f" ? "Для женщин" : "Для мужчин"}:</b> ${esc(st[g === "f" ? "w" : "m"])}</span>` }) : null);
+        st.tl ? h("p", { class: "wd-tl" }, L(st.tl) + (st.src ? " · " + L(st.src) : "")) : null,
+        st.n ? h("p", { class: "wd-note", html: icon("bulb") + `<span>${esc(L(st.n))}</span>` }) : null,
+        st[g === "f" ? "w" : "m"] ? h("p", { class: "wd-note " + (g === "f" ? "w" : "m"), html: icon("user") + `<span><b>${g === "f" ? LX("Для женщин", "Әйелдерге", "Kadınlar için") : LX("Для мужчин", "Ерлерге", "Erkekler için")}:</b> ${esc(L(st[g === "f" ? "w" : "m"]))}</span>` }) : null);
       ol.append(li);
     });
     out.push(ol,
-      h("p", { class: "wd-order muted small", html: icon("bulb") + esc("Порядок, как здесь, — сунна. Каждую часть мойте сразу после предыдущей, пока та не высохла.") }),
+      h("p", { class: "wd-order muted small", html: icon("bulb") + esc(LX("Порядок, как здесь, — сунна. Каждую часть мойте сразу после предыдущей, пока та не высохла.", "Осы ретпен жуу — сүннет. Әр мүшені алдыңғысы кеуіп үлгермей, бірінен соң бірін жуыңыз.", "Buradaki sırayı izlemek sünnettir. Her uzvu, bir önceki kurumadan hemen ardından yıkayın.")) }),
       h("div", { class: "wd-more" },
-        h("section", { class: "wd-card" }, h("h2", {}, "Что нарушает омовение"),
-          h("ul", { class: "wd-list" }, WUDU_BREAKS.map(t => h("li", {}, t)), g === "f" ? h("li", { class: "wd-w" }, WUDU_BREAKS_W) : null),
-          h("p", { class: "muted small" }, "Прикосновение к человеку другого пола омовение не нарушает (ханафитский мазхаб).")),
-        h("section", { class: "wd-card" }, h("h2", {}, "Источники"),
+        h("section", { class: "wd-card" }, h("h2", {}, LX("Что нарушает омовение", "Дәретті не бұзады", "Abdesti neler bozar")),
+          h("ul", { class: "wd-list" }, WUDU_BREAKS.map(t => h("li", {}, L(t))), g === "f" ? h("li", { class: "wd-w" }, L(WUDU_BREAKS_W)) : null),
+          h("p", { class: "muted small" }, LX("Прикосновение к человеку другого пола омовение не нарушает (ханафитский мазхаб).", "Басқа жынысты адамға қол тигізу дәретті бұзбайды (Ханафи мәзһабы).", "Karşı cinsten birine dokunmak abdesti bozmaz (Hanefî mezhebi)."))),
+        h("section", { class: "wd-card" }, h("h2", {}, LX("Источники", "Дереккөздер", "Kaynaklar")),
           h("ul", { class: "wd-list wd-src" }, [
-            "Коран, сура «Аль-Маида», 5:6 — четыре обязательных действия",
-            "Омовение Усмана — аль-Бухари (159), Муслим (226)",
-            "Дуа после омовения — Муслим (234)",
-            "Мольба «Аллахумма-дж‘альни…» — ат-Тирмизи (55); оценку хадиса учёные дают разную",
-            "Мизинец левой руки между пальцами ног — «Радд аль-Мухтар» (1/238)",
-            "Ханафитский фикх: «Мухтасар аль-Кудури», «Нур аль-Идах», «Мараки аль-Фалях», «аль-Фатава аль-Хиндийя»",
+            LX("Коран, сура «Аль-Маида», 5:6 — четыре обязательных действия", "Құран, «Мәида» сүресі, 5:6 — төрт парыз", "Kur'an, Mâide suresi, 5:6 — dört farz"),
+            LX("Омовение Усмана — аль-Бухари (159), Муслим (226)", "Османның дәрет алуы — Бұхари (159), Муслим (226)", "Hz. Osman'ın abdest alışı — Buhârî (159), Müslim (226)"),
+            LX("Дуа после омовения — Муслим (234)", "Дәреттен кейінгі дұға — Муслим (234)", "Abdestten sonraki dua — Müslim (234)"),
+            LX("Мольба «Аллахумма-дж‘альни…» — ат-Тирмизи (55); оценку хадиса учёные дают разную", "«Аллаһуммәжғәлни…» дұғасы — Тирмизи (55); ғалымдар бұл хадиске әртүрлі баға берген", "«Allâhümmec'alnî…» duası — Tirmizî (55); âlimlerin bu hadisle ilgili değerlendirmeleri farklıdır"),
+            LX("Мизинец левой руки между пальцами ног — «Радд аль-Мухтар» (1/238)", "Башайлардың арасын сол қолдың шынашағымен жуу — «Рәддул-мухтар» (1/238)", "Ayak parmak aralarını sol elin serçe parmağıyla yıkamak — Reddü'l-Muhtâr (1/238)"),
+            LX("Ханафитский фикх: «Мухтасар аль-Кудури», «Нур аль-Идах», «Мараки аль-Фалях», «аль-Фатава аль-Хиндийя»", "Ханафи фиқһы: «Мұхтасар әл-Қудури», «Нур әл-Идах», «Мәрақи әл-Фәлах», «әл-Фәтәуа әл-Һиндия»", "Hanefî fıkhı: Muhtasaru'l-Kudûrî, Nûru'l-Îzâh, Merâkı'l-Felâh, el-Fetâva'l-Hindiyye"),
           ].map(t => h("li", {}, t))))));
     swapIn(box, out);
   };
@@ -3946,7 +3960,8 @@ async function cityByCoords(lat, lng) {
       if (c) return { id: c.id, title: c.title, lat: c.lat, lng: c.lng, tz: c.timezone, src: "dumk" }; } catch (e) {}
   }
   let tzName = null; try { tzName = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
-  return { id: "geo", title: LX("Моё местоположение", "Менің орным", "Konumum"), lat: lat.toFixed(4), lng: lng.toFixed(4), src: "calc", tzName };
+  const nm = { ru: "Моё местоположение", kk: "Менің орным", tr: "Konumum" };
+  return { id: "geo", title: L(nm), nm, lat: lat.toFixed(4), lng: lng.toFixed(4), src: "calc", tzName };
 }
 // для киблы — спутниковый GPS (работает без интернета; первая точка на открытом месте может занять до минуты)
 const locateGps = () => new Promise((res, rej) => { if (!navigator.geolocation) return rej(new Error("geo")); navigator.geolocation.getCurrentPosition(p => res(p.coords), rej, { enableHighAccuracy: true, timeout: 60000, maximumAge: 120000 }); });
@@ -3956,13 +3971,41 @@ function nextPrayerCard(cls = "") {
   const ru = S.lang === "ru";
   const a = h("a", { class: "np-card " + cls, href: "#/namaz/times" }), narrow = cls.includes("np-narrow");
   if (!S.city) { a.innerHTML = `<span class="np-ic has-pic">${pic("ic-vremya-namazov", "clock")}</span><span class="np-t"><b>${esc(LX("Время намазов", "Намаз уақыттары", "Namaz vakitleri"))}</b><small>${esc(narrow ? LX("Выберите город", "Қаланы таңдаңыз", "Şehir seçin") : LX("Выберите город — покажем расписание и киблу", "Қаланы таңдаңыз — кесте мен құбыла бағыты", "Şehir seçin — vakitleri ve kıbleyi gösterelim"))}</small></span>${icon("chev")}`; return a; }
-  a.innerHTML = `<span class="np-ic has-pic">${pic("ic-vremya-namazov", "clock")}</span><span class="np-t"><small>${esc(S.city.title)}</small><b>…</b></span>${icon("chev")}`;
-  nextPrayer(S.city).then(n => { a.querySelector(".np-t").innerHTML = `<small>${esc(LX("Следующий намаз", "Келесі намаз", "Sonraki namaz"))}${narrow ? "" : " · " + esc(S.city.title)}</small><b>${esc(ptName(n.k))} <span class="num">${esc(n.at)}</span></b><small class="np-left">${esc(fmtLeft(n.left))}</small>`; })
+  a.innerHTML = `<span class="np-ic has-pic">${pic("ic-vremya-namazov", "clock")}</span><span class="np-t"><small>${esc(cityT(S.city))}</small><b>…</b></span>${icon("chev")}`;
+  nextPrayer(S.city).then(n => { a.querySelector(".np-t").innerHTML = `<small>${esc(LX("Следующий намаз", "Келесі намаз", "Sonraki namaz"))}${narrow ? "" : " · " + esc(cityT(S.city))}</small><b>${esc(ptName(n.k))} <span class="num">${esc(n.at)}</span></b><small class="np-left">${esc(fmtLeft(n.left))}</small>`; })
     .catch(() => { a.querySelector(".np-t b").textContent = LX("Нет связи с расписанием", "Кестеге қосылу мүмкін болмады", "Vakitlere bağlanılamadı"); });
   return a;
 }
 // окно выбора места: Казахстан — справочник ДУМК, Россия, Турция и весь мир — поиск Open-Meteo, время считается на устройстве
 const PT_CC = [["kz", ["Қазақстан", "Казахстан", "Kazakistan"]], ["ru", ["Ресей", "Россия", "Rusya"]], ["tr", ["Түркия", "Турция", "Türkiye"]], ["all", ["Бүкіл әлем", "Весь мир", "Tüm dünya"]]];
+/* Стамбул: все 39 ilçe — [kk, ru, tr, широта, долгота, номер расписания]. Своё расписание у Diyanet есть у 18 районов, остальные
+   21 (Кадыкёй, Фатих, Бешикташ…) живут по общему «İSTANBUL» (9541): сверено 28.12.2026 с /ilceler/539 и с временем Кадыкёя. */
+const IST_ID = 9541;
+const IST_ILCE = [
+  ["Адалар", "Адалар", "Adalar", 40.8678, 29.1331], ["Арнауыткөй", "Арнавуткёй", "Arnavutköy", 41.1836, 28.7402, 9535], ["Аташехир", "Аташехир", "Ataşehir", 40.9833, 29.1167],
+  ["Авжылар", "Авджылар", "Avcılar", 40.9793, 28.7214, 17865], ["Бағжылар", "Багджылар", "Bağcılar", 41.0390, 28.8567], ["Бахчелиевлер", "Бахчелиэвлер", "Bahçelievler", 41.0023, 28.8598],
+  ["Бакыркөй", "Бакыркёй", "Bakırköy", 40.9819, 28.8772], ["Башакшехир", "Башакшехир", "Başakşehir", 41.1060, 28.7910, 17866], ["Байрампаша", "Байрампаша", "Bayrampaşa", 41.0455, 28.9001],
+  ["Бешикташ", "Бешикташ", "Beşiktaş", 41.0430, 29.0094], ["Бейкоз", "Бейкоз", "Beykoz", 41.1342, 29.0922], ["Бейликдүзү", "Бейликдюзю", "Beylikdüzü", 40.9820, 28.6399, 9536],
+  ["Бейоғлу", "Бейоглу", "Beyoğlu", 41.0370, 28.9775], ["Бүйүкчекмедже", "Бююкчекмедже", "Büyükçekmece", 41.0207, 28.5850, 9537], ["Чаталжа", "Чаталджа", "Çatalca", 41.1407, 28.4597, 9538],
+  ["Чекмекөй", "Чекмекёй", "Çekmeköy", 41.0412, 29.1784, 9539], ["Есенлер", "Эсенлер", "Esenler", 41.0435, 28.8762], ["Есенюрт", "Эсенюрт", "Esenyurt", 41.0270, 28.6773, 9540],
+  ["Эйүпсұлтан", "Эюпсултан", "Eyüpsultan", 41.0480, 28.9340], ["Фатих", "Фатих", "Fatih", 41.0225, 28.9408], ["Газиосманпаша", "Газиосманпаша", "Gaziosmanpaşa", 41.0636, 28.9120],
+  ["Гүнгөрен", "Гюнгёрен", "Güngören", 41.0190, 28.8770], ["Қадыкөй", "Кадыкёй", "Kadıköy", 40.9903, 29.0275], ["Кағытхане", "Кягытхане", "Kağıthane", 41.0818, 28.9736],
+  ["Картал", "Картал", "Kartal", 40.8906, 29.1878, 9542], ["Күчүкчекмедже", "Кючюкчекмедже", "Küçükçekmece", 40.9910, 28.7712, 9543], ["Малтепе", "Малтепе", "Maltepe", 40.9357, 29.1551, 9544],
+  ["Пендик", "Пендик", "Pendik", 40.8775, 29.2725, 9545], ["Санжактепе", "Санджактепе", "Sancaktepe", 41.0024, 29.2319, 9546], ["Сарыер", "Сарыер", "Sarıyer", 41.1669, 29.0572],
+  ["Силиври", "Силиври", "Silivri", 41.0739, 28.2464, 9548], ["Сұлтанбейли", "Султанбейли", "Sultanbeyli", 40.9607, 29.2707, 9549], ["Сұлтанғази", "Султангази", "Sultangazi", 41.1065, 28.8685, 9550],
+  ["Шиле", "Шиле", "Şile", 41.1789, 29.6109, 9547], ["Шишли", "Шишли", "Şişli", 41.0605, 28.9872], ["Тузла", "Тузла", "Tuzla", 40.8163, 29.3004, 9551],
+  ["Үмрание", "Умрание", "Ümraniye", 41.0164, 29.1248], ["Үскүдар", "Ускюдар", "Üsküdar", 41.0227, 29.0137], ["Зейтинбурну", "Зейтинбурну", "Zeytinburnu", 40.9944, 28.9042],
+];
+const istCity = x => ({ id: String(x[5] || IST_ID), title: x[2], nm: { kk: x[0], ru: x[1], tr: x[2] }, sub: "İstanbul", snm: { kk: "Стамбул", ru: "Стамбул", tr: "İstanbul" }, lat: x[3].toFixed(4), lng: x[4].toFixed(4), tz: 3, src: "dy" });
+const istBy = name => { const k = placeKey(name); return k ? IST_ILCE.find(x => placeKey(x[2]) === k) : null; };
+// название места на языке сайта; у мест, выбранных до v196, есть только title
+const cityT = c => (c && c.nm ? L(c.nm) : c && c.src === "dy" && istBy(c.title) ? L(istCity(istBy(c.title)).nm) : c ? c.title : ""), cityS = c => (c && c.snm ? L(c.snm) : c && c.sub || "");
+/* Ключ поиска: одно и то же для кириллицы, казахских букв, турецкой и английской латиницы. «Кадыкёй», «Қадыкөй», «Kadıköy»
+   и «kadikoy» дают «kadikoi»; «Шымкент», «Чимкент» и «Çimkent» — «simkent». */
+const PLACE_CYR = { а: "a", ә: "a", б: "b", в: "v", г: "g", ғ: "g", д: "d", е: "e", ё: "o", ж: "z", з: "z", и: "i", й: "i", і: "i", к: "k", қ: "k", л: "l", м: "m", н: "n", ң: "n", о: "o", ө: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ұ: "u", ү: "u", ф: "f", х: "h", һ: "h", ц: "s", ч: "s", ш: "s", щ: "s", ъ: "", ы: "i", ь: "", э: "e", ю: "u", я: "a" };
+const placeKey = x => String(x).toLocaleLowerCase("tr").replace(/дж/g, "ж").replace(/нг/g, "н").replace(/[а-яёәғқңөұүһі]/g, c => PLACE_CYR[c] ?? c)
+  .replace(/[çş]/g, "sh").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/ng/g, "n").replace(/kh/g, "h").replace(/zh|dz|j|c(?!h)/g, "z").replace(/sch|sh|ch|ts|z(?=s)/g, "s").replace(/q/g, "k").replace(/w/g, "v")
+  .replace(/y/g, "i").replace(/i(?=[aeou])/g, "").replace(/[^a-z0-9]/g, "").replace(/(.)\1+/g, "$1");
 let CITY_SHEET_CLOSE = null;
 function cityPicker(onPick) {
   // повторные нажатия «Выбрать город» не открывают второе окно поверх первого
@@ -3972,7 +4015,7 @@ function cityPicker(onPick) {
   const inp = h("input", { type: "search", autocomplete: "off", "aria-label": LX("Поиск места", "Орынды іздеу", "Yer ara") });
   const res = h("div", { class: "pt-res" });
   const seg = h("div", { class: "seg pt-cc", role: "group" });
-  const setPh = () => { inp.placeholder = cc === "kz" ? (LX("Город или село Казахстана", "Қазақстандағы қала не ауыл", "Kazakistan'da şehir ya da köy")) : cc === "ru" ? (LX("Город России, например Казань", "Ресей қаласы, мысалы Қазан", "Rusya'da şehir, örneğin Kazan")) : cc === "tr" ? (LX("Провинция Турции, например Стамбул", "Түркия провинциясы, мысалы Istanbul", "Türkiye'de il, örneğin İstanbul")) : (LX("Любой город мира", "Әлемнің кез келген қаласы", "Dünyanın herhangi bir şehri")); };
+  const setPh = () => { inp.placeholder = cc === "kz" ? (LX("Город или село Казахстана", "Қазақстандағы қала не ауыл", "Kazakistan'da şehir ya da köy")) : cc === "ru" ? (LX("Город России, например Казань", "Ресей қаласы, мысалы Қазан", "Rusya'da şehir, örneğin Kazan")) : cc === "tr" ? (LX("Провинция Турции или район Стамбула", "Түркия провинциясы не Стамбул ауданы", "İl ya da İstanbul ilçesi")) : (LX("Любой город мира", "Әлемнің кез келген қаласы", "Dünyanın herhangi bir şehri")); };
   PT_CC.forEach(([k, nm]) => { const b = h("button", { type: "button", "aria-pressed": String(k === cc) }, L({ kk: nm[0], ru: nm[1], tr: nm[2] }));
     b.onclick = () => { cc = k; S.ptc = k; save(); seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); setPh(); res.innerHTML = ""; if (inp.value.trim().length > 1) inp.oninput(); inp.focus(); }; seg.append(b); });
   setPh();
@@ -3986,7 +4029,7 @@ function cityPicker(onPick) {
           const j = await fetchJSON(`${PT_API}/cities/?search=${encodeURIComponent(q)}`);
           (j.results || []).slice(0, 10).forEach(c => { const b = h("button", { type: "button", html: `<b>${esc(c.title)}</b><small>${esc([c.district, c.region].filter(Boolean).join(", "))}</small>` });
             b.onclick = () => choose({ id: c.id, title: c.title, lat: c.lat, lng: c.lng, tz: c.timezone, src: "dumk" }); res.append(b); });
-          if (!(j.results || []).length) res.innerHTML = `<p class="muted small">${esc(LX("Ничего не найдено. Попробуйте по-казахски, например «Алматы» или «Шымкент».", "Ештеңе табылмады.", "Bulunamadı. Kazakça deneyin, örneğin «Алматы»."))}</p>`;
+          if (!(j.results || []).length) res.innerHTML = `<p class="muted small">${esc(LX("Ничего не найдено. Попробуйте по-казахски, например «Алматы» или «Шымкент».", "Ештеңе табылмады.", "Bulunamadı. Başka bir yazımla deneyin."))}</p>`;
         } else if (cc === "tr") {
           return trList(q);
         } else {
@@ -4014,6 +4057,8 @@ function cityPicker(onPick) {
         if (pv) {
           const ds = await fetchJSON(`${DY_API}/ilceler/${pv[0]}`);
           const names = [rt.locality, rt.city, ...((rt.localityInfo && rt.localityInfo.administrative) || []).map(x => x.name)].filter(Boolean).map(trNorm);
+          const ist = String(pv[0]) === "539" && IST_ILCE.find(x => names.some(n => placeKey(n) === placeKey(x[2]) || (x[2] === "Eyüpsultan" && placeKey(n) === "eup")));
+          if (ist) return { ...istCity(ist), lat: (+lat).toFixed(4), lng: (+lng).toFixed(4) };
           const d = ds.find(x => names.includes(trNorm(x.IlceAdi))) || ds.find(x => trNorm(x.IlceAdi) === trNorm(pv[1])) || ds[0];
           if (d) return { id: d.IlceID, title: tc(d.IlceAdi), sub: trNorm(d.IlceAdi) === trNorm(pv[1]) ? "" : tc(pv[1]), lat: (+lat).toFixed(4), lng: (+lng).toFixed(4), tz: 3, src: "dy" };
         }
@@ -4025,15 +4070,24 @@ function cityPicker(onPick) {
   };
   const TR_RU = { "стамбул": "istanbul", "истанбул": "istanbul", "анкара": "ankara", "измир": "izmir", "анталья": "antalya", "анталия": "antalya", "бурса": "bursa", "конья": "konya", "адана": "adana", "газиантеп": "gaziantep",
     "кайсери": "kayseri", "трабзон": "trabzon", "самсун": "samsun", "эскишехир": "eskisehir", "мерсин": "mersin", "диярбакыр": "diyarbakir", "коджаэли": "kocaeli", "измит": "kocaeli", "сакарья": "sakarya", "ризе": "rize", "алания": "antalya", "бодрум": "mugla", "мугла": "mugla", "денизли": "denizli", "эрзурум": "erzurum", "шанлыурфа": "sanliurfa", "ван": "van", "мардин": "mardin", "хатай": "hatay", "малатья": "malatya" };
+  const istBtn = x => { const c = istCity(x); return h("button", { type: "button", html: `<b>${esc(cityT(c))}</b><small>${esc((S.lang === "tr" ? "" : x[2] + " · ") + cityS(c))}</small>`, onclick: () => choose(c) }); };
   async function trList(q) {
     let prov = lsGet("iqra.dy.prov");
     if (!prov) { prov = (await fetchJSON(`${DY_API}/sehirler/2`)).map(x => [x.SehirID, x.SehirAdi]); lsSet("iqra.dy.prov", prov); }
     const nq = TR_RU[q.toLowerCase()] || trNorm(q);
     const list = prov.filter(([, n]) => trNorm(n).includes(nq)).slice(0, 12);
+    const pk = placeKey(q), ist = pk.length < 2 ? [] : IST_ILCE.filter(x => x.slice(0, 3).some(n => placeKey(n).startsWith(pk))); // район Стамбула прямо в строке поиска, на любом из языков
     res.innerHTML = "";
+    ist.slice(0, 8).forEach(x => res.append(istBtn(x)));
+    if (!list.length && ist.length) return;
     if (!list.length) { res.innerHTML = `<p class="muted small">${esc(LX("Введите провинцию латиницей или по-русски, например Istanbul, Анкара.", "Провинцияны латынша жазыңыз, мысалы Istanbul.", "İl adını yazın, örneğin İstanbul, Ankara."))}</p>`; return; }
     list.forEach(([pid, pn]) => { const b = h("button", { type: "button", html: `<b>${esc(pn)}</b><small>${esc(LX("Провинция — выберите район", "Провинция — ауданды таңдаңыз", "İl — ilçe seçin"))}</small>` });
       b.onclick = async () => {
+        if (String(pid) === "539") { // «весь город» и 39 районов по алфавиту языка сайта
+          const all = { ...istCity(["Стамбул", "Стамбул", "İstanbul", 41.0138, 28.9497]), sub: "", snm: null };
+          res.replaceChildren(h("button", { type: "button", html: `<b>${esc(cityT(all))}</b><small>${esc(LX("Весь город", "Бүкіл қала", "Şehrin geneli"))}</small>`, onclick: () => choose(all) }),
+            ...[...IST_ILCE].sort((a, b) => cityT(istCity(a)).localeCompare(cityT(istCity(b)), S.lang)).map(istBtn));
+          res.scrollTop = 0; return; }
         res.innerHTML = `<p class="muted small">…</p>`;
         try {
           const ds = await fetchJSON(`${DY_API}/ilceler/${pid}`);
@@ -4055,7 +4109,7 @@ function cityPicker(onPick) {
   }
   const geoB = h("button", { class: "btn ghost", type: "button", html: icon("pin") + esc(LX("Определить автоматически", "Автоматты анықтау", "Otomatik belirle")) });
   geoB.onclick = async () => { geoB.disabled = true; try { const c = await locate().catch(() => locateGps()); lsSet("iqra.gps", { lat: +c.latitude, lng: +c.longitude, at: Date.now() }); const city = (await namedByCoords(c.latitude, c.longitude)) || await cityByCoords(c.latitude, c.longitude); choose(city);
-      toast(LX(`Определено автоматически: ${city.title}`, `Автоматты анықталды: ${city.title}`, `Otomatik belirlendi: ${city.title}`)); }
+      toast(LX(`Определено автоматически: ${cityT(city)}`, `Автоматты анықталды: ${cityT(city)}`, `Otomatik belirlendi: ${cityT(city)}`)); }
     catch (e) { toast(LX("Не удалось определить местоположение", "Орынды анықтау мүмкін болмады", "Konum belirlenemedi")); geoB.disabled = false; } };
   const x = h("button", { class: "iconbtn sh-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("close") });
   const sheet = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": LX("Выбор места", "Орынды таңдау", "Yer seçimi") },
@@ -4123,7 +4177,7 @@ async function nzRamadan(v) {
   const body = R.map(([d, p], i) => { const t = T0[i], q = p.d === 27;
     return `<tr class="${ymd(d) === td ? "now" : ""}${q ? " qadr" : ""}"><td class="rd"><b class="num">${p.d}</b><small>${esc(dm.format(d))}<br>${esc(wd.format(d))}</small></td>${cols.map(([k, , cl]) => `<td class="num${cl ? " " + cl : ""}">${esc(t[k] || "")}</td>`).join("")}</tr>`; }).join("");
   const year = R[0][1].y;
-  v.append(h("div", { class: "ram-box" }, h("div", { class: "ram-h" }, h("span", { class: "ar", lang: "ar" }, "رَمَضَان"), h("div", {}, h("b", {}, `${LX("Рамадан", "Рамазан", "Ramazan")} ${year}`), h("small", { class: "muted" }, c.title)), h("button", { class: "pill ram-city", type: "button", onclick: chooseCity, html: icon("pin") + `<span class="rc-full">${esc(LX("Сменить город", "Қаланы ауыстыру", "Şehri değiştir"))}</span><span class="rc-short">${esc(LX("Город", "Қала", "Şehir"))}</span>` })),
+  v.append(h("div", { class: "ram-box" }, h("div", { class: "ram-h" }, h("span", { class: "ar", lang: "ar" }, "رَمَضَان"), h("div", {}, h("b", {}, `${LX("Рамадан", "Рамазан", "Ramazan")} ${year}`), h("small", { class: "muted" }, cityT(c))), h("button", { class: "pill ram-city", type: "button", onclick: chooseCity, html: icon("pin") + `<span class="rc-full">${esc(LX("Сменить город", "Қаланы ауыстыру", "Şehri değiştir"))}</span><span class="rc-short">${esc(LX("Город", "Қала", "Şehir"))}</span>` })),
     h("div", { class: "rk-wrap ram-wrap", html: `<table class="ram"><thead><tr><th>${esc(LX("День", "Күн", "Gün"))}</th>${cols.map(([, n, cl]) => `<th class="${cl || ""}">${esc(n)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>` })),
     h("p", { class: "ram-note" }, h("span", { "aria-hidden": "true", html: icon("bulb") }), h("span", {},
       (calc ? LX("Время предварительное — обновится, когда выйдет официальное расписание. ", "Уақыт алдын ала — ресми кесте шыққанда жаңарады. ", "Vakitler ön bilgidir — resmî takvim çıkınca güncellenir. ") : "") +
@@ -4166,7 +4220,7 @@ async function pwSetSky(card, k, slow) {
 function pwCard(c, st, pick) {
   const card = h("section", { class: "pw", "data-sky": st.sky, "data-want": st.sky },
     h("div", { class: "pw-top" }, h("span", { class: "pw-bg", "aria-hidden": "true" }, pwLayer(st.sky)),
-      h("div", { class: "pw-h" }, h("div", {}, h("b", {}, c.title + (c.sub ? ", " + c.sub : "")), h("small", { class: "pw-d" }), h("small", { class: "pw-hj" })),
+      h("div", { class: "pw-h" }, h("div", {}, h("b", {}, cityT(c) + (cityS(c) ? ", " + cityS(c) : "")), h("small", { class: "pw-d" }), h("small", { class: "pw-hj" })),
         h("button", { class: "pill", type: "button", onclick: pick }, LX("Сменить", "Ауыстыру", "Değiştir"))),
       h("div", { class: "pw-now" }, h("small", {}, LX("Следующий намаз", "Келесі намаз", "Sonraki namaz")), h("b"), h("em", { class: "num" }))),
     h("ol", { class: "pw-list" }, PT_KEYS.map(k => h("li", { class: k === "sunrise" ? "sun" : "", "data-k": k }, h("span", {}, ptName(k)), h("b", { class: "num" })))));
@@ -4542,7 +4596,7 @@ const TRAINERS = [
       return { kind: "mcq", q: { kk: `⟦${x.ar}⟧ — сөз ${FORM_N[pi][0]} формасы?`, ru: `⟦${x.ar}⟧ — форма ${FORM_N[pi][1]} слова?`, tr: `⟦${x.ar}⟧ — kelimenin ${FORM_N[pi][2]} şekli?` }, options: o.map(y => ({ ar: y })), answer: o.indexOf(x.forms[pi]),
         hint: `<p>${esc(LX("Буква соединяется с соседями, поэтому у неё до четырёх форм:", "Әріп көршілерімен жалғанады, сондықтан оның төрт формасы бар:", "Harf komşularına bağlanır, bu yüzden dört şekli vardır:"))}</p>` + hintForms(x) }; } },
   { id: "harakat", ic: "بَ", t: ["Буын оқу", "Чтение слогов", "Hece okuma"], d: ["Харакатты буынды оқып, дұрыс оқылуын табыңыз", "Прочитайте слог с огласовкой и выберите чтение", "Harekeli heceyi okuyup doğru okunuşu seçin"],
-    make() { const x = pick(consonants()); const snd = TRL(x.sound).split(" ")[0]; const hk = pick(HARAKAT.slice(0, 3)); const V = S.lang === "tr" ? ["a", "i", "u"] : ["а", "и", "у"];
+    make() { const x = pick(consonants()); const snd = TRL(x.sound).split(" ")[0]; const hk = pick(HARAKAT.slice(0, 3)); const V = LX(["а", "и", "у"], ["а", "и", "у"], ["a", "i", "u"]);
       const opts = shuffle(V.map(v => snd + v).concat([snd]));
       return { kind: "mcq", q: { kk: "Қалай оқылады?", ru: "Как читается?", tr: "Nasıl okunur?" }, prompt: x.ar + hk[0], options: opts.map(o => ({ t: o })), answer: opts.indexOf(snd + V[HARAKAT.indexOf(hk)]),
         hint: `<div class="hint-hk">${[["َ", LX("фатха", "фатха", "üstün"), V[0]], ["ِ", LX("кясра", "кәсра", "esre"), V[1]], ["ُ", LX("дамма", "дамма", "ötre"), V[2]], ["ْ", LX("сукун", "сукун", "cezm"), "—"]].map(([m, n, v]) => `<span><b class="ar" lang="ar">ـ${m}</b><small>${esc(n)}</small><i>${esc(v)}</i></span>`).join("")}</div><p class="muted small">${esc(LX("Фатха — чёрточка над буквой, кясра — под буквой, дамма — маленькая «вав» сверху.", "Фатха — әріптің үстіндегі сызықша, кәсра — астындағы, дамма — үстіндегі кішкентай «уау».", "Üstün harfin üstünde çizgi, esre altında, ötre üstte küçük bir «vav»."))}</p>` }; } },
@@ -4923,12 +4977,12 @@ function pageExam(v, m) {
       box.innerHTML = "";
       if (i >= qs.length) return finish(ok, miss);
       const tr = qs[i], q = tr.make();
-      box.append(h("div", { class: "tprog", style: "display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-bottom:6px" }, h("span", {}, `${T("question")} ${i + 1} / ${qs.length}`), h("span", { class: "num" }, `✓ ${ok} · ${TEST_SEC} с`)),
+      box.append(h("div", { class: "tprog", style: "display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-bottom:6px" }, h("span", {}, `${T("question")} ${i + 1} / ${qs.length}`), h("span", { class: "num" }, `✓ ${ok} · ${secS(TEST_SEC)}`)),
         h("div", { class: "bar", style: "margin-bottom:12px" }, h("i", { style: `width:${i / qs.length * 100}%` })));
       // на вопрос 60 секунд: время вышло — ответ не засчитан
       let settled = false, left = TEST_SEC; const clock = box.querySelector(".tprog .num");
       const done = good => { if (settled) return; settled = true; clearInterval(tick); buzz(good); if (good) ok++; else miss[tr.id] = (miss[tr.id] || 0) + 1; i++; hb.disabled = true; routeDelay(step, good ? 550 : 1600); };
-      const tick = setInterval(() => { left--; clock.textContent = `✓ ${ok} · ${left} с`; clock.classList.toggle("low", left <= 10);
+      const tick = setInterval(() => { left--; clock.textContent = `✓ ${ok} · ${secS(left)}`; clock.classList.toggle("low", left <= 10);
         if (left <= 0 && !settled) { el.classList.add("timeout"); el.append(h("p", { class: "fb bad" }, LX("Время вышло — ответ не засчитан.", "Уақыт бітті — жауап есептелмеді.", "Süre doldu — cevap sayılmadı."))); recordMistake(S, "t:" + tr.id, false, today()); save(); done(false); } }, 1000);
       onRouteLeave(() => clearInterval(tick));
       const el = exEl(q, "tr", null, { noTag: true, single: true, mistakeRef: "t:" + tr.id, onDone: good => done(good) });
@@ -5388,7 +5442,7 @@ function pageMe(v) {
   const todayX = S.days[today()] || 0, left = Math.max(0, S.goal - todayX);
   const R = 40, C = 2 * Math.PI * R, fr = Math.min(1, todayX / S.goal);
   const ring = h("div", { class: "pf-ring", role: "img", "aria-label": `${todayX} / ${S.goal}`, html: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" class="tr"/><circle cx="50" cy="50" r="${R}" class="fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - fr)).toFixed(1)}" transform="rotate(-90 50 50)"/></svg><b class="num">${todayX}</b><small>${esc(LX("из", "/", "/"))} ${S.goal}</small>` });
-  const days = S.lang === "ru" ? UI.dayNames[1] : S.lang === "tr" ? UI.dayTr : UI.dayNames[0];
+  const days = L(UI.dayNames);
   const wk = h("div", { class: "pf-week" });
   const d0 = new Date(); d0.setDate(d0.getDate() - (d0.getDay() + 6) % 7);
   for (let i = 0; i < 7; i++) {
@@ -5779,7 +5833,7 @@ const daysUntil = d => Math.round((dayNoon(d) - dayNoon(new Date())) / 864e5);
 const fmtDays = n => n === 0 ? LX("сегодня", "бүгін", "bugün") : n === 1 ? LX("завтра", "ертең", "yarın") : LX(`через ${n} ${plRu(n, "день", "дня", "дней")}`, `${n} күннен кейін`, `${n} gün sonra`);
 // даты: казахские названия — свои (не во всех браузерах есть данные для kk)
 const KK_MON = ["қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"];
-const KK_WD = ["жексенбі", "дүйсенбі", "сейсенбі", "сәрсенбі", "бейсенбі", "жұма", "сенбі"], KK_WDS = ["жс", "дс", "сс", "ср", "бс", "жм", "сн"];
+const KK_WD = ["жексенбі", "дүйсенбі", "сейсенбі", "сәрсенбі", "бейсенбі", "жұма", "сенбі"], KK_WDS = ["жс", "дс", "сс", "ср", "бс", "жм", "сб"];
 const dateLong = (d, opt = { day: "numeric", month: "long" }) => {
   if (S.lang === "kk") return `${d.getDate()} ${KK_MON[d.getMonth()]}` + (opt.weekday ? `, ${KK_WD[d.getDay()]}` : "");
   return new Intl.DateTimeFormat(LX("ru-RU", "kk-KZ", "tr-TR"), opt).format(d);
@@ -5859,7 +5913,7 @@ async function pageCalendar(v, sub, arg) {
   const now = dayNoon(new Date());
   if (!CAL_MONTH) CAL_MONTH = new Date(now.getFullYear(), now.getMonth(), 1, 12);
   if (!CAL_SEL) CAL_SEL = now;
-  v.append(backHead("#/", LX("Календарь", "Күнтізбе", "Takvim"), S.city ? S.city.title : LX("Исламский календарь", "Ислам күнтізбесі", "Hicrî takvim")));
+  v.append(backHead("#/", LX("Календарь", "Күнтізбе", "Takvim"), S.city ? cityT(S.city) : LX("Исламский календарь", "Ислам күнтізбесі", "Hicrî takvim")));
   const box = h("div", { class: "cal" }); v.append(box);
   const wdNames = Array.from({ length: 7 }, (_, k) => wdShort(new Date(2024, 0, 1 + k)));
   const I = () => ({ ru: 0, kk: 1, tr: 2 }[S.lang]);
@@ -5951,7 +6005,7 @@ function tableSrc(rows) {
 }
 const isWhiteDay = p => !!p && p.d >= 13 && p.d <= 15 && p.m !== 9 && !(p.m === 12 && p.d === 13); // пост 13–15 по хиджре, кроме Рамадана и дня ташрика (13 Зуль-хиджа), как в календаре
 function tableMeta(y, m, rows) {
-  const city = S.city.title + (S.city.sub ? ", " + S.city.sub : "");
+  const city = cityT(S.city) + (cityS(S.city) ? ", " + cityS(S.city) : "");
   const title = capFirst(monthYear(new Date(y, m, 1))), H = rows.map(([dt]) => hijriParts(dt));
   const p1 = H[0], p2 = H[H.length - 1];
   const hs = p1 && p2 ? (p1.m === p2.m ? `${hMonthNom(p1.m)} ${p1.y}` : `${hMonthNom(p1.m)} – ${hMonthNom(p2.m)} ${p2.y}`) : "";
@@ -5964,7 +6018,7 @@ async function pageMonthTable(v, arg) {
   const now = new Date(), mm = /^(\d{4})-(\d{2})$/.exec(arg || "");
   const y = mm ? +mm[1] : now.getFullYear(), m = mm ? +mm[2] - 1 : now.getMonth();
   v.classList.add("v-mt");
-  v.append(backHead(routeOrigin() || "#/namaz/times", LX("Таблица намазов", "Намаз кестесі", "Namaz vakitleri tablosu"), S.city ? S.city.title : null));
+  v.append(backHead(routeOrigin() || "#/namaz/times", LX("Таблица намазов", "Намаз кестесі", "Namaz vakitleri tablosu"), S.city ? cityT(S.city) : null));
   if (!S.city) { v.append(h("section", { class: "card stack" }, h("p", {}, LX("Выберите город, чтобы составить таблицу.", "Кесте құру үшін қаланы таңдаңыз.", "Tablo için şehir seçin.")), h("button", { class: "btn", type: "button", onclick: () => cityPicker(() => { v.replaceChildren(); pageMonthTable(v, arg); }), html: icon("pin") + esc(LX("Выбрать город", "Қаланы таңдау", "Şehir seç")) }))); return; }
   const loading = skRows(10); v.append(loading);
   tableFonts(); // шрифты для картинки готовим заранее, чтобы «Сохранить» сработало сразу
@@ -6540,7 +6594,7 @@ async function pageLessonFlow(v, n, les, M) {
           if (four.length === 3) four.push(pick(Object.keys(MK_LETTERS).filter(x => !four.includes(x))));
           step(mixQuiz({ q: LX("Где образуются эти буквы?", "Бұл әріптер қайдан шығады?", "Bu harfler nereden çıkar?"), prompt: MK_LETTERS[four[k]], options: four.map(x => L(CORE.makhraj[x].name)), answer: k, ar: false })); }
       } else if (b.type === "forms") {
-        const F = letterBy(b.ar), names = F.ar === "ء" ? HAMZA_N.map(x => L({ kk: x[0], ru: x[1], tr: x[2] })) : S.lang === "ru" ? UI.forms4ru : S.lang === "tr" ? UI.formsTr : UI.forms4;
+        const F = letterBy(b.ar), names = F.ar === "ء" ? HAMZA_N.map(x => L({ kk: x[0], ru: x[1], tr: x[2] })) : L(UI.forms4);
         step({ gate: true, cls: "fc-forms", make: () => {
           let opened = 0;
           const grid = h("div", { class: "flow-forms" }, F.forms.map((f, k) => {
@@ -6901,7 +6955,7 @@ async function pageQuiz(v, mode) {
   v.append(h("div", { class: "qz-top" }, h("img", { class: "qz-top-art", src: "img/quiz/header.webp", alt: "", decoding: "sync", draggable: "false", "aria-hidden": "true" }), pageHead(LX("Викторина", "Викторина", "Bilgi yarışması"), LX("Главное для мусульманина: вера, Коран, намаз, пост.", "Мұсылманға ең маңыздысы: иман, Құран, намаз, ораза.", "Müslüman için temel konular: iman, Kur'an, namaz, oruç."))));
   // неделя: отмеченные дни
   const wk = h("div", { class: "qz-week", "aria-label": LX("Последние 7 дней", "Соңғы 7 күн", "Son 7 gün") });
-  const dn = LX(["вс", "пн", "вт", "ср", "чт", "пт", "сб"], ["жс", "дс", "сс", "ср", "бс", "жм", "сн"], ["Pz", "Pt", "Sa", "Ça", "Pe", "Cu", "Ct"]);
+  const dn = LX(["вс", "пн", "вт", "ср", "чт", "пт", "сб"], ["жс", "дс", "сс", "ср", "бс", "жм", "сб"], ["Pz", "Pt", "Sa", "Ça", "Pe", "Cu", "Ct"]);
   for (let k = 6; k >= 0; k--) { const d = new Date(); d.setDate(d.getDate() - k); const sc = st.d[qzDay(d)];
     wk.append(h("span", { class: "qz-wd" + (sc != null ? " on" : "") + (k === 0 ? " today" : "") }, h("small", {}, dn[d.getDay()]), h("b", { class: "num" }, sc != null ? String(sc) : "·"))); }
   v.append(h("section", { class: "qz-hero" },
