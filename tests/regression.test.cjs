@@ -1221,3 +1221,8 @@ test('сура: аяты собираются порциями, но нужны�
 test('викторина: «1 день подряд», повторение: «3–5 минут»', () => {
   assert.match(source, /h\("span", \{\}, streakLabel\(qzStreak\(\)\)\)/); assert.match(source, /"3–5 минут" : "1–2 минуты"/);
 });
+
+test('99 имён: карточка, список и «Имя дня» набраны шрифтом с прижатыми огласовками', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../app.css'), 'utf8');
+  assert.match(css, /\.dk-a,\.n99-a,\.n99-ar\{font-family:"Iqra Naskh"/); assert.match(fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8'), /iqra-naskh\.woff2/);
+});

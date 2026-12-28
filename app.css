@@ -1,4 +1,4 @@
-/* iqra-build:206 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:207 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4361,7 +4361,6 @@ body.flow-on main{padding-bottom:0}
 .dk-face::before{content:"";position:absolute;inset:8px;border:1px solid #cfae78;border-radius:19px;opacity:.75;pointer-events:none}
 .dk:focus,.dk:focus-visible{outline:none}.dk:focus-visible .dk-face{box-shadow:0 0 0 3px var(--accent),var(--nfs)}
 .dk-n{position:absolute;top:22px;left:16px;right:16px;font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;color:var(--muted)}
-/* снизу у имени запас: у многих имён огласовка стоит далеко под буквами */
 .dk-a{display:grid;place-items:center;width:216px;height:186px;padding-bottom:38px;font-family:var(--ar);font-size:64px;line-height:1.7;color:var(--pon)}
 .dk-a.ar-m{font-size:48px}.dk-a.ar-l{padding:0 8px 26px;font-size:45px;line-height:1.75}
 .dk-face>b{margin-top:4px;font-size:21px;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
@@ -4418,3 +4417,13 @@ body.flow-on main{padding-bottom:0}
 .an svg{color:var(--gold)}
 .remember span{color:color-mix(in oklab,var(--rc) 72%,var(--ink))}
 .practice-shelf-head p{color:color-mix(in oklab,var(--muted) 80%,var(--ink))}
+/* ═════════════ v207: 99 имён — шрифт с прижатыми огласовками ═════════════
+   Шрифт Корана ставит все огласовки на одну высоту, далеко от букв; у Noto Naskh они стоят у своей буквы */
+.dk-a,.n99-a,.n99-ar{font-family:"Iqra Naskh","Iqra Quran",var(--ar)}
+/* запас под далёкую кясру больше не нужен: имя стоит ближе к середине карточки, размеры карточек прежние */
+.dk-a{padding-bottom:20px}.dk-a.ar-l{padding-bottom:10px}
+@media (max-width:359px){.dk-a{padding-bottom:10px}}
+@media (min-width:360px) and (max-width:374px){.dk-a{font-size:60px}.dk-a.ar-m{font-size:46px}}
+@media (min-width:700px) and (min-height:501px){.dk-a{padding-bottom:28px}.dk-a.ar-l{padding-bottom:14px}}
+/* № 85 одной строкой стоит у нижнего края своей строки и не задевает номер */
+.n99-a.ar-l{display:grid;align-content:end}
