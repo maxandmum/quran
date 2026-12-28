@@ -1,4 +1,4 @@
-/* iqra-build:202 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:203 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -4058,10 +4058,11 @@ const placeCity = r => { const nm = { kk: r.kk, ru: r.ru, tr: r.tr }, x = r.x;
   return r.k === "kz" ? { id: x[0], title: r.kk, nm, lat: x[4], lng: x[5], tz: "5", src: "dumk" }
     : { id: "ru" + placeKey(r.ru) + x[4], title: r.ru, nm, ...(r.reg ? { sub: r.reg.ru, snm: r.reg } : { sub: "" }), lat: x[1].toFixed(4), lng: x[2].toFixed(4), tzName: "Etc/GMT-" + x[3], cc: "RU", src: "calc" }; };
 const kmBetween = (a, b, c, d) => { const r = Math.PI / 180; return 6371 * Math.acos(Math.min(1, Math.sin(a * r) * Math.sin(c * r) + Math.cos(a * r) * Math.cos(c * r) * Math.cos((b - d) * r))); };
-// город ДУМК, выбранный раньше или найденный по координатам, приходит только с казахским именем — добавляем русское и турецкое
+// город, выбранный раньше или найденный по координатам, приходит с одним именем (ДУМК — казахским, Diyanet — турецким): добавляем остальные
 async function placeNamed(c) {
-  if (!c || c.src !== "dumk" || c.nm) return c;
-  const r = (await placesLoad().catch(() => ({ kz: [] }))).kz.find(x => String(x.x[0]) === String(c.id) || x.kk === c.title);
+  if (!c || c.nm || c.src !== "dumk" && !(c.src === "dy" && !c.sub && !istBy(c.title))) return c;
+  const P = await placesLoad().catch(() => ({ kz: [], tr: [] }));
+  const r = c.src === "dy" ? P.tr.find(x => placeKey(x.tr) === placeKey(c.title)) : P.kz.find(x => String(x.x[0]) === String(c.id) || x.kk === c.title);
   return r ? { ...c, nm: { kk: r.kk, ru: r.ru, tr: r.tr } } : c;
 }
 // ближайший город России к точке, если он ближе любого города Казахстана: у границы (Омск, Новосибирск, Астрахань) прямоугольник inKZ ошибается
@@ -4379,7 +4380,7 @@ async function nzTimes(v) {
       const R = ramadanDays(), ramBox = h("section", { class: "pt-ram" });
       const inRam = R.findIndex(([d]) => ymd(d) === ymd(now));
       if (R.length && inRam >= 0) ramBox.append(h("b", {}, LX(`Рамадан · ${inRam + 1}-й день`, `Рамазан · ${inRam + 1}-күн`, `Ramazan · ${inRam + 1}. gün`)), h("div", { class: "pt-ram-t" }, h("span", {}, h("small", {}, LX("Сухур до", "Сәресі", "İmsak")), h("b", { class: "num" }, t.fajr)), h("span", {}, h("small", {}, LX("Ифтар", "Ауызашар", "İftar")), h("b", { class: "num" }, t.maghrib))));
-      else if (R.length) { const n = daysUntil(R[0][0]); ramBox.append(h("b", {}, LX(`Рамадан через ${n} ${plRu(n, "день", "дня", "дней")}`, `Рамазанға ${n} күн қалды`, `Ramazan'a ${n} gün`)), h("small", {}, LX(`с ${dateLong(R[0][0])} · сухур и ифтар по дням`, `${dateLong(R[0][0])} бастап · сәресі мен ауызашар`, `${dateLong(R[0][0])} itibarıyla · sahur ve iftar`))); }
+      else if (R.length) { const n = daysUntil(R[0][0]); ramBox.append(h("b", {}, LX(`Рамадан через ${n} ${plRu(n, "день", "дня", "дней")}`, `Рамазанға ${n} күн қалды`, `Ramazan'a ${n} gün`)), h("small", {}, LX(`с ${dateLong(R[0][0])} · сухур и ифтар по дням`, `Басталуы: ${dateLong(R[0][0])} · сәресі мен ауызашар`, `${dateLong(R[0][0])} itibarıyla · sahur ve iftar`))); }
       if (R.length) ramBox.append(h("a", { class: "btn ghost", href: "#/namaz/ramadan" }, LX("Календарь Рамадана", "Рамазан күнтізбесі", "Ramazan imsakiyesi")));
       box.classList.add("pt-pc"); box.append(h("div", { class: "pt-l" }, card, warn, src), h("div", { class: "pt-r" }, week, R.length ? ramBox : null));
       return;
@@ -4671,7 +4672,7 @@ const TRAINERS = [
   { id: "forms", ic: "ـبـ", t: ["Әріп формалары", "Формы букв", "Harf şekilleri"], d: ["Сөз басы, ортасы, соңы — дұрыс форманы табыңыз", "Начало, середина, конец — найдите нужную форму", "Baş, orta, son — doğru şekli bulun"],
     make() { const x = pick(CORE.letters.filter(y => y.joins)); const pi = 1 + Math.floor(Math.random() * 3);
       let o = [...new Set(x.forms)]; for (const y of shuffle(CORE.letters.filter(z => z.joins && z !== x))) { if (o.length >= 4) break; const f = y.forms[pi]; if (!o.includes(f)) o.push(f); } o = shuffle(o.slice(0, 4));
-      return { kind: "mcq", q: { kk: `⟦${x.ar}⟧ — сөз ${FORM_N[pi][0]} формасы?`, ru: `⟦${x.ar}⟧ — форма ${FORM_N[pi][1]} слова?`, tr: `⟦${x.ar}⟧ — kelimenin ${FORM_N[pi][2]} şekli?` }, options: o.map(y => ({ ar: y })), answer: o.indexOf(x.forms[pi]),
+      return { kind: "mcq", q: { kk: `⟦${x.ar}⟧ — сөз ${FORM_N[pi][0]}ғы формасы?`, ru: `⟦${x.ar}⟧ — форма ${FORM_N[pi][1]} слова?`, tr: `⟦${x.ar}⟧ — kelime ${["", "başındaki", "ortasındaki", "sonundaki"][pi]} şekli?` }, options: o.map(y => ({ ar: y })), answer: o.indexOf(x.forms[pi]),
         hint: `<p>${esc(LX("Буква соединяется с соседями, поэтому у неё до четырёх форм:", "Әріп көршілерімен жалғанады, сондықтан оның төрт формасы бар:", "Harf komşularına bağlanır, bu yüzden dört şekli vardır:"))}</p>` + hintForms(x) }; } },
   { id: "harakat", ic: "بَ", t: ["Буын оқу", "Чтение слогов", "Hece okuma"], d: ["Харакатты буынды оқып, дұрыс оқылуын табыңыз", "Прочитайте слог с огласовкой и выберите чтение", "Harekeli heceyi okuyup doğru okunuşu seçin"],
     make() { const x = pick(consonants()); const snd = TRL(x.sound).split(" ")[0]; const hk = pick(HARAKAT.slice(0, 3)); const V = LX(["а", "и", "у"], ["а", "и", "у"], ["a", "i", "u"]);
@@ -4693,7 +4694,7 @@ const TRAINERS = [
     make() { const q = pick(CORE.quiz); const w = shuffle(Object.keys(CORE.rules).filter(k => k !== q.r)).slice(0, 3); const o = shuffle([q.r, ...w]);
       return { kind: "mcq", q: { kk: `Қандай ереже? (${q.src})`, ru: `Какое правило? (${q.src})`, tr: `Hangi kural? (${q.src})` }, promptHTML: spansTarget(q.sp), options: o.map(k => ({ t: CORE.rules[k].name })), answer: o.indexOf(q.r),
         hint: `<p>${esc(LX("Посмотрите, какая буква стоит в выделенном месте и что идёт сразу после неё.", "Белгіленген жердегі әріпке және одан кейінгі әріпке қараңыз.", "İşaretli yerdeki harfe ve hemen ardından geleni bakın."))}</p>` + o.map(k => `<p><b>${esc(L(CORE.rules[k].name))}</b> — ${esc(L(CORE.rules[k].short))}</p>`).join("") }; } },
-  { id: "madd", ic: "آ", t: ["Созым ұзақтығы", "Длина мадда", "Med uzunluğu"], d: ["Белгіленген созымды неше харакат созу керек?", "На сколько счётов тянуть выделенный мадд?", "İşaretli med kaç elif uzatılır?"],
+  { id: "madd", ic: "آ", t: ["Созым ұзақтығы", "Длина мадда", "Med uzunluğu"], d: ["Белгіленген созымды неше харакат созу керек?", "На сколько счётов тянуть выделенный мадд?", "İşaretli med kaç hareke uzatılır?"],
     make() { const q = pick(CORE.quiz.filter(x => x.r.startsWith("madd"))); const o = [{ kk: "1 харакат", ru: "1 счёт", tr: "1 hareke" }, { kk: "2 харакат", ru: "2 счёта", tr: "2 hareke" }, { kk: "4–5 харакат", ru: "4–5 счётов", tr: "4–5 hareke" }, { kk: "6 харакат", ru: "6 счётов", tr: "6 hareke" }];
       return { kind: "mcq", q: { kk: `Неше харакат? (${q.src})`, ru: `Сколько счётов? (${q.src})`, tr: `Kaç hareke? (${q.src})` }, promptHTML: spansTarget(q.sp), options: o.map(t => ({ t })), answer: { madd2: 1, madd46: 2, madd6: 3 }[q.r],
         hint: `<p><b>${esc(LX("Естественный мадд", "Табиғи мадд", "Tabiî med"))}</b> — ${esc(LX("2 счёта: буква долготы, после неё нет хамзы и сукуна.", "2 харакат: созылу әрпінен кейін һәмза да, сукун да жоқ.", "2 hareke: med harfinden sonra hemze ya da cezm yok."))}</p><p><b>${esc(LX("Мадд с хамзой", "Һәмзалы мадд", "Hemzeli med"))}</b> — ${esc(LX("4–5 счётов: после буквы долготы хамза (в том же слове или в следующем).", "4–5 харакат: созылу әрпінен кейін һәмза (сол сөзде не келесі сөзде).", "4–5 hareke: med harfinden sonra hemze (aynı ya da sonraki kelimede)."))}</p><p><b>${esc(LX("Мадд лязим", "Ләзим мадд", "Med-i lâzım"))}</b> — ${esc(LX("6 счётов: после буквы долготы постоянный сукун или шадда.", "6 харакат: созылу әрпінен кейін тұрақты сукун не шадда.", "6 hareke: med harfinden sonra sabit cezm ya da şedde."))}</p>` }; } },
@@ -7047,7 +7048,7 @@ async function pageQuiz(v, mode) {
   v.append(h("section", { class: "qz-hero" },
     h("div", { class: "qz-hero-t" },
       h("span", { class: "flow-kick" }, LX("Викторина дня", "Күннің викторинасы", "Günün yarışması") + " · " + dateLong(new Date())),
-      h("h2", {}, dayScore != null ? LX(`Сегодня: ${dayScore} из ${QZ_N}`, `Бүгін: ${QZ_N}-тен ${dayScore}`, `Bugün: ${QZ_N} soruda ${dayScore}`) : LX("10 вопросов на сегодня", "Бүгінгі 10 сұрақ", "Bugünün 10 sorusu")),
+      h("h2", {}, dayScore != null ? LX(`Сегодня: ${dayScore} из ${QZ_N}`, `Бүгін: ${QZ_N}-нан ${dayScore}`, `Bugün: ${QZ_N} soruda ${dayScore}`) : LX("10 вопросов на сегодня", "Бүгінгі 10 сұрақ", "Bugünün 10 sorusu")),
       h("p", {}, dayScore != null ? LX("Завтра будут новые вопросы. Сегодняшние можно пройти ещё раз — без очков.", "Ертең жаңа сұрақтар болады. Бүгінгісін қайта өтуге болады — ұпайсыз.", "Yarın yeni sorular gelecek. Bugünküleri puansız tekrar çözebilirsiniz.") : LX("По одному вопросу из каждой темы. Вопросы одинаковые у всех сегодня — сравните результат с друзьями.", "Әр тақырыптан бір сұрақтан. Бүгін сұрақтар бәріне бірдей — нәтижені достарыңызбен салыстырыңыз.", "Her konudan bir soru. Sorular bugün herkes için aynı; sonucunuzu arkadaşlarınızla karşılaştırın.")),
       h("div", { class: "qz-hero-acts" },
         h("a", { class: "btn" + (dayScore != null ? " ghost" : ""), href: "#/quiz/day", html: esc(dayScore != null ? LX("Пройти ещё раз", "Қайта өту", "Tekrar çöz") : LX("Начать", "Бастау", "Başla")) + icon("arrow") }),
