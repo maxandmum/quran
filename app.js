@@ -1,4 +1,4 @@
-/* iqra-build:196 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:197 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -5635,6 +5635,8 @@ let N99 = null;
 const loadNames = () => N99 || (N99 = fetchJSON("data/names99.json").then(j => j.n).catch(e => { N99 = null; throw e; }));
 const nameIdxOfDay = () => ((AOD_DAY() % 99) + 99) % 99;
 const nameTl = n => LX(n[1], n[2], n[3]), nameMean = n => LX(n[4], n[5], n[6]);
+// длинные имена (№ 84 и 85) пишутся мельче, чтобы помещались в карточку и в ячейку списка
+const arLen = s => s.length > 20 ? " ar-l" : s.length > 15 ? " ar-m" : "";
 let N99_MODE = null, N99_I = null;
 async function pageNames(v) {
   markSeen("names");
@@ -5654,24 +5656,25 @@ async function pageNames(v) {
     if (N99_MODE === "all") {
       const d = list[di];
       swapIn(body, 
-        h("section", { class: "n99-day" }, h("span", { class: "n99-k" }, LX("Имя дня", "Күннің есімі", "Günün ismi") + ` · ${di + 1} / 99`), h("div", { class: "n99-ar", lang: "ar" }, d[0]), h("b", {}, nameTl(d)), h("p", {}, nameMean(d))),
+        h("section", { class: "n99-day" }, h("span", { class: "n99-k" }, LX("Имя дня", "Күннің есімі", "Günün ismi") + ` · ${di + 1} / 99`), h("div", { class: "n99-ar" + arLen(d[0]), lang: "ar" }, d[0]), h("b", {}, nameTl(d)), h("p", {}, nameMean(d))),
         h("ol", { class: "n99-grid" }, list.map((n, i) => h("li", {}, h("button", { type: "button", class: "n99-c" + (i === di ? " today" : ""), onclick: () => { N99_I = i; setMode("deck"); scrollTo(0, 0); } },
-          h("i", { class: "num" }, String(i + 1)), h("span", { class: "n99-a", lang: "ar" }, n[0]), h("b", {}, nameTl(n)), h("small", {}, nameMean(n)))))));
+          h("i", { class: "num" }, String(i + 1)), h("span", { class: "n99-a" + arLen(n[0]), lang: "ar" }, n[0]), h("b", {}, nameTl(n)), h("small", {}, nameMean(n)))))));
       return;
     }
     // колода — настоящая стопка: нажатие — плавный переворот, как у карточек зикров; свайп или стрелки — листать.
-    // Пока карточку тянут в сторону, под ней видна стопка, и следующая карточка (уже с нужным именем) поднимается;
-    // отпустили — верхняя улетает, а следующая достаётся из-под неё. В покое и при перевороте стопка спрятана.
+    // Вправо (свайп, стрелка, клавиша) — дальше: верхняя карточка уходит вправо, а следующая, уже видная в стопке, достаётся из-под неё.
+    // Влево — назад: предыдущая возвращается справа, куда уходила, и ложится сверху. В покое и при перевороте стопка спрятана.
     const stage = h("div", { class: "deck" });
     let flip = false;
     const faceKids = (i, fl) => { const n = list[i]; return [h("span", { class: "dk-n" }, `${i + 1} ${LX("из", "/", "/")} 99` + (i === di ? " · " + LX("имя дня", "күннің есімі", "günün ismi") : "")),
-      fl ? h("p", { class: "dk-m" }, nameMean(n)) : h("span", { class: "dk-a", lang: "ar" }, n[0]),
+      fl ? h("p", { class: "dk-m" }, nameMean(n)) : h("span", { class: "dk-a" + arLen(n[0]), lang: "ar" }, n[0]),
       h("b", {}, nameTl(n)),
       h("span", { class: "dk-h", html: icon("flip") + esc(fl ? LX("Нажмите — вернуть имя", "Басыңыз — есімге оралу", "Dokunun — isme dön") : LX("Нажмите — значение", "Басыңыз — мағынасы", "Dokunun — anlamı")) })]; };
     const face = h("span", { class: "dk-face" });
     const card = h("button", { type: "button", class: "dk", "aria-live": "polite" }, face);
     const uFace = h("span", { class: "dk-face" });
     const u1 = h("div", { class: "dk-under", "aria-hidden": "true" }, uFace), u2 = h("div", { class: "dk-under u2", "aria-hidden": "true" }, h("span", { class: "dk-face" }));
+    const oFace = h("span", { class: "dk-face" }), over = h("div", { class: "dk-over", "aria-hidden": "true" }, oFace);
     const counter = h("em", { class: "num" });
     const todayBtn = h("button", { type: "button", class: "linkbtn dk-today", onclick: () => { if (N99_I !== di) go(di - N99_I); } }, LX("К имени дня", "Күннің есіміне", "Günün ismine"));
     const fill = () => {
@@ -5695,6 +5698,7 @@ async function pageNames(v) {
     // стопка: p от 0 (спрятана) до 1 (следующая карточка поднялась полностью)
     const reduce = () => !card.animate || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const W = () => stage.clientWidth || 360;
+    const FAR = () => W() * 1.15; // место справа, куда уходит карточка и откуда возвращается предыдущая
     const pose = x => `translateX(${x.toFixed(1)}px) rotate(${(x / 40).toFixed(2)}deg)`;
     let underI = -1;
     const setUnder = i => { if (underI === i) return; underI = i; uFace.replaceChildren(...faceKids(i, false)); };
@@ -5706,32 +5710,50 @@ async function pageNames(v) {
       u2.style.opacity = (o * 0.55).toFixed(3); u2.style.transform = `translateY(${(26 - 12 * p).toFixed(1)}px) scale(${(0.86 + 0.07 * p).toFixed(3)})`;
     };
     const hideStack = () => stack(0);
+    // возвращающаяся карточка: x — сколько ей осталось до места; у дальнего края она проявляется, а не выскакивает
+    let overI = -1, backX = 0;
+    const seen = x => Math.max(0, Math.min(1, (FAR() - x) / (FAR() * 0.3)));
+    const setOver = i => { if (overI === i) return; overI = i; oFace.replaceChildren(...faceKids(i, false)); };
+    const setBack = x => { backX = x; over.style.transform = pose(x); over.style.opacity = seen(x).toFixed(3); };
+    const hideOver = () => { over.style.transition = "none"; over.style.opacity = 0; };
     let anim = null, outD = 0, outT = 0;
-    const swap = d => { stopFlip(); N99_I = (N99_I + d + 99) % 99; flip = false; fill(); };
+    const swap = d => { card.style.pointerEvents = ""; stopFlip(); N99_I = (N99_I + d + 99) % 99; flip = false; fill(); };
     // закончить идущее листание сразу (быстрые нажатия стрелок, новый жест)
-    const settle = () => { clearTimeout(outT); if (anim) { const a = anim; anim = null; a.onfinish = null; a.cancel(); } if (outD) { const d = outD; outD = 0; swap(d); } hideStack(); };
-    // верхняя карточка улетает из места x, следующая (уже под ней) поднимается и становится верхней
+    const settle = () => { clearTimeout(outT); if (anim) { const a = anim; anim = null; a.onfinish = null; a.cancel(); } if (outD) { const d = outD; outD = 0; swap(d); } hideStack(); hideOver(); };
+    // d > 0: верхняя карточка уходит вправо из места x, следующая (уже под ней) поднимается и становится верхней;
+    // d < 0: предыдущая приезжает справа из места x и ложится поверх нынешней
     const deal = (d, x) => {
       if (anim || outD) settle(); // стопку, которую палец уже показал, не прячем — из неё и достаётся следующая
       card.style.transition = ""; card.style.transform = "";
-      if (reduce()) { swap(d); hideStack(); return; }
-      setUnder((N99_I + d + 99) % 99); outD = d;
-      const ms = 210;
-      anim = card.animate([{ transform: pose(x), opacity: 1 }, { transform: pose((d > 0 ? -1 : 1) * W() * 1.15), opacity: 0.4 }], { duration: ms, easing: "cubic-bezier(.4,0,.9,.6)" });
-      requestAnimationFrame(() => stack(1, ms));
-      const done = () => { if (!outD) return; anim = null; outD = 0; swap(d); hideStack(); };
+      if (reduce()) { swap(d); hideStack(); hideOver(); return; }
+      const i = (N99_I + d + 99) % 99, back = d < 0, ms = back ? 260 : 210; outD = d;
+      if (back) {
+        setOver(i); over.style.transition = "none"; over.style.opacity = 1; over.style.transform = "";
+        anim = over.animate([{ transform: pose(x), opacity: seen(x) }, { opacity: 1, offset: 0.35 }, { transform: pose(0), opacity: 1 }], { duration: ms, easing: "cubic-bezier(.2,.7,.25,1)" });
+      } else {
+        setUnder(i);
+        card.style.pointerEvents = "none"; // улетая, карточка проходит над стрелкой и не должна перехватить следующее нажатие
+        anim = card.animate([{ transform: pose(x), opacity: 1 }, { opacity: 1, offset: 0.6 }, { transform: pose(FAR()), opacity: 0 }], { duration: ms, easing: "cubic-bezier(.4,0,.9,.6)" });
+        requestAnimationFrame(() => { if (outD === d) stack(1, ms); });
+      }
+      const done = () => { if (!outD) return; anim = null; outD = 0; swap(d); hideStack(); hideOver(); };
       anim.onfinish = done; outT = setTimeout(done, ms + 80);
     };
-    const go = d => { settle(); if (reduce()) { swap(d); return; } deal(d, 0); };
+    const go = d => { settle(); if (reduce()) { swap(d); return; } deal(d, d > 0 ? 0 : FAR()); };
     card.onclick = () => { if (moved) return; doFlip(); };
     let x0 = null, y0 = 0, dx = 0, moved = false, lastX = 0, lastT = 0, v = 0, raf = 0, snapT = 0, z = 1;
-    const paint = () => { raf = 0; card.style.transform = pose(dx); setUnder((N99_I + (dx < 0 ? 1 : -1) + 99) % 99); stack(Math.min(1, Math.abs(dx) / (W() * 0.6))); };
-    card.addEventListener("pointerdown", e => {
+    const paint = () => {
+      raf = 0;
+      if (dx >= 0) { hideOver(); card.style.transform = pose(dx); setUnder((N99_I + 1) % 99); stack(Math.min(1, dx / (W() * 0.6))); }
+      else { card.style.transform = ""; stack(0); setOver((N99_I + 98) % 99); over.style.transition = "none"; setBack(Math.max(0, FAR() + dx * 1.35)); }
+    };
+    // слушает вся колода, а не верхняя карточка: при быстрых свайпах палец ложится, пока карточка ещё улетает
+    stage.addEventListener("pointerdown", e => {
       if (e.button > 0 || !e.isPrimary) return;
       settle(); clearTimeout(snapT); card.style.transition = "none"; card.style.transform = "";
       z = uiZ(); x0 = lastX = e.clientX / z; y0 = e.clientY / z; lastT = e.timeStamp; dx = 0; v = 0; moved = false;
     });
-    card.addEventListener("pointermove", e => {
+    stage.addEventListener("pointermove", e => {
       if (x0 == null || !e.isPrimary) return;
       const ex = e.clientX / z, ddx = ex - x0, ddy = e.clientY / z - y0;
       if (!moved) {
@@ -5745,20 +5767,21 @@ async function pageNames(v) {
     const end = commit => () => {
       if (x0 == null) return; x0 = null; if (raf) { cancelAnimationFrame(raf); raf = 0; paint(); }
       if (moved) {
-        if (commit && (Math.abs(dx) > W() * 0.25 || (Math.abs(v) > 0.45 && Math.abs(dx) > 24 && Math.sign(v) === Math.sign(dx)))) deal(dx < 0 ? 1 : -1, dx);
+        if (commit && (Math.abs(dx) > W() * 0.25 || (Math.abs(v) > 0.45 && Math.abs(dx) > 24 && Math.sign(v) === Math.sign(dx)))) deal(dx > 0 ? 1 : -1, dx > 0 ? dx : backX);
+        else if (dx < 0) { over.style.transition = "transform .26s cubic-bezier(.2,.8,.25,1),opacity .26s"; setBack(FAR()); card.style.transition = ""; }
         else { card.style.transition = "transform .26s cubic-bezier(.2,.8,.25,1)"; card.style.transform = ""; stack(0, 260); snapT = setTimeout(() => { card.style.transition = ""; }, 280); }
       } else card.style.transition = "";
       dx = 0; setTimeout(() => { moved = false; }, 0);
     };
     // отпустили — решаем; браузер забрал жест (прокрутка) — карточка просто возвращается, без случайного листания
-    card.addEventListener("pointerup", end(true)); card.addEventListener("pointercancel", end(false));
+    stage.addEventListener("pointerup", end(true)); stage.addEventListener("pointercancel", end(false));
     const onKey = e => { if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
     document.addEventListener("keydown", onKey); onRouteLeave(() => document.removeEventListener("keydown", onKey));
-    stage.append(u2, u1, card); fill(); hideStack();
-    swapIn(body, stage, h("div", { class: "dk-ctl" },
+    stage.append(u2, u1, card, over); fill(); hideStack(); hideOver();
+    swapIn(body, h("div", { class: "dk-wrap" }, stage, h("div", { class: "dk-ctl" },
       h("button", { type: "button", class: "dk-b", "aria-label": LX("Предыдущее имя", "Алдыңғы есім", "Önceki isim"), html: icon("chevl"), onclick: () => go(-1) }), counter,
       h("button", { type: "button", class: "dk-b", "aria-label": LX("Следующее имя", "Келесі есім", "Sonraki isim"), html: icon("chev"), onclick: () => go(1) })),
-      todayBtn);
+      todayBtn));
   };
   setMode(N99_MODE || "deck");
 }
@@ -6268,7 +6291,7 @@ async function openMore(instant = false) {
 // целиком. Главная страница их не ждёт. При «экономии трафика» и медленной сети — без последнего набора (≈0,6 МБ).
 const WARM_0 = () => [...["glavnaya-2", "namaz", "okno", "barhany", "lauh-vecher", "granat", "okno-m", "barhany-m", "lauh-vecher-m"].map(n => "koran/kr-" + n), ...["koran", "namaz", "zikr", "praktika", "vremya-namazov", "ramadan", "moi-ayaty", "oshibki"].map(n => "ui/ic-" + n),
   ...Object.values(POSE_TILE).map(n => `namaz/${S.nzg === "f" ? "f" : "m"}-${n}-mini`), ...NP_PIC.map(n => "namaz/" + n), ...["cel", "sohranenie", "udalenie"].map(n => "ui/pf-" + n), ...["pervyy-shag", "tri-dnya", "nedelya", "alfavit", "fatiha", "trenirovka", "bez-oshibok", "chtec", "mesyac", "tadzhvid", "pyat-sur", "put-chteca"].map(n => "ui/nagrada-" + n)]; // разделы нижней панели
-const WARM_1 = ["ui/kibla-kolco", "ui/kibla-kaaba", "ui/ramadan-zastavka", "ui/vhodnoy-test-zastavka", "ui/ekzamen-zastavka", "ui/pusto-zikr", "ui/pusto-oshibki", "ui/pusto-moi-ayaty", "ui/n99-spisok", "ui/n99-den", "ui/n99-karta", ...Object.values(MN_PIC).map(n => "ui/" + n), "cal/luna", "quiz/menu", "quiz/header", "quiz/day-bg", "quiz/day-emblem"];
+const WARM_1 = ["ui/kibla-kolco", "ui/kibla-kaaba", "ui/ramadan-zastavka", "ui/vhodnoy-test-zastavka", "ui/ekzamen-zastavka", "ui/pusto-zikr", "ui/pusto-oshibki", "ui/pusto-moi-ayaty", "ui/n99-karta", ...Object.values(MN_PIC).map(n => "ui/" + n), "cal/luna", "quiz/menu", "quiz/header", "quiz/day-bg", "quiz/day-emblem"];
 const WARM_2 = () => [...[...HOLI_PIC].map(id => "cal/" + id), ...QZ_THEMES.map(t => "quiz/cover-" + t.id)];
 function warmPics() {
   const c = navigator.connection || {}, lite = c.saveData || /2g/.test(c.effectiveType || "");
