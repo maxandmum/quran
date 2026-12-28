@@ -1116,3 +1116,21 @@ test('toasts: a message leaves upwards past the edge, the ones below take its pl
   assert.match(JSON.stringify(first[1]), /translateY\(-141px\)/); assert.equal(second[0], 'b'); assert.match(JSON.stringify(second[1]), /translateY\(57px\)/);
   const calm = run(true); assert.equal(calm.length, 1); assert.equal(/translate/.test(JSON.stringify(calm)), false);
 });
+test('places: every city of Kazakhstan and Russia is offered and found in three languages, by an old name and with a typo', async () => {
+  const d = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/places.json'), 'utf8'));
+  const h = load(section('const IST_ID =', 'let CITY_SHEET_CLOSE') + ';this.o = { placesLoad, placeFind, placeKey, placeCity, placeNearRu, cityLat };', { S: { lang: 'ru' }, L: o => o.ru, fetchJSON: async () => d }).o;
+  const P = await h.placesLoad();
+  assert.equal(P.kz.length, 90); assert.equal(P.ru.length, 1100); assert.equal(P.tr.length, 81); assert.equal(new Set(P.kz.map(r => r.x[0])).size, 90);
+  for (const r of [...P.kz, ...P.ru, ...P.tr]) for (const l of ['kk', 'ru', 'tr']) {
+    const n = r[l]; assert.ok(n, JSON.stringify(r.x)); assert.equal(/[а-яё]/i.test(n), l !== 'tr', `${l}: ${n}`);
+    assert.ok(h.placeFind(r.k === 'kz' ? P.kz : r.k === 'ru' ? P.ru : P.tr, n).some(x => x[l] === n), `«${n}» не находится`);
+  }
+  const top = (k, q) => h.placeFind(P[k], q)[0]?.ru;
+  for (const [q, n] of Object.entries({ 'талдыкорган': 'Талдыкорган', 'Нур-Султан': 'Астана', 'капчагай': 'Конаев', 'Семипалатинск': 'Семей', 'Çimkent': 'Шымкент', 'Щымкент': 'Шымкент', 'Кокчетав': 'Кокшетау', 'усть каменогорск': 'Усть-Каменогорск' })) assert.equal(top('kz', q), n, q);
+  for (const [q, n] of Object.entries({ 'Ленинград': 'Санкт-Петербург', 'Kazan': 'Казань', 'Moskova': 'Москва', 'екатеренбург': 'Екатеринбург', 'ростов на дону': 'Ростов-на-Дону', 'челны': 'Набережные Челны', 'щелково': 'Щёлково', 'мохачкала': 'Махачкала' })) assert.equal(top('ru', q), n, q);
+  // Казахстан — точные координаты ДУМК (6 знаков), Россия — свой часовой пояс
+  for (const r of P.kz) assert.match(r.x[4] + ' ' + r.x[5], /^\d\d\.\d{6} \d\d\.\d{6}$/, r.ru);
+  for (const r of P.ru) assert.ok(r.x[1] > 41 && r.x[1] < 72 && r.x[3] >= 2 && r.x[3] <= 12, r.ru);
+  assert.equal(h.placeCity(P.kz[0]).src, 'dumk'); assert.equal(h.placeCity(P.ru.find(r => r.ru === 'Омск')).tzName, 'Etc/GMT-6');
+  assert.equal((await h.placeNearRu(54.98, 73.36)).ru, 'Омск'); assert.equal(await h.placeNearRu(54.87, 69.15), null, 'Петропавловск остаётся в Казахстане');
+});

@@ -106,9 +106,11 @@ test('translations: every text in data/*.json has all three languages', () => {
     for (const k in o) walk(o[k], `${at}.${k}`, inLang || (tri && ['ru', 'kk', 'tr'].includes(k)));
   };
   // имена Аллаха лежат строками: [арабский, имя ru, kk, tr, смысл ru, kk, tr]
+  const pl = JSON.parse(fs.readFileSync(path.join(root, 'data/places.json'), 'utf8'));
+  for (const r of [...pl.kz, ...pl.tr]) for (const x of r.slice(1, 4)) assert.ok(x, r.join()); for (const r of [...pl.kz, ...pl.tr].map(r => r[3]).concat(pl.reg.map(r => r[2]))) assert.ok(r && !/[а-яё]/i.test(r), r);
   const names = JSON.parse(fs.readFileSync(path.join(root, 'data/names99.json'), 'utf8')).n;
   names.forEach((n, i) => { for (const k of [1, 2, 4, 5]) if (!CYR.test(n[k])) bad.push(`имя ${i + 1}: нет текста [${k}]`); for (const k of [3, 6]) if (!n[k] || CYR.test(n[k])) bad.push(`имя ${i + 1}: нет турецкого [${k}]`); });
-  for (const f of fs.readdirSync(path.join(root, 'data')).filter(x => x.endsWith('.json') && x !== 'names99.json')) walk(JSON.parse(fs.readFileSync(path.join(root, 'data', f), 'utf8')), f, false);
+  for (const f of fs.readdirSync(path.join(root, 'data')).filter(x => x.endsWith('.json') && !['names99.json', 'places.json'].includes(x))) walk(JSON.parse(fs.readFileSync(path.join(root, 'data', f), 'utf8')), f, false);
   assert.deepEqual(bad.slice(0, 40), []);
 });
 test('translations: dates and numbers never borrow another language', () => {

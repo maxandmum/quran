@@ -1,4 +1,4 @@
-/* iqra-build:199 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:200 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -728,7 +728,7 @@ function pageAbout(v) {
     h("section", { class: "info-section" }, h("h2", {}, FT(["Как устроено обучение", "Оқу қалай ұйымдастырылған", "Nasıl öğrenilir"])),
       h("ol", { class: "info-steps" }, [["Изучите объяснение", "Түсіндірмені оқыңыз", "Açıklamayı okuyun"], ["Послушайте и повторите вслух", "Тыңдап, дауыстап қайталаңыз", "Dinleyin ve sesli tekrar edin"], ["Выполните задания", "Тапсырмаларды орындаңыз", "Alıştırmaları yapın"], ["Вернитесь к повторению", "Қайталауға оралыңыз", "Tekrara dönün"]].map(t => h("li", {}, FT(t))))),
     h("section", { class: "info-section" }, h("h2", {}, FT(["Языки и сохранение прогресса", "Тілдер және прогресті сақтау", "Diller ve ilerleme"])),
-      h("p", {}, FT(["Уроки доступны на русском и казахском. Турецкий интерфейс и переведённые разделы доступны, полный перевод уроков ещё готовится. Прогресс хранится в браузере на вашем устройстве.", "Сабақтар орыс және қазақ тілдерінде қолжетімді. Түрікше интерфейс пен аударылған бөлімдер бар, сабақтардың толық аудармасы әлі дайындалуда. Прогресс құрылғыңыздың браузерінде сақталады.", "Dersler Rusça ve Kazakça sunulmaktadır. Türkçe arayüz ve çevrilmiş bölümler kullanılabilir; derslerin tam Türkçe çevirisi henüz hazır değildir. İlerleme cihazınızın tarayıcısında saklanır."]))),
+      h("p", {}, FT(["Уроки и все разделы доступны на русском, казахском и турецком. Язык меняется в шапке сайта в любой момент. Прогресс хранится в браузере на вашем устройстве.", "Сабақтар мен барлық бөлімдер орыс, қазақ және түрік тілдерінде қолжетімді. Тілді сайттың жоғарғы жағынан кез келген уақытта ауыстыруға болады. Прогресс құрылғыңыздың браузерінде сақталады.", "Dersler ve bütün bölümler Rusça, Kazakça ve Türkçe kullanılabilir. Dili sayfanın üst kısmından istediğiniz zaman değiştirebilirsiniz. İlerleme cihazınızın tarayıcısında saklanır."]))),
     h("aside", { class: "info-callout" }, h("h2", {}, FT(["Учитесь и проверяйте чтение", "Оқып, оқуыңызды тексертіңіз", "Öğrenin ve okuyuşunuzu kontrol ettirin"])), h("p", {}, T("footer2"))),
     h("div", { class: "row" }, infoLink("#/course", FT(["Перейти к курсу", "Курсқа өту", "Kursa git"]), "btn"), infoLink("#/sources", FT(["Наши источники", "Біздің дереккөздер", "Kaynaklarımız"]), "btn ghost")));
 }
@@ -739,7 +739,8 @@ function pageSources(v, section) {
     sourceCard(["Текст Корана", "Құран мәтіні", "Kur'an metni"], ["Усманское письмо, риваят Хафс. Текст — Tanzil; файлы данных — Quran API. Цвета таджвида помогают заметить правила при чтении.", "Османдық жазу, Хафс риуаяты. Мәтін — Tanzil; деректер файлдары — Quran API. Тәжуид түстері оқуда ережелерді байқауға көмектеседі.", "Osmanî yazı, Hafs rivayeti. Metin Tanzil'den, veri dosyaları Quran API'den alınmıştır. Tecvid renkleri okurken kuralları fark etmeye yardımcı olur."], [["https://tanzil.net", "Tanzil"], ["https://github.com/fawazahmed0/quran-api", "Quran API"]]),
     sourceCard(["Переводы смыслов", "Мағына аудармалары", "Mealler"], ["Русский — Эльмир Кулиев. Қазақша — Халифа Алтай. Türkçe — Diyanet İşleri Başkanlığı. Перевод помогает понять смысл и не заменяет арабский текст.", "Орысша — Эльмир Кулиев. Қазақша — Халифа Алтай. Түрікше — Diyanet İşleri Başkanlığı. Аударма мағынаны түсінуге көмектеседі және араб мәтінін алмастырмайды.", "Rusça: Elmir Kuliyev. Kazakça: Halife Altay. Türkçe: Diyanet İşleri Başkanlığı. Meal anlamayı kolaylaştırır; Arapça metnin yerini tutmaz."], [["https://alquran.cloud", "AlQuran Cloud"]]),
     sourceCard(["Голоса чтецов", "Қарилардың дауыстары", "Kurraların sesleri"], ["Аудио аятов — EveryAyah. Пословное аудио — Quran.com. Полные записи сур — mp3quran.net.", "Аяттардың аудиосы — EveryAyah. Жеке сөздердің аудиосы — Quran.com. Сүрелердің толық жазбалары — mp3quran.net.", "Ayet sesleri EveryAyah, kelime sesleri Quran.com, tam sure kayıtları mp3quran.net kaynaklıdır."], [["https://everyayah.com", "EveryAyah"], ["https://quran.com", "Quran.com"], ["https://mp3quran.net", "mp3quran.net"]]),
-    sourceCard(["Дуа и азкары", "Дұға және зікірлер", "Dualar ve zikirler"], ["Используются материалы «Хиснуль-муслим». Источники хадисов указаны рядом с соответствующими текстами.", "«Хисну-л-муслим» материалдары пайдаланылады. Хадис дереккөздері тиісті мәтіндердің жанында көрсетілген.", "Hısnü'l-Müslim içeriklerinden yararlanılmıştır. Hadis kaynakları ilgili metinlerin yanında belirtilmiştir."], [["https://www.hisnmuslim.com", "Hisn al-Muslim"]])));
+    sourceCard(["Дуа и азкары", "Дұға және зікірлер", "Dualar ve zikirler"], ["Используются материалы «Хиснуль-муслим». Источники хадисов указаны рядом с соответствующими текстами.", "«Хисну-л-муслим» материалдары пайдаланылады. Хадис дереккөздері тиісті мәтіндердің жанында көрсетілген.", "Hısnü'l-Müslim içeriklerinden yararlanılmıştır. Hadis kaynakları ilgili metinlerin yanında belirtilmiştir."], [["https://www.hisnmuslim.com", "Hisn al-Muslim"]]),
+    sourceCard(["Города и время намаза", "Қалалар мен намаз уақыты", "Şehirler ve namaz vakitleri"], ["Казахстан: города и расписание ДУМК. Турция: расписание Diyanet, координаты районов Стамбула — GeoNames (CC BY 4.0). Россия: список городов HFLabs, лицензия CC BY-SA 4.0; время намаза рассчитывается по солнцу. Остальной мир: поиск Open-Meteo по базе GeoNames.", "Қазақстан: ҚМДБ қалалары мен кестесі. Түркия: Diyanet кестесі, Стамбул аудандарының координаттары — GeoNames (CC BY 4.0). Ресей: HFLabs қалалар тізімі, CC BY-SA 4.0 лицензиясы; намаз уақыты күн бойынша есептеледі. Басқа елдер: GeoNames базасы бойынша Open-Meteo іздеуі.", "Kazakistan: DUMK'un şehirleri ve vakitleri. Türkiye: Diyanet vakitleri; İstanbul ilçelerinin koordinatları GeoNames (CC BY 4.0). Rusya: HFLabs şehir listesi, CC BY-SA 4.0 lisansı; vakitler güneşe göre hesaplanır. Diğer ülkeler: GeoNames verileriyle Open-Meteo araması."], [["https://www.muftyat.kz", "muftyat.kz"], ["https://github.com/hflabs/city", "HFLabs"], ["https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"], ["https://www.geonames.org", "GeoNames"], ["https://open-meteo.com", "Open-Meteo"]])));
   const photos = h("section", { class: "info-section", id: "photo-credits" }, h("h2", {}, FT(["Фото чтецов и лицензии", "Қарилардың фотолары және лицензиялар", "Kurra fotoğrafları ve lisanslar"])),
     h("p", { class: "muted" }, FT(["Реальные фотографии из Wikimedia Commons. На сайте применены кадрирование и единое чёрно-белое оформление; исходники и условия использования доступны по ссылкам ниже.", "Wikimedia Commons мұрағатынан алынған нақты фотосуреттер. Сайтта кадрлау және бірыңғай ақ-қара өңдеу қолданылған; түпнұсқалар мен пайдалану шарттары төмендегі сілтемелерде.", "Wikimedia Commons'taki gerçek fotoğraflar kullanılmıştır. Sitede kadrajlama ve ortak siyah-beyaz görünüm uygulanır. Orijinaller ve kullanım koşulları aşağıdaki bağlantılardadır."])),
     h("div", { class: "photo-credits-list" }, READERS.filter(r => r.img).map(r => h("article", { class: "photo-credit" },
@@ -4006,48 +4007,161 @@ const PLACE_CYR = { а: "a", ә: "a", б: "b", в: "v", г: "g", ғ: "g", д: "d
 const placeKey = x => String(x).toLocaleLowerCase("tr").replace(/дж/g, "ж").replace(/нг/g, "н").replace(/[а-яёәғқңөұүһі]/g, c => PLACE_CYR[c] ?? c)
   .replace(/[çş]/g, "sh").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/ng/g, "n").replace(/kh/g, "h").replace(/zh|dz|j|c(?!h)/g, "z").replace(/sch|sh|ch|ts|z(?=s)/g, "s").replace(/q/g, "k").replace(/w/g, "v")
   .replace(/y/g, "i").replace(/i(?=[aeou])/g, "").replace(/[^a-z0-9]/g, "").replace(/(.)\1+/g, "$1");
+/* Места для выбора города лежат в data/places.json: Казахстан — все 90 городов справочника ДУМК с номером и точными координатами
+   (расписание отдаётся только по ним), Россия — все 1100 городов, Турция — 81 провинция Diyanet. Файл грузится при первом
+   открытии окна, поиск по нему идёт на устройстве: ответ сразу, на любом языке сайта и с опечатками. */
+let PLACES = null;
+const placesLoad = () => PLACES ||= fetchJSON("data/places.json").then(d => {
+  const row = (k, x, kk, ru, tr, al) => ({ k, x, kk, ru, tr, al });
+  const reg = i => ({ ru: d.reg[i][0], kk: d.reg[i][1], tr: d.reg[i][2] }), one = r => r.reg.ru === r.ru ? Object.assign(r, { reg: null }) : r; // Москва и Петербург сами себе регион
+  return { kz: d.kz.map(x => row("kz", x, x[1], x[2], x[3], x[6])), tr: d.tr.map(x => row("tr", x, x[1], x[2], x[3], x[4])),
+    ru: d.ru.map(x => one(Object.assign(row("ru", x, x[5] || x[0], x[0], x[6] || cityLat(x[0]), x[7]), { reg: reg(x[4]) }))) };
+}).catch(e => { PLACES = null; throw e; });
+// русское название города турецкими буквами: «Ярославль» — Yaroslavl, «Елец» — Yelets, «Щёлково» — Şçyolkovo
+const CITY_LAT = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ç", ш: "ş", щ: "şç", ъ: "", ы: "ı", ь: "", э: "e", ю: "yu", я: "ya" };
+const cityLat = s => String(s).replace(/(^|[\s\-аеёиоуыэюяьъ])е/gi, (m, a) => a + (m.slice(-1) === "Е" ? "Ye" : "ye")).replace(/(ый|ий)(?=$|[\s-])/g, m => m[0] === "ы" ? "ıy" : "iy")
+  .replace(/[а-яё]/gi, c => { const l = c.toLowerCase(), t = CITY_LAT[l]; return c === l ? t : t.charAt(0).toLocaleUpperCase("tr") + t.slice(1); });
+const placeNames = r => [r.kk, r.ru, r.tr, ...(r.al ? r.al.split(",") : [])].flatMap(n => /ё/i.test(n) ? [n, n.replace(/ё/g, "е").replace(/Ё/g, "Е")] : [n]); // «Щелково» и «Щёлково»
+const placeKeys = r => r.keys ||= [...new Set(placeNames(r).map(placeKey))].concat([...new Set(placeNames(r).flatMap(n => n.split(/[\s-]+/).slice(1)).map(placeKey))].filter(k => k.length > 2).map(k => " " + k));
+// сколько букв надо исправить, чтобы из набранного получилось название (считаем не дальше max); перестановка соседних — одна ошибка
+function editDist(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let p2 = null, p = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const c = [i]; let low = i;
+    for (let j = 1; j <= b.length; j++) {
+      c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (p2 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], p2[j - 2] + 1);
+      if (c[j] < low) low = c[j];
+    }
+    if (low > max) return max + 1;
+    p2 = p; p = c;
+  }
+  return p[b.length];
+}
+// совпадение целиком → начало названия → начало второго слова → середина; если такого нет — с одной-двумя опечатками
+function placeFind(list, q) {
+  const k = placeKey(q); if (!k) return [];
+  const got = [];
+  list.forEach((r, i) => { let s = 9;
+    for (const x of placeKeys(r)) { const w = x[0] === " ", y = w ? x.slice(1) : x; const v = !w && y === k ? 0 : !w && y.startsWith(k) ? 1 : w && y.startsWith(k) ? 2 : k.length > 2 && y.includes(k) ? 3 : 9; if (v < s) s = v; }
+    if (s < 9) got.push([s, i, r]); });
+  if (!got.length && k.length > 3) { const max = k.length > 6 ? 2 : 1;
+    list.forEach((r, i) => { let s = 9; for (const x of placeKeys(r)) { if (x[0] === " ") continue; s = Math.min(s, editDist(k, x, max), x.length > k.length ? editDist(k, x.slice(0, k.length), 1) + .5 : 9); } if (s <= max) got.push([s, i, r]); }); }
+  return got.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+}
+const placeCity = r => { const nm = { kk: r.kk, ru: r.ru, tr: r.tr }, x = r.x;
+  return r.k === "kz" ? { id: x[0], title: r.kk, nm, lat: x[4], lng: x[5], tz: "5", src: "dumk" }
+    : { id: "ru" + placeKey(r.ru) + x[4], title: r.ru, nm, ...(r.reg ? { sub: r.reg.ru, snm: r.reg } : { sub: "" }), lat: x[1].toFixed(4), lng: x[2].toFixed(4), tzName: "Etc/GMT-" + x[3], cc: "RU", src: "calc" }; };
+const kmBetween = (a, b, c, d) => { const r = Math.PI / 180; return 6371 * Math.acos(Math.min(1, Math.sin(a * r) * Math.sin(c * r) + Math.cos(a * r) * Math.cos(c * r) * Math.cos((b - d) * r))); };
+// город ДУМК, выбранный раньше или найденный по координатам, приходит только с казахским именем — добавляем русское и турецкое
+async function placeNamed(c) {
+  if (!c || c.src !== "dumk" || c.nm) return c;
+  const r = (await placesLoad().catch(() => ({ kz: [] }))).kz.find(x => String(x.x[0]) === String(c.id) || x.kk === c.title);
+  return r ? { ...c, nm: { kk: r.kk, ru: r.ru, tr: r.tr } } : c;
+}
+// ближайший город России к точке, если он ближе любого города Казахстана: у границы (Омск, Новосибирск, Астрахань) прямоугольник inKZ ошибается
+async function placeNearRu(lat, lng) {
+  const P = await placesLoad(), best = (l, a, b) => l.reduce((m, r) => { const d = kmBetween(lat, lng, +r.x[a], +r.x[b]); return d < m[0] ? [d, r] : m; }, [1e9, null]);
+  const ru = best(P.ru, 1, 2), kz = best(P.kz, 4, 5); return ru[0] < kz[0] && ru[0] < 40 ? ru[1] : null;
+}
 let CITY_SHEET_CLOSE = null;
 function cityPicker(onPick) {
   // повторные нажатия «Выбрать город» не открывают второе окно поверх первого
   if (CITY_SHEET_CLOSE) return;
-  const ru = S.lang === "ru";
-  let cc = S.ptc || "kz";
+  let cc = S.ptc || (S.lang === "tr" ? "tr" : "kz"), turn = 0, tmr = 0;
   const inp = h("input", { type: "search", autocomplete: "off", "aria-label": LX("Поиск места", "Орынды іздеу", "Yer ara") });
   const res = h("div", { class: "pt-res" });
   const seg = h("div", { class: "seg pt-cc", role: "group" });
   const setPh = () => { inp.placeholder = cc === "kz" ? (LX("Город или село Казахстана", "Қазақстандағы қала не ауыл", "Kazakistan'da şehir ya da köy")) : cc === "ru" ? (LX("Город России, например Казань", "Ресей қаласы, мысалы Қазан", "Rusya'da şehir, örneğin Kazan")) : cc === "tr" ? (LX("Провинция Турции или район Стамбула", "Түркия провинциясы не Стамбул ауданы", "İl ya da İstanbul ilçesi")) : (LX("Любой город мира", "Әлемнің кез келген қаласы", "Dünyanın herhangi bir şehri")); };
   PT_CC.forEach(([k, nm]) => { const b = h("button", { type: "button", "aria-pressed": String(k === cc) }, L({ kk: nm[0], ru: nm[1], tr: nm[2] }));
-    b.onclick = () => { cc = k; S.ptc = k; save(); seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); setPh(); res.innerHTML = ""; if (inp.value.trim().length > 1) inp.oninput(); inp.focus(); }; seg.append(b); });
+    b.onclick = () => { cc = k; S.ptc = k; save(); seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); setPh(); run(); if (matchMedia("(pointer:fine)").matches) inp.focus(); }; seg.append(b); });
   setPh();
   const choose = c => { S.city = c; save(); close(); onPick(); };
-  let tmr = 0;
-  inp.oninput = () => { clearTimeout(tmr); const q = inp.value.trim(); if (q.length < 2) { res.innerHTML = ""; return; }
-    tmr = setTimeout(async () => {
-      try {
-        res.innerHTML = "";
-        if (cc === "kz") {
-          const j = await fetchJSON(`${PT_API}/cities/?search=${encodeURIComponent(q)}`);
-          (j.results || []).slice(0, 10).forEach(c => { const b = h("button", { type: "button", html: `<b>${esc(c.title)}</b><small>${esc([c.district, c.region].filter(Boolean).join(", "))}</small>` });
-            b.onclick = () => choose({ id: c.id, title: c.title, lat: c.lat, lng: c.lng, tz: c.timezone, src: "dumk" }); res.append(b); });
-          if (!(j.results || []).length) res.innerHTML = `<p class="muted small">${esc(LX("Ничего не найдено. Попробуйте по-казахски, например «Алматы» или «Шымкент».", "Ештеңе табылмады.", "Bulunamadı. Başka bir yazımla deneyin."))}</p>`;
-        } else if (cc === "tr") {
-          return trList(q);
-        } else {
-          const j = await fetchJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=${LX("ru", "kk", "tr")}${cc === "all" ? "" : "&countryCode=" + cc.toUpperCase()}`);
-          (j.results || []).forEach(c => { const b = h("button", { type: "button", html: `<b>${esc(c.name)}</b><small>${esc([c.admin2, c.admin1, cc === "all" ? c.country : null].filter(Boolean).join(", "))}</small>` });
-            b.onclick = () => choose({ id: "om" + c.id, title: c.name, sub: c.admin1 || "", lat: (+c.latitude).toFixed(4), lng: (+c.longitude).toFixed(4), tzName: c.timezone, cc: c.country_code, src: "calc" }); res.append(b); });
-          if (!(j.results || []).length) res.innerHTML = `<p class="muted small">${esc(LX("Ничего не найдено. Попробуйте другое написание.", "Ештеңе табылмады. Басқаша жазып көріңіз.", "Bulunamadı. Başka bir yazımla deneyin."))}</p>`;
-        }
-      } catch (e) { res.innerHTML = `<p class="muted small">${esc(LX("Нет связи с сервером. Проверьте интернет.", "Серверге қосылу мүмкін болмады.", "Sunucuya bağlanılamadı. İnterneti kontrol edin."))}</p>`; }
-    }, 300); };
+  const note = t => h("p", { class: "muted small" }, t), cap = t => h("p", { class: "pt-cap" }, t);
+  const NONE = () => LX("Ничего не найдено. Попробуйте другое написание.", "Ештеңе табылмады. Басқаша жазып көріңіз.", "Bulunamadı. Başka bir yazımla deneyin.");
+  const OFFLINE = () => LX("Нет связи с сервером. Проверьте интернет.", "Серверге қосылу мүмкін болмады. Интернетті тексеріңіз.", "Sunucuya bağlanılamadı. İnterneti kontrol edin.");
+  const btn = (name, small, onclick) => h("button", { type: "button", onclick, html: `<b>${esc(name)}</b>${small ? `<small>${esc(small)}</small>` : ""}` });
+  // длинный список собирается порциями: первые строки сразу, остальные — когда до них докрутили
+  let rest = [];
+  const more = () => { if (!rest.length) return; const box = (res.scrollHeight > res.clientHeight + 2 ? res : sheet).getBoundingClientRect();
+    if (res.lastElementChild && res.lastElementChild.getBoundingClientRect().top > box.bottom + 500) return;
+    res.append(...rest.splice(0, 60).map(f => f())); requestAnimationFrame(more); };
+  const show = rows => { rest = rows; res.replaceChildren(...rest.splice(0, 60).map(f => f())); res.scrollTop = 0; };
+  const country = k => { const c = PT_CC.find(x => x[0] === k)[1]; return L({ kk: c[0], ru: c[1], tr: c[2] }); };
+  const placeBtn = r => btn(L(r), r.k === "ru" ? [r.reg && L(r.reg), cc === "all" && country("ru")].filter(Boolean).join(", ") : r.k === "tr" ? LX("Провинция — выберите район", "Провинция — ауданды таңдаңыз", "İl — ilçe seçin") : cc === "all" ? country("kz") : "",
+    () => r.k === "tr" ? openProv(r) : choose(placeCity(r)));
+  const istBtn = x => { const c = istCity(x); return btn(cityT(c), (S.lang === "tr" ? "" : x[2] + " · ") + cityS(c), () => choose(c)); };
+  const byName = (a, b) => L(a).localeCompare(L(b), S.lang);
+  // пустая строка поиска: крупные города, ниже — все по алфавиту языка сайта
+  const browse = list => { const all = [...list].sort(byName), n = list.length;
+    if (cc === "tr") return [list.find(r => r.x[0] === 539), ...all.filter(r => r.x[0] !== 539)].map(r => () => placeBtn(r));
+    return [() => cap(LX("Крупные города", "Ірі қалалар", "Büyük şehirler")), ...list.slice(0, 10).map(r => () => placeBtn(r)),
+      () => cap(cc === "kz" ? LX(`Все ${n} городов по алфавиту`, `Барлық ${n} қала әліпби бойынша`, `${n} şehrin tamamı, alfabetik`) : LX(`Все ${n} городов по алфавиту`, `Барлық ${n} қала әліпби бойынша`, `${n} şehrin tamamı, alfabetik`)), ...all.map(r => () => placeBtn(r))]; };
+  const om = (q, k) => fetchJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=${LX("ru", "kk", "tr")}${k ? "&countryCode=" + k : ""}`).then(j => j.results || []);
+  // место из мирового справочника: Казахстан и Турция всё равно получают своё официальное расписание
+  const omBtn = (c, world) => btn(c.name, [c.admin2, c.admin1, world ? c.country : null].filter((x, i, a) => x && x !== c.name && a.indexOf(x) === i).join(", "), async () => {
+    const lat = +c.latitude, lng = +c.longitude, own = { id: "om" + c.id, title: c.name, sub: c.admin1 || "", lat: lat.toFixed(4), lng: lng.toFixed(4), tzName: c.timezone, cc: c.country_code, src: "calc" };
+    if (c.country_code === "TR") { const P = await placesLoad().catch(() => null), pr = P && P.tr.find(r => trNorm(r.tr) === trNorm(c.admin1 || "")); if (pr) return openProv(pr, c.name); }
+    if (c.country_code !== "KZ") return choose(own);
+    const d = await cityByCoords(lat, lng); choose(d.src === "dumk" ? { ...d, title: c.name, sub: d.title === c.name ? "" : d.title } : own); });
+  const run = () => { clearTimeout(tmr); const my = ++turn, q = inp.value.trim(), k = cc;
+    placesLoad().then(P => { if (my !== turn) return;
+      if (!q) { if (k === "all") { rest = []; res.replaceChildren(); } else show(browse(P[k])); return; }
+      const list = k === "all" ? [...P.kz, ...P.tr, ...P.ru] : P[k], hit = placeFind(list, q), pk = placeKey(q);
+      const ist = k !== "tr" || pk.length < 2 ? [] : IST_ILCE.filter(x => x.slice(0, 3).some(n => placeKey(n).startsWith(pk)));
+      show([...ist.map(x => () => istBtn(x)), ...hit.map(r => () => placeBtn(r))]);
+      if (q.length < 2) return;
+      if (!hit.length && !ist.length) res.append(note("…"));
+      tmr = setTimeout(() => far(q, k, hit, ist.length + hit.length, my), 300);
+    }, () => { if (my === turn) { if (q.length > 1) far(q, k, [], 0, my); else res.replaceChildren(note(OFFLINE())); } }); };
+  // сёла и мир — из сети, строками ниже того, что нашлось на устройстве
+  async function far(q, k, hit, n, my) {
+    const near = c => hit.some(r => r.k !== "tr" && placeKeys(r).includes(placeKey(c.name)) && kmBetween(+c.latitude, +c.longitude, +r.x[r.k === "ru" ? 1 : 4], +r.x[r.k === "ru" ? 2 : 5]) < 15) || hit.some(r => r.k === "tr" && c.country_code === "TR" && trNorm(r.tr) === trNorm(c.name));
+    let add = [], bad = false;
+    try {
+      if (k === "kz") { const ids = new Set((await placesLoad()).kz.map(r => +r.x[0])), j = await fetchJSON(`${PT_API}/cities/?search=${encodeURIComponent(q)}`);
+        add = (j.results || []).filter(c => !ids.has(+c.id) && !hit.some(r => r.kk === c.title)).slice(0, 10).map(c => btn(c.title, [c.district, c.region].filter(Boolean).join(", "), () => choose({ id: c.id, title: c.title, lat: c.lat, lng: c.lng, tz: c.timezone, src: "dumk" }))); }
+    } catch (e) { bad = true; }
+    if (!add.length && (k !== "kz" || !n)) try { add = (await om(q, k === "all" ? "" : k.toUpperCase())).filter(c => !near(c)).map(c => omBtn(c, k === "all")); bad = false; } catch (e) { bad = true; }
+    if (!add.length && !n && !bad && k !== "all") try { add = (await om(q, "")).map(c => omBtn(c, true)); } catch (e) {}
+    if (my !== turn) return;
+    if (!n) res.replaceChildren(...(add.length ? add : [note(bad ? OFFLINE() : NONE())]));
+    else if (add.length) rest.length ? rest.push(...add.map(b => () => b)) : res.append(...add);
+  }
+  inp.oninput = run;
   // Турция: 81 провинция (Diyanet), затем район; координаты для киблы — из Open-Meteo
   const trNorm = x => String(x).toLocaleLowerCase("tr").replace(/[ıi̇]/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const trCap = w => String(w).toLocaleLowerCase("tr").replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase("tr"));
+  async function openProv(r, want) {
+    const my = ++turn, pn = r.tr, back = () => h("button", { type: "button", class: "pt-back", html: icon("back") + `<b>${esc(L(r))}</b>`, "aria-label": LX("Назад к провинциям", "Провинцияларға қайту", "İllere dön"), onclick: () => { inp.value = ""; run(); } });
+    clearTimeout(tmr);
+    if (r.x[0] === 539) { // «весь город» и 39 районов по алфавиту языка сайта
+      const mine = want && istBy(want), all = { ...istCity([r.kk, r.ru, r.tr, 41.0138, 28.9497]), sub: "", snm: null };
+      return show([back, () => btn(cityT(all), LX("Весь город", "Бүкіл қала", "Şehrin geneli"), () => choose(all)),
+        ...[...IST_ILCE].sort((a, b) => (b === mine) - (a === mine) || cityT(istCity(a)).localeCompare(cityT(istCity(b)), S.lang)).map(x => () => istBtn(x))]);
+    }
+    show([back, () => note("…")]);
+    try {
+      const ds = await fetchJSON(`${DY_API}/ilceler/${r.x[0]}`); if (my !== turn) return;
+      const w = want ? trNorm(want) : trNorm(pn), main = x => trNorm(x.IlceAdi) === trNorm(pn);
+      const nm = { kk: r.kk, ru: r.ru, tr: r.tr };
+      show([back, ...ds.sort((a, b) => (trNorm(b.IlceAdi) === w) - (trNorm(a.IlceAdi) === w) || main(b) - main(a) || a.IlceAdi.localeCompare(b.IlceAdi, "tr")).map(x => () => btn(main(x) ? L(nm) : trCap(x.IlceAdi), main(x) ? LX("Центр провинции", "Провинция орталығы", "İl merkezi") : L(nm), async () => {
+        let lat = null, lng = null;
+        try { const g = await fetchJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(x.IlceAdiEn || x.IlceAdi)}&count=10&countryCode=TR`);
+          const hit = (g.results || []).find(z => trNorm(z.admin1 || "").includes(trNorm(pn)) || trNorm(pn).includes(trNorm(z.admin1 || "-"))) || (g.results || [])[0];
+          if (hit) { lat = (+hit.latitude).toFixed(4); lng = (+hit.longitude).toFixed(4); } } catch (e) {}
+        choose({ id: x.IlceID, title: trCap(x.IlceAdi), ...(main(x) ? { nm, sub: "" } : { sub: pn, snm: nm }), lat, lng, tz: 3, src: "dy" });
+      }))]);
+    } catch (e) { if (my === turn) show([back, () => note(LX("Нет связи с сервером расписания.", "Кесте серверіне қосылу мүмкін болмады.", "Vakit sunucusuna bağlanılamadı."))]); }
+  }
   // автоопределение вне Казахстана: название места по координатам; в Турции — сразу район Diyanet с официальным расписанием
   const namedByCoords = async (lat, lng) => {
+    const nearRu = await placeNearRu(lat, lng).catch(() => null);
+    if (nearRu) return { ...placeCity(nearRu), lat: (+lat).toFixed(4), lng: (+lng).toFixed(4) };
     if (inKZ(lat, lng)) return null;
     let rg; try { rg = await fetchJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=${S.lang === "tr" ? "tr" : S.lang === "kk" ? "kk" : "ru"}`); } catch (e) { return null; }
     if (!rg) return null;
-    const tc = w => String(w).toLocaleLowerCase("tr").replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase("tr"));
     if (rg.countryCode === "TR") {
       try {
         const rt = await fetchJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=tr`);
@@ -4060,7 +4174,7 @@ function cityPicker(onPick) {
           const ist = String(pv[0]) === "539" && IST_ILCE.find(x => names.some(n => placeKey(n) === placeKey(x[2]) || (x[2] === "Eyüpsultan" && placeKey(n) === "eup")));
           if (ist) return { ...istCity(ist), lat: (+lat).toFixed(4), lng: (+lng).toFixed(4) };
           const d = ds.find(x => names.includes(trNorm(x.IlceAdi))) || ds.find(x => trNorm(x.IlceAdi) === trNorm(pv[1])) || ds[0];
-          if (d) return { id: d.IlceID, title: tc(d.IlceAdi), sub: trNorm(d.IlceAdi) === trNorm(pv[1]) ? "" : tc(pv[1]), lat: (+lat).toFixed(4), lng: (+lng).toFixed(4), tz: 3, src: "dy" };
+          if (d) return { id: d.IlceID, title: trCap(d.IlceAdi), sub: trNorm(d.IlceAdi) === trNorm(pv[1]) ? "" : trCap(pv[1]), lat: (+lat).toFixed(4), lng: (+lng).toFixed(4), tz: 3, src: "dy" };
         }
       } catch (e) {}
     }
@@ -4068,53 +4182,15 @@ function cityPicker(onPick) {
     let tzName = null; try { tzName = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
     return { id: "geo", title: place, sub: rg.countryName || "", lat: (+lat).toFixed(4), lng: (+lng).toFixed(4), src: "calc", tzName };
   };
-  const TR_RU = { "стамбул": "istanbul", "истанбул": "istanbul", "анкара": "ankara", "измир": "izmir", "анталья": "antalya", "анталия": "antalya", "бурса": "bursa", "конья": "konya", "адана": "adana", "газиантеп": "gaziantep",
-    "кайсери": "kayseri", "трабзон": "trabzon", "самсун": "samsun", "эскишехир": "eskisehir", "мерсин": "mersin", "диярбакыр": "diyarbakir", "коджаэли": "kocaeli", "измит": "kocaeli", "сакарья": "sakarya", "ризе": "rize", "алания": "antalya", "бодрум": "mugla", "мугла": "mugla", "денизли": "denizli", "эрзурум": "erzurum", "шанлыурфа": "sanliurfa", "ван": "van", "мардин": "mardin", "хатай": "hatay", "малатья": "malatya" };
-  const istBtn = x => { const c = istCity(x); return h("button", { type: "button", html: `<b>${esc(cityT(c))}</b><small>${esc((S.lang === "tr" ? "" : x[2] + " · ") + cityS(c))}</small>`, onclick: () => choose(c) }); };
-  async function trList(q) {
-    let prov = lsGet("iqra.dy.prov");
-    if (!prov) { prov = (await fetchJSON(`${DY_API}/sehirler/2`)).map(x => [x.SehirID, x.SehirAdi]); lsSet("iqra.dy.prov", prov); }
-    const nq = TR_RU[q.toLowerCase()] || trNorm(q);
-    const list = prov.filter(([, n]) => trNorm(n).includes(nq)).slice(0, 12);
-    const pk = placeKey(q), ist = pk.length < 2 ? [] : IST_ILCE.filter(x => x.slice(0, 3).some(n => placeKey(n).startsWith(pk))); // район Стамбула прямо в строке поиска, на любом из языков
-    res.innerHTML = "";
-    ist.slice(0, 8).forEach(x => res.append(istBtn(x)));
-    if (!list.length && ist.length) return;
-    if (!list.length) { res.innerHTML = `<p class="muted small">${esc(LX("Введите провинцию латиницей или по-русски, например Istanbul, Анкара.", "Провинцияны латынша жазыңыз, мысалы Istanbul.", "İl adını yazın, örneğin İstanbul, Ankara."))}</p>`; return; }
-    list.forEach(([pid, pn]) => { const b = h("button", { type: "button", html: `<b>${esc(pn)}</b><small>${esc(LX("Провинция — выберите район", "Провинция — ауданды таңдаңыз", "İl — ilçe seçin"))}</small>` });
-      b.onclick = async () => {
-        if (String(pid) === "539") { // «весь город» и 39 районов по алфавиту языка сайта
-          const all = { ...istCity(["Стамбул", "Стамбул", "İstanbul", 41.0138, 28.9497]), sub: "", snm: null };
-          res.replaceChildren(h("button", { type: "button", html: `<b>${esc(cityT(all))}</b><small>${esc(LX("Весь город", "Бүкіл қала", "Şehrin geneli"))}</small>`, onclick: () => choose(all) }),
-            ...[...IST_ILCE].sort((a, b) => cityT(istCity(a)).localeCompare(cityT(istCity(b)), S.lang)).map(istBtn));
-          res.scrollTop = 0; return; }
-        res.innerHTML = `<p class="muted small">…</p>`;
-        try {
-          const ds = await fetchJSON(`${DY_API}/ilceler/${pid}`);
-          res.innerHTML = "";
-          const sorted = ds.sort((a, b2) => (trNorm(b2.IlceAdi) === trNorm(pn)) - (trNorm(a.IlceAdi) === trNorm(pn)) || a.IlceAdi.localeCompare(b2.IlceAdi, "tr"));
-          sorted.forEach(x => { const db = h("button", { type: "button", html: `<b>${esc(x.IlceAdi)}</b><small>${esc(pn)}</small>` });
-            db.onclick = async () => {
-              let lat = null, lng = null;
-              try { const g = await fetchJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(x.IlceAdiEn || x.IlceAdi)}&count=10&countryCode=TR`);
-                const hit = (g.results || []).find(r => trNorm(r.admin1 || "").includes(trNorm(pn)) || trNorm(pn).includes(trNorm(r.admin1 || ""))) || (g.results || [])[0];
-                if (hit) { lat = (+hit.latitude).toFixed(4); lng = (+hit.longitude).toFixed(4); } } catch (e) {}
-              const tc = w => String(w).toLocaleLowerCase("tr").replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase("tr"));
-              choose({ id: x.IlceID, title: tc(x.IlceAdi), sub: trNorm(x.IlceAdi) === trNorm(pn) ? "" : tc(pn), lat, lng, tz: 3, src: "dy" });
-            };
-            res.append(db); });
-        } catch (e) { res.innerHTML = `<p class="muted small">${esc(LX("Нет связи с сервером расписания.", "Кесте серверіне қосылу мүмкін болмады.", "Vakit sunucusuna bağlanılamadı."))}</p>`; }
-      };
-      res.append(b); });
-  }
   const geoB = h("button", { class: "btn ghost", type: "button", html: icon("pin") + esc(LX("Определить автоматически", "Автоматты анықтау", "Otomatik belirle")) });
-  geoB.onclick = async () => { geoB.disabled = true; try { const c = await locate().catch(() => locateGps()); lsSet("iqra.gps", { lat: +c.latitude, lng: +c.longitude, at: Date.now() }); const city = (await namedByCoords(c.latitude, c.longitude)) || await cityByCoords(c.latitude, c.longitude); choose(city);
+  geoB.onclick = async () => { geoB.disabled = true; try { const c = await locate().catch(() => locateGps()); lsSet("iqra.gps", { lat: +c.latitude, lng: +c.longitude, at: Date.now() }); const city = (await namedByCoords(c.latitude, c.longitude)) || await placeNamed(await cityByCoords(c.latitude, c.longitude)); choose(city);
       toast(LX(`Определено автоматически: ${cityT(city)}`, `Автоматты анықталды: ${cityT(city)}`, `Otomatik belirlendi: ${cityT(city)}`)); }
     catch (e) { toast(LX("Не удалось определить местоположение", "Орынды анықтау мүмкін болмады", "Konum belirlenemedi")); geoB.disabled = false; } };
   const x = h("button", { class: "iconbtn sh-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("close") });
-  const sheet = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": LX("Выбор места", "Орынды таңдау", "Yer seçimi") },
+  const sheet = h("div", { class: "sheet pt-sheet", role: "dialog", "aria-modal": "true", "aria-label": LX("Выбор места", "Орынды таңдау", "Yer seçimi") },
     h("div", { class: "sh-h" }, h("h2", {}, LX("Где вы находитесь?", "Қай жердесіз?", "Neredesiniz?")), x), seg,
-    h("label", { class: "sbox", html: icon("search") }, inp), res, geoB);
+    h("label", { class: "sbox", html: icon("search") }, inp), geoB, res);
+  sheet.addEventListener("scroll", more, { capture: true, passive: true });
   const bg = h("div", { class: "modal-bg sheet-bg" }, sheet);
   const onKey = e => { if (e.key === "Escape") close(); };
   function close() { bg.remove(); document.removeEventListener("keydown", onKey); CITY_SHEET_CLOSE = null; }
@@ -4122,7 +4198,7 @@ function cityPicker(onPick) {
   x.onclick = () => close(); bg.onclick = e => { if (e.target === bg) close(); };
   sheetSwipe(bg, sheet, close, () => matchMedia("(max-width:820px)").matches);
   document.addEventListener("keydown", onKey);
-  document.body.append(bg); onRouteLeave(close); routeDelay(() => inp.focus(), 50);
+  document.body.append(bg); onRouteLeave(close); run(); if (matchMedia("(pointer:fine)").matches) routeDelay(() => inp.focus(), 50);
 }
 // дата по хиджре: число и год — из календаря Умм аль-Кура, названия месяцев — свои для каждого языка
 const HIJRI_M = { ru: ["Мухаррама", "Сафара", "Раби аль-авваля", "Раби ас-сани", "Джумада аль-уля", "Джумада ас-сания", "Раджаба", "Шаабана", "Рамадана", "Шавваля", "Зуль-када", "Зуль-хиджа"],
@@ -6304,7 +6380,7 @@ function warmPics() {
   // данные разделов: чтобы первое открытие «Намаза», «Зикра», «99 имён», правил и своих сур не ждало сеть
   const data = () => { [loadNZ, loadZD, loadNames, loadAOD, loadTJ].forEach(f => f().catch(() => {}));
     [...new Set([S.last?.s, ...Object.keys(S.bm || {}).map(k => +k.split(":")[0])])].filter(Boolean).slice(0, 8).forEach(n => loadSura(n).catch(() => {})); };
-  idle(() => { cssPics(); data(); pwWarm().catch(() => {}); load(WARM_0()).then(() => { READERS.forEach(r => r.img && picDecode(r.img[0])); return load([...new Set(WARM_1)]); }).then(() => { if (!lite) idle(() => load(WARM_2())); }); });
+  idle(() => { placeNamed(S.city).then(c => { if (c && c !== S.city && c.id === S.city?.id) { S.city = c; save(); } }); cssPics(); data(); pwWarm().catch(() => {}); load(WARM_0()).then(() => { READERS.forEach(r => r.img && picDecode(r.img[0])); return load([...new Set(WARM_1)]); }).then(() => { if (!lite) idle(() => load(WARM_2())); }); });
 }
 async function boot() {
   // защита от «кликджекинга»: сайт не работает внутри чужой рамки (iframe) — GitHub Pages не умеет запрещать это заголовком

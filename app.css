@@ -1,4 +1,4 @@
-/* iqra-build:199 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:200 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -1203,6 +1203,16 @@ body[data-page="tasbih"] main{overflow-x:clip}
 .sheet .sbox svg{width:18px;height:18px;color:var(--muted)}
 .sheet input{flex:1;border:none;background:none;font:inherit;color:var(--ink);outline:none;min-width:0}
 .sheet .btn{justify-self:start}
+/* выбор города: поиск и «определить автоматически» стоят на месте, прокручивается только список */
+.pt-sheet{display:flex;flex-direction:column;height:min(86vh,760px);overflow:hidden}
+.pt-sheet>*{flex:none}
+.pt-sheet .btn{align-self:start}
+.pt-sheet .pt-res{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start;margin:0 -6px;padding:0 6px}
+.pt-cap{margin:8px 2px 2px;color:var(--muted);font-size:13px}
+.pt-res .pt-cap:first-child{margin-top:0}
+.pt-res .pt-back{display:flex;align-items:center;gap:8px;border-color:transparent;background:none}
+.pt-back svg{width:18px;height:18px;color:var(--muted)}
+@media (max-height:520px){.pt-sheet{height:auto;overflow:auto}.pt-sheet .pt-res{flex:none;overflow:visible}}
 
 /* размер арабского текста (настройка в профиле) */
 :root{--arz:1}
