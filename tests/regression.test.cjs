@@ -1133,3 +1133,11 @@ test('places: every city of Kazakhstan and Russia is offered and found in three 
   assert.equal(h.placeCity(P.kz[0]).src, 'dumk'); assert.equal(h.placeCity(P.ru.find(r => r.ru === 'Омск')).tzName, 'Etc/GMT-6');
   assert.equal((await h.placeNearRu(54.98, 73.36)).ru, 'Омск'); assert.equal(await h.placeNearRu(54.87, 69.15), null, 'Петропавловск остаётся в Казахстане');
 });
+test('places: the picker shows no ready-made list before anything is typed', () => {
+  const s = section('function cityPicker(', 'function hijriStr(');
+  assert.match(s, /if \(!q\) \{ rest = \[\]; res\.replaceChildren\(\)/); assert.equal(/Крупные города/.test(s), false);
+});
+test('toasts: the same message is prolonged instead of piling up', () => {
+  const s = section('function toast(', 'function toastGo('); assert.match(s, /lastElementChild\.textContent === String\(msg\)/);
+  const css = fs.readFileSync(path.join(__dirname, '../app.css'), 'utf8'); assert.match(css, /\.toasts\{[^}]*grid-template-columns:minmax\(0,max-content\)/, 'длинное сообщение переносится, а не уходит за край телефона');
+});

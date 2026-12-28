@@ -1,4 +1,4 @@
-/* iqra-build:201 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:202 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -608,10 +608,14 @@ function checkBadges() {
 /* ═════════════ тосты ═════════════ */
 const toasts = h("div", { class: "toasts", role: "status", "aria-live": "polite" });
 function toast(msg, glyph) {
+  // то же самое сообщение уже на экране — продлеваем его, а не складываем стопкой
+  const stay = t => { clearTimeout(t._off); t._off = setTimeout(() => toastGo(t), Math.max(3600, String(msg).length * 60)); };
+  const same = [...toasts.children].find(x => !x.dataset.go && x.lastElementChild.textContent === String(msg));
+  if (same) { stay(same); same.animate?.({ scale: [1, 1.03, 1] }, { duration: 220 }); return; }
   const t = h("div", { class: "toast" });
   if (glyph) t.insertAdjacentHTML("beforeend", rosette(glyph));
   t.append(h("span", {}, msg));
-  toasts.append(t); setTimeout(() => toastGo(t), 3600);
+  toasts.append(t); stay(t);
 }
 // сообщение уходит наверх, за край экрана; те, что были под ним, плавно поднимаются на его место
 function toastGo(t) {
@@ -4075,10 +4079,10 @@ function cityPicker(onPick) {
   const seg = h("div", { class: "seg pt-cc", role: "group" });
   const setPh = () => { inp.placeholder = cc === "kz" ? (LX("Город или село Казахстана", "Қазақстандағы қала не ауыл", "Kazakistan'da şehir ya da köy")) : cc === "ru" ? (LX("Город России, например Казань", "Ресей қаласы, мысалы Қазан", "Rusya'da şehir, örneğin Kazan")) : cc === "tr" ? (LX("Провинция Турции или район Стамбула", "Түркия провинциясы не Стамбул ауданы", "İl ya da İstanbul ilçesi")) : (LX("Любой город мира", "Әлемнің кез келген қаласы", "Dünyanın herhangi bir şehri")); };
   PT_CC.forEach(([k, nm]) => { const b = h("button", { type: "button", "aria-pressed": String(k === cc) }, L({ kk: nm[0], ru: nm[1], tr: nm[2] }));
-    b.onclick = () => { cc = k; S.ptc = k; save(); seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); setPh(); run(); if (matchMedia("(pointer:fine)").matches) inp.focus(); }; seg.append(b); });
+    b.onclick = () => { cc = k; S.ptc = k; save(); seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); setPh(); run(); inp.focus(); }; seg.append(b); });
   setPh();
   const choose = c => { S.city = c; save(); close(); onPick(); };
-  const note = t => h("p", { class: "muted small" }, t), cap = t => h("p", { class: "pt-cap" }, t);
+  const note = t => h("p", { class: "muted small" }, t);
   const NONE = () => LX("Ничего не найдено. Попробуйте другое написание.", "Ештеңе табылмады. Басқаша жазып көріңіз.", "Bulunamadı. Başka bir yazımla deneyin.");
   const OFFLINE = () => LX("Нет связи с сервером. Проверьте интернет.", "Серверге қосылу мүмкін болмады. Интернетті тексеріңіз.", "Sunucuya bağlanılamadı. İnterneti kontrol edin.");
   const btn = (name, small, onclick) => h("button", { type: "button", onclick, html: `<b>${esc(name)}</b>${small ? `<small>${esc(small)}</small>` : ""}` });
@@ -4088,16 +4092,13 @@ function cityPicker(onPick) {
     if (res.lastElementChild && res.lastElementChild.getBoundingClientRect().top > box.bottom + 500) return;
     res.append(...rest.splice(0, 60).map(f => f())); requestAnimationFrame(more); };
   const show = rows => { rest = rows; res.replaceChildren(...rest.splice(0, 60).map(f => f())); res.scrollTop = 0; };
+  // с первой буквой окно один раз плавно вырастает под результаты и дальше держит высоту, сколько бы строк ни нашлось
+  const grow = () => { if (sheet.classList.contains("open")) return; const h0 = sheet.offsetHeight; sheet.classList.add("open"); const h1 = sheet.offsetHeight;
+    if (sheet.animate && h1 > h0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) sheet.animate({ height: [h0 + "px", h1 + "px"] }, { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" }); };
   const country = k => { const c = PT_CC.find(x => x[0] === k)[1]; return L({ kk: c[0], ru: c[1], tr: c[2] }); };
   const placeBtn = r => btn(L(r), r.k === "ru" ? [r.reg && L(r.reg), cc === "all" && country("ru")].filter(Boolean).join(", ") : r.k === "tr" ? LX("Провинция — выберите район", "Провинция — ауданды таңдаңыз", "İl — ilçe seçin") : cc === "all" ? country("kz") : "",
     () => r.k === "tr" ? openProv(r) : choose(placeCity(r)));
   const istBtn = x => { const c = istCity(x); return btn(cityT(c), (S.lang === "tr" ? "" : x[2] + " · ") + cityS(c), () => choose(c)); };
-  const byName = (a, b) => L(a).localeCompare(L(b), S.lang);
-  // пустая строка поиска: крупные города, ниже — все по алфавиту языка сайта
-  const browse = list => { const all = [...list].sort(byName), n = list.length;
-    if (cc === "tr") return [list.find(r => r.x[0] === 539), ...all.filter(r => r.x[0] !== 539)].map(r => () => placeBtn(r));
-    return [() => cap(LX("Крупные города", "Ірі қалалар", "Büyük şehirler")), ...list.slice(0, 10).map(r => () => placeBtn(r)),
-      () => cap(cc === "kz" ? LX(`Все ${n} городов по алфавиту`, `Барлық ${n} қала әліпби бойынша`, `${n} şehrin tamamı, alfabetik`) : LX(`Все ${n} городов по алфавиту`, `Барлық ${n} қала әліпби бойынша`, `${n} şehrin tamamı, alfabetik`)), ...all.map(r => () => placeBtn(r))]; };
   const om = (q, k) => fetchJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=${LX("ru", "kk", "tr")}${k ? "&countryCode=" + k : ""}`).then(j => j.results || []);
   // место из мирового справочника: Казахстан и Турция всё равно получают своё официальное расписание
   const omBtn = (c, world) => btn(c.name, [c.admin2, c.admin1, world ? c.country : null].filter((x, i, a) => x && x !== c.name && a.indexOf(x) === i).join(", "), async () => {
@@ -4106,8 +4107,10 @@ function cityPicker(onPick) {
     if (c.country_code !== "KZ") return choose(own);
     const d = await cityByCoords(lat, lng); choose(d.src === "dumk" ? { ...d, title: c.name, sub: d.title === c.name ? "" : d.title } : own); });
   const run = () => { clearTimeout(tmr); const my = ++turn, q = inp.value.trim(), k = cc;
+    // пока ничего не набрано, списка нет: города лежат в базе и находятся поиском
+    if (!q) { rest = []; res.replaceChildren(); placesLoad().catch(() => {}); return; }
+    grow();
     placesLoad().then(P => { if (my !== turn) return;
-      if (!q) { if (k === "all") { rest = []; res.replaceChildren(); } else show(browse(P[k])); return; }
       const list = k === "all" ? [...P.kz, ...P.tr, ...P.ru] : P[k], hit = placeFind(list, q), pk = placeKey(q);
       const ist = k !== "tr" || pk.length < 2 ? [] : IST_ILCE.filter(x => x.slice(0, 3).some(n => placeKey(n).startsWith(pk)));
       show([...ist.map(x => () => istBtn(x)), ...hit.map(r => () => placeBtn(r))]);
@@ -4134,7 +4137,7 @@ function cityPicker(onPick) {
   const trNorm = x => String(x).toLocaleLowerCase("tr").replace(/[ıi̇]/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const trCap = w => String(w).toLocaleLowerCase("tr").replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase("tr"));
   async function openProv(r, want) {
-    const my = ++turn, pn = r.tr, back = () => h("button", { type: "button", class: "pt-back", html: icon("back") + `<b>${esc(L(r))}</b>`, "aria-label": LX("Назад к провинциям", "Провинцияларға қайту", "İllere dön"), onclick: () => { inp.value = ""; run(); } });
+    const my = ++turn, pn = r.tr, back = () => h("button", { type: "button", class: "pt-back", html: icon("back") + `<b>${esc(L(r))}</b>`, "aria-label": LX("Назад к результатам", "Нәтижелерге қайту", "Sonuçlara dön"), onclick: run });
     clearTimeout(tmr);
     if (r.x[0] === 539) { // «весь город» и 39 районов по алфавиту языка сайта
       const mine = want && istBy(want), all = { ...istCity([r.kk, r.ru, r.tr, 41.0138, 28.9497]), sub: "", snm: null };
@@ -4198,7 +4201,7 @@ function cityPicker(onPick) {
   x.onclick = () => close(); bg.onclick = e => { if (e.target === bg) close(); };
   sheetSwipe(bg, sheet, close, () => matchMedia("(max-width:820px)").matches);
   document.addEventListener("keydown", onKey);
-  document.body.append(bg); onRouteLeave(close); run(); if (matchMedia("(pointer:fine)").matches) routeDelay(() => inp.focus(), 50);
+  document.body.append(bg); onRouteLeave(close); run(); routeDelay(() => inp.focus(), 50);
 }
 // дата по хиджре: число и год — из календаря Умм аль-Кура, названия месяцев — свои для каждого языка
 const HIJRI_M = { ru: ["Мухаррама", "Сафара", "Раби аль-авваля", "Раби ас-сани", "Джумада аль-уля", "Джумада ас-сания", "Раджаба", "Шаабана", "Рамадана", "Шавваля", "Зуль-када", "Зуль-хиджа"],
