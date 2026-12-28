@@ -1,4 +1,4 @@
-/* iqra-build:205 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:206 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 
@@ -741,7 +741,7 @@ function pagePrivacy(v) {
     sec(["Сторонние сервисы", "Сыртқы қызметтер", "Üçüncü taraf hizmetler"], [
       ["Аудио чтецов загружается с mp3quran.net, everyayah.com и quran.com, тексты и переводы — с alquran.cloud (запасной адрес — jsDelivr), фото чтецов — с Wikimedia Commons, поиск города идёт через Open-Meteo. Шрифты хранятся на самом сайте. Эти сервисы видят обычные технические данные запроса (например, IP-адрес) по своим правилам.", "Қарилердің аудиосы mp3quran.net, everyayah.com және quran.com сайттарынан, мәтіндер мен аудармалар alquran.cloud сайтынан (қосалқы мекенжай — jsDelivr), қарилердің суреттері Wikimedia Commons-тан жүктеледі, қаланы іздеу Open-Meteo арқылы жүреді. Қаріптер сайттың өзінде сақталады. Бұл қызметтер сұраудың әдеттегі техникалық деректерін (мысалы, IP мекенжайын) өз ережелері бойынша көреді.", "Kâri sesleri mp3quran.net, everyayah.com ve quran.com'dan, metinler ve mealler alquran.cloud'dan (yedek adres: jsDelivr), kâri fotoğrafları Wikimedia Commons'tan yüklenir; şehir araması Open-Meteo ile yapılır. Yazı tipleri sitenin kendisinde barındırılır. Bu hizmetler isteğin olağan teknik verilerini (örneğin IP adresi) kendi kurallarına göre görür."]]),
     sec(["Ваши права", "Құқықтарыңыз", "Haklarınız"], [
-      ["Данные на устройстве удаляются вместе с данными браузера или здесь: Профиль → «Удаление прогресса».", "Құрылғыдағы деректер браузер деректерімен бірге немесе мына жерде жойылады: Профиль → «Прогресті өшіру».", "Cihazdaki veriler tarayıcı verileriyle birlikte veya şuradan silinir: Profil → «İlerlemeyi sil»."],
+      ["Данные на устройстве удаляются вместе с данными браузера или здесь: Профиль → «Удаление прогресса». Язык, вид и выбранный город при этом остаются, их стирает только очистка данных браузера.", "Құрылғыдағы деректер браузер деректерімен бірге немесе мына жерде жойылады: Профиль → «Прогресті өшіру». Бұл кезде тіл, көрініс және таңдалған қала қалады, оларды тек браузер деректерін тазалау өшіреді.", "Cihazdaki veriler tarayıcı verileriyle birlikte veya şuradan silinir: Profil → «İlerlemeyi sil». Bu durumda dil, görünüm ve seçilen şehir kalır; onları yalnızca tarayıcı verilerini temizlemek siler."],
       ["Сроки хранения: старая копия прогресса в облаке — до удаления аккаунта; данные на устройстве — пока вы их не удалите; последнее место для времени намаза — до 6 часов.", "Сақтау мерзімі: бұлттағы прогрестің ескі көшірмесі — аккаунт жойылғанша; құрылғыдағы деректер — өзіңіз өшіргенше; намаз уақытына арналған соңғы орын — 6 сағатқа дейін.", "Saklama süreleri: buluttaki eski ilerleme kopyası — hesap silinene kadar; cihazdaki veriler — siz silene kadar; namaz vakti için son konum — en fazla 6 saat."],
       ["Вы можете получить копию своих данных (Профиль → «Сохранение прогресса» → скачать файл), исправить или стереть имя (Профиль → карандаш рядом с именем), а также написать нам, например чтобы отозвать согласие, данное при входе в старый аккаунт, или обратиться в уполномоченный орган по защите персональных данных вашей страны.", "Деректеріңіздің көшірмесін алуға (Профиль → «Прогресті сақтау» → файлды жүктеу), атыңызды түзетуге не өшіруге (Профиль → аттың жанындағы қарындаш), сондай-ақ бізге жазуға, мысалы ескі аккаунтқа кіргенде берген келісімді қайтарып алу үшін, немесе еліңіздегі дербес деректерді қорғау жөніндегі уәкілетті органға жүгінуге болады.", "Verilerinizin bir kopyasını alabilir (Profil → «İlerlemeyi yedekle» → dosyayı indir), adınızı düzeltebilir veya silebilir (Profil → adın yanındaki kalem), örneğin eski hesaba girerken verdiğiniz onayı geri çekmek için bize yazabilir veya ülkenizdeki kişisel verileri koruma kurumuna başvurabilirsiniz."]]),
     sec(["Дети", "Балалар", "Çocuklar"], [
@@ -2699,7 +2699,7 @@ async function pageSura(v, n, hifz, goto) {
     const run = ++buildRun; let go = true;
     while (go) {
       const t = performance.now(); while ((go = more()) && performance.now() - t < ms);
-      if (go) { await new Promise(r => setTimeout(r)); if (run !== buildRun || !v.isConnected) return; }
+      if (go) { await new Promise(r => { const q = setTimeout(r, 60); requestAnimationFrame(() => { clearTimeout(q); setTimeout(r); }); }); if (run !== buildRun || !v.isConnected) return; }
     }
   };
   const need = count => { while (cards.length < Math.min(count, s.c)) addCard(cards.length); };

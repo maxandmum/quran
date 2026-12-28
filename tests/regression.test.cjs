@@ -1212,3 +1212,12 @@ test('backup: звёзды, викторина, имя и город перен�
     const bad = plain(file); mutate(bad); assert.throws(() => ctx.parseProgressBackup(JSON.stringify(bad)));
   }
 });
+
+test('сура: аяты собираются порциями, но нужный аят всегда готов до перехода и воспроизведения', () => {
+  const s = section('async function pageSura(', '\n/* ═════════════ «Коран»');
+  assert.match(s, /const jumpTo = ayah => \{\s*need\(ayah \+ 8\)/); assert.match(s, /need\(ayah \+ 1\); mark\(ayah\); light\(idx\)/);
+  assert.match(s, /if \(cards\.length < s\.c\) buildRest\(\)/); assert.match(s, /setTimeout\(r, 60\)/, 'в скрытой вкладке сборка не зависает');
+});
+test('викторина: «1 день подряд», повторение: «3–5 минут»', () => {
+  assert.match(source, /h\("span", \{\}, streakLabel\(qzStreak\(\)\)\)/); assert.match(source, /"3–5 минут" : "1–2 минуты"/);
+});
