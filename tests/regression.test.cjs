@@ -1141,3 +1141,54 @@ test('toasts: the same message is prolonged instead of piling up', () => {
   const s = section('function toast(', 'function toastGo('); assert.match(s, /lastElementChild\.textContent === String\(msg\)/);
   const css = fs.readFileSync(path.join(__dirname, '../app.css'), 'utf8'); assert.match(css, /\.toasts\{[^}]*grid-template-columns:minmax\(0,max-content\)/, 'длинное сообщение переносится, а не уходит за край телефона');
 });
+
+// ── Коран: пробелы между словами и номера записей слов ──
+const QURAN = Array.from({ length: 114 }, (_, i) => JSON.parse(fs.readFileSync(path.join(__dirname, `../quran/${String(i + 1).padStart(3, '0')}.json`))).ayat);
+const ayText = ay => ay.sp.map(x => x[0]).join('');
+const ayWordsOf = (s, a) => ayText(QURAN[s - 1][a - 1]).split(' ').filter(Boolean);
+test('Коран: слова не слиплись, букв никто не менял, у каждого слова есть турецкий перевод', () => {
+  const crypto = require('node:crypto'); let all = '', words = 0;
+  QURAN.forEach((ayat, i) => {
+    const wbw = JSON.parse(fs.readFileSync(path.join(__dirname, `../data/wbw/${String(i + 1).padStart(3, '0')}.json`)));
+    ayat.forEach((ay, k) => {
+      const t = ayText(ay); all += t.replace(/ /g, '') + '\n';
+      assert.doesNotMatch(t, /\u08F0(?=[\u0621-\u064A])(?![\u0627\u0649])| {2}|^ | $/u, `${i + 1}:${ay.n}`);
+      const n = t.split(' ').length; words += n; assert.equal(wbw[k].length, n, `${i + 1}:${ay.n} перевод слов`);
+    });
+  });
+  assert.equal(words, 77430);
+  // отпечаток текста без пробелов: сверен с изданиями KFGQPC и quranenc.com 28.12.2026
+  assert.equal(crypto.createHash('sha256').update(all).digest('hex'), '6928ec858718dd8510d2fc4352bb0e7524e12db46bd23ab57333c785a4539149');
+});
+test('Коран: звук слова — номер записи учитывает ۞ и знаки паузы, как в API quran.com', () => {
+  const c = load(section('const WORD_RUB', '\n/* конец номеров слов */') + ';globalThis.no = wordNo; globalThis.url = wordURL; globalThis.LOC = WORD_LOC;', { pad3: n => String(n).padStart(3, '0') });
+  // аят: [сколько слов, пропущенные номера] — списано с api.quran.com
+  const API = { '2:2': [7, 5, 7], '2:22': [23, 18], '2:26': [39, 1, 13, 22, 32, 39], '2:25': [34, 13, 20, 27, 31, 36], '2:81': [13, 11], '2:112': [17], '2:138': [10, 3, 9], '34:33': [34, 18, 30], '60:1': [48, 21, 34, 44], '73:20': [78, 1, 17, 22, 29, 35, 41, 50, 56, 61, 70, 83, 86], '7:54': [32, 25, 30],
+    '2:255': [50, 8, 14, 22, 30, 37, 46, 51, 55], '4:11': [71, 5, 10, 20, 26, 38, 48, 55, 63, 72, 76], '5:41': [67, 1, 18, 22, 30, 36, 46, 57, 66, 71],
+    '2:282': [128, 11, 16, 25, 38, 56, 61, 78, 85, 95, 105, 118, 122, 128, 134, 137, 140], '7:69': [27, 11, 24], '7:206': [11], '9:36': [36, 19, 23, 28, 35], '17:1': [21, 18], '18:1': [11], '18:49': [27, 20, 25], '22:18': [37, 22, 27, 35],
+    '24:35': [48, 1, 6, 12, 16, 37, 41, 47, 52], '41:47': [28, 1, 6, 21], '44:33': [7], '48:29': [54, 4, 12, 21, 28, 33, 50], '67:1': [9], '72:16': [7], '75:27': [3, 3], '83:14': [8, 2, 4], '98:8': [21, 13, 19], '100:9': [7, 1] };
+  for (const [k, [n, ...skip]] of Object.entries(API)) {
+    const [s, a] = k.split(':').map(Number), w = ayWordsOf(s, a), want = []; for (let x = 1; want.length < n; x++) if (!skip.includes(x)) want.push(x);
+    assert.equal(w.length, n, k + ' слов'); assert.deepEqual(w.map((_, i) => c.no(s, a, i + 1, w)), want, k);
+  }
+  const nums = (s, a) => { const w = ayWordsOf(s, a); return w.map((_, i) => c.no(s, a, i + 1, w)).join(); };
+  assert.equal(nums(2, 181), '1,2,3,3,4,5,6,7,8,9,11,12,13,14'); assert.equal(nums(8, 6), '1,2,3,4,4,5,6,7,8,9,10,11'); assert.equal(nums(37, 130), '1,2,3,3');
+  assert.equal(nums(13, 37), '1,2,3,4,6,7,8,9,9,10,11,12,13,14,15,16,17,18,19,20');
+  assert.equal(nums(15, 7), '1,3,4,5,6,7,8'); assert.equal(nums(27, 20), '1,2,3,4,6,7,8,9,10,11,12'); assert.equal(nums(36, 22), '1,3,4,5,6,7,8');
+  // слова уроков: таблица совпадает с расчётом по тексту
+  const locs = new Set(); const walk = o => { if (!o || typeof o !== 'object') return; for (const [k, v] of Object.entries(o)) if ((k === 'loc' || k === 'listen') && typeof v === 'string' && v.split(':').length === 3) locs.add(v); else walk(v); };
+  for (const f of fs.readdirSync(path.join(__dirname, '../data')).filter(f => f.endsWith('.json'))) walk(JSON.parse(fs.readFileSync(path.join(__dirname, '../data', f))));
+  assert.ok(locs.size > 300);
+  for (const l of locs) { const [s, a, n] = l.split(':').map(Number), w = ayWordsOf(s, a); assert.ok(w[n - 1], l); assert.equal(c.url(l), c.url(l, w), l); }
+});
+
+test('Коран: транскрипция слово в слово и без старых ошибок', () => {
+  const bad = /аль-лаз|ал-лаз|аль-ла̄[hһ][иуа]|ас̇-с̇алауа̄та|закауа̄|[̣]айауа̄т|(аль|әл|бил|уал)-хир[аӣиу]|^уула̄|(?:^| )(убну|усму|уттакӯ)(?= |$)/u;
+  const letters = new Set([2, 3, 7, 10, 11, 12, 13, 14, 15, 19, 20, 26, 27, 28, 29, 30, 31, 32, 36, 38, 40, 41, 42, 43, 44, 45, 46, 50, 68]);
+  QURAN.forEach((ayat, i) => ayat.forEach(ay => { for (const l of ['ru', 'kk']) {
+    assert.doesNotMatch(ay.tr[l], bad, `${i + 1}:${ay.n} ${l}`);
+    if (l === 'ru') assert.doesNotMatch(ay.tr[l], /[ғқһәөұүңі]/u, `${i + 1}:${ay.n}: казахская буква в русской транскрипции`);
+    if ((ay.n <= 2 && letters.has(i + 1)) || /Бисм|бисмилл/.test(ay.tr[l])) continue;
+    assert.equal(ay.tr[l].split(' ').length, ayText(ay).split(' ').length, `${i + 1}:${ay.n} ${l}: число слов`);
+  } }));
+});
