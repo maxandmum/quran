@@ -959,17 +959,16 @@ test('names: a manual swipe follows the finger once per frame, throws the card o
   assert.match(src, /transform: pose\(x\)/); assert.doesNotMatch(src, /classList\.add\(d > 0 \? "in-r"/);
 });
 
-test('names: right is the next name and the card leaves to the right, left brings the previous one back from the right', () => {
+test('names: a swipe to the left opens the next name, to the right the previous one, and the right arrow leads on', () => {
   const src = section('async function pageNames(', '/* ───── исламский календарь');
-  assert.match(src, /deal\(dx > 0 \? 1 : -1, dx > 0 \? dx : backX\)/);
+  assert.match(src, /deal\(dx < 0 \? 1 : -1, dx\)/); assert.match(src, /\(d > 0 \? -1 : 1\) \* W\(\)/);
   assert.match(src, /"ArrowRight"\) go\(1\); else if \(e\.key === "ArrowLeft"\) go\(-1\)/);
-  assert.match(src, /transform: pose\(FAR\(\)\), opacity: 0/); assert.match(src, /deal\(d, d > 0 \? 0 : FAR\(\)\)/);
-  assert.doesNotMatch(src, /-1\) \* W\(\)/, 'no card flies to the left');
+  assert.match(src, /pointerType === "mouse"\) try \{ card\.setPointerCapture/, 'a fast mouse flick is not lost');
 });
 test('names: a stack shows under the card only while it is dragged or dealt, and the next card comes out of it', () => {
   const src = section('async function pageNames(', '/* ───── исламский календарь');
-  assert.match(src, /stage\.append\(u2, u1, card, over\); fill\(\); hideStack\(\); hideOver\(\)/);
-  assert.match(src, /setUnder\(\(N99_I \+ 1\) % 99\)/); assert.match(src, /setOver\(\(N99_I \+ 98\) % 99\)/);
+  assert.match(src, /stage\.append\(u2, u1, card\); fill\(\); hideStack\(\)/);
+  assert.match(src, /setUnder\(\(N99_I \+ \(dx < 0 \? 1 : -1\) \+ 99\) % 99\)/);
   assert.match(src, /stack\(1, ms\)/); assert.match(src, /swap\(d\); hideStack\(\)/);
   assert.match(src, /stack\(0, 260\)/);
 });
