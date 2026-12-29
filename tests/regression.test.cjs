@@ -1243,3 +1243,16 @@ test('время до намаза: ровный час без «0 мин»', ()
 test('уроки: служебные скобки ⟦⟧ убираются и в заголовках, и в сравнении буквы', () => {
   assert.match(source, /html: mdInline\(Lt\.cmp\)/); assert.match(source, /mdInline\(sc\.title \|\| L\(les\.title\)\)/); assert.doesNotMatch(source, /esc\(label \|\| LX/);
 });
+test('список зикров: начало по-арабски взято из самого текста и не обрывается на «нет» или предлоге', () => {
+  const c = load(section('const zkStart = ', 'let ZK_SCROLL = 0,') + '\nthis.zkStart = zkStart;', {});
+  const { items } = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/zikr.json')));
+  for (const x of items) {
+    const r = c.zkStart(x.ar), cut = r.endsWith(' …'), body = r.replace(' …', '');
+    assert.ok(x.ar.replace(/[،؛.:]/g, '').replace(/\s+/g, ' ').startsWith(body), x.id);
+    if (cut) assert.doesNotMatch(normalizedArabic(body.split(' ').pop()), /^(لا|اله|الا|ما|في|على|من)$/, x.id);
+  }
+  assert.equal(c.zkStart(items.find(x => x.id === 'tawhid').ar), items.find(x => x.id === 'tawhid').ar);
+});
+test('список зикров: счёт и избранное читаются из прежних записей, звёздочка осталась в счётчике', () => {
+  assert.match(source, /n = st\.d\[key\] \|\| 0, g = zkGoal\(d, tab, x\)/); assert.match(source, /fav\.append\(favBtn\(x\.id\)\)/);
+});

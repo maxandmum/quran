@@ -1,4 +1,4 @@
-/* iqra-build:208 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:209 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -2106,7 +2106,6 @@ body[data-page="home"] main{padding-bottom:24px}body[data-page="home"] .home-dai
 .zk-item.on{box-shadow:inset 0 0 0 2px var(--primary)}
 body.zk-modal-open{overflow:hidden}
 @keyframes zkFade{from{opacity:0}to{opacity:1}}
-@media (min-width:1100px){.zk-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
 @media (prefers-reduced-motion:reduce){.zk-modal-bg{animation:none}}
 
 /* ───── урок: подсказка в рамке с буквой ───── */
@@ -4321,7 +4320,8 @@ body.flow-on main{padding-bottom:0}
   .pf .pf-card,.pf .pf-today,.pf .pf-awc,.pf-q,.pf-list,
   .menu-card,.menu-fold,details.path-mod,.exercise-tile,.exam-row,.read.exam>.card,.pl-intro,.rv-c,.rv-card.ok,.rv-card.empty,.rv-card.pl-card,.mistake-empty,.flow-stats>div,.flow-can,
   .reading-panel,.reading-settings,
-  .zk-item,.zk-empty,.cal-main,.up-r,
+  .zk-list:not(.none),.zk-empty,.cal-main,.up-r,
+  .reader-view .shead,.rule-page .box.rule,.rule-page .box.tip,.rule-page .rule-steps,.rule-letters,.lcard,.read>.forms,.read>.mk,.session .ex,.lost,
   .alt,.tj-card,.qz-tile,.info-faq-item,.info-source-card,.info-facts>div,.photo-credit){background:var(--cg);border-color:transparent;box-shadow:var(--cs)}
 :root body :is(.practice-recall>a,.lesson-result){background:var(--cgp);border-color:transparent;box-shadow:var(--cs)}
 :root body .ram-tile{box-shadow:inset 0 1px 0 rgba(255,235,200,.3),inset 0 0 0 1px rgba(226,184,119,.16),0 10px 28px rgba(0,14,9,.14)}
@@ -4334,8 +4334,8 @@ body.flow-on main{padding-bottom:0}
 /* скругления как у карточек «Главной» */
 :root body :is(.practice-recall>a,.menu-card,.menu-fold,.exercise-tile){border-radius:20px}
 .exercise-tile .exercise-sample{border-radius:12px}
-@media (hover:hover){:root body :is(a.np-card,.nz-five a,.pf-q,.menu-card,.exercise-tile,.exam-row,.zk-item,.up-r,.alt,.tj-card,.qz-tile,.practice-recall>a):hover{filter:brightness(1.06)}.pf-row:hover{background:var(--pin)}}
-:root[data-theme="light"] body :is(a.np-card,.nz-five a,.pf-q,.menu-card,.exercise-tile,.exam-row,.zk-item,.up-r,.alt,.tj-card,.qz-tile,.practice-recall>a):hover{filter:brightness(.985)}
+@media (hover:hover){:root body :is(a.np-card,.nz-five a,.pf-q,.menu-card,.exercise-tile,.exam-row,.up-r,.alt,.tj-card,.qz-tile,.practice-recall>a):hover{filter:brightness(1.06)}.pf-row:hover{background:var(--pin)}}
+:root[data-theme="light"] body :is(a.np-card,.nz-five a,.pf-q,.menu-card,.exercise-tile,.exam-row,.up-r,.alt,.tj-card,.qz-tile,.practice-recall>a):hover{filter:brightness(.985)}
 /* окна: предупреждение, выбор города, счётчик зикра на ПК; подсказка правила лежит на аятах, поэтому плотнее */
 :root body :is(.modal,.sheet,.zk-modal){background:var(--pgw);-webkit-backdrop-filter:var(--pwf);backdrop-filter:var(--pwf);border-color:transparent;box-shadow:inset 0 1px 0 var(--pr),inset 0 0 0 1px var(--pr2),var(--pglow)}
 :root body :is(.modal-bg,.zk-modal-bg){background:var(--pws)}
@@ -4449,3 +4449,51 @@ body.flow-on main{padding-bottom:0}
 @media (min-width:900px) and (max-width:1039px) and (min-height:501px){
   .home-grid .hq{padding:12px;gap:8px}.home-grid .hq-ic.has-pic{width:40px!important;height:40px!important}.home-grid .hq-t b{font-size:14.5px}.home-grid .hq-t small{white-space:normal;overflow:visible;font-size:12px}
 }
+
+/* ═════════════ v209: переделки по списку ═════════════ */
+/* список зикров: один стеклянный лист, в строке счёт в кольце, название, смысл и начало по-арабски */
+.zk-list{gap:0;border-radius:22px;padding:4px 14px;overflow:hidden}.zk-list.none{padding:0;overflow:visible}
+.zk-list>.zk-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:72px;padding:6px 0;border-radius:0;background:none;box-shadow:0 1px 0 var(--pinl);overflow:visible;contain-intrinsic-height:auto 72px}
+.zk-item::after{display:none}
+.zk-r{position:relative;display:grid;place-items:center;width:44px;height:44px;font-size:12px;font-weight:700;color:var(--ink)}
+.zk-r>svg:first-child{position:absolute;inset:0;transform:rotate(-90deg);fill:none;stroke:var(--tr);stroke-width:3}.zk-r .on{stroke:var(--primary);stroke-linecap:round}
+.zk-r>svg+svg{width:18px;height:18px;color:var(--primary);stroke-width:3}
+.zk-c{min-width:0}.zk-c b{display:block;overflow-wrap:break-word;font-size:15.5px;line-height:1.25}
+.zk-c small{display:block;margin-top:2px;color:var(--muted);font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zk-a[lang="ar"]{zoom:1;font-family:var(--ar);font-size:23px;line-height:1.7;color:var(--primary);white-space:nowrap}
+@media (max-width:374px){.zk-list>.zk-item{gap:9px}.zk-a[lang="ar"]{font-size:19px}.zk-c b{font-size:14.5px}}
+@media (max-width:349px){.zk-list>.zk-item{grid-template-columns:44px minmax(0,1fr);row-gap:0;padding:10px 0}.zk-a[lang="ar"]{grid-column:2;text-align:left;font-size:21px}.zk-c{align-self:end}.zk-r{grid-row:1/3}}
+@media (min-width:700px){.zk-list:not(.none){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;padding:4px 20px}}
+@media (min-width:1400px){.zk-list:not(.none){grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}}
+@media (hover:hover){.zk-list>.zk-item:hover b{color:var(--primary)}}
+.zk-list>.zk-item.on{background:var(--pin);box-shadow:0 0 0 8px var(--pin);border-radius:8px}
+/* шапка суры */
+.reader-view .shead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin:0 0 14px;padding:16px 20px;border-radius:22px}
+.reader-view .shead h1{font-size:25px}.reader-view .shead p{margin:4px 0 0;line-height:1.4}
+.reader-view .shead .sname[lang="ar"]{font-size:clamp(34px,11.3vw,44px);line-height:1.5;color:var(--gev);padding:0 4px}
+@media (max-width:379px){.reader-view .shead{gap:8px;padding:14px 16px}.reader-view .shead h1{font-size:21px;letter-spacing:-.01em}.reader-view .shead .sname[lang="ar"]{font-size:clamp(28px,9.6vw,36px);padding:0}}
+@media (max-width:339px){.reader-view .shead h1{font-size:18px}.reader-view .shead .sname[lang="ar"]{font-size:26px}}
+@media (max-width:299px){.reader-view .shead h1{font-size:16px}}
+@media (max-width:899px){.reader-view>.crumbs{display:none}}
+/* страница правила: пояснения и шаги на стекле, буквы ровными рядами, «Представьте» с тёплым оттенком */
+.rule-page :is(.box.rule,.box.kz,.box.tip,.rule-steps){border-radius:22px}
+.rule-page .box.kz{border-color:transparent;box-shadow:var(--cs);background:linear-gradient(160deg,rgba(255,225,170,.14),rgba(255,225,170,.03) 45%,rgba(255,225,170,.07)),var(--cg)}
+.rule-page .rule-steps{gap:0;padding:4px 16px}.rule-page .rule-steps li{background:none;border:0;border-radius:0;padding:14px 0}.rule-page .rule-steps li+li{border-top:1px solid var(--pinl)}
+.rule-page .rule-letters{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,96px));gap:8px;padding:14px;border-radius:22px;width:fit-content;max-width:100%;margin-left:0}
+.rule-page .rule-letters span{min-width:0;padding:0 4px;border:0;background:var(--pin);box-shadow:inset 0 0 0 1px var(--pinl)}
+@media (max-width:599px){.rule-page .rule-letters{grid-template-columns:repeat(var(--n,5),minmax(0,64px));justify-content:space-between}.rule-page .rule-letters:has(>:nth-child(5)){grid-template-columns:repeat(var(--n,5),minmax(0,1fr));width:auto}}
+/* страница буквы: буква на зелёной карточке, как в уроках, сведения рядом */
+.lcard,.read>.forms,.read>.mk{border-radius:22px}.forms div>div{border:0;padding:0}
+.lcard .g{border-radius:16px;background:radial-gradient(circle at 50% 35%,#1d8161,#0e5a44);color:#fff;box-shadow:inset 0 0 0 4px #1a7558,inset 0 0 0 5px rgba(226,184,119,.55)}
+.read>.say .saybtn{background:var(--cg);box-shadow:var(--cs)}
+@media (max-width:520px){.lcard{grid-template-columns:116px minmax(0,1fr);gap:16px;padding:16px;text-align:left}.lcard .g{width:116px;height:100%;min-height:150px;font-size:74px}.lcard dl{gap:5px 10px;font-size:13.5px}}
+@media (max-width:359px){.lcard{grid-template-columns:84px minmax(0,1fr);gap:12px;padding:12px}.lcard .g{width:84px;font-size:58px}.lcard dl{font-size:12.5px;gap:4px 8px}}
+/* «такой страницы нет» и «не загрузилось» */
+.lost{max-width:520px;margin:18px auto;border-radius:26px;overflow:hidden;text-align:center}
+.lost-im{height:236px;background:url("img/koran/kr-namaz.webp") 88% 60%/auto 175%,radial-gradient(circle at 60% 30%,#1c6a50,#0b3f30);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+.lost-t{display:grid;gap:8px;justify-items:center;padding:4px 22px 24px}.lost-t h2{margin:0;font-size:23px}.lost-t p{margin:0 0 8px;max-width:34ch;color:var(--muted);line-height:1.5}
+.lost-b{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+@media (max-height:500px){.lost-im{height:120px}}
+/* компьютер: заголовок экзамена, теста и сертификата над карточкой; календарь Рамадана во всю ширину */
+@media (min-width:760px){main:has(>.read.exam)>.bhead{box-sizing:border-box;width:100%;max-width:720px;margin-inline:auto}main:has(>.session)>.bhead{box-sizing:border-box;width:100%;max-width:620px;margin-inline:auto}}
+.ram-box{max-width:none}

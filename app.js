@@ -1,4 +1,4 @@
-/* iqra-build:208 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:209 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -797,8 +797,10 @@ const skLine = (w = "100%") => h("span", { class: "sk-line", "aria-hidden": "tru
 const skRows = (n = 8) => h("div", { class: "sk-rows", "aria-hidden": "true" }, Array.from({ length: n }, () => h("span", { class: "sk-line" })));
 const skErr = () => h("small", { class: "sk-err", dir: "ltr", lang: S.lang }, LX("Текст не загрузился. Проверьте интернет.", "Мәтін жүктелмеді. Интернетті тексеріңіз.", "Metin yüklenemedi. İnterneti kontrol edin."));
 // данные не приехали: что случилось и кнопка «Повторить»
-const loadFail = (text, again = () => route()) => h("div", { class: "loading", role: "alert" }, h("div", { class: "stack", style: "justify-items:center;text-align:center" }, h("p", {}, text),
-  h("button", { class: "btn", type: "button", onclick: again }, LX("Повторить", "Қайталау", "Tekrar dene"))));
+// экран, где показывать нечего (нет такой страницы, нет интернета): стеклянная карточка с картинкой, под ней куда идти дальше
+const lostCard = (title, text, btns, attrs = {}) => h("section", { class: "lost", ...attrs }, h("div", { class: "lost-im", "aria-hidden": "true" }), h("div", { class: "lost-t" }, h("h2", {}, title), h("p", {}, text), h("div", { class: "lost-b" }, btns)));
+const loadFail = (text, again = () => route()) => lostCard(LX("Не загрузилось", "Жүктелмеді", "Yüklenemedi"), text, [
+  h("button", { class: "btn", type: "button", onclick: again }, LX("Повторить", "Қайталау", "Tekrar dene")), h("a", { class: "btn ghost", href: "#/" }, T("toHome"))], { role: "alert" });
 // высоту карточки урока запоминаем: она зависит от названия урока, и в следующий раз заготовка будет точно такой же
 const skRemember = () => { const e = $("#view .home-hero"); if (e) try { localStorage.setItem("iqra.sk", JSON.stringify([innerWidth, S.lang, e.offsetHeight])); document.documentElement.style.setProperty("--hh", e.offsetHeight + "px"); } catch (x) {} };
 
@@ -1297,7 +1299,10 @@ async function route() {
   if (nav.reopenMore) openMore(true);
   setTimeout(() => { if (seq === ROUTE_SEQ) maybeInstallStrip(); }, 1200);
 }
-function notFound(v) { v.append(h("div", { class: "loading" }, h("div", { class: "stack", style: "justify-items:center" }, h("h2", {}, T("notFound")), h("a", { class: "btn", href: "#/" }, T("toHome"))))); }
+function notFound(v) {
+  v.append(lostCard(LX("Такой страницы нет", "Мұндай бет жоқ", "Böyle bir sayfa yok"), LX("Возможно, ссылка устарела. Вот куда можно пойти дальше.", "Сілтеме ескірген болуы мүмкін. Әрі қарай мына жерге өтуге болады.", "Bağlantı eskimiş olabilir. Buradan devam edebilirsiniz."),
+    [h("a", { class: "btn", href: "#/" }, T("toHome")), h("a", { class: "btn ghost", href: "#/course" }, LX("К урокам", "Сабақтарға", "Derslere"))]));
+}
 
 /* ═════════════ главная ═════════════ */
 // аят дня: 100 аятов — известные и менее известные, короткие и сильные.
@@ -2575,7 +2580,7 @@ async function pageSura(v, n, hifz, goto) {
   const wrap = h("div", { class: "read reader-view" });
   wrap.append(h("div", { class: "crumbs", html: `<a href="${hifz ? "#/suras/hifz" : "#/suras"}">${esc(T("suras"))}</a><span>·</span><span>${s.n}</span>` }),
     h("div", { class: "shead" },
-      h("div", {}, h("h1", {}, L(s.name)), h("p", { class: "muted" }, `${ayatN(s.c)} · ${T(s.p === "m" ? "mecca" : "medina")}`, isOff(n) ? h("span", { class: "off-pill", html: icon("download") + esc(LX("офлайн", "офлайн", "çevrimdışı")) }) : null)),
+      h("div", {}, h("h1", {}, L(s.name)), h("p", { class: "muted" }, `${LX(`Сура ${s.n}`, `${s.n}-сүре`, `${s.n}. sure`)} · ${ayatN(s.c)} · ${T(s.p === "m" ? "mecca" : "medina")}`, isOff(n) ? h("span", { class: "off-pill", html: icon("download") + esc(LX("офлайн", "офлайн", "çevrimdışı")) }) : null)),
       h("div", { class: "ar sname", lang: "ar" }, s.ar)));
 
   const savedPlace = S.last ? { ...S.last } : null;
@@ -3633,6 +3638,13 @@ function zikrExitHref() {
   return exit;
 }
 function hadithQuote(text) { return String(text || "").replace(/[«»„“”]/g, ""); }
+// начало зикра для строки списка: целые слова, не больше 13 букв; оборванный текст кончается многоточием.
+// Обрывать на «нет», «нет божества, кроме» или предлоге нельзя: берём ещё слово, если помещается, иначе отступаем до целой мысли
+const zkStart = ar => { const w = ar.replace(/[،؛.:]/g, "").split(/\s+/).filter(Boolean), bare = x => x.replace(/[^\u0621-\u064A\u0671]/g, "").replace(/[آأإٱ]/g, "ا");
+  const len = n => bare(w.slice(0, n).join("")).length, open = n => /^(لا|اله|الا|ما|في|على|كما|من)$/.test(bare(w[n - 1]));
+  let k = 1; while (k < w.length && len(k + 1) <= 13) k++;
+  if (k < w.length) { let e = k; while (e < w.length && open(e)) e++; if (!open(e) && len(e) <= 15) k = e; else while (k > 1 && open(k)) k--; }
+  return w.slice(0, k).join(" ") + (k < w.length ? " …" : ""); };
 let ZK_SCROLL = 0, ZK_RESTORE = false;
 async function pageZikr(v, sub, id) {
   if (sub === "c") return zkCounter(v, id);
@@ -3647,17 +3659,16 @@ async function pageZikr(v, sub, id) {
     v.append(h("p", { class: "muted small zk-when" }, tab === "evening" ? LX("После асра и до заката; можно и после магриба", "Екінтіден кейін күн батқанға дейін; ақшамнан кейін де болады", "İkindiden sonra güneş batana kadar; akşamdan sonra da olur") : LX("После утреннего намаза и до восхода; можно до полудня", "Таң намазынан кейін күн шыққанға дейін; түске дейін де болады", "Sabah namazından sonra güneş doğana kadar; öğleye kadar da olur")),
       h("div", { class: "azk-pr" }, h("div", { class: "bar" }, h("i", { style: `width:${Math.round(done / list.length * 100)}%` })), h("small", { class: "muted" }, LX(`Сегодня прочитано ${done} из ${list.length}`, `Бүгін ${list.length}-нің ${done}-і оқылды`, `Bugün okunan: ${done} / ${list.length}`))));
   }
-  const box = h("div", { class: "zk-list" });
+  const box = h("div", { class: "zk-list" + (list.length ? "" : " none") });
   list.forEach(x => {
     const key = zkKey(tab, x.id), n = st.d[key] || 0, g = zkGoal(d, tab, x), ok = n >= g;
-    const a = h("a", { class: "zk-item" + (ok ? " done" : ""), href: `#/zikr/c/${x.id}${tab ? "?" + tab : ""}`, onclick: () => { ZK_SCROLL = globalThis.scrollY || 0; } },
-      h("span", { class: "zk-h" }, h("b", {}, L(x.t)), favBtn(x.id, true)),
-      h("span", { class: "zk-tl" }, L(x.tl)),
-      h("small", { class: "zk-n num", html: `${ok ? icon("check") : ""}${n} / ${g} <span>(${fmtN(st.t[key] || 0)})</span>` }),
-      h("i", { class: "zk-p", style: `width:${Math.min(100, Math.round(n / g * 100))}%` }));
+    const a = h("a", { class: "zk-item" + (ok ? " done" : ""), href: `#/zikr/c/${x.id}${tab ? "?" + tab : ""}`, "aria-label": `${L(x.t)}: ${n} / ${g}`, onclick: () => { ZK_SCROLL = globalThis.scrollY || 0; } },
+      h("span", { class: "zk-r num", "aria-hidden": "true", html: `<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/>${n ? `<circle class="on" cx="22" cy="22" r="19" pathLength="100" style="stroke-dasharray:${Math.min(100, Math.round(n / g * 100))} 100"/>` : ""}</svg>${ok ? icon("check") : n || g}` }),
+      h("span", { class: "zk-c" }, h("b", {}, L(x.t)), h("small", {}, L(x.m))),
+      h("span", { class: "zk-a", lang: "ar", dir: "rtl" }, zkStart(x.ar)));
     box.append(a);
   });
-  if (!list.length) box.append(h("div", { class: "zk-empty", html: `<span class="has-pic big">${pic("pusto-zikr", "star")}</span><b>${esc(LX("Здесь пока пусто", "Әзірге бос", "Henüz boş"))}</b><p>${esc(LX("Нажмите звёздочку у зикра — он появится здесь.", "Зікірдегі жұлдызшаны басыңыз — ол осында шығады.", "Bir zikrin yıldızına dokunun — burada görünecek."))}</p>` }));
+  if (!list.length) box.append(h("div", { class: "zk-empty", html: `<span class="has-pic big">${pic("pusto-zikr", "star")}</span><b>${esc(LX("Здесь пока пусто", "Әзірге бос", "Henüz boş"))}</b><p>${esc(LX("Откройте зикр и нажмите звёздочку, он появится здесь.", "Зікірді ашып, жұлдызшаны басыңыз: ол осында шығады.", "Bir zikri açıp yıldızına dokunun, burada görünecek."))}</p>` }));
   v.append(box);
   if (ZK_RESTORE) { ZK_RESTORE = false; routeScroll(ZK_SCROLL); }
 }
@@ -4678,7 +4689,7 @@ async function pageRule(v, k) {
     h("header", { class: "rule-h" }, h("span", { class: "rule-sw" }), h("div", {}, h("h1", {}, L(r.tr)), h("p", { class: "ar rule-ar", lang: "ar" }, r.ar))),
     h("div", { class: "box rule" }, h("h4", { html: icon("bulb") + `<span>${LX("Простыми словами", "Қарапайым тілмен", "Basitçe")}</span>` }), mdEl(r.simple)),
     h("div", { class: "rule-when" }, h("h3", {}, LX("Когда?", "Қашан?", "Ne zaman?")), mdEl(r.when),
-      h("div", { class: "rule-letters", lang: "ar" }, r.letters.split(" ").map(x => h("span", {}, x)))),
+      h("div", { class: "rule-letters", lang: "ar", style: `--n:${(k => k === 6 ? 6 : Math.min(k, 5))(r.letters.split(" ").length)}` }, r.letters.split(" ").map(x => h("span", {}, x)))),
     h("div", {}, h("h3", { style: "margin-bottom:8px" }, LX("Как читать — шаг за шагом", "Қалай оқимыз — қадам бойынша", "Nasıl okunur — adım adım")),
       h("ol", { class: "rule-steps" }, r.how.map(x => h("li", {}, h("div", { html: mdInline(x) }))))),
     h("div", { class: "box kz" }, h("h4", { html: icon("bridge") + `<span>${LX("Представьте…", "Елестетіп көріңіз…", "Düşünün…")}</span>` }), mdEl(r.image)));
