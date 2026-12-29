@@ -1226,3 +1226,20 @@ test('99 имён: карточка, список и «Имя дня» набр�
   const css = fs.readFileSync(path.join(__dirname, '../app.css'), 'utf8');
   assert.match(css, /\.dk-a,\.n99-a,\.n99-ar\{font-family:"Iqra Naskh"/); assert.match(fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8'), /iqra-naskh\.woff2/);
 });
+
+test('старый iPhone: нет записи, на которой Safari до 16.4 не открывает весь сайт, и есть замена Object.hasOwn', () => {
+  assert.doesNotMatch(source, /\(\?<[=!]/); assert.match(source, /if \(!Object\.hasOwn\) Object\.hasOwn = /);
+});
+test('намаз: у такбира, таъаввуза и амина есть живая запись', () => {
+  const t = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/namaz.json'))).texts;
+  assert.equal(t.takbir.hm, 241); for (const k of ['taawwuz', 'amin']) assert.match(t[k].url, /^https:\/\/.+\.mp3$/);
+  assert.match(source, /const txtURL = t =>/); assert.equal((source.match(/txtURL\(t\)/g) || []).length, 2);
+});
+test('время до намаза: ровный час без «0 мин»', () => {
+  const c = load('const LX = (r, k, t) => S.lang === "ru" ? r : S.lang === "tr" ? t : k;\n' + source.match(/const fmtLeft = .*/)[0] + '\nthis.fmtLeft = fmtLeft;', { S: { lang: 'ru' } });
+  assert.equal(c.fmtLeft(60), 'через 1 ч'); assert.equal(c.fmtLeft(65), 'через 1 ч 5 мин'); assert.equal(c.fmtLeft(5), 'через 5 мин');
+  c.S.lang = 'kk'; assert.equal(c.fmtLeft(120), '2 сағ қалды'); c.S.lang = 'tr'; assert.equal(c.fmtLeft(120), '2 sa sonra');
+});
+test('уроки: служебные скобки ⟦⟧ убираются и в заголовках, и в сравнении буквы', () => {
+  assert.match(source, /html: mdInline\(Lt\.cmp\)/); assert.match(source, /mdInline\(sc\.title \|\| L\(les\.title\)\)/); assert.doesNotMatch(source, /esc\(label \|\| LX/);
+});

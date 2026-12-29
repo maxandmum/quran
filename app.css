@@ -1,4 +1,4 @@
-/* iqra-build:207 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:208 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4427,3 +4427,25 @@ body.flow-on main{padding-bottom:0}
 @media (min-width:700px) and (min-height:501px){.dk-a{padding-bottom:28px}.dk-a.ar-l{padding-bottom:14px}}
 /* № 85 одной строкой стоит у нижнего края своей строки и не задевает номер */
 .n99-a.ar-l{display:grid;align-content:end}
+
+/* ═════════════ v208: исправления по списку ═════════════ */
+/* «Нажмите на все …»: шесть букв в ряд на телефоне, кнопки не заходят друг на друга */
+.tapgrid{grid-template-columns:repeat(var(--tc,8),minmax(0,1fr))}
+@media (max-width:499px){.tapgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}}
+@media (max-width:389px){.fc-ex .tapgrid button{aspect-ratio:auto}}
+/* повторение на широком экране: карточка и кнопки одной ширины и по центру */
+@media (min-width:900px) and (min-height:501px){.rv-box{width:100%;max-width:760px;margin-inline:auto}.rv-box>*{width:100%;max-width:none;margin-inline:0}}
+/* «Тренажёры · Буквы и правила»: названия в одну строку */
+@media (max-width:599px){main .subtabs{width:100%;padding:4px}main .subtabs:has(a[href="#/ref"]){display:flex}main .subtabs a{flex:1 0 auto;min-width:0;min-height:44px;display:grid;place-items:center;padding:6px;font-size:13.5px;line-height:1.2;text-align:center;white-space:nowrap}}
+@media (max-width:359px){main .subtabs a{padding:6px 4px;font-size:12px}}
+/* цель дня: название и очки в две строки, капля обнимает оба */
+.goal-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:20px;padding:4px}
+.goal-seg button{display:grid;gap:1px;justify-items:center;align-content:center;min-height:54px;padding:6px 4px;border-radius:16px;line-height:1.25;text-align:center}
+.goal-seg b{font-weight:700;font-size:14.5px}.goal-seg small{font-size:12.5px;font-weight:600;opacity:.82}
+/* окно 900–1039 px: левая колонка главной узкая, название урока и плитки не выходят за края */
+@media (min-width:900px) and (max-width:1039px) and (min-height:501px) and (hover:hover){
+  .home-hero.art{padding:20px;column-gap:14px}.home-hero.art h2{font-size:24px}.home-hero.art .lesson-glyph{width:84px;height:84px}
+}
+@media (min-width:900px) and (max-width:1039px) and (min-height:501px){
+  .home-grid .hq{padding:12px;gap:8px}.home-grid .hq-ic.has-pic{width:40px!important;height:40px!important}.home-grid .hq-t b{font-size:14.5px}.home-grid .hq-t small{white-space:normal;overflow:visible;font-size:12px}
+}

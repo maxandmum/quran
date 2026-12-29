@@ -1,6 +1,8 @@
-/* iqra-build:207 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:208 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
+// Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
+if (!Object.hasOwn) Object.hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 /* ═════════════ хранилище ═════════════ */
 const KEY = "qoqu.v1";
@@ -766,7 +768,7 @@ function pageSources(v, section) {
   wrap.append(h("div", { class: "info-source-grid" },
     sourceCard(["Текст Корана", "Құран мәтіні", "Kur'an metni"], ["Усманское письмо, риваят Хафс. Текст — Tanzil; файлы данных — Quran API. Цвета таджвида помогают заметить правила при чтении.", "Османдық жазу, Хафс риуаяты. Мәтін — Tanzil; деректер файлдары — Quran API. Тәжуид түстері оқуда ережелерді байқауға көмектеседі.", "Osmanî yazı, Hafs rivayeti. Metin Tanzil'den, veri dosyaları Quran API'den alınmıştır. Tecvid renkleri okurken kuralları fark etmeye yardımcı olur."], [["https://tanzil.net", "Tanzil"], ["https://github.com/fawazahmed0/quran-api", "Quran API"]]),
     sourceCard(["Переводы смыслов", "Мағына аудармалары", "Mealler"], ["Русский — Эльмир Кулиев. Қазақша — Халифа Алтай. Türkçe — Diyanet İşleri Başkanlığı. Перевод помогает понять смысл и не заменяет арабский текст.", "Орысша — Эльмир Кулиев. Қазақша — Халифа Алтай. Түрікше — Diyanet İşleri Başkanlığı. Аударма мағынаны түсінуге көмектеседі және араб мәтінін алмастырмайды.", "Rusça: Elmir Kuliyev. Kazakça: Halife Altay. Türkçe: Diyanet İşleri Başkanlığı. Meal anlamayı kolaylaştırır; Arapça metnin yerini tutmaz."], [["https://alquran.cloud", "AlQuran Cloud"]]),
-    sourceCard(["Голоса чтецов", "Қарилардың дауыстары", "Kurraların sesleri"], ["Аудио аятов — EveryAyah. Пословное аудио — Quran.com. Полные записи сур — mp3quran.net.", "Аяттардың аудиосы — EveryAyah. Жеке сөздердің аудиосы — Quran.com. Сүрелердің толық жазбалары — mp3quran.net.", "Ayet sesleri EveryAyah, kelime sesleri Quran.com, tam sure kayıtları mp3quran.net kaynaklıdır."], [["https://everyayah.com", "EveryAyah"], ["https://quran.com", "Quran.com"], ["https://mp3quran.net", "mp3quran.net"]]),
+    sourceCard(["Голоса чтецов", "Қарилардың дауыстары", "Kurraların sesleri"], ["Аудио аятов — EveryAyah. Пословное аудио — Quran.com. Полные записи сур — mp3quran.net. «Амин» в намазе — Fenakhay, Lingua Libre (CC BY-SA 4.0).", "Аяттардың аудиосы — EveryAyah. Жеке сөздердің аудиосы — Quran.com. Сүрелердің толық жазбалары — mp3quran.net. Намаздағы «Әмин» — Fenakhay, Lingua Libre (CC BY-SA 4.0).", "Ayet sesleri EveryAyah, kelime sesleri Quran.com, tam sure kayıtları mp3quran.net kaynaklıdır. Namazdaki «Âmin» kaydı: Fenakhay, Lingua Libre (CC BY-SA 4.0)."], [["https://everyayah.com", "EveryAyah"], ["https://quran.com", "Quran.com"], ["https://mp3quran.net", "mp3quran.net"], ["https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fenakhay-%D8%A2%D9%85%D9%8A%D9%86.wav", "Lingua Libre"]]),
     sourceCard(["Дуа и азкары", "Дұға және зікірлер", "Dualar ve zikirler"], ["Используются материалы «Хиснуль-муслим». Источники хадисов указаны рядом с соответствующими текстами.", "«Хисну-л-муслим» материалдары пайдаланылады. Хадис дереккөздері тиісті мәтіндердің жанында көрсетілген.", "Hısnü'l-Müslim içeriklerinden yararlanılmıştır. Hadis kaynakları ilgili metinlerin yanında belirtilmiştir."], [["https://www.hisnmuslim.com", "Hisn al-Muslim"]]),
     sourceCard(["Города и время намаза", "Қалалар мен намаз уақыты", "Şehirler ve namaz vakitleri"], ["Казахстан: города и расписание ДУМК. Турция: расписание Diyanet, координаты районов Стамбула — GeoNames (CC BY 4.0), остальных районов — © участники OpenStreetMap (ODbL). Россия: список городов HFLabs, лицензия CC BY-SA 4.0; время намаза рассчитывается по солнцу. Остальной мир: поиск Open-Meteo по базе GeoNames.", "Қазақстан: ҚМДБ қалалары мен кестесі. Түркия: Diyanet кестесі, Стамбул аудандарының координаттары — GeoNames (CC BY 4.0), қалған аудандар — © OpenStreetMap қатысушылары (ODbL). Ресей: HFLabs қалалар тізімі, CC BY-SA 4.0 лицензиясы; намаз уақыты күн бойынша есептеледі. Басқа елдер: GeoNames базасы бойынша Open-Meteo іздеуі.", "Kazakistan: DUMK'un şehirleri ve vakitleri. Türkiye: Diyanet vakitleri; İstanbul ilçelerinin koordinatları GeoNames (CC BY 4.0), diğer ilçeler © OpenStreetMap katkıda bulunanlar (ODbL). Rusya: HFLabs şehir listesi, CC BY-SA 4.0 lisansı; vakitler güneşe göre hesaplanır. Diğer ülkeler: GeoNames verileriyle Open-Meteo araması."], [["https://www.muftyat.kz", "muftyat.kz"], ["https://github.com/hflabs/city", "HFLabs"], ["https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"], ["https://www.geonames.org", "GeoNames"], ["https://www.openstreetmap.org/copyright", "OpenStreetMap"], ["https://open-meteo.com", "Open-Meteo"]])));
   const photos = h("section", { class: "info-section", id: "photo-credits" }, h("h2", {}, FT(["Фото чтецов и лицензии", "Қарилардың фотолары және лицензиялар", "Kurra fotoğrafları ve lisanslar"])),
@@ -2070,7 +2072,8 @@ async function pageMistakes(v, mode, only) {
       h("a", { class: "tog", href: done ? "#/mistakes/solid" : "#/mistakes", "aria-current": done === solid ? "page" : "false" }, `${label} · ${count}`))));
   if (!entries.length) {
     v.append(h("section", { class: "card stack mistake-empty" + (solid ? "" : " empty-pic") }, solid ? null : h("span", { class: "has-pic big", "aria-hidden": "true", html: pic("pusto-oshibki") }), h("h2", {}, solid ? LX("Пока нет закреплённых заданий", "Бекітілген тапсырмалар әзірге жоқ", "Henüz pekiştirilen alıştırma yok") : LX("Список для повторения пуст", "Қайталау тізімі бос", "Tekrar listesi boş")),
-      h("p", { class: "muted" }, LX("Ошибки из уроков, проверок и тренажёров сохраняются автоматически с этого обновления. Старые ответы восстановить нельзя.", "Осы жаңартудан бастап сабақтардағы, тексерулердегі және жаттығулардағы қателер автоматты сақталады. Бұрынғы жауаптар қалпына келмейді.", "Bu güncellemeden itibaren ders, test ve alıştırma hataları otomatik kaydedilir. Eski yanıtlar geri getirilemez.")),
+      h("p", { class: "muted" }, solid ? LX("Ответьте на задание из списка ошибок верно дважды, и оно появится здесь.", "Қателер тізіміндегі тапсырмаға екі рет дұрыс жауап берсеңіз, ол осында шығады.", "Hata listesindeki bir alıştırmayı iki kez doğru yanıtlayınca burada görünür.")
+        : LX("Здесь появятся задания, в которых вы ошиблись. Ответьте на каждое верно дважды, и оно уйдёт в «Закреплено».", "Мұнда қателескен тапсырмаларыңыз шығады. Әрқайсысына екі рет дұрыс жауап берсеңіз, ол «Бекітілді» бөліміне өтеді.", "Yanlış yaptığınız alıştırmalar burada görünür. Her birini iki kez doğru yanıtlayınca «Pekiştirilen» bölümüne geçer.")),
       h("a", { class: "btn", href: "#/practice" }, T("trainers")))); return;
   }
   if (!solid) v.append(h("div", { class: "mistake-start" }, h("a", { class: "btn", href: "#/mistakes/train" }, LX(`Повторить: ${Math.min(5, entries.length)} ${plRu(Math.min(5, entries.length), "задание", "задания", "заданий")}`, `${Math.min(5, entries.length)} тапсырмаға дейін қайталау`, `En fazla ${Math.min(5, entries.length)} alıştırmayı tekrar et`)),
@@ -2188,7 +2191,7 @@ function exEl(b, key, ctx, opts = {}) {
     const tg = b.targets || [b.target];
     const need = b.grid.filter(x => tg.includes(x)).length;
     let got = 0;
-    const g = h("div", { class: "tapgrid", style: `grid-template-columns:repeat(${Math.min(b.cols || 8, 8)},1fr)` });
+    const g = h("div", { class: "tapgrid", style: `--tc:${Math.min(b.cols || 8, 8)}` });
     const cnt = h("div", { class: "counter" }, `${T("found")}: 0 / ${need}`);
     b.grid.forEach(x => {
       const bt = h("button", { type: "button" }, x);
@@ -3111,6 +3114,8 @@ function knPager(v, head, cur, fill) {
 let NZ = null;
 const loadNZ = () => NZ || (NZ = fetchJSON("data/namaz.json").catch(e => { NZ = null; throw e; }));
 const hisnURL = id => `https://www.hisnmuslim.com/audio/ar/${id}.mp3`;
+// запись к тексту: аят (EveryAyah), дуа («Хиснуль-муслим») или отдельный файл по прямой ссылке (таъаввуз, амин)
+const txtURL = t => t.au ? ayahURL(t.au.s, t.au.a) : t.hm ? hisnURL(t.hm) : t.url || null;
 // длинная дуа: внизу рамки текст плавно гаснет, под рамкой кнопка «Показать полностью» — видно, что это ещё не всё
 function duaMore(body) {
   const btn = h("button", { class: "dua-more", type: "button", hidden: true, "aria-expanded": "false" }), full = () => body.classList.contains("open");
@@ -3148,7 +3153,7 @@ function duaCard(t, opts = {}) {
   if (t.note) card.append(h("p", { class: "dua-note", html: icon("bulb") + esc(L(t.note)) }));
   if (t.src) card.append(h("p", { class: "dua-src" }, L(t.src)));
   // живой голос: аяты — чтец (EveryAyah), дуа и зикры — запись из «Хиснуль-муслим»; синтезатор речи не используем
-  const src = t.au ? ayahURL(t.au.s, t.au.a) : t.hm ? hisnURL(t.hm) : null;
+  const src = txtURL(t);
   const foot = h("div", { class: "dua-f" });
   if (src) {
     const pb = h("button", { class: "saybtn", type: "button", html: icon("sound") + `<span>${esc(LX("Слушать", "Тыңдау", "Dinle"))}</span>` });
@@ -3511,7 +3516,7 @@ function nrPlay(urls, onItem) {
   draw(false); return b;
 }
 function nrText(t, title) {
-  const [nm, who] = nrName(L(t.t)), src = t.au ? ayahURL(t.au.s, t.au.a) : t.hm ? hisnURL(t.hm) : null;
+  const [nm, who] = nrName(L(t.t)), src = txtURL(t);
   return h("section", { class: "nr-t" }, title ? h("h3", {}, nm, who ? h("small", {}, who) : null) : null,
     h("p", { class: "nr-ar", lang: "ar" }, t.ar), h("p", { class: "nr-tr" }, TLC(t.tl || t.tr)), h("p", { class: "nr-m" }, L(t.m)),
     src || t.x ? h("div", { class: "nr-f" }, src ? nrPlay([src]) : null, t.x ? h("span", { class: "nr-x" }, t.x) : null) : null);
@@ -3732,7 +3737,7 @@ async function zkCounter(v, id) {
   };
   const faces = () => {
     const x = list[k], len = x.ar.length, sz = len <= 45 ? "s" : len <= 130 ? "m" : "l";
-    const lines = x.arl || (sz === "l" ? x.ar.split(/(?<=[،؛.])\s*/).map(t => t.trim()).filter(Boolean) : null);
+    const lines = x.arl || (sz === "l" ? x.ar.replace(/([،؛.])\s*/g, "$1\u0001").split("\u0001").map(t => t.trim()).filter(Boolean) : null);
     // суры — как в мусхафе: басмала сверху и знак с номером в конце каждого аята, текст идёт сплошь
     const ar = x.sura && x.arl ? (x.sura[0] !== 1 && !x.sura[2] ? `<span class="ts-basm">${esc(BASMALA)}</span>` : "") +
         (x.sura[2] ? esc(x.arl.join(" ")) + "\u00A0" + ayahMark(x.sura[1]) : x.arl.map((t, i) => esc(t) + "\u00A0" + ayahMark(x.sura[1] + i)).join(" "))
@@ -4025,7 +4030,7 @@ async function nextPrayer(city, get = timesFor) {
   const t2 = await get(city, tm); const m = tMin(t2.fajr);
   return { k: "fajr", at: t2.fajr, left: m == null ? null : m + 1440 - nm, today: false };
 }
-const fmtLeft = m => { if (m == null) return ""; const h = Math.floor(m / 60), mm = m % 60; return S.lang === "ru" ? (h ? `через ${h} ч ${mm} мин` : `через ${mm} мин`) : S.lang === "tr" ? (h ? `${h} sa ${mm} dk sonra` : `${mm} dk sonra`) : (h ? `${h} сағ ${mm} мин қалды` : `${mm} мин қалды`); };
+const fmtLeft = m => { if (m == null) return ""; const h = Math.floor(m / 60), mm = m % 60; if (h && !mm) return LX(`через ${h} ч`, `${h} сағ қалды`, `${h} sa sonra`); return S.lang === "ru" ? (h ? `через ${h} ч ${mm} мин` : `через ${mm} мин`) : S.lang === "tr" ? (h ? `${h} sa ${mm} dk sonra` : `${mm} dk sonra`) : (h ? `${h} сағ ${mm} мин қалды` : `${mm} мин қалды`); };
 const QIBLA = [21.4225, 39.8262];
 const qiblaDeg = (lat, lng) => { const r = Math.PI / 180, [qa, qn] = QIBLA, dl = (qn - lng) * r;
   return (Math.atan2(Math.sin(dl), Math.cos(lat * r) * Math.tan(qa * r) - Math.sin(lat * r) * Math.cos(dl)) / r + 360) % 360; };
@@ -5639,7 +5644,7 @@ function pageMe(v) {
   const PF_PIC = { target: "target", pfsave: "pfsave", pfdel: "pfdel" }; // строки профиля с картинкой из меню «Ещё»
   const row = (ic, label, val, fn) => h("button", { class: "pf-row", type: "button", onclick: fn }, h("span", { class: "ic" + (PF_PIC[ic] ? " c pf-mic" : PF_IC[ic] ? " c" : ""), html: PF_PIC[ic] ? mic(PF_PIC[ic]) : PF_IC[ic] || icon(ic) }), h("span", { class: "t" }, h("b", {}, label), h("small", {}, val)), h("span", { class: "ch", html: icon("chev") }));
   const goalSheet = (instant = false) => openSheet(T("dailyGoal"), h("div", { class: "stack" }, h("p", { class: "muted small" }, LX("Сколько очков в день вы хотите набирать. Очки дают уроки, тренажёры и повторение.", "Күніне қанша ұпай жинағыңыз келеді. Ұпайды сабақтар, жаттықтырғыштар және қайталау береді.", "Günde kaç puan toplamak istiyorsunuz. Puanlar dersler, alıştırmalar ve tekrarlardan gelir.")),
-    h("div", { class: "seg" }, [[15, "goals"], [30, "goalm"], [60, "goalh"]].map(([g, k]) => h("button", { type: "button", "aria-pressed": String(S.goal === g), onclick: async () => { if (S.goal === g) return; S.goal = g; save(); await rerender(); goalSheet(true); } }, `${T(k)} · ${g}`)))), instant);
+    h("div", { class: "seg goal-seg" }, [[15, "goals"], [30, "goalm"], [60, "goalh"]].map(([g, k]) => h("button", { type: "button", "aria-pressed": String(S.goal === g), onclick: async () => { if (S.goal === g) return; S.goal = g; save(); await rerender(); goalSheet(true); } }, h("b", {}, T(k)), h("small", {}, LX(`${g} ${plRu(g, "очко", "очка", "очков")}`, `${g} ұпай`, `${g} puan`)))))), instant);
   // перенос прогресса файлом: это единственный способ продолжить на другом устройстве
   const saveSheet = () => { const c = progressBackupCard(); c.classList.add("bare"); c.querySelector("h2")?.remove(); c.querySelector("p").prepend(T("savedHere") + " "); openSheet(LX("Сохранение прогресса", "Прогресті сақтау", "İlerlemeyi yedekle"), c); };
   // удаление: окно само и есть подтверждение, без второго нажатия ничего не стирается; язык, вид, напоминание и город остаются
@@ -6751,7 +6756,7 @@ async function pageLessonFlow(v, n, les, M) {
           const say = h("button", { class: "saybtn big", type: "button", html: icon("sound") + `<span>${esc(LX("Послушать название", "Атын тыңдау", "Adını dinle"))}</span><span class="ar">${AR_NAMES[Lt.ar] || Lt.ar}</span>` });
           say.onclick = () => speakAr(AR_NAMES[Lt.ar] || Lt.ar, say, Lt.words?.[0]?.loc);
           return h("div", {}, head(LX("Новая буква", "Жаңа әріп", "Yeni harf"), LX(`Знакомьтесь: «${esc(L(Lt.name))}»`, `Танысыңыз: «${esc(L(Lt.name))}»`, `Tanışın: «${esc(L(Lt.name))}»`)),
-            flowPlate(Lt.ar, "xl"), h("div", { class: "flow-facts" }, h("span", {}, LX("Звук", "Дыбыс", "Ses")), h("b", {}, L(Lt.sound)), h("small", {}, L(Lt.cmp))), say);
+            flowPlate(Lt.ar, "xl"), h("div", { class: "flow-facts" }, h("span", {}, LX("Звук", "Дыбыс", "Ses")), h("b", {}, L(Lt.sound)), h("small", { html: mdInline(Lt.cmp) })), say);
         } });
         if (pool.length >= 3) { const opts = shuffle([Lt.ar, ...shuffle(pool).slice(0, 3)]);
           step(quiz({ kicker: LX("Практика: узнайте букву", "Тәжірибе: әріпті табыңыз", "Pratik: harfi bulun"), q: LX(`Где буква «${esc(L(Lt.name))}»?`, `«${esc(L(Lt.name))}» әрпі қайсы?`, `«${esc(L(Lt.name))}» harfi hangisi?`), options: opts, answer: opts.indexOf(Lt.ar) })); }
@@ -6789,7 +6794,7 @@ async function pageLessonFlow(v, n, les, M) {
           const row = h("div", { class: "flow-syl" + (items.length > 6 ? " many" : "") + (items.some(x => [...plainAr(x)].length > 3) ? " long" : "") }, items.map(x => { const tl = cvTl(x); const t = h("button", { type: "button", class: "fs" }, h("span", { lang: "ar" }, x), tl ? h("small", {}, tl) : null);
             t.onclick = () => { speakAr(x, t, Lt?.words?.[0]?.loc); if (!t.classList.contains("heard")) { t.classList.add("heard"); if (++heard === items.length) { feel(true, LX("Все прослушаны. Теперь прочитайте их вслух по 3 раза.", "Бәрі тыңдалды. Енді әрқайсысын дауыстап 3 рет оқыңыз.", "Hepsi dinlendi. Şimdi her birini 3 kez sesli okuyun."), false); unlockCur(); } } };
             return t; }));
-          return h("div", {}, head(LX("Практика: слушаем и читаем вслух", "Тәжірибе: тыңдап, дауыстап оқимыз", "Pratik: dinle ve sesli oku"), esc(label || LX("Нажмите на каждый пример и повторите за ним", "Әр мысалды басып, артынан қайталаңыз", "Her örneğe dokunun ve tekrar edin"))), row,
+          return h("div", {}, head(LX("Практика: слушаем и читаем вслух", "Тәжірибе: тыңдап, дауыстап оқимыз", "Pratik: dinle ve sesli oku"), mdInline(label || LX("Нажмите на каждый пример и повторите за ним", "Әр мысалды басып, артынан қайталаңыз", "Her örneğe dokunun ve tekrar edin"))), row,
             Lt ? h("p", { class: "flow-note" }, LX("Значок над буквой — «а», под буквой — «и», завиток сверху — «у».", "Әріп үстіндегі белгі — «а», астындағы — «і», үстіндегі ирек — «ұ».", "Harfin üstündeki işaret «a», altındaki «i», üstteki kıvrım «u».")) : h("p", { class: "flow-note" }, LX("Нажмите на каждый пример: он прозвучит. Повторите вслух.", "Әр мысалды басыңыз: ол дыбысталады. Дауыстап қайталаңыз.", "Her örneğe dokunun: okunacak. Sesli tekrar edin.")));
         } });
         const cv = [...new Set(items.filter(cvTl))];
@@ -6799,7 +6804,7 @@ async function pageLessonFlow(v, n, les, M) {
           const mp = cv.map(x => ({ a: x, b: cvTl(x) })); if (new Set(mp.map(p => p.b)).size === mp.length && mp.length >= 4) gamesWanted.push({ t: "match", pairs: mp, title: LX("Слог и его чтение", "Буын және оның оқылуы", "Hece ve okunuşu") }); }
       } else if (b.type === "words" || b.type === "wordlist") {
         const W = b.type === "words" ? letterBy(b.ar).words : b.items, label = title;
-        step({ cls: "fc-words", make: () => h("div", {}, head(LX("Теория: слова из Корана", "Теория: Құран сөздері", "Teori: Kur'an kelimeleri"), esc(label || LX("Нажмите на слово и послушайте", "Сөзді басып, тыңдаңыз", "Kelimeye dokunun ve dinleyin"))), wordsEl(W)) });
+        step({ cls: "fc-words", make: () => h("div", {}, head(LX("Теория: слова из Корана", "Теория: Құран сөздері", "Teori: Kur'an kelimeleri"), mdInline(label || LX("Нажмите на слово и послушайте", "Сөзді басып, тыңдаңыз", "Kelimeye dokunun ve dinleyin"))), wordsEl(W)) });
         const wm = W.filter(w => w.m), wt = W.filter(w => w.tr);
         // четыре слова — ровно два ряда; не хватает своих — добираем слово другой буквы с другим значением
         const four = (list, f) => { const same = (x, y) => plainAr(x.w) === plainAr(y.w) || L(f(x)) === L(f(y)), a = [];
@@ -6862,7 +6867,7 @@ async function pageLessonFlow(v, n, les, M) {
       const own = !withEx && (sc.cands || []).find(g => !g.used);
       const rule = !withEx && !own && sc.blocks.length > 1 && sc.blocks.find(([b]) => b.type === "box" && b.kind === "rule" && L(b.body).length < 420);
       const shown = rule ? sc.blocks.filter(x => x !== rule) : sc.blocks;
-      add({ cls: "fc-read", make: () => h("div", {}, head(LX("Теория", "Теория", "Teori"), esc(sc.title || L(les.title))),
+      add({ cls: "fc-read", make: () => h("div", {}, head(LX("Теория", "Теория", "Teori"), mdInline(sc.title || L(les.title))),
         h("div", { class: "blocks", lang: S.lang }, shown.map(([b, i]) => renderBlock(b, `${n}.${i}`, ctx)))) });
       if (withEx) add(exCard(...exs[ei++]));
       else if (own) { own.used = true; (sc.cands || []).filter(g => g.t === own.t).forEach(g => { g.used = true; }); add(gameOf(own)); }
