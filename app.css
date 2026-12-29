@@ -1,4 +1,4 @@
-/* iqra-build:212 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:213 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4518,3 +4518,28 @@ body.flow-on main{padding-bottom:0}
   .home-hero.art.done .lesson-glyph{grid-column:2;grid-row:1/5;align-self:start}
   .home-hero.art.done .hh-bg img{--hz:67px}
 }
+/* ═════ низ сайта на телефоне: ожерелье, шесть ссылок и «© Iqra»; на компьютере низ прежний ═════ */
+.foot-m{display:none}
+.neck-lvh{position:absolute;top:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}
+@media (max-width:899px),(orientation:landscape) and (max-height:500px) and (max-width:1023px){
+  footer.site .footer-grid,footer.site .footer-bottom{display:none}
+  footer.site,body[data-page="home"] footer.site{border-top:0;padding-top:0;padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  body.has-lp footer.site{padding-bottom:calc(200px + env(safe-area-inset-bottom,0px))}
+  footer.site .footer-faq{border-bottom:0;padding-bottom:0;margin-bottom:26px} /* черту на главной заменяет нить */
+  .foot-m{--s:clamp(27px,8.2vw,46px);display:block;position:relative;text-align:center;margin-top:-6px}
+  .neck{position:relative;height:calc(var(--s) + 39px);pointer-events:none}
+  .neck .rope{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;display:block}
+  .neck path,.neck .rg{fill:none;stroke:var(--gev);stroke-width:1.1;stroke-linecap:round}
+  .neck .bd circle{fill:var(--gev)}
+  .neck b{position:absolute;left:-16px;top:1px;width:32px;height:32px;transform-origin:50% 0;opacity:0}
+  .neck b svg{display:block;width:32px;height:32px}
+  .foot-m nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;max-width:560px;margin:0 auto}
+  .foot-m nav a{font-size:13px;line-height:18px;padding:11px 0;white-space:nowrap;color:var(--ink);opacity:.86;text-decoration:none}
+  .foot-m small{display:block;color:var(--muted);font-size:11px;line-height:1.3}
+  .foot-m.oz-l .ol-l,.foot-m.oz-l .ol-r,.foot-m.oz-s .os-l,.foot-m.oz-s .os-r{position:absolute;top:calc(var(--s) - 1px);width:min(calc(50% - 24px),190px);text-align:center;z-index:1}
+  .foot-m.oz-l .ol-l,.foot-m.oz-s .os-l{right:calc(50% + 24px)}
+  .foot-m.oz-l .ol-r,.foot-m.oz-s .os-r{left:calc(50% + 24px)}
+}
+@media (max-width:599px){.foot-m nav{margin:0 -5px}}
+@media (max-width:374px){.foot-m nav{gap:0 11px}.foot-m nav a{font-size:12.5px}}
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){footer.site,body[data-page="home"] footer.site{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}body.has-lp footer.site{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}}

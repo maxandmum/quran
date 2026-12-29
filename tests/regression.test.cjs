@@ -522,7 +522,7 @@ test('router: late asynchronous rendering cannot append to the current page', as
   current = main(); mains.push(current);
   const location = { hash: '#/ref' };
   const context = load(section('let ROUTE_SEQ =', '\nfunction notFound('), {
-    h, location, rectOf: el => el.getBoundingClientRect(), BACK_FROM: null, KN_PAGER: null, rememberRouteOrigin: () => ({}), picsReady: () => null, syncTopBack() {}, maybeInstallStrip() {}, SK: null, skelWait() {}, glDrop: { scan() {} },
+    h, location, rectOf: el => el.getBoundingClientRect(), BACK_FROM: null, KN_PAGER: null, NECK: null, rememberRouteOrigin: () => ({}), picsReady: () => null, syncTopBack() {}, maybeInstallStrip() {}, SK: null, skelWait() {}, glDrop: { scan() {} },
     document: { documentElement: { classList: { add() {}, remove() {} } }, querySelectorAll: q => q === 'main.v-old' ? mains.filter(m => m.classList.contains('v-old')) : [], body: { dataset: {} } },
     $: () => current, window: { scrollTo() {} }, ASK_DISMISS: null, RTIP: null, stopAudio() {}, onListenChange: null,
     markNav() {}, pageRef: async view => { await new Promise(resolve => { release = resolve; }); view.append('old page'); },

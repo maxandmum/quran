@@ -1,4 +1,4 @@
-/* iqra-build:212 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:213 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -700,7 +700,7 @@ function siteFooter() {
       h("p", {}, FT(["Как начать, где сохраняется прогресс и как заниматься самостоятельно.", "Қалай бастау, прогресс қайда сақталады және өз бетімен қалай оқу керек.", "Nasıl başlayacağınız, ilerlemenin nerede saklandığı ve kendi başınıza nasıl çalışacağınız."])),
       infoLink("#/faq", FT(["Все вопросы и ответы", "Барлық сұрақтар мен жауаптар", "Tüm sorular ve cevaplar"]) + " →")),
     faqList([FAQ_ITEMS[0], FAQ_ITEMS[2], FAQ_ITEMS[6]]));
-  return h("footer", { class: "site" }, faq,
+  return h("footer", { class: "site" }, faq, footPhone(),
     h("div", { class: "footer-grid" },
       h("div", { class: "footer-brand" }, brandEl(), h("p", {}, FT(["От первой арабской буквы до чтения Корана с таджвидом. Учитесь в своём темпе, слушайте и повторяйте.", "Алғашқы араб әрпінен Құранды тәжуидпен оқуға дейін. Өз қарқыныңызбен оқып, тыңдап, қайталаңыз.", "İlk Arap harfinden tecvidli Kur'an okumaya. Kendi temponuzda öğrenin, dinleyin ve tekrar edin."]))),
       links(["Обучение", "Оқу", "Öğrenme"], [["#/course", ["Уроки", "Сабақтар", "Dersler"]], ["#/practice", ["Повторить", "Қайталау", "Tekrar et"]], ["#/suras", ["Читать Коран", "Құран оқу", "Kur'an oku"]], ["#/listen", ["Слушать Коран", "Құран тыңдау", "Kur’an dinle"]]]),
@@ -709,6 +709,105 @@ function siteFooter() {
     h("div", { class: "footer-bottom" }, h("small", {}, `© ${new Date().getFullYear()} Iqra`),
       h("p", {}, FT(["Курс помогает учиться читать. Произношение проверяйте с преподавателем.", "Курс оқуды үйренуге көмектеседі. Айтылымды ұстазға тексертіңіз.", "Kurs okumayı öğrenmeye yardımcı olur. Telaffuzunuzu bir hocaya kontrol ettirin."])),
       infoLink("#/sources", FT(["Источники и благодарности", "Дереккөздер мен алғыс", "Kaynaklar ve teşekkürler"]))));
+}
+/* Низ сайта на телефоне: шесть ссылок и ожерелье. Нить с бусинами висит от края до края экрана, в центре знак Iqra.
+   Разделы «Уроки», «Повторить», «Читать» и «Слушать» на телефоне открываются из меню снизу, GitHub — на «Об Iqra». */
+const FOOT_LINKS = [["#/about", ["Об Iqra", "Iqra туралы", "Iqra hakkında"]], ["#/faq", ["Частые вопросы", "Жиі сұрақтар", "Sık sorulanlar"]], ["#/sources", ["Источники", "Дереккөздер", "Kaynaklar"]],
+  ["mailto", ["Сообщить об ошибке", "Қате туралы хабарлау", "Hata bildir"]], ["#/sources/photos", ["Фото и лицензии", "Фото және лицензиялар", "Fotoğraflar ve lisanslar"]], ["#/privacy", ["Конфиденциальность", "Құпиялылық", "Gizlilik"]]];
+function footPhone() {
+  // кто встаёт по бокам знака: длинные слова (ol-…), а на узком экране короткие (os-…)
+  const long = LX(["mailto", "#/privacy"], ["mailto", "#/sources/photos"], ["#/faq", "#/sources/photos"]), short = LX(["#/faq", "#/sources"], ["#/about", "#/faq"], ["#/about", "#/faq"]);
+  const cls = href => [["ol-l", "ol-r"][long.indexOf(href)], ["os-l", "os-r"][short.indexOf(href)]].filter(Boolean).join(" ");
+  return h("div", { class: "foot-m" },
+    h("div", { class: "neck", "aria-hidden": "true", html: `<svg class="rope" focusable="false"><path/><path/><g class="bd">${"<circle/>".repeat(10)}</g><circle class="rg"/></svg><b>${MARK}</b>` }),
+    h("nav", { "aria-label": FT(["О проекте", "Жоба туралы", "Proje"]) }, FOOT_LINKS.map(([href, text]) => infoLink(href === "mailto" ? helpMailto() : href, FT(text), cls(href)))),
+    h("small", {}, `© ${new Date().getFullYear()} Iqra`));
+}
+/* Ожерелье идёт за прокруткой: вниз — нить провисает и знак опускается, вверх — поднимается обратно.
+   Положение задаёт прокрутка, пружина даёт вес. На короткой странице опускается само. */
+let NECK = null;
+function neckInit(foot) {
+  const el = foot.querySelector(".neck"), q = el.parentElement, nav = q.querySelector("nav"), mk = el.querySelector("b"), rope = el.querySelector(".rope");
+  const [pl, pr] = rope.querySelectorAll("path"), rg = rope.querySelector(".rg"), bd = [...rope.querySelectorAll(".bd circle")];
+  const BASE = 39, stop = new AbortController(), on = { passive: true, signal: stop.signal }; // BASE — место для знака ниже нити
+  // экран с адресной строкой и без неё: её прятание не сдвигает ожерелье
+  const large = h("div", { class: "neck-lvh", "aria-hidden": "true" }), calm = matchMedia("(prefers-reduced-motion:reduce)");
+  document.body.append(large);
+  const clamp = (x, a, b) => x < a ? a : x > b ? b : x, f = n => n.toFixed(2);
+  let from = 0, dist = 1, max = 0, auto = false, seen = false, t = 0, pos = 0, vel = 0, ang = 0, av = 0, bel = 0, bv = 0, y0 = null, v = 0, raf = 0, last = 0, W = 390, S = 32, e0 = -6, key = "";
+  // слова по бокам знака: берём раскладку, которая ниже всех и ничего не задевает (на узком экране и крупном тексте своя)
+  const layKey = () => [q.offsetWidth, nav.firstElementChild.offsetWidth, nav.lastElementChild.scrollWidth].join();
+  function lay() {
+    if (layKey() === key) return;
+    let best = "", low = 1e9;
+    for (const c of ["oz-l", "oz-s", ""]) {
+      q.classList.remove("oz-l", "oz-s"); if (c) q.classList.add(c);
+      const fits = [...nav.children].every(a => a.scrollWidth <= a.clientWidth + 1 && a.offsetWidth <= q.offsetWidth && (!c || a.offsetHeight <= 41));
+      if (fits && q.offsetHeight < low - 1) { low = q.offsetHeight; best = c; }
+    }
+    q.classList.remove("oz-l", "oz-s"); if (best) q.classList.add(best);
+    key = layKey();
+  }
+  function measure() {
+    if (!q.offsetWidth) { seen = false; return; } // компьютер, урок по шагам: этого низа на экране нет
+    lay();
+    const r = foot.getBoundingClientRect(), p = q.getBoundingClientRect(); // телефон на боку: нить начинается от меню слева
+    el.style.width = r.width + "px"; el.style.marginLeft = r.left - p.left + "px"; W = r.width; S = el.offsetHeight - BASE; e0 = r.left > 1 ? 0 : -6;
+    const top = el.getBoundingClientRect().top + scrollY, H = large.offsetHeight;
+    max = Math.max(0, document.documentElement.scrollHeight - H);
+    // нить появляется, когда вышла из-за меню (или плеера над ним), а к концу страницы знак уже на месте
+    const b = $$(".tabbar, .lp").map(x => x.getBoundingClientRect()).filter(x => x.height && x.width > innerWidth / 2 && x.top > innerHeight / 2).map(x => innerHeight - x.top);
+    from = Math.max(0, top - H + (b.length ? Math.max(...b) + 10 : 18));
+    dist = Math.min(150, max - 10 - from); auto = dist < 60; // листать почти нечего: опустится само
+    wake();
+  }
+  function draw() {
+    const s = Math.max(0, pos), k = clamp(s / .45, 0, 1), top = 3, cx = W / 2 + ang * .8, ny = top + s * S + bel * .25 * s;
+    const mid = (top + ny) / 2 + .3 * S * s + bel * s, lx = cx - 2.6 * k, rx = cx + 2.6 * k, r = W + 6; // mid — провис половины нити под своим весом
+    pl.setAttribute("d", `M${e0} ${top}Q${f((e0 + lx) / 2)} ${f(mid)} ${f(lx)} ${f(ny)}`);
+    pr.setAttribute("d", `M${f(rx)} ${f(ny)}Q${f((rx + r) / 2)} ${f(mid)} ${r} ${top}`);
+    rope.style.opacity = (.35 + .55 * k).toFixed(3);
+    rg.setAttribute("cx", f(cx)); rg.setAttribute("cy", f(ny)); rg.setAttribute("r", f(2.6 * k));
+    bd.forEach((c, i) => { // бусины сидят на самой нити, к краям мельче
+      const n = i >> 1, left = i % 2 === 0, d = [11, 21, 30, 38, 45][n], u = d / (left ? lx - e0 : r - rx), a = 1 - u;
+      c.setAttribute("cx", f(left ? lx - d : rx + d)); c.setAttribute("cy", f(a * a * ny + 2 * a * u * mid + u * u * top)); c.setAttribute("r", f([2.5, 2.1, 1.8, 1.5, 1.2][n] * k));
+    });
+    mk.style.transform = `translate(${f(cx)}px,${f(ny + 1)}px) rotate(${(ang * 1.5).toFixed(3)}deg) scale(${(.3 + .7 * k).toFixed(3)})`;
+    mk.style.opacity = clamp(s / .12, 0, 1).toFixed(3);
+  }
+  function step(dt, y) {
+    y = clamp(y, 0, max); // отскок Safari за край не считается движением
+    if (y0 === null) y0 = y;
+    const vy = (y - y0) / dt, dv = vy - v, q1 = Math.min(1, dt * 14); y0 = y; v += dv * q1;
+    const goal = auto ? (seen ? 1 : 0) : clamp((y - from) / dist, 0, 1), want = goal * (1.2 - .2 * goal);
+    t = auto ? t + clamp(want - t, -dt / .9, dt / .9) : want;
+    const n = Math.max(1, Math.round(dt / .004)), hh = dt / n, push = clamp(dv * q1 / n, -60, 60);
+    for (let i = 0; i < n; i++) {
+      vel += (130 * (t - pos) - 22.8 * vel) * hh; pos += vel * hh;
+      const w = 6.283 / (.95 + .4 * pos);
+      av += (-w * w * ang - .3 * w * av) * hh + push * .019 * pos; ang = clamp(ang + av * hh, -3.2, 3.2);
+      bv += (-95 * bel - 5 * bv) * hh + push * .06 * pos; bel = clamp(bel + bv * hh, -4.5, 4.5);
+    }
+    draw();
+    return Math.abs(t - pos) > .0006 || Math.abs(vel) > .004 || Math.abs(ang) > .02 || Math.abs(av) > .08 || Math.abs(v) > 4 || Math.abs(bel) > .05 || Math.abs(bv) > .3 || (auto && seen && t < 1);
+  }
+  const loop = now => {
+    const dt = clamp((now - last) / 1000, .001, .05); last = now;
+    raf = seen && step(dt, scrollY) && !document.hidden ? requestAnimationFrame(loop) : 0;
+  };
+  function wake() {
+    if (calm.matches) { pos = t = 1; vel = ang = av = bel = bv = 0; draw(); return; } // «Уменьшение движения»: просто висит
+    if (!raf && seen) { last = performance.now() - 16; raf = requestAnimationFrame(loop); }
+  }
+  addEventListener("scroll", wake, on); document.addEventListener("visibilitychange", wake, on); calm.addEventListener?.("change", wake, on);
+  const reset = () => { pos = t = vel = ang = av = bel = bv = v = 0; y0 = null; draw(); wake(); }; // открыли другой экран: движение с начала
+  const ro = new ResizeObserver(measure), io = new IntersectionObserver(e => {
+    seen = e[e.length - 1].isIntersecting;
+    if (!seen && !calm.matches) reset(); // ушёл за экран: нить натянута и ждёт следующего раза
+    wake();
+  }, { rootMargin: "0px 0px -60px" });
+  ro.observe(document.body); io.observe(el); document.fonts?.ready.then(measure); measure(); draw();
+  return { reset, destroy() { stop.abort(); ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); large.remove(); }, get state() { return { from, dist, max, auto, seen, pos, t, ang, bel, raf, W, S }; } };
 }
 function infoHead(v, title, lead) {
   const wrap = h("article", { class: "info-page read" });
@@ -760,7 +859,8 @@ function pageAbout(v) {
     h("section", { class: "info-section" }, h("h2", {}, FT(["Языки и сохранение прогресса", "Тілдер және прогресті сақтау", "Diller ve ilerleme"])),
       h("p", {}, FT(["Уроки и все разделы доступны на русском, казахском и турецком. Язык меняется в шапке сайта в любой момент. Прогресс хранится в браузере на вашем устройстве.", "Сабақтар мен барлық бөлімдер орыс, қазақ және түрік тілдерінде қолжетімді. Тілді сайттың жоғарғы жағынан кез келген уақытта ауыстыруға болады. Прогресс құрылғыңыздың браузерінде сақталады.", "Dersler ve bütün bölümler Rusça, Kazakça ve Türkçe kullanılabilir. Dili sayfanın üst kısmından istediğiniz zaman değiştirebilirsiniz. İlerleme cihazınızın tarayıcısında saklanır."]))),
     h("aside", { class: "info-callout" }, h("h2", {}, FT(["Учитесь и проверяйте чтение", "Оқып, оқуыңызды тексертіңіз", "Öğrenin ve okuyuşunuzu kontrol ettirin"])), h("p", {}, T("footer2"))),
-    h("div", { class: "row" }, infoLink("#/course", FT(["Перейти к курсу", "Курсқа өту", "Kursa git"]), "btn"), infoLink("#/sources", FT(["Наши источники", "Біздің дереккөздер", "Kaynaklarımız"]), "btn ghost")));
+    h("div", { class: "row" }, infoLink("#/course", FT(["Перейти к курсу", "Курсқа өту", "Kursa git"]), "btn"), infoLink("#/sources", FT(["Наши источники", "Біздің дереккөздер", "Kaynaklarımız"]), "btn ghost"),
+      infoLink("https://github.com/maxandmum/quran", FT(["GitHub проекта ↗", "Жобаның GitHub парағы ↗", "Projenin GitHub sayfası ↗"]), "btn ghost")));
 }
 function pageSources(v, section) {
   const wrap = infoHead(v, ["Источники и благодарности", "Дереккөздер мен алғыс", "Kaynaklar ve teşekkürler"], ["Откуда берутся тексты, переводы, аудио и фотографии на сайте.", "Сайттағы мәтін, аударма, аудио және фотолардың дереккөздері.", "Sitedeki metinlerin, meallerin, seslerin ve fotoğrafların kaynakları."]);
@@ -805,7 +905,7 @@ const loadFail = (text, again = () => route()) => lostCard(LX("Не загруз
 const skRemember = () => { const e = $("#view .home-hero"); if (e) try { localStorage.setItem("iqra.sk", JSON.stringify([innerWidth, S.lang, e.offsetHeight])); document.documentElement.style.setProperty("--hh", e.offsetHeight + "px"); } catch (x) {} };
 
 function shell() {
-  SKEL = SKEL || $("#sk");
+  SKEL = SKEL || $("#sk"); NECK?.destroy();
   [...document.body.childNodes].forEach(n => { if (n.nodeName !== "LINK") n.remove(); }); // app.css подключён в теле страницы, после скелета: его не трогаем
   const langSeg = h("div", { class: "lang", role: "group", "aria-label": T("language") },
     ["kk", "ru", "tr"].map(l => h("button", { "aria-pressed": String(S.lang === l), onclick: () => setLang(l) }, { kk: "ҚАЗ", ru: "РУС", tr: "TÜR" }[l])));
@@ -822,6 +922,7 @@ function shell() {
   const main = h("main", { id: "view", tabindex: "-1" });
   const foot = siteFooter();
   document.body.append(h("div", { class: "side-gl", "aria-hidden": "true" }, h("div", { class: "sg-l" }, h("i"))), side, top, main, foot, tabbar, toasts);
+  NECK = neckInit(foot);
   document.documentElement.lang = LX("ru", "kk", "tr");
   document.title = LX("Iqra — учимся читать Коран с нуля", "Iqra — Құранды нөлден оқып үйрену", "Iqra — Kur'an okumayı sıfırdan öğreniyoruz");
   renderTopStats(); lpRender(); syncNewBadges(); tbPill.init(tabbar); sbPill.init(side.querySelector(".snav"));
@@ -1299,7 +1400,7 @@ async function route() {
   document.querySelectorAll("main.v-old").forEach(el => el.remove());
   view.classList.remove("v-next"); view.removeAttribute("style"); view.inert = false; glDrop.scan(view);
   syncTopBack(view);
-  window.scrollTo(0, nav.y > 0 ? nav.y : ROUTE_Y || 0); ROUTE_Y = null;
+  window.scrollTo(0, nav.y > 0 ? nav.y : ROUTE_Y || 0); ROUTE_Y = null; NECK?.reset();
   view.focus({ preventScroll: true });
   if (!p0 && SK) skRemember();
   if (nav.reopenMore) openMore(true);
