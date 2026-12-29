@@ -1,4 +1,4 @@
-/* iqra-build:211 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:212 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4500,3 +4500,21 @@ body.flow-on main{padding-bottom:0}
 /* картинки омовения и намаза в тёмной теме: фигуры без мятного фона (папка dark), под ними спокойная зелень */
 [data-theme=dark] :is(.nz-pic,.wd-pic-box:not(.wd-pic-ph),.pz){background:radial-gradient(62% 80% at 50% 42%,#579c82,#2f6b56 62%,#1f5040)}
 @media (prefers-color-scheme:dark){[data-theme=system] :is(.nz-pic,.wd-pic-box:not(.wd-pic-ph),.pz){background:radial-gradient(62% 80% at 50% 42%,#579c82,#2f6b56 62%,#1f5040)}}
+/* «Продолжить» и «Повторить», а после курса «Повторить» и «Читать Коран»: всегда рядом, ступени ставит fitHeroRow */
+.home-hero.art .hero-actions{flex-wrap:nowrap;min-width:0;max-width:100%}
+.home-hero.art .hero-actions>a{flex:none;white-space:nowrap}
+.home-hero.art.done .hero-rev{display:inline-flex;background:rgba(9,58,44,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
+.home-hero.art .hero-actions[data-fit]{gap:7px}
+.home-hero.art .hero-actions[data-fit]>a{padding:0 11px;gap:6px;font-size:14px}
+.home-hero.art .hero-actions:is([data-fit="2"],[data-fit="3"]) svg{display:none}
+.home-hero.art .hero-actions[data-fit="3"]{gap:6px}
+.home-hero.art .hero-actions[data-fit="3"]>a{padding:0 9px;font-size:var(--hf,13px)}
+/* окно компьютера 900–1279 px: колонка узкая, поэтому кнопки во всю ширину карточки, как на планшете */
+@media (min-width:900px) and (max-width:1279px) and (hover:hover){
+  .home-hero.art.done{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;row-gap:7px}
+  .home-hero.art.done .hh-copy{display:contents}
+  .home-hero.art.done .hh-copy>*{grid-column:1}
+  .home-hero.art.done .hh-copy>.hero-actions{grid-column:1/-1}
+  .home-hero.art.done .lesson-glyph{grid-column:2;grid-row:1/5;align-self:start}
+  .home-hero.art.done .hh-bg img{--hz:67px}
+}

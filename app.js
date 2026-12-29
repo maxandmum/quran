@@ -1,4 +1,4 @@
-/* iqra-build:211 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:212 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -1465,20 +1465,37 @@ function homePath(d) {
     h("div", { class: "hp-mods" }, mods));
 }
 const HOME_PIC = "img/koran/kr-glavnaya-2.webp"; // лёгкий фон карточки урока
+// две кнопки в карточке урока всегда в один ряд: не помещаются — по шагам уже отступы, затем без значков, затем мельче буквы
+const heroRO = typeof ResizeObserver === "function" ? new ResizeObserver(es => es.forEach(e => fitHeroRow(e.target))) : null;
+function fitHeroRow(row) {
+  if (!row.isConnected || !row.clientWidth) return;
+  const over = () => row.scrollWidth > row.clientWidth + 1;
+  row.style.removeProperty("--hf"); delete row.dataset.fit;
+  for (let i = 1; i <= 3 && over(); i++) row.dataset.fit = i;
+  // при крупном тексте в настройках телефона 13px на экране больше 13: останавливаемся по тому, что видно
+  for (let f = 12.5; f >= 5 && over() && parseFloat(getComputedStyle(row.firstChild).fontSize) > 10.5; f -= .5) row.style.setProperty("--hf", f + "px");
+}
+function fitHero(row) {
+  if (heroRO) { heroRO.observe(row); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitHeroRow(row)); }
+  return row;
+}
 async function pageHome(v) {
   const d = homeLearningState(), lesson = COURSE.lessons[d.n - 1], rev = reviewInfo();
   v.append(h("header", { class: "home-head" }, h("span", { class: "atelier-kicker" }, "IQRA · " + LX("учиться каждый день", "күн сайын үйрену", "her gün öğren")),
     h("h1", {}, LX("Ассаляму алейкум", "Ассаламу ғалейкум", "Esselâmü aleyküm"))));
   const glyph = h("span", { class: "lesson-glyph", lang: "ar", "aria-hidden": "true" });
   paintGlyph(glyph, heroGlyph(lesson));
+  // курс пройден: вторая кнопка ведёт в Коран, на место, где остановились; карточки для повторения ждут в «Практике»
+  const second = d.allDone ? { href: S.last && suraBy(S.last.s) ? `#/sura/${S.last.s}/${S.last.a}` : "#/suras", ic: "quran", t: LX("Читать Коран", "Құран оқу", "Kur'an oku") }
+    : rev && { href: rev.href, ic: "check", t: LX(`Повторить · ${rev.n}`, `Қайталау · ${rev.n}`, `Tekrar · ${rev.n}`) };
   const start = h("a", { class: "hh-start", href: d.allDone ? "#/practice" : `#/lesson/${d.n}`, html: icon("play") + esc(d.allDone ? LX("Повторить", "Қайталау", "Tekrar et") : d.started ? LX("Продолжить", "Жалғастыру", "Devam et") : LX("Начать учиться", "Үйренуді бастау", "Öğrenmeye başla")) });
-  const hero = h("section", { class: "home-hero art" + (rev ? " has-rev" + (start.textContent.length + String(rev.n).length > 12 ? " tight" : "") : ""), html: `<span class="hh-bg" aria-hidden="true"><img src="${HOME_PIC}" alt="" width="1536" height="1024" decoding="sync"></span>` },
+  const hero = h("section", { class: "home-hero art" + (d.allDone ? " has-rev done" : rev ? " has-rev" + (start.textContent.length + String(rev.n).length > 12 ? " tight" : "") : ""), html: `<span class="hh-bg" aria-hidden="true"><img src="${HOME_PIC}" alt="" width="1536" height="1024" decoding="sync"></span>` },
     h("div", { class: "hh-copy" },
       h("span", { class: "hh-eyebrow" }, d.allDone ? LX("Курс пройден", "Курс аяқталды", "Kurs tamamlandı") : (d.started ? LX("Продолжить", "Жалғастыру", "Devam") : LX("Первый шаг", "Алғашқы қадам", "İlk adım")) + " · " + LX(`урок ${d.n} из ${d.total}`, `${d.n}/${d.total} сабақ`, `ders ${d.n} / ${d.total}`)),
       d.allDone ? h("h2", {}, LX("Сохраним навык чтения", "Оқу дағдысын сақтайық", "Okuma becerini koru")) : lessonTitleEl("h2", L(lesson.title)),
       h("p", {}, d.allDone ? LX("Повторяйте знакомые буквы, слова и правила.", "Таныс әріптерді, сөздер мен ережелерді қайталаңыз.", "Bildiğiniz harfleri, kelimeleri ve kuralları tekrarlayın.") : LX("Посмотрите объяснение, послушайте и повторите сами.", "Түсіндірмені қараңыз, тыңдаңыз және өзіңіз қайталаңыз.", "Açıklamaya bakın, dinleyin ve kendiniz tekrarlayın.")),
       h("span", { class: "hero-bar", "aria-hidden": "true" }, h("i", { style: `width:${Math.max(2, d.percent)}%` })),
-      h("div", { class: "hero-actions" }, start, rev ? h("a", { class: "hero-rev", href: rev.href, html: icon("check") + esc(LX(`Повторить · ${rev.n}`, `Қайталау · ${rev.n}`, `Tekrar · ${rev.n}`)) }) : null)),
+      fitHero(h("div", { class: "hero-actions" }, start, second ? h("a", { class: "hero-rev", href: second.href, html: icon(second.ic) + esc(second.t) }) : null))),
     glyph);
   // слева — учёба, справа — «сегодня»; на телефоне колонки раскрываются в один поток
   v.append(h("div", { class: "home-grid" },

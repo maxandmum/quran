@@ -696,10 +696,16 @@ test('design: home preserves next lesson and progress with open destinations', a
     const choices = v.all().find(x => x.className === 'home-quick');
     assert.deepEqual(choices.children.map(x => x.attrs.href), ['#/suras', '#/namaz', '#/zikr', '#/practice']);
     // «Повторить» на Главной — только кнопка в карточке урока, отдельной плитки нет
-    assert.deepEqual(v.all().filter(x => x.attrs?.href === '#/mistakes').map(x => x.className), ['hero-rev']);
+    // курс пройден: вместо второго «Повторить» — «Читать Коран», а повторение остаётся в «Практике»
+    assert.deepEqual(v.all().filter(x => x.className === 'hero-rev').map(x => x.attrs.href), [allDone ? '#/suras' : '#/mistakes']);
     assert.equal(v.all().filter(x => x.tag === 'details').length, 0);
     assert.ok(v.all().some(x => x.tag === 'progress' && x.attrs.max === 110 && x.attrs.value === completed));
   }
+});
+test('главная: после курса «Читать Коран» открывает место, где остановились', () => {
+  const at = source.indexOf('const second = d.allDone'), line = source.slice(at, source.indexOf('\n', at));
+  assert.match(line, /S\.last && suraBy\(S\.last\.s\) \? `#\/sura\/\$\{S\.last\.s\}\/\$\{S\.last\.a\}` : "#\/suras"/);
+  assert.match(fs.readFileSync(path.join(__dirname, '../app.css'), 'utf8'), /\.home-hero\.art \.hero-actions\{flex-wrap:nowrap/);
 });
 test('design: all nine exercise choices stay open and recall only appears when available', () => {
   const ids = ['letters', 'lookalike', 'forms', 'harakat', 'listen', 'read', 'build', 'tajweed', 'madd'];
