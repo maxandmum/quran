@@ -1,4 +1,4 @@
-/* iqra-build:213 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:214 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -806,7 +806,7 @@ function neckInit(foot) {
     if (!seen && !calm.matches) reset(); // ушёл за экран: нить натянута и ждёт следующего раза
     wake();
   }, { rootMargin: "0px 0px -60px" });
-  ro.observe(document.body); io.observe(el); document.fonts?.ready.then(measure); measure(); draw();
+  ro.observe(document.body); ro.observe(foot); io.observe(el); document.fonts?.ready.then(measure); measure(); draw();
   return { reset, destroy() { stop.abort(); ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); large.remove(); }, get state() { return { from, dist, max, auto, seen, pos, t, ang, bel, raf, W, S }; } };
 }
 function infoHead(v, title, lead) {
