@@ -1,4 +1,4 @@
-/* iqra-build:214 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:215 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -793,17 +793,16 @@ function neckInit(foot) {
   }
   const loop = now => {
     const dt = clamp((now - last) / 1000, .001, .05); last = now;
-    raf = seen && step(dt, scrollY) && !document.hidden ? requestAnimationFrame(loop) : 0;
+    raf = step(dt, scrollY) && !document.hidden ? requestAnimationFrame(loop) : 0;
   };
   function wake() {
     if (calm.matches) { pos = t = 1; vel = ang = av = bel = bv = 0; draw(); return; } // «Уменьшение движения»: просто висит
-    if (!raf && seen) { last = performance.now() - 16; raf = requestAnimationFrame(loop); }
+    if (!raf && (seen || pos > .001)) { last = performance.now() - 16; raf = requestAnimationFrame(loop); }
   }
   addEventListener("scroll", wake, on); document.addEventListener("visibilitychange", wake, on); calm.addEventListener?.("change", wake, on);
   const reset = () => { pos = t = vel = ang = av = bel = bv = v = 0; y0 = null; draw(); wake(); }; // открыли другой экран: движение с начала
   const ro = new ResizeObserver(measure), io = new IntersectionObserver(e => {
     seen = e[e.length - 1].isIntersecting;
-    if (!seen && !calm.matches) reset(); // ушёл за экран: нить натянута и ждёт следующего раза
     wake();
   }, { rootMargin: "0px 0px -60px" });
   ro.observe(document.body); ro.observe(foot); io.observe(el); document.fonts?.ready.then(measure); measure(); draw();
