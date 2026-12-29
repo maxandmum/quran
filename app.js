@@ -1,4 +1,4 @@
-/* iqra-build:215 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:216 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -693,25 +693,19 @@ function faqList(items = FAQ_ITEMS) {
     h("div", { class: "info-faq-answer" }, h("p", {}, FT(item.a)), item.link ? infoLink(item.link[0] === "mailto" ? helpMailto() : item.link[0], FT(item.link[1])) : null))));
 }
 function siteFooter() {
-  const links = (title, entries) => h("nav", { class: "footer-col", "aria-label": FT(title) }, h("h2", {}, FT(title)), entries.map(([href, text]) => infoLink(href === "mailto" ? helpMailto() : href, FT(text))));
   const faq = h("section", { class: "footer-faq", "aria-label": FT(["Частые вопросы", "Жиі қойылатын сұрақтар", "Sık sorulan sorular"]) },
     h("div", { class: "footer-faq-intro" }, h("span", { class: "info-kicker" }, "FAQ"),
       h("h2", {}, FT(["Вопросы перед первым уроком", "Алғашқы сабақ алдындағы сұрақтар", "İlk dersten önce sorular"])),
       h("p", {}, FT(["Как начать, где сохраняется прогресс и как заниматься самостоятельно.", "Қалай бастау, прогресс қайда сақталады және өз бетімен қалай оқу керек.", "Nasıl başlayacağınız, ilerlemenin nerede saklandığı ve kendi başınıza nasıl çalışacağınız."])),
       infoLink("#/faq", FT(["Все вопросы и ответы", "Барлық сұрақтар мен жауаптар", "Tüm sorular ve cevaplar"]) + " →")),
     faqList([FAQ_ITEMS[0], FAQ_ITEMS[2], FAQ_ITEMS[6]]));
-  return h("footer", { class: "site" }, faq, footPhone(),
-    h("div", { class: "footer-grid" },
-      h("div", { class: "footer-brand" }, brandEl(), h("p", {}, FT(["От первой арабской буквы до чтения Корана с таджвидом. Учитесь в своём темпе, слушайте и повторяйте.", "Алғашқы араб әрпінен Құранды тәжуидпен оқуға дейін. Өз қарқыныңызбен оқып, тыңдап, қайталаңыз.", "İlk Arap harfinden tecvidli Kur'an okumaya. Kendi temponuzda öğrenin, dinleyin ve tekrar edin."]))),
-      links(["Обучение", "Оқу", "Öğrenme"], [["#/course", ["Уроки", "Сабақтар", "Dersler"]], ["#/practice", ["Повторить", "Қайталау", "Tekrar et"]], ["#/suras", ["Читать Коран", "Құран оқу", "Kur'an oku"]], ["#/listen", ["Слушать Коран", "Құран тыңдау", "Kur’an dinle"]]]),
-      links(["О проекте", "Жоба туралы", "Proje"], [["#/about", ["Об Iqra", "Iqra туралы", "Iqra hakkında"]], ["#/sources", ["Источники материалов", "Материал дереккөздері", "İçerik kaynakları"]], ["#/sources/photos", ["Фото и лицензии", "Фото және лицензиялар", "Fotoğraflar ve lisanslar"]], ["#/privacy", ["Конфиденциальность", "Құпиялылық", "Gizlilik"]]]),
-      links(["Помощь", "Көмек", "Yardım"], [["#/faq", ["Частые вопросы", "Жиі қойылатын сұрақтар", "Sık sorulan sorular"]], ["mailto", ["Сообщить об ошибке", "Қате туралы хабарлау", "Hata bildir"]], ["https://github.com/maxandmum/quran", ["GitHub проекта ↗", "Жобаның GitHub парағы ↗", "Projenin GitHub sayfası ↗"]]])),
-    h("div", { class: "footer-bottom" }, h("small", {}, `© ${new Date().getFullYear()} Iqra`),
-      h("p", {}, FT(["Курс помогает учиться читать. Произношение проверяйте с преподавателем.", "Курс оқуды үйренуге көмектеседі. Айтылымды ұстазға тексертіңіз.", "Kurs okumayı öğrenmeye yardımcı olur. Telaffuzunuzu bir hocaya kontrol ettirin."])),
-      infoLink("#/sources", FT(["Источники и благодарности", "Дереккөздер мен алғыс", "Kaynaklar ve teşekkürler"]))));
+  return h("footer", { class: "site" }, faq, footPhone(), footWide());
 }
 /* Низ сайта на телефоне: шесть ссылок и ожерелье. Нить с бусинами висит от края до края экрана, в центре знак Iqra.
    Разделы «Уроки», «Повторить», «Читать» и «Слушать» на телефоне открываются из меню снизу, GitHub — на «Об Iqra». */
+const neckEl = () => h("div", { class: "neck", "aria-hidden": "true", html: `<svg class="rope" focusable="false"><path/><path/><g class="bd">${"<circle/>".repeat(10)}</g><circle class="rg"/></svg><b>${MARK}</b>` });
+const footLink = ([href, text], cls) => infoLink(href === "mailto" ? helpMailto() : href, FT(text), cls);
+const footCopy = () => h("small", {}, `© ${new Date().getFullYear()} Iqra`);
 const FOOT_LINKS = [["#/about", ["Об Iqra", "Iqra туралы", "Iqra hakkında"]], ["#/faq", ["Частые вопросы", "Жиі сұрақтар", "Sık sorulanlar"]], ["#/sources", ["Источники", "Дереккөздер", "Kaynaklar"]],
   ["mailto", ["Сообщить об ошибке", "Қате туралы хабарлау", "Hata bildir"]], ["#/sources/photos", ["Фото и лицензии", "Фото және лицензиялар", "Fotoğraflar ve lisanslar"]], ["#/privacy", ["Конфиденциальность", "Құпиялылық", "Gizlilik"]]];
 function footPhone() {
@@ -719,17 +713,31 @@ function footPhone() {
   const long = LX(["mailto", "#/privacy"], ["mailto", "#/sources/photos"], ["#/faq", "#/sources/photos"]), short = LX(["#/faq", "#/sources"], ["#/about", "#/faq"], ["#/about", "#/faq"]);
   const cls = href => [["ol-l", "ol-r"][long.indexOf(href)], ["os-l", "os-r"][short.indexOf(href)]].filter(Boolean).join(" ");
   return h("div", { class: "foot-m" },
-    h("div", { class: "neck", "aria-hidden": "true", html: `<svg class="rope" focusable="false"><path/><path/><g class="bd">${"<circle/>".repeat(10)}</g><circle class="rg"/></svg><b>${MARK}</b>` }),
-    h("nav", { "aria-label": FT(["О проекте", "Жоба туралы", "Proje"]) }, FOOT_LINKS.map(([href, text]) => infoLink(href === "mailto" ? helpMailto() : href, FT(text), cls(href)))),
-    h("small", {}, `© ${new Date().getFullYear()} Iqra`));
+    neckEl(),
+    h("nav", { "aria-label": FT(["О проекте", "Жоба туралы", "Proje"]) }, FOOT_LINKS.map(l => footLink(l, cls(l[0])))),
+    footCopy());
+}
+/* Низ сайта на компьютере и планшете лёжа: то же ожерелье, все разделы строками. «Обучение» стоит по бокам знака, по два слова */
+const FOOT_WIDE = [[["Обучение", "Оқу", "Öğrenme"], [["#/course", ["Уроки", "Сабақтар", "Dersler"]], ["#/practice", ["Повторить", "Қайталау", "Tekrar et"]], ["#/suras", ["Читать Коран", "Құран оқу", "Kur'an oku"]], ["#/listen", ["Слушать Коран", "Құран тыңдау", "Kur’an dinle"]]]],
+  [["О проекте", "Жоба туралы", "Proje"], [["#/about", ["Об Iqra", "Iqra туралы", "Iqra hakkında"]], ["#/sources", ["Источники материалов", "Материал дереккөздері", "İçerik kaynakları"]], ["#/sources/photos", ["Фото и лицензии", "Фото және лицензиялар", "Fotoğraflar ve lisanslar"]], ["#/privacy", ["Конфиденциальность", "Құпиялылық", "Gizlilik"]]]],
+  [["Помощь", "Көмек", "Yardım"], [["#/faq", ["Частые вопросы", "Жиі қойылатын сұрақтар", "Sık sorulan sorular"]], ["mailto", ["Сообщить об ошибке", "Қате туралы хабарлау", "Hata bildir"]], ["https://github.com/maxandmum/quran", ["GitHub проекта ↗", "Жобаның GitHub парағы ↗", "Projenin GitHub sayfası ↗"]]]]];
+function footWide() {
+  return h("div", { class: "foot-w" }, neckEl(), h("div", { class: "fw-g" }, FOOT_WIDE.map(([title, list], i) => {
+    const a = list.map(l => footLink(l));
+    return h("nav", { class: i ? null : "fw-a", "aria-label": FT(title) }, i ? a : [h("span", {}, a.slice(0, 2)), h("span", {}, a.slice(2))]);
+  })), footCopy());
 }
 /* Ожерелье идёт за прокруткой: вниз — нить провисает и знак опускается, вверх — поднимается обратно.
    Положение задаёт прокрутка, пружина даёт вес. На короткой странице опускается само. */
 let NECK = null;
-function neckInit(foot) {
-  const el = foot.querySelector(".neck"), q = el.parentElement, nav = q.querySelector("nav"), mk = el.querySelector("b"), rope = el.querySelector(".rope");
+function neckInit(foot) { // низ для телефона и низ для компьютера: на экране всегда один, второй спрятан и ничего не считает
+  const all = [".foot-m", ".foot-w"].map(s => neckOne(foot, foot.querySelector(s)));
+  return { all, reset: () => all.forEach(x => x.reset()), destroy: () => all.forEach(x => x.destroy()) };
+}
+function neckOne(foot, q) {
+  const wide = q.classList.contains("foot-w"), B = wide ? 1.25 : 1, el = q.querySelector(".neck"), nav = q.querySelector("nav"), mk = el.querySelector("b"), rope = el.querySelector(".rope");
   const [pl, pr] = rope.querySelectorAll("path"), rg = rope.querySelector(".rg"), bd = [...rope.querySelectorAll(".bd circle")];
-  const BASE = 39, stop = new AbortController(), on = { passive: true, signal: stop.signal }; // BASE — место для знака ниже нити
+  const BASE = wide ? 0 : 39, stop = new AbortController(), on = { passive: true, signal: stop.signal }; // BASE — место для знака ниже нити
   // экран с адресной строкой и без неё: её прятание не сдвигает ожерелье
   const large = h("div", { class: "neck-lvh", "aria-hidden": "true" }), calm = matchMedia("(prefers-reduced-motion:reduce)");
   document.body.append(large);
@@ -749,7 +757,8 @@ function neckInit(foot) {
     key = layKey();
   }
   function measure() {
-    if (!q.offsetWidth) { seen = false; return; } // компьютер, урок по шагам: этого низа на экране нет
+    if (!q.offsetWidth) { seen = false; return; } // другая ширина экрана, урок по шагам: этого низа на экране нет
+    if (wide) return measureWide();
     lay();
     const r = foot.getBoundingClientRect(), p = q.getBoundingClientRect(); // телефон на боку: нить начинается от меню слева
     el.style.width = r.width + "px"; el.style.marginLeft = r.left - p.left + "px"; W = r.width; S = el.offsetHeight - BASE; e0 = r.left > 1 ? 0 : -6;
@@ -761,16 +770,28 @@ function neckInit(foot) {
     dist = Math.min(150, max - 10 - from); auto = dist < 60; // листать почти нечего: опустится само
     wake();
   }
+  // компьютер: нить от бокового меню до правого края окна; на огромных экранах страница увеличена (--z), k — во сколько раз
+  function measureWide() {
+    const r = rectOf(q), k = document.body.getBoundingClientRect().width / document.body.offsetWidth || 1, side = $(".side"), x0 = side && side.offsetWidth ? rectOf(side).right + 1 : 0;
+    W = document.documentElement.clientWidth / k - x0; e0 = 0; S = el.offsetHeight;
+    el.style.width = W + "px"; el.style.marginLeft = x0 - r.left + "px";
+    q.style.setProperty("--cx", x0 + W / 2 - (r.left + r.width / 2) + "px"); // слова встают под середину нити, а не столбца
+    const top = el.getBoundingClientRect().top + scrollY;
+    max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    const lp = $(".lp"), over = lp && lp.offsetHeight ? innerHeight - lp.getBoundingClientRect().top : 0; // плеер закрывает низ окна
+    from = Math.max(0, top - innerHeight + over + 16 * k); dist = Math.min(170 * k, max - 6 - from); auto = dist < 60;
+    wake();
+  }
   function draw() {
     const s = Math.max(0, pos), k = clamp(s / .45, 0, 1), top = 3, cx = W / 2 + ang * .8, ny = top + s * S + bel * .25 * s;
-    const mid = (top + ny) / 2 + .3 * S * s + bel * s, lx = cx - 2.6 * k, rx = cx + 2.6 * k, r = W + 6; // mid — провис половины нити под своим весом
+    const mid = (top + ny) / 2 + .3 * S * s + bel * s, R = 2.6 * B * k, lx = cx - R, rx = cx + R, r = W + (wide ? 1 : 6); // mid — провис половины нити под своим весом
     pl.setAttribute("d", `M${e0} ${top}Q${f((e0 + lx) / 2)} ${f(mid)} ${f(lx)} ${f(ny)}`);
     pr.setAttribute("d", `M${f(rx)} ${f(ny)}Q${f((rx + r) / 2)} ${f(mid)} ${r} ${top}`);
     rope.style.opacity = (.35 + .55 * k).toFixed(3);
-    rg.setAttribute("cx", f(cx)); rg.setAttribute("cy", f(ny)); rg.setAttribute("r", f(2.6 * k));
+    rg.setAttribute("cx", f(cx)); rg.setAttribute("cy", f(ny)); rg.setAttribute("r", f(R));
     bd.forEach((c, i) => { // бусины сидят на самой нити, к краям мельче
-      const n = i >> 1, left = i % 2 === 0, d = [11, 21, 30, 38, 45][n], u = d / (left ? lx - e0 : r - rx), a = 1 - u;
-      c.setAttribute("cx", f(left ? lx - d : rx + d)); c.setAttribute("cy", f(a * a * ny + 2 * a * u * mid + u * u * top)); c.setAttribute("r", f([2.5, 2.1, 1.8, 1.5, 1.2][n] * k));
+      const n = i >> 1, left = i % 2 === 0, d = [11, 21, 30, 38, 45][n] * B, u = d / (left ? lx - e0 : r - rx), a = 1 - u;
+      c.setAttribute("cx", f(left ? lx - d : rx + d)); c.setAttribute("cy", f(a * a * ny + 2 * a * u * mid + u * u * top)); c.setAttribute("r", f([2.5, 2.1, 1.8, 1.5, 1.2][n] * B * k));
     });
     mk.style.transform = `translate(${f(cx)}px,${f(ny + 1)}px) rotate(${(ang * 1.5).toFixed(3)}deg) scale(${(.3 + .7 * k).toFixed(3)})`;
     mk.style.opacity = clamp(s / .12, 0, 1).toFixed(3);
@@ -786,7 +807,7 @@ function neckInit(foot) {
       vel += (130 * (t - pos) - 22.8 * vel) * hh; pos += vel * hh;
       const w = 6.283 / (.95 + .4 * pos);
       av += (-w * w * ang - .3 * w * av) * hh + push * .019 * pos; ang = clamp(ang + av * hh, -3.2, 3.2);
-      bv += (-95 * bel - 5 * bv) * hh + push * .06 * pos; bel = clamp(bel + bv * hh, -4.5, 4.5);
+      bv += (-95 * bel - 5 * bv) * hh + push * .06 * pos; bel = clamp(bel + bv * hh, -4.5 * B, 4.5 * B);
     }
     draw();
     return Math.abs(t - pos) > .0006 || Math.abs(vel) > .004 || Math.abs(ang) > .02 || Math.abs(av) > .08 || Math.abs(v) > 4 || Math.abs(bel) > .05 || Math.abs(bv) > .3 || (auto && seen && t < 1);
@@ -804,7 +825,7 @@ function neckInit(foot) {
   const ro = new ResizeObserver(measure), io = new IntersectionObserver(e => {
     seen = e[e.length - 1].isIntersecting;
     wake();
-  }, { rootMargin: "0px 0px -60px" });
+  }, { rootMargin: wide ? "0px" : "0px 0px -60px" }); // на телефоне снизу меню
   ro.observe(document.body); ro.observe(foot); io.observe(el); document.fonts?.ready.then(measure); measure(); draw();
   return { reset, destroy() { stop.abort(); ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); large.remove(); }, get state() { return { from, dist, max, auto, seen, pos, t, ang, bel, raf, W, S }; } };
 }
