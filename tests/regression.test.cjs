@@ -1232,7 +1232,7 @@ test('старый iPhone: нет записи, на которой Safari до 
 });
 test('намаз: у такбира, таъаввуза и амина есть живая запись', () => {
   const t = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/namaz.json'))).texts;
-  assert.equal(t.takbir.hm, 241); for (const k of ['taawwuz', 'amin']) assert.match(t[k].url, /^https:\/\/.+\.mp3$/);
+  assert.equal(t.takbir.hm, 241); assert.match(t.amin.url, /^https:\/\/.+\.mp3$/); assert.ok(!t.taawwuz.url && !t.taawwuz.hm);
   assert.match(source, /const txtURL = t =>/); assert.equal((source.match(/txtURL\(t\)/g) || []).length, 2);
 });
 test('время до намаза: ровный час без «0 мин»', () => {
@@ -1263,4 +1263,11 @@ test('картинки омовения и намаза: у каждой све�
     assert.deepEqual(dark, light, d);
   }
   assert.match(source, /isDark\(\) \? f\.replace\(\/\[\^\/\]\+\$\/, "dark\/\$&"\) : f/);
+});
+test('таъаввуз звучит голосом того же чтеца, что и басмала', () => {
+  const c = load(section('const TAAWWUZ = ', '// запись к тексту:') + '\nthis.f = taawwuzURL;', { S: { reciter: 'Husary_Muallim_128kbps' } });
+  const u = r => `https://everyayah.com/data/${r}/audhubillah.mp3`;
+  assert.equal(c.f(), u('Husary_128kbps'));
+  for (const r of ['Husary_128kbps', 'Alafasy_128kbps', 'Ghamadi_40kbps', 'Saood_ash-Shuraym_128kbps']) assert.equal(c.f(r), u(r));
+  assert.equal(c.f('Abdul_Basit_Murattal_192kbps'), u('Husary_128kbps'));
 });

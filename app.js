@@ -1,4 +1,4 @@
-/* iqra-build:210 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:211 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -3125,8 +3125,12 @@ function knPager(v, head, cur, fill) {
 let NZ = null;
 const loadNZ = () => NZ || (NZ = fetchJSON("data/namaz.json").catch(e => { NZ = null; throw e; }));
 const hisnURL = id => `https://www.hisnmuslim.com/audio/ar/${id}.mp3`;
-// запись к тексту: аят (EveryAyah), дуа («Хиснуль-муслим») или отдельный файл по прямой ссылке (таъаввуз, амин)
-const txtURL = t => t.au ? ayahURL(t.au.s, t.au.a) : t.hm ? hisnURL(t.hm) : t.url || null;
+// таъаввуз читает тот же чтец, что и басмалу. Своя запись на EveryAyah есть у этих; у обучающей записи Хусари её нет,
+// берём его же обычную. У остальных чтецов таъаввуза там нет: звучит Хусари, чтец сайта по умолчанию
+const TAAWWUZ = new Set(["Husary_128kbps", "Alafasy_128kbps", "Ghamadi_40kbps", "Saood_ash-Shuraym_128kbps"]);
+const taawwuzURL = (rec = S.reciter) => `https://everyayah.com/data/${TAAWWUZ.has(rec) ? rec : "Husary_128kbps"}/audhubillah.mp3`;
+// запись к тексту: аят и таъаввуз (EveryAyah), дуа («Хиснуль-муслим») или отдельный файл по прямой ссылке (амин)
+const txtURL = t => t.id === "taawwuz" ? taawwuzURL() : t.au ? ayahURL(t.au.s, t.au.a) : t.hm ? hisnURL(t.hm) : t.url || null;
 // длинная дуа: внизу рамки текст плавно гаснет, под рамкой кнопка «Показать полностью» — видно, что это ещё не всё
 function duaMore(body) {
   const btn = h("button", { class: "dua-more", type: "button", hidden: true, "aria-expanded": "false" }), full = () => body.classList.contains("open");
