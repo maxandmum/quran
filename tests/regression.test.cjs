@@ -1256,3 +1256,11 @@ test('список зикров: начало по-арабски взято и�
 test('список зикров: счёт и избранное читаются из прежних записей, звёздочка осталась в счётчике', () => {
   assert.match(source, /n = st\.d\[key\] \|\| 0, g = zkGoal\(d, tab, x\)/); assert.match(source, /fav\.append\(favBtn\(x\.id\)\)/);
 });
+test('картинки омовения и намаза: у каждой светлой есть пара без фона для тёмной темы', () => {
+  for (const d of ['wudu', 'namaz']) {
+    const dir = path.join(__dirname, '../img', d), dark = fs.readdirSync(path.join(dir, 'dark')).sort();
+    const light = fs.readdirSync(dir).filter(f => f.endsWith('.webp') && (d === 'wudu' || /^[mf]-/.test(f))).sort();
+    assert.deepEqual(dark, light, d);
+  }
+  assert.match(source, /isDark\(\) \? f\.replace\(\/\[\^\/\]\+\$\/, "dark\/\$&"\) : f/);
+});

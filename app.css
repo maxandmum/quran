@@ -1,4 +1,4 @@
-/* iqra-build:209 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:210 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4497,3 +4497,6 @@ body.flow-on main{padding-bottom:0}
 /* компьютер: заголовок экзамена, теста и сертификата над карточкой; календарь Рамадана во всю ширину */
 @media (min-width:760px){main:has(>.read.exam)>.bhead{box-sizing:border-box;width:100%;max-width:720px;margin-inline:auto}main:has(>.session)>.bhead{box-sizing:border-box;width:100%;max-width:620px;margin-inline:auto}}
 .ram-box{max-width:none}
+/* картинки омовения и намаза в тёмной теме: фигуры без мятного фона (папка dark), под ними спокойная зелень */
+[data-theme=dark] :is(.nz-pic,.wd-pic-box:not(.wd-pic-ph),.pz){background:radial-gradient(62% 80% at 50% 42%,#579c82,#2f6b56 62%,#1f5040)}
+@media (prefers-color-scheme:dark){[data-theme=system] :is(.nz-pic,.wd-pic-box:not(.wd-pic-ph),.pz){background:radial-gradient(62% 80% at 50% 42%,#579c82,#2f6b56 62%,#1f5040)}}

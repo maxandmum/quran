@@ -1,4 +1,4 @@
-/* iqra-build:209 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:210 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -870,7 +870,13 @@ function setTheme(th) {
   S.theme = th; save(); applyTheme();
   $$(".side-f .iconbtn[data-theme-btn]").forEach(b => b.innerHTML = icon(isDark() ? "sun" : "moon"));
   $$("[data-theme-opt]").forEach(b => b.setAttribute("aria-pressed", String((S.theme || "light") === b.dataset.themeOpt)));
+  dkPics();
 }
+// картинки омовения и намаза: в тёмной теме та же картинка без мятного фона, из папки dark (webp с прозрачностью);
+// png остаётся запасным для старых браузеров
+const picWebp = f => (isDark() ? f.replace(/[^/]+$/, "dark/$&") : f) + ".webp";
+const dkPic = (f, a) => h("picture", { "data-pic": f }, h("source", { type: "image/webp", srcset: picWebp(f) }), h("img", { src: f + ".png", decoding: "sync", ...a }));
+const dkPics = () => $$("picture[data-pic]").forEach(p => { const s = p.querySelector("source"), u = picWebp(p.dataset.pic); if (s.getAttribute("srcset") !== u) s.setAttribute("srcset", u); });
 function toggleTheme() { setTheme(isDark() ? "light" : "dark"); }
 function markNav(k) { $$("[data-k]").forEach(a => { if (a.dataset.k === k) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); tbPill.sync(true); sbPill.sync(true); }
 /* Левое меню на компьютере: одна стеклянная плашка на все разделы, она переезжает к открытому.
@@ -3191,8 +3197,7 @@ const POSE_ALT = {
   "salyam-vlevo": ["поворачивает голову налево для саляма", "сәлем беру үшін басын солға бұрады", "selam için başını sola çeviriyor"] };
 const posePic = (name, mini) => {
   const g = S.nzg === "f" ? "f" : "m", f = `img/namaz/${g}-${name}${mini ? "-mini" : ""}`;
-  return h("picture", {}, h("source", { type: "image/webp", srcset: f + ".webp" }),
-    h("img", { src: f + ".png", alt: mini ? "" : (g === "f" ? LX("Женщина", "Әйел", "Kadın") : LX("Мужчина", "Ер адам", "Erkek")) + " " + LX(...POSE_ALT[name]), width: mini ? "360" : "960", height: mini ? "313" : "660", decoding: "sync" }));
+  return dkPic(f, { alt: mini ? "" : (g === "f" ? LX("Женщина", "Әйел", "Kadın") : LX("Мужчина", "Ер адам", "Erkek")) + " " + LX(...POSE_ALT[name]), width: mini ? "360" : "960", height: mini ? "313" : "660" });
 };
 function stepPics(i) {
   const L = STEP_IMG[i] || ["kiyam"];
@@ -3203,9 +3208,9 @@ function stepPics(i) {
 // чтобы шаги и переключатели показывали их сразу
 function namazWarm() {
   const g = S.nzg === "f" ? "f" : "m", u = [];
-  Object.values(POSE_TILE).forEach(n => u.push(`img/namaz/${g}-${n}-mini.webp`));
-  STEP_IMG.flat(2).filter(x => typeof x === "string" && /^[a-z-]+$/.test(x)).forEach(n => u.push(`img/namaz/${g}-${n}.webp`));
-  Object.values(g === "f" ? WD_IMG_F : WD_IMG).forEach(L => (L || []).forEach(x => u.push(`img/wudu/${x[0]}.webp`)));
+  Object.values(POSE_TILE).forEach(n => u.push(picWebp(`img/namaz/${g}-${n}-mini`)));
+  STEP_IMG.flat(2).filter(x => typeof x === "string" && /^[a-z-]+$/.test(x)).forEach(n => u.push(picWebp(`img/namaz/${g}-${n}`)));
+  Object.values(g === "f" ? WD_IMG_F : WD_IMG).forEach(L => (L || []).forEach(x => u.push(picWebp(`img/wudu/${x[0]}`))));
   const list = [...new Set(u)].map(x => new URL(x, location.href).href);
   const next = k => { if (k < list.length) picDecode(list[k]).then(() => next(k + 1)); };
   (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => next(0));
@@ -3364,8 +3369,7 @@ const WD_IMG_F = {
   feet: [["zh-10-pravaya", { ru: "Женщина сидит на скамье и левой рукой моет правую стопу под краном", kk: "Әйел орындықта отырып, шүмек астында оң аяғын сол қолымен жуып тұр", tr: "Taburede oturan kadın sağ ayağını musluğun altında sol eliyle yıkıyor" }, WD_RL.fr], ["zh-10-levaya", { ru: "Женщина сидит на скамье и левой рукой моет левую стопу под краном", kk: "Әйел орындықта отырып, шүмек астында сол аяғын сол қолымен жуып тұр", tr: "Taburede oturan kadın sol ayağını musluğun altında sol eliyle yıkıyor" }, WD_RL.fl]],
   dua: [["zh-11", { ru: "Женщина в платке стоит с поднятыми ладонями и читает дуа", kk: "Орамалды әйел алақан жайып, дұға оқып тұр", tr: "Başörtülü kadın ayakta ellerini açmış, dua ediyor" }]],
 };
-const wdPic = ([f, alt]) => h("picture", {}, h("source", { type: "image/webp", srcset: `img/wudu/${f}.webp` }),
-  h("img", { src: `img/wudu/${f}.png`, alt: L(alt), width: "960", height: "660", decoding: "sync" }));
+const wdPic = ([f, alt]) => dkPic(`img/wudu/${f}`, { alt: L(alt), width: "960", height: "660" });
 function wdPics(k, g) {
   const P = (g === "f" ? WD_IMG_F : WD_IMG)[k];
   if (!P) return h("div", { class: "wd-pic-box wd-pic-ph", role: "img", "aria-label": LX("Картинка к этому шагу скоро появится", "Бұл қадамның суреті жақында шығады", "Bu adımın resmi yakında eklenecek"), html: icon("drop") + `<span>${esc(LX("Картинка скоро появится", "Сурет жақында шығады", "Resim yakında eklenecek"))}</span>` });
