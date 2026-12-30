@@ -1,4 +1,4 @@
-/* iqra-build:222 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:223 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -1492,9 +1492,10 @@ function ayahOfDay() {
   play.onclick = () => playURL(ayahURL(as, aa), box);
   box.append(h("div", { class: "aod-h", html: `${icon("star")}<b>${esc(LX("Аят дня", "Күн аяты", "Günün ayeti"))}</b>` }, play));
   const arEl = h("div", { class: "aod-ar", lang: "ar" }, skLine("78%")), tlEl = h("p", { class: "aod-tl" }, skLine("64%"));
-  box.append(arEl, tlEl, h("a", { class: "aod-src", href: `#/sura/${as}/${aa}` }, `${LX("Сура", "Сүре", "Sure")} ${L(su.name)} · ${LX("аят", "аят", "ayet")} ${aa}`));
+  box.append(arEl, tlEl, h("a", { class: "aod-src", href: `#/sura/${as}/${aa}` }, h("span", {}, L(su.name)), " ", h("span", { class: "num" }, `${as}:${aa}`)));
   // текст 100 аятов дня лежит в маленьком файле data/aod.json — не качаем ради одного аята всю суру (до 400 КБ)
-  const showAr = t => { arEl.innerHTML = esc(t) + " " + ayahMark(aa); fitAod(box, true); };
+  const showAr = t => { const w = t.trim().split(" "), last = w.pop(); // номер аята держится за последнее слово и не остаётся один на строке
+    arEl.innerHTML = `${esc(w.join(" "))} <span class="aod-end">${esc(last)} ${ayahMark(aa)}</span>`; fitAod(box, true); };
   loadAOD().then(m => { const t = m[as + ":" + aa]; if (!t) throw 0; showAr(t); })
     .catch(() => loadSura(as).then(d => showAr(d.ayat[aa - 1].sp.map(x => x[0]).join(""))))
     .catch(() => { arEl.replaceChildren(skErr()); });
