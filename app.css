@@ -1,4 +1,4 @@
-/* iqra-build:229 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:230 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4752,6 +4752,8 @@ body.has-lp footer.site{padding-bottom:134px}body.has-lp:not(.flow-on) main{padd
   .flow-foot:is(.ok,.bad){display:flex;align-items:center;gap:14px}
   .flow-foot:is(.ok,.bad)>.flow-msg{flex:1;min-width:0;margin:0;font-size:15px;line-height:1.25}
   .flow-foot:is(.ok,.bad)>.flow-acts{flex:0 0 min(44%,300px)}
+  /* большой телефон (от 900): кнопка урока стоит ровно под уроком, а не сдвинута вправо, как рядом с широким меню компьютера */
+  @media (min-width:900px){.flow-foot{left:calc(68px + env(safe-area-inset-left,0px));padding-left:max(16px,calc((100vw - 640px)/2 - 68px - env(safe-area-inset-left,0px)));padding-right:max(16px,env(safe-area-inset-right,0px),calc((100vw - 640px)/2))}}
   /* урок: схема слева во всю высоту, название места и пояснение справа */
   .fc-mk>div:has(.flow-try){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:0 20px;align-items:start}
   .fc-mk>div:has(.flow-try)>.mk{display:contents}
