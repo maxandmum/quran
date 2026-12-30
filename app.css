@@ -1,4 +1,4 @@
-/* iqra-build:228 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:229 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4740,3 +4740,39 @@ body.has-lp footer.site{padding-bottom:134px}body.has-lp:not(.flow-on) main{padd
   .pt-wrap.pt-pc{align-items:stretch}.pt-pc>.pt-l{grid-template-rows:minmax(0,1fr) auto}.pt-pc>.pt-l>.pw{display:flex;flex-direction:column}.pt-pc .pw-list{flex:1;display:flex;flex-direction:column}.pt-pc .pw-list li{flex:1}
 }
 @media (orientation:landscape) and (min-width:600px) and (max-width:767px){.nz-aside .np-row .np-card .np-t small,.nz-aside .np-row .np-card .np-t small:first-child{white-space:normal;overflow:visible;line-height:1.25}}
+
+/* ═════ v229: телефон лёжа — ответы, схема рта, окно праздника ═════ */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
+  /* урок: буквы слева, ответы справа */
+  .fc-quiz>div:has(>.flow-plate){display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;align-items:center}
+  .fc-quiz>div:has(>.flow-plate)>.flow-head{grid-column:1/-1}
+  .fc-quiz>div>.flow-plate{width:min(150px,38vh);margin:0}
+  .fc-quiz>div>.flow-plate~.flow-opts.txt:not(.long) .opt{min-height:66px;padding:6px 10px;font-size:15.5px;line-height:1.25}
+  /* после ответа: слова и кнопка в одну строку, панель не поднимается на ответы */
+  .flow-foot:is(.ok,.bad){display:flex;align-items:center;gap:14px}
+  .flow-foot:is(.ok,.bad)>.flow-msg{flex:1;min-width:0;margin:0;font-size:15px;line-height:1.25}
+  .flow-foot:is(.ok,.bad)>.flow-acts{flex:0 0 min(44%,300px)}
+  /* урок: схема слева во всю высоту, название места и пояснение справа */
+  .fc-mk>div:has(.flow-try){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:0 20px;align-items:start}
+  .fc-mk>div:has(.flow-try)>.mk{display:contents}
+  .fc-mk>div:has(.flow-try) .mk-svg{grid-column:1;grid-row:1/5;width:auto;height:min(222px,calc(100vh - 156px - env(safe-area-inset-bottom,0px)));aspect-ratio:800/624;margin:2px 0 0;padding:6px;box-sizing:border-box;border-radius:20px;background:var(--surface)}
+  .fc-mk>div:has(.flow-try) :is(.mk-a,.mk-pic .mk-lead,.mk-tip){display:none}
+  .fc-mk>div:has(.flow-try) .mk-pt.on{transform-box:fill-box;transform-origin:center;transform:scale(2.3)}
+  .fc-mk>div:has(.flow-try) .mk-z{display:none}
+  .fc-mk>div:has(.flow-try)>.flow-head{grid-column:2;grid-row:1;margin-bottom:6px;font-size:19px;line-height:1.2}
+  .fc-mk>div:has(.flow-try) .mk-leg{grid-column:2;grid-row:2;margin:0;display:block}
+  .fc-mk>div:has(.flow-try) .mk>p{display:none}
+  .fc-mk .flow-try{grid-column:2;grid-row:3;margin:8px 0 0;padding:8px 12px;font-size:14.5px;line-height:1.35}
+  .fc-mk>div:has(.flow-try) .mk-zoom{grid-column:2;grid-row:4;margin:8px 0 0;justify-self:start;height:34px;min-height:0;padding-block:0}
+  /* праздник: рисунок слева, текст справа, шапка с крестиком стоит на месте */
+  .as-card:has(>.holi){display:flex;flex-direction:column;overflow:hidden;max-width:660px;padding:14px 20px 0}
+  .as-card:has(>.holi)>.as-top{flex:none;margin-bottom:0}
+  .as-card>.holi{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding-block:14px 16px;gap:8px;
+    -webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 16px),transparent)} /* текст мягко исчезает у шапки и у нижнего края */
+  .as-card>.holi.with-art{grid-template-columns:200px minmax(0,1fr);column-gap:20px;align-items:start}
+  .holi.with-art>*{grid-column:2}
+  .holi.with-art>.holi-art{grid-column:1;grid-row:1/9;height:min(210px,50vh);margin:0;position:sticky;top:0}
+  .holi.with-art>.holi-ar{line-height:1.5}
+}
+/* «Напомнить» в окне праздника: у кнопки видны фон и край */
+.holi-b .btn.ghost{background:var(--pin);border-color:transparent;box-shadow:inset 0 0 0 1px var(--pr2)}
