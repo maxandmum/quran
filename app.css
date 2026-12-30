@@ -1,4 +1,4 @@
-/* iqra-build:231 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:232 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -960,7 +960,7 @@ a{color:var(--primary)}
 @media (min-width:1280px){
   body[data-page="sura"] main{max-width:1240px}
   .sura-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start}
-  .sura-side{display:grid;gap:10px;position:sticky;top:20px;max-height:calc(100vh - 40px);grid-template-rows:auto minmax(0,1fr)}
+  .sura-side{display:grid;gap:10px;position:sticky;top:calc(20px + env(safe-area-inset-top,0px));max-height:calc(100vh - 40px - env(safe-area-inset-top,0px));grid-template-rows:auto minmax(0,1fr)}
   .sura-side .sfind{margin:0}
   .sura-side .sfind .seg{display:none}
   .sura-side .slist{grid-template-columns:1fr;overflow-y:auto;padding:2px;gap:6px;align-content:start}
@@ -4163,7 +4163,7 @@ body.flow-on main{padding-bottom:0}
     --sg-bg:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 38%,rgba(255,255,255,.04)),rgba(9,38,29,.65);--sg-r1:rgba(255,255,255,.3);--sg-r2:rgba(255,255,255,.09);--sg-rim:rgba(255,255,255,.72);--sg-rim2:rgba(255,255,255,.16);
     --sg-sh:0 14px 36px rgba(0,14,9,.28);--sg-glow:inset 0 0 18px rgba(255,255,255,.03);
     --sp-bg:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.045) 40%,rgba(255,255,255,.11));--sp-sh:inset 0 0 10px rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.3)}
-  .side-gl{display:block;position:fixed;z-index:29;left:calc(12px + env(safe-area-inset-left,0px));top:12px;bottom:12px;width:212px;border-radius:26px;overflow:hidden;pointer-events:none;box-shadow:var(--sg-sh)}
+  .side-gl{display:block;position:fixed;z-index:29;left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));bottom:12px;width:212px;border-radius:26px;overflow:hidden;pointer-events:none;box-shadow:var(--sg-sh)}
   .sg-l{position:absolute;inset:0;overflow:hidden;contain:strict;filter:blur(.5px) saturate(1.16) brightness(var(--sg-br))} /* углы скругляет .side-gl, уже после преломления */
   .side-gl.on .sg-l{filter:url(#sg-lens) blur(.5px) saturate(1.16) brightness(var(--sg-br))}
   .sg-l i{position:absolute;left:calc(-12px - env(safe-area-inset-left,0px));top:-12px;width:var(--sg-w,100vw);height:var(--sg-h,100vh);background:url("img/ui/zerno.png"),var(--fon)}
@@ -4174,7 +4174,7 @@ body.flow-on main{padding-bottom:0}
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
   /* v193: у самой панели кромка тише, как у карточек «Главной»; яркая остаётся только у открытого раздела */
   .side-gl::after{background:linear-gradient(155deg,var(--sg-r1),var(--sg-r2) 30%,var(--sg-r2) 72%,var(--sg-r1))}
-  .side{left:calc(12px + env(safe-area-inset-left,0px));top:12px;bottom:12px;width:212px;padding:20px 12px 12px;border:0;border-radius:26px;background:none;scrollbar-width:none}
+  .side{left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));bottom:12px;width:212px;padding:20px 12px 12px;border:0;border-radius:26px;background:none;scrollbar-width:none}
   .side::-webkit-scrollbar{display:none}
   .side .brand{padding:0 12px 20px}
   .side .brand .mark{width:36px;height:36px}
@@ -4660,7 +4660,7 @@ body.has-lp footer.site{padding-bottom:134px}body.has-lp:not(.flow-on) main{padd
 
 /* ═════ v226: телефон лёжа ═════ */
 /* «Ещё» на низком экране: две колонки во всю ширину рядом с меню, шапка с крестиком стоит на месте */
-.more-bg.ml-bg{display:grid;grid-template-rows:minmax(0,1fr);align-items:center;justify-items:center;padding:8px max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.more-bg.ml-bg{display:grid;grid-template-rows:minmax(0,1fr);align-items:center;justify-items:center;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .more.ml{position:relative;inset:auto;display:flex;flex-direction:column;width:min(860px,100%);max-height:100%;padding:0;overflow:hidden;border-radius:26px;opacity:0;transform:translateY(10px) scale(.99);transition:transform .22s,opacity .22s}
 .more-bg.in .more.ml{transform:none;opacity:1}.more-bg.out .more.ml{transform:translateY(10px) scale(.99);opacity:0}
 .ml .more-h{flex:none;margin:0;padding:8px 10px 0 20px}.ml .more-h h2{font-size:21px;line-height:1.2}.ml .more-x{width:36px;height:36px}
@@ -4778,3 +4778,11 @@ body.has-lp footer.site{padding-bottom:134px}body.has-lp:not(.flow-on) main{padd
 }
 /* «Напомнить» в окне праздника: у кнопки видны фон и край */
 .holi-b .btn.ghost{background:var(--pin);border-color:transparent;box-shadow:inset 0 0 0 1px var(--pr2)}
+
+/* v232: приложение для Android рисует страницу под строкой с часами: содержимое начинается ниже неё (в браузере и на iPhone отступ равен нулю) */
+body{padding-top:env(safe-area-inset-top,0px)}
+/* открыто окно: страница сама держит прокрутку, отступ уже внутри неё, второй раз шапка вниз не съезжает */
+:is(html.sheet-open,html:has(body.zk-modal-open)) .top{top:0}
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
+  .auth-sheet{padding-top:env(safe-area-inset-top,0px)}.as-card{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px))}
+}
