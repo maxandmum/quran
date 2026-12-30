@@ -1,4 +1,4 @@
-/* iqra-build:233 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:234 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -58,6 +58,9 @@ const TRL = o => S.lang === "tr" && o && typeof o === "object" && (o.tr || o.ru)
 const TLC = o => { let x = TRL(o); if (!x) return ""; if (S.lang !== "tr") x = x.replace(/h/g, "х").replace(/H/g, "Х");
   return x.normalize("NFD").replace(S.lang === "tr" ? /[\u0307\u0323\u0331]/g : /[\u0304\u0307\u0323\u0331]/g, "").replace(/[ʿʾ]/g, "").normalize("NFC"); };
 const capFirst = x => x ? x.replace(/^(\P{L}*)(\p{L})/u, (m, a, b) => a + b.toLocaleUpperCase()) : x;
+// окончание у числа по-казахски зависит от того, как число читается: 20-дан, 25-тен, 10-нан; 0 — «-нан», 1 — «-нің», 2 — «-і»
+const KK_NUM = { 0: "ден дің і", 1: "ден дің і", 2: "ден нің сі", 3: "тен тің і", 4: "тен тің і", 5: "тен тің і", 6: "дан ның сы", 7: "ден нің сі", 8: "ден дің і", 9: "дан дың ы", 10: "нан ның ы", 20: "дан ның сы", 30: "дан дың ы", 40: "тан тың ы", 50: "ден дің і", 60: "тан тың ы", 70: "тен тің і", 80: "нен нің і", 90: "нан ның ы", 100: "ден дің і" };
+const kkN = (n, i) => `${n}-${KK_NUM[n % 10 || n % 100 || (n ? 100 : 0)].split(" ")[i]}`;
 const LX = (r, k, t) => S.lang === "ru" ? r : S.lang === "tr" ? t : k;
 const L = o => o == null ? "" : (typeof o === "string" ? o : (o[S.lang] ?? (S.lang === "tr" ? o.ru : undefined) ?? o.kk ?? ""));
 const applyArz = () => document.documentElement.style.setProperty("--arz", String(S.arz || 1));
@@ -1998,7 +2001,7 @@ async function pageLesson(v, n, initialStep) {
   const showStep = (i, focus = true) => {
     active = i;
     for (let j = 0; j < steps.length; j++) { panels[j].hidden = j !== i; buttons[j].setAttribute("aria-current", j === i ? "step" : "false"); }
-    position.textContent = LX(`Шаг ${i + 1} из ${steps.length} · ${labels[steps[i].id]}`, `${steps.length} қадамның ${i + 1}-і · ${labels[steps[i].id]}`, `${steps.length} adımdan ${i + 1}. adım · ${labels[steps[i].id]}`);
+    position.textContent = LX(`Шаг ${i + 1} из ${steps.length} · ${labels[steps[i].id]}`, `${steps.length} қадамның ${kkN(i + 1, 2)} · ${labels[steps[i].id]}`, `${steps.length} adımdan ${i + 1}. adım · ${labels[steps[i].id]}`);
     if (focus) {
       stopAudio(); S.lessonSteps = S.lessonSteps || {}; S.lessonSteps[n] = steps[i].id; save();
       focusLessonContent(heads[i], progressWrap);
@@ -2404,7 +2407,7 @@ async function mistakeSession(v, only) {
         h("a", { class: "btn", href: "#/mistakes" }, LX("Мои задания", "Менің тапсырмаларым", "Alıştırmalarım")), h("a", { class: "btn ghost", href: "#/" }, T("home")))); return;
     }
     const item = items[i], q = item.make(); let answered = false;
-    box.append(h("div", { class: "tprog" }, h("span", {}, LX(`Задание ${i + 1} из ${items.length}`, `${items.length} тапсырманың ${i + 1}-і`, `${items.length} alıştırmadan ${i + 1}.`)), h("a", { href: "#/mistakes" }, LX("Завершить", "Аяқтау", "Bitir"))),
+    box.append(h("div", { class: "tprog" }, h("span", {}, LX(`Задание ${i + 1} из ${items.length}`, `${items.length} тапсырманың ${kkN(i + 1, 2)}`, `${items.length} alıştırmadan ${i + 1}.`)), h("a", { href: "#/mistakes" }, LX("Завершить", "Аяқтау", "Bitir"))),
       h("progress", { class: "study-meter", max: items.length, value: i, "aria-label": titleForMistakeProgress() }),
       h("p", { class: "muted small" }, item.source));
     const status = h("p", { class: "small mistake-answer-status", role: "status", "aria-live": "polite" });
@@ -2622,7 +2625,7 @@ function testEl(b, key, ctx) {
     if (!pass && rows.length) { again.disabled = true; again.textContent = LX("Сначала откройте все ошибки", "Алдымен барлық қатені ашыңыз", "Önce tüm hataları açın"); }
     box.innerHTML = "";
     box.append(h("div", { class: "result" }, h("div", { class: "big", style: `color:${pass ? "var(--ok)" : "var(--bad)"}` }, pct + "%"),
-      h("p", { class: "muted small" }, LX(`Верно ${score} из ${total} · нужно ${passPct}%`, `${total}-нан ${score} дұрыс · ${passPct}% керек`, `${total} sorudan ${score} doğru · %${passPct} gerekli`)),
+      h("p", { class: "muted small" }, LX(`Верно ${score} из ${total} · нужно ${passPct}%`, `${kkN(total, 0)} ${score} дұрыс · ${passPct}% керек`, `${total} sorudan ${score} doğru · %${passPct} gerekli`)),
       h("p", {}, pass ? T("testPass") : T("testFail")),
       rows.length ? h("div", { class: "t-misses" }, h("b", {}, LX("Разбор ошибок", "Қателерді талдау", "Hata analizi")), rows) : null,
       again));
@@ -3106,7 +3109,7 @@ async function pageSura(v, n, hifz, goto) {
     play: ayah => playURL(ayahURL(n, ayah), null, rate),
     onItem: ({ ayah, repeat }) => {
       idx = ayah - 1; need(ayah + 1); mark(ayah); light(idx);
-      audioStatus.textContent = LX(`Аят ${ayah} из ${s.c} · ${repeatMode === "range" ? "круг" : "повтор"} ${repeat} / ${rep}`, `${s.c} аяттың ${ayah}-і · қайталау ${repeat} / ${rep}`, `${s.c} ayetten ${ayah}. ayet · tekrar ${repeat} / ${rep}`);
+      audioStatus.textContent = LX(`Аят ${ayah} из ${s.c} · ${repeatMode === "range" ? "круг" : "повтор"} ${repeat} / ${rep}`, `${s.c} аяттың ${kkN(ayah, 2)} · қайталау ${repeat} / ${rep}`, `${s.c} ayetten ${ayah}. ayet · tekrar ${repeat} / ${rep}`);
       if (following && lastPlayed !== ayah) follow(cards[idx]); // ▶ у аята нажимают, когда он уже на экране: его не двигаем
       lastPlayed = ayah;
     },
@@ -3947,7 +3950,7 @@ async function pageZikr(v, sub, id) {
   if (tab === "morning" || tab === "evening") {
     const done = list.filter(x => (st.d[zkKey(tab, x.id)] || 0) >= zkGoal(d, tab, x)).length;
     v.append(h("p", { class: "muted small zk-when" }, tab === "evening" ? LX("После асра и до заката; можно и после магриба", "Екінтіден кейін күн батқанға дейін; ақшамнан кейін де болады", "İkindiden sonra güneş batana kadar; akşamdan sonra da olur") : LX("После утреннего намаза и до восхода; можно до полудня", "Таң намазынан кейін күн шыққанға дейін; түске дейін де болады", "Sabah namazından sonra güneş doğana kadar; öğleye kadar da olur")),
-      h("div", { class: "azk-pr" }, h("div", { class: "bar" }, h("i", { style: `width:${Math.round(done / list.length * 100)}%` })), h("small", { class: "muted" }, LX(`Сегодня прочитано ${done} из ${list.length}`, `Бүгін ${list.length}-нің ${done}-і оқылды`, `Bugün okunan: ${done} / ${list.length}`))));
+      h("div", { class: "azk-pr" }, h("div", { class: "bar" }, h("i", { style: `width:${Math.round(done / list.length * 100)}%` })), h("small", { class: "muted" }, LX(`Сегодня прочитано ${done} из ${list.length}`, `Бүгін ${kkN(list.length, 1)} ${kkN(done, 2)} оқылды`, `Bugün okunan: ${done} / ${list.length}`))));
   }
   const box = h("div", { class: "zk-list" + (list.length ? "" : " none") });
   list.forEach(x => {
@@ -4166,7 +4169,7 @@ function azkCounter(t, card) {
 }
 function azkProgress(set, tot) {
   const c = azkState().c, n = Object.entries(c).filter(([k, x]) => x === "done" && (set === "evening") === k.startsWith("ev_")).length;
-  const el = h("div", { class: "azk-pr" }, h("div", { class: "bar" }, h("i", { style: `width:${Math.round(n / tot * 100)}%` })), h("small", { class: "muted" }, LX(`Сегодня прочитано ${n} из ${tot}`, `Бүгін ${tot}-нің ${n}-і оқылды`, `Bugün okunan: ${n} / ${tot}`)));
+  const el = h("div", { class: "azk-pr" }, h("div", { class: "bar" }, h("i", { style: `width:${Math.round(n / tot * 100)}%` })), h("small", { class: "muted" }, LX(`Сегодня прочитано ${n} из ${tot}`, `Бүгін ${kkN(tot, 1)} ${kkN(n, 2)} оқылды`, `Bugün okunan: ${n} / ${tot}`)));
   el.dataset.set = set; el.dataset.tot = tot; return el;
 }
 async function nzDuas(v) {
@@ -5402,9 +5405,9 @@ function buzz(good) {
 const modDoneN = M => { let d = 0; for (let i = M.from; i <= M.to; i++) if (isDone(i)) d++; return d; };
 function examRow(M) {
   const ru = S.lang === "ru", e = (S.exams || {})[M.id], tot = M.to - M.from + 1, d = modDoneN(M);
-  const sub = e && e.passed ? (LX(`Сдан: ${e.best} из ${EXAM_N}`, `Тапсырылды: ${EXAM_N}-нан ${e.best}`, `Geçti: ${e.best} / ${EXAM_N}`))
-    : e ? (LX(`Лучший результат: ${e.best} из ${EXAM_N}`, `Ең жақсы нәтиже: ${EXAM_N}-нан ${e.best}`, `En iyi sonuç: ${e.best} / ${EXAM_N}`))
-    : d < tot ? (LX(`Лучше после всех уроков модуля (${d} из ${tot})`, `Модульдің барлық сабағынан кейін (${tot}-нан ${d})`, `Modülün tüm derslerinden sonra daha iyi (${d} / ${tot})`)) : (LX("Все уроки пройдены — можно сдавать", "Барлық сабақ өтілді — тапсыруға болады", "Tüm dersler bitti — sınava girebilirsiniz"));
+  const sub = e && e.passed ? (LX(`Сдан: ${e.best} из ${EXAM_N}`, `Тапсырылды: ${kkN(EXAM_N, 0)} ${e.best}`, `Geçti: ${e.best} / ${EXAM_N}`))
+    : e ? (LX(`Лучший результат: ${e.best} из ${EXAM_N}`, `Ең жақсы нәтиже: ${kkN(EXAM_N, 0)} ${e.best}`, `En iyi sonuç: ${e.best} / ${EXAM_N}`))
+    : d < tot ? (LX(`Лучше после всех уроков модуля (${d}\u00a0из\u00a0${tot})`, `Модульдің барлық сабағынан кейін (${kkN(tot, 0)} ${d})`, `Modülün tüm derslerinden sonra daha iyi (${d} / ${tot})`)) : (LX("Все уроки пройдены — можно сдавать", "Барлық сабақ өтілді — тапсыруға болады", "Tüm dersler bitti — sınava girebilirsiniz"));
   return h("a", { class: "exam-row" + (e && e.passed ? " passed" : ""), href: `#/exam/${M.id}`, html: `<span class="ex-ic ci">${cic(e && e.passed ? "medal" : "star")}</span><span class="ex-t"><b>${esc(LX("Проверить знания", "Білімді тексеру", "Bilgiyi kontrol et"))}</b><small>${esc(sub)}</small></span>${icon("chev")}` });
 }
 function pageExam(v, m) {
@@ -5421,7 +5424,7 @@ function pageExam(v, m) {
       h("div", { class: "zst has-pic", "aria-hidden": "true", html: pic("ekzamen-zastavka") }),
       h("p", {}, LX(`${EXAM_N} вопросов по материалу модуля, в каждом 4 варианта. Чтобы сдать, нужно ответить верно хотя бы на ${EXAM_PASS}. На каждый вопрос ${TEST_SEC} секунд. После сдачи вы получите сертификат.`, `Модуль бойынша ${EXAM_N} сұрақ, әрқайсысында 4 нұсқа. Тапсыру үшін кемінде ${EXAM_PASS} сұраққа дұрыс жауап беру керек. Тапсырған соң сертификат аласыз. Әр сұраққа ${TEST_SEC} секунд.`, `Modül konularından ${EXAM_N} soru, her birinde 4 seçenek. Geçmek için en az ${EXAM_PASS} doğru cevap gerekir. Geçince sertifika alırsınız. Soru başına ${TEST_SEC} saniye.`)),
       h("p", { class: "muted small ex-hint", html: icon("bulb") + " " + esc(LX(`На экзамен даётся ${EXAM_HINTS} подсказки — короткая теория из уроков.`, `Емтиханға ${EXAM_HINTS} кеңес беріледі — сабақтардан қысқа теория.`, `Sınavda ${EXAM_HINTS} ipucu hakkınız var — derslerden kısa teori.`)) }),
-      d < tot ? h("div", { class: "box warn" }, LX(`Пройдено уроков модуля: ${d} из ${tot}. Сдавать можно и сейчас, но лучше сначала закончить уроки.`, `Модуль сабақтары: ${tot}-нан ${d} өтілді. Қазір де тапсыруға болады, бірақ алдымен сабақтарды аяқтаған жөн.`, `Modül dersleri: ${d} / ${tot}. Şimdi de girebilirsiniz ama önce dersleri bitirmek daha iyi.`)) : null,
+      d < tot ? h("div", { class: "box warn" }, LX(`Пройдено уроков модуля: ${d} из ${tot}. Сдавать можно и сейчас, но лучше сначала закончить уроки.`, `Модуль сабақтары: ${kkN(tot, 0)} ${d} өтілді. Қазір де тапсыруға болады, бірақ алдымен сабақтарды аяқтаған жөн.`, `Modül dersleri: ${d} / ${tot}. Şimdi de girebilirsiniz ama önce dersleri bitirmek daha iyi.`)) : null,
       e ? h("p", { class: "muted small" }, (LX("Лучший результат: ", "Ең жақсы нәтиже: ", "En iyi sonuç: ")) + `${e.best} / ${EXAM_N}` + (e.passed ? (LX(" — сдан", " — тапсырылды", " — geçti")) : "")) : null,
       h("div", { class: "row" }, h("button", { class: "btn", onclick: run, html: icon("play") + esc(LX("Начать экзамен", "Емтиханды бастау", "Sınava başla")) }),
         e && e.passed ? h("button", { class: "btn ghost", onclick: () => cert(e) }, LX("Мой сертификат", "Сертификатым", "Sertifikam")) : null)));
@@ -5465,7 +5468,7 @@ function pageExam(v, m) {
     save();
     box.innerHTML = "";
     box.append(h("div", { class: "panel result" }, h("div", { class: "big" }, `${ok} / ${EXAM_N}`),
-      h("p", { class: "ex-verdict " + (passed ? "ok" : "bad") }, passed ? (LX("Экзамен сдан! Машаллах.", "Емтихан тапсырылды! Машаллаһ.", "Sınavı geçtiniz! Maşallah.")) : (LX(`Экзамен не сдан: нужно не меньше ${EXAM_PASS} из ${EXAM_N}.`, `Емтихан тапсырылмады: ${EXAM_N}-нан кемінде ${EXAM_PASS} керек.`, `Sınav geçilmedi: en az ${EXAM_PASS} / ${EXAM_N} gerekli.`))),
+      h("p", { class: "ex-verdict " + (passed ? "ok" : "bad") }, passed ? (LX("Экзамен сдан! Машаллах.", "Емтихан тапсырылды! Машаллаһ.", "Sınavı geçtiniz! Maşallah.")) : (LX(`Экзамен не сдан: нужно не меньше ${EXAM_PASS} из ${EXAM_N}.`, `Емтихан тапсырылмады: ${kkN(EXAM_N, 0)} кемінде ${EXAM_PASS} керек.`, `Sınav geçilmedi: en az ${EXAM_PASS} / ${EXAM_N} gerekli.`))),
       Object.keys(miss).length ? h("div", { class: "ex-miss" }, h("small", { class: "muted" }, LX("Что повторить:", "Нені қайталау керек:", "Neyi tekrar etmeli:")),
         ...Object.entries(miss).sort((a, b) => b[1] - a[1]).map(([id, n]) => { const t = TRAINERS.find(x => x.id === id); return h("a", { href: `#/practice/${id}`, html: `<b>${esc(L({ kk: t.t[0], ru: t.t[1], tr: t.t[2] }))}</b><span class="num">−${n}</span>${icon("chev")}` }); })) : null,
       h("div", { class: "row", style: "justify-content:center" },
@@ -5588,12 +5591,12 @@ function pageCourseCert(v) {
   v.append(backHead("#/course", LX("Сертификат за курс", "Курс сертификаты", "Kurs sertifikası"), LX("Все четыре модуля", "Барлық төрт модуль", "Dört modülün tamamı")), box);
   if (got >= all) return showCert(box, certData(null, courseExams()), "#/course");
   box.classList.add("cert-list");
-  box.append(h("section", { class: "card stack" }, h("p", {}, LX(`Сдайте экзамены всех четырёх модулей. Сейчас сдано: ${got} из ${all}.`, `Барлық төрт модульдің емтиханын тапсырыңыз. Қазір: ${all}-тен ${got}.`, `Dört modülün sınavlarını geçin. Şu an: ${got} / ${all}.`))), ...COURSE.modules.map(M => { const r = examRow(M); r.querySelector("b").textContent = `${T("module")} ${M.id}. ${L(M.title)}`; return r; }));
+  box.append(h("section", { class: "card stack" }, h("p", {}, LX(`Сдайте экзамены всех четырёх модулей. Сейчас сдано: ${got} из ${all}.`, `Барлық төрт модульдің емтиханын тапсырыңыз. Қазір: ${kkN(all, 0)} ${got}.`, `Dört modülün sınavlarını geçin. Şu an: ${got} / ${all}.`))), ...COURSE.modules.map(M => { const r = examRow(M); r.querySelector("b").textContent = `${T("module")} ${M.id}. ${L(M.title)}`; return r; }));
 }
 // строка в конце курса: общий сертификат; пока экзамены не сданы — сколько осталось
 function courseCertRow() {
   const got = courseExams().length, all = COURSE.modules.length, ok = got >= all;
-  return h("a", { class: "exam-row cert-row" + (ok ? " passed" : ""), href: "#/certificate", html: `<span class="ex-ic ci">${cic("medal")}</span><span class="ex-t"><b>${esc(LX("Сертификат за весь курс", "Бүкіл курс сертификаты", "Tüm kurs sertifikası"))}</b><small>${esc(ok ? LX("Готов: можно сохранить", "Дайын: сақтауға болады", "Hazır: kaydedebilirsiniz") : LX(`Сдано экзаменов: ${got} из ${all}`, `Тапсырылған емтихан: ${all}-тен ${got}`, `Geçilen sınav: ${got} / ${all}`))}</small><i class="cr-bar"><i style="width:${got / all * 100}%"></i></i></span>${icon("chev")}` });
+  return h("a", { class: "exam-row cert-row" + (ok ? " passed" : ""), href: "#/certificate", html: `<span class="ex-ic ci">${cic("medal")}</span><span class="ex-t"><b>${esc(LX("Сертификат за весь курс", "Бүкіл курс сертификаты", "Tüm kurs sertifikası"))}</b><small>${esc(ok ? LX("Готов: можно сохранить", "Дайын: сақтауға болады", "Hazır: kaydedebilirsiniz") : LX(`Сдано экзаменов: ${got} из ${all}`, `Тапсырылған емтихан: ${kkN(all, 0)} ${got}`, `Geçilen sınav: ${got} / ${all}`))}</small><i class="cr-bar"><i style="width:${got / all * 100}%"></i></i></span>${icon("chev")}` });
 }
 
 const BACKUP_FORMAT = "iqra-progress", BACKUP_VERSION = 1, BACKUP_MAX_BYTES = 2 * 1024 * 1024;
@@ -6414,7 +6417,7 @@ async function pageCalendar(v, sub, arg) {
     const prev = h("button", { class: "iconbtn", type: "button", "aria-label": LX("Предыдущий месяц", "Алдыңғы ай", "Önceki ay"), html: icon("chevl"), onclick: () => { CAL_MONTH = new Date(y, m - 1, 1, 12); draw(); } });
     const next = h("button", { class: "iconbtn", type: "button", "aria-label": LX("Следующий месяц", "Келесі ай", "Sonraki ay"), html: icon("chev"), onclick: () => { CAL_MONTH = new Date(y, m + 1, 1, 12); draw(); } });
     const tbl = h("a", { class: "iconbtn cal-tbl-ic", href: `#/calendar/table/${ymKey(first)}`, "aria-label": LX("Таблица намазов на месяц", "Айлық намаз кестесі", "Aylık namaz vakitleri"), title: LX("Таблица намазов на месяц", "Айлық намаз кестесі", "Aylık namaz vakitleri"), html: icon("calendar") });
-    const grid = h("div", { class: "cal-grid", role: "grid" }, wdNames.map(n => h("span", { class: "cal-wd" }, n)));
+    const grid = h("div", { class: "cal-grid", role: "group", "aria-label": dateLong(first, { month: "long", year: "numeric" }) }, wdNames.map(n => h("span", { class: "cal-wd" }, n)));
     const lead = (first.getDay() + 6) % 7; for (let k = 0; k < lead; k++) grid.append(h("span", { class: "cal-pad" }));
     for (let dd = 1; dd <= days; dd++) {
       const d = new Date(y, m, dd, 12), p = hijriParts(d), ev = holiOn(d), fast = sunnaFast(d);
@@ -7446,7 +7449,7 @@ async function pageQuiz(v, mode) {
   v.append(h("section", { class: "qz-hero" },
     h("div", { class: "qz-hero-t" },
       h("span", { class: "flow-kick" }, LX("Викторина дня", "Күннің викторинасы", "Günün yarışması") + " · " + dateLong(new Date())),
-      h("h2", {}, dayScore != null ? LX(`Сегодня: ${dayScore} из ${QZ_N}`, `Бүгін: ${QZ_N}-нан ${dayScore}`, `Bugün: ${QZ_N} soruda ${dayScore}`) : LX("10 вопросов на сегодня", "Бүгінгі 10 сұрақ", "Bugünün 10 sorusu")),
+      h("h2", {}, dayScore != null ? LX(`Сегодня: ${dayScore} из ${QZ_N}`, `Бүгін: ${kkN(QZ_N, 0)} ${dayScore}`, `Bugün: ${QZ_N} soruda ${dayScore}`) : LX("10 вопросов на сегодня", "Бүгінгі 10 сұрақ", "Bugünün 10 sorusu")),
       h("p", {}, dayScore != null ? LX("Завтра будут новые вопросы. Сегодняшние можно пройти ещё раз — без очков.", "Ертең жаңа сұрақтар болады. Бүгінгісін қайта өтуге болады — ұпайсыз.", "Yarın yeni sorular gelecek. Bugünküleri puansız tekrar çözebilirsiniz.") : LX("По одному вопросу из каждой темы. Вопросы одинаковые у всех сегодня — сравните результат с друзьями.", "Әр тақырыптан бір сұрақтан. Бүгін сұрақтар бәріне бірдей — нәтижені достарыңызбен салыстырыңыз.", "Her konudan bir soru. Sorular bugün herkes için aynı; sonucunuzu arkadaşlarınızla karşılaştırın.")),
       h("div", { class: "qz-hero-acts" },
         h("a", { class: "btn" + (dayScore != null ? " ghost" : ""), href: "#/quiz/day", html: esc(dayScore != null ? LX("Пройти ещё раз", "Қайта өту", "Tekrar çöz") : LX("Начать", "Бастау", "Başla")) + icon("arrow") }),

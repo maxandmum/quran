@@ -214,7 +214,7 @@ class Element {
 }
 const h = (...args) => new Element(...args);
 const L = value => typeof value === 'string' ? value : value?.ru || '';
-const ui = { h, L, LX: r => r, T: key => key, icon: () => '', pic: () => '', cic: () => '', esc: String, mdEl: x => h('p', {}, L(x)), mdInline: L, md: L };
+const ui = { h, L, LX: r => r, kkN: n => n + '', T: key => key, icon: () => '', pic: () => '', cic: () => '', esc: String, mdEl: x => h('p', {}, L(x)), mdInline: L, md: L };
 
 function backupHarness() {
   return load(section('const BACKUP_FORMAT =', 'function profileLearningSummary('), {
@@ -1276,4 +1276,17 @@ test('таъаввуз звучит голосом того же чтеца, ч�
   assert.equal(c.f(), u('Husary_128kbps'));
   for (const r of ['Husary_128kbps', 'Alafasy_128kbps', 'Ghamadi_40kbps', 'Saood_ash-Shuraym_128kbps']) assert.equal(c.f(r), u(r));
   assert.equal(c.f('Abdul_Basit_Murattal_192kbps'), u('Husary_128kbps'));
+});
+
+test('kazakh: the ending of a number follows how it is read', () => {
+  const c = load(section('const KK_NUM =', 'const LX =') + '\nthis.kkN = kkN;', {});
+  assert.deepEqual([20, 25, 30, 40, 15, 10, 114].map(n => c.kkN(n, 0)), ['20-дан', '25-тен', '30-дан', '40-тан', '15-тен', '10-нан', '114-тен']);
+  assert.deepEqual([[2, 2], [6, 2], [9, 2], [21, 1], [0, 2]].map(([n, k]) => c.kkN(n, k)), ['2-сі', '6-сы', '9-ы', '21-дің', '0-і']);
+  assert.doesNotMatch(source, /\}-(нан|тен|нің|і)[ `]/);
+});
+
+test('sheets: only html is locked, so the sticky header stays while a sheet is open', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../app.css'), 'utf8');
+  assert.match(css, /html\.sheet-open,html:has\(body\.zk-modal-open\)\{overflow:hidden\}/);
+  assert.doesNotMatch(css, /html\.sheet-open body\{overflow/);
 });

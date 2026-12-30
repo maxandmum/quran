@@ -68,7 +68,7 @@ function check(lit) {
 // строки, которые на экран не попадают или пишутся по языку отдельно: разбор ответов, поиск городов, казахские месяцы и дни
 const OUTSIDE = [
   ['const CYR_TR', 'function cyrTr'], ['const TLC =', 'const capFirst'], ['const ayatN =', '\n'], ['const streakLabel =', '\n'], ['const fmtLeft =', '\n'], ['const norm =', '\n'],
-  ['const HARAKAT =', '\n'], ['const PLACE_CYR =', 'let CITY_SHEET_CLOSE'], ['const HIJRI_NOM =', '\n'], ['const KK_MON =', '\n'], ['const KK_WD =', '\n'], ['const tableFonts =', '\n'],
+  ['const HARAKAT =', '\n'], ['const KK_NUM =', '\n'], ['const PLACE_CYR =', 'let CITY_SHEET_CLOSE'], ['const HIJRI_NOM =', '\n'], ['const KK_MON =', '\n'], ['const KK_WD =', '\n'], ['const tableFonts =', '\n'],
 ];
 const scan = src => literals(src).filter(x => CYR.test(words(x.text))).map(x => ({ ...x, why: check(x) })).filter(x => x.why);
 

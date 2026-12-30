@@ -1,4 +1,4 @@
-/* iqra-build:233 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:234 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -2093,7 +2093,7 @@ body[data-page="home"] main{padding-bottom:24px}body[data-page="home"] .home-dai
 .zk-modal .ts-count{width:360px;max-width:100%;height:170px;justify-self:center}
 .zk-modal .ts-count b{font-size:72px}
 .zk-item.on{box-shadow:inset 0 0 0 2px var(--primary)}
-body.zk-modal-open{overflow:hidden}
+@supports not selector(:has(a)){body.zk-modal-open{overflow:hidden}}
 @keyframes zkFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.zk-modal-bg{animation:none}}
 
@@ -2389,7 +2389,8 @@ html.rotating .ay,html.rotating .zk-list>.zk-item,html.rotating .slist>.sitem,ht
 #view:empty{min-height:100vh;min-height:100dvh}
 
 /* ── вход: приглашение в профиле + окно входа ── */
-html.sheet-open,html.sheet-open body{overflow:hidden}
+/* прокрутку держит только html: со скрытой прокруткой у body шапка отцеплялась от верха и пропадала, пока открыто окно */
+html.sheet-open,html:has(body.zk-modal-open){overflow:hidden}
 .auth-sheet{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0);display:flex;align-items:flex-end;justify-content:center;transition:background .22s}
 .auth-sheet.in{background:rgba(0,0,0,.55)}
 .auth-sheet.out{background:rgba(0,0,0,0)}
@@ -3043,7 +3044,7 @@ body:not(.booted)>footer.site{display:none}
   .exercise-copy h3{margin-bottom:4px}
   .exercise-sample [lang="ar"]{font-size:38px}
   .tile-forms .exercise-sample [lang="ar"],.tile-lookalike .exercise-sample [lang="ar"]{font-size:27px}
-  .tile-harakat .exercise-sample [lang="ar"]{font-size:30px}
+  .tile-harakat .exercise-sample [lang="ar"]{font-size:24px}
   .exercise-sample .art-lookalike svg{height:52px;max-width:94px}
   .exercise-sample .forms-joined[lang="ar"]{font-size:27px}.exercise-sample .forms-sequence [lang="ar"]{font-size:14px}
   .exercise-sample .build-pieces [lang="ar"]{font-size:18px;min-width:22px}.exercise-sample .build-word[lang="ar"]{font-size:22px}
@@ -4780,8 +4781,25 @@ body.has-lp footer.site{padding-bottom:134px}body.has-lp:not(.flow-on) main{padd
 
 /* v232: приложение для Android рисует страницу под строкой с часами: содержимое начинается ниже неё (в браузере и на iPhone отступ равен нулю) */
 body{padding-top:env(safe-area-inset-top,0px)}
-/* открыто окно: страница сама держит прокрутку, отступ уже внутри неё, второй раз шапка вниз не съезжает */
-:is(html.sheet-open,html:has(body.zk-modal-open)) .top{top:0}
 @media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
   .auth-sheet{padding-top:env(safe-area-inset-top,0px)}.as-card{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px))}
 }
+
+/* ═════ v234 ═════ */
+/* телефон лёжа: «Как совершать намаз» — картинка слева, слова справа, шаг виден без прокрутки */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
+  .nz-steps.car>li:not([hidden]){grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:start}
+  .nz-steps.car>li>*{grid-column:2}
+  .nz-steps.car>li>.nz-st-pic{grid-column:1;grid-row:1/12}
+  .nz-steps.car .nz-st-pic>.nz-pic{width:min(290px,34vw);max-width:none}
+  .nz-steps.car .nz-pics2{width:min(330px,38vw)}
+}
+/* одна строка под схемой рта стоит по центру, над своим пояснением */
+@media (min-width:600px){.mk:not(.fc-mk *) .mk-leg:has(>:only-child){grid-template-columns:minmax(220px,max-content);justify-content:center}}
+/* телефон лёжа: меню стоит слева, поэтому «Установить Iqra?» опускается к нижнему краю, а не висит посреди экрана */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1023px){.inst-strip{bottom:calc(12px + env(safe-area-inset-bottom,0px));left:calc(50% + 34px + env(safe-area-inset-left,0px)/2)}}
+/* викторина на планшете: на виду четыре темы, раньше они вставали как три и одна */
+@media (min-width:600px) and (max-width:719px){.qz-themes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:720px) and (max-width:1023px){.qz-themes{grid-template-columns:repeat(4,minmax(0,1fr))}.qz-tile{padding:9px}.qz-copy b{font-size:14.5px;line-height:1.25}.qz-copy small{font-size:12.5px}.qz-cover.pic .qz-word{font-size:clamp(22px,3.1vw,31px)}}
+/* окно 900–1099: неделя под текстом, иначе текст «Викторины дня» сжимался в узкий столбик */
+@media (min-width:900px) and (max-width:1099px){.qz-hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t e" "w w"}.qz-emblem{width:128px;height:128px;margin:0 4px}.qz-emblem b{font-size:38px}}
