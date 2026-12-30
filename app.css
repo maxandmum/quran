@@ -1,4 +1,4 @@
-/* iqra-build:216 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:217 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -1233,7 +1233,7 @@ body[data-page="tasbih"] main{overflow-x:clip}
 details.path-mod{margin-top:12px;border-radius:22px;background:var(--surface);padding:0 14px}
 details.path-mod>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 0;cursor:pointer}
 details.path-mod>summary::-webkit-details-marker{display:none}
-details.path-mod>summary .mar{font-family:var(--ar);font-size:25px;line-height:1.3;color:var(--primary);flex:none;width:78px;text-align:center;overflow:hidden}
+details.path-mod>summary .mar{font-family:var(--ar);font-size:25px;line-height:1.3;color:var(--primary);flex:none;width:78px;text-align:center}
 .pm-t{flex:1;min-width:0;display:grid;gap:3px}
 .pm-t b{font-size:16.5px;line-height:1.25}
 .pm-t small{font-size:13px;color:var(--muted)}
