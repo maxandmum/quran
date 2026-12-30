@@ -1,4 +1,4 @@
-/* iqra-build:223 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:224 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -292,6 +292,9 @@ async function loadModule(m) {
 }
 const letterBy = ar => CORE.letters.find(x => x.ar === ar);
 const suraBy = n => CORE.suras.find(s => s.n === +n);
+// подпись аята везде одна, в две строки: «Сура Ар-Рахман», под ней «55:13»
+const ayahRef = (s, a) => { const nm = h("span", { class: "nb" }, L(suraBy(s).name));
+  return h("span", { class: "ayref" }, h("span", {}, LX(["Сура ", nm], [nm, " сүресі"], [nm, " suresi"])), " ", h("span", { class: "num" }, `${s}:${a}`)); };
 // тексты сур подгружаются по одной: quran/001.json …
 const SURA_P = {}, SURA_D = {};
 const loadSura = n => SURA_P[n] || (SURA_P[n] = fetchJSON(`quran/${String(n).padStart(3, "0")}.json`)
@@ -1486,13 +1489,12 @@ function fitAod(box, force) {
 function ayahOfDay() {
   const ru = S.lang === "ru";
   const [as, aa] = ayahDayRef();
-  const su = suraBy(as);
   const box = h("section", { class: "aod", "aria-label": LX("Аят дня", "Күн аяты", "Günün ayeti") });
   const play = h("button", { class: "aod-play", type: "button", "aria-label": T("play"), html: icon("play") });
   play.onclick = () => playURL(ayahURL(as, aa), box);
   box.append(h("div", { class: "aod-h", html: `${icon("star")}<b>${esc(LX("Аят дня", "Күн аяты", "Günün ayeti"))}</b>` }, play));
   const arEl = h("div", { class: "aod-ar", lang: "ar" }, skLine("78%")), tlEl = h("p", { class: "aod-tl" }, skLine("64%"));
-  box.append(arEl, tlEl, h("a", { class: "aod-src", href: `#/sura/${as}/${aa}` }, h("span", {}, L(su.name)), " ", h("span", { class: "num" }, `${as}:${aa}`)));
+  box.append(arEl, tlEl, h("a", { class: "aod-src", href: `#/sura/${as}/${aa}` }, ayahRef(as, aa)));
   // текст 100 аятов дня лежит в маленьком файле data/aod.json — не качаем ради одного аята всю суру (до 400 КБ)
   const showAr = t => { const w = t.trim().split(" "), last = w.pop(); // номер аята держится за последнее слово и не остаётся один на строке
     arEl.innerHTML = `${esc(w.join(" "))} <span class="aod-end">${esc(last)} ${ayahMark(aa)}</span>`; fitAod(box, true); };
@@ -1593,7 +1595,7 @@ function homeQuick() {
   const nz = tile("#/namaz", "mat", T("namaz"), LX("Как совершать", "Қалай оқылады", "Nasıl kılınır"), "hq-namaz");
   if (S.city) nextPrayer(S.city).then(n => { nz.querySelector("small").textContent = `${ptName(n.k)} ${n.at}`; }).catch(() => {});
   return h("nav", { class: "home-quick", "aria-label": T("menu") },
-    tile("#/suras", "stand", LX("Коран", "Құран", "Kur'an"), ls ? `${L(ls.name)}, ${S.last.a}` : LX("114 сур", "114 сүре", "114 sure")),
+    tile("#/suras", "stand", LX("Коран", "Құран", "Kur'an"), ls ? ayahRef(ls.n, S.last.a) : LX("114 сур", "114 сүре", "114 sure"), ls ? "hq-ref" : ""),
     nz,
     tile("#/zikr", "beads", LX("Зикр", "Зікір", "Zikir"), zt ? LX(`Сегодня ${fmtN(zt)}`, `Бүгін ${fmtN(zt)}`, `Bugün ${fmtN(zt)}`) : LX("52 зикра", "52 зікір", "52 zikir")),
     tile("#/practice", "target", LX("Практика", "Жаттығу", "Alıştırma"), due ? LX(`Повторить: ${due}`, `Қайталау: ${due}`, `Tekrar: ${due}`) : LX("9 тренажёров", "9 жаттығу", "9 alıştırma")));
@@ -1759,11 +1761,11 @@ function lessonStagePlan(blocks, hasAudio) {
 }
 function lessonAudioSamples(les) {
   const samples = [], seen = new Set();
-  const add = (url, ar, label) => { if (url && !seen.has(url)) { seen.add(url); samples.push({ url, ar, label }); } };
+  const add = (url, ar, label, ref) => { if (url && !seen.has(url)) { seen.add(url); samples.push({ url, ar, label, ref }); } };
   const word = w => { if (w?.loc) add(wordURL(w.loc), w.w, L(w.tr) || w.loc); };
   const ayah = (s, a) => {
     const ay = SURA_D[s]?.ayat[a - 1];
-    if (ay) add(ayahURL(s, a), ay.sp.map(x => x[0]).join(""), `${L(suraBy(s).name)} · ${T("ayahN")} ${a}`);
+    if (ay) add(ayahURL(s, a), ay.sp.map(x => x[0]).join(""), `${s}:${a}`, [s, a]);
   };
   for (const b of les.blocks) {
     if (b.type === "letter" || b.type === "words") (letterBy(b.ar)?.words || []).slice(0, 2).forEach(word);
@@ -1776,7 +1778,7 @@ function lessonAudioSamples(les) {
     }
     if (b.type === "rex") for (const it of b.items.slice(0, 2)) {
       const [s, a] = it.src.split(":").map(Number);
-      add(ayahURL(s, a), it.sp.map(x => x[0]).join(""), `${L(suraBy(s).name)} ${it.src}`);
+      add(ayahURL(s, a), it.sp.map(x => x[0]).join(""), it.src, [s, a]);
     }
   }
   return samples.slice(0, 4);
@@ -1785,7 +1787,7 @@ function lessonListening(samples, lessonWrap) {
   let selected = 0, request = 0, playing = false;
   const panel = h("div", { class: "lesson-listening" });
   const text = h("p", { class: "lesson-audio-ar ar", lang: "ar" }, samples[0].ar);
-  const label = h("p", { class: "muted small" }, samples[0].label);
+  const cap = x => x.ref ? ayahRef(...x.ref) : x.label, label = h("p", { class: "muted small" }, cap(samples[0]));
   const status = h("p", { class: "lesson-audio-status", role: "status", "aria-live": "polite" }, LX("Послушайте пример, затем повторите вслух.", "Мысалды тыңдап, дауыстап қайталаңыз.", "Örneği dinleyin, ardından sesli tekrar edin."));
   const play = h("button", { class: "btn", type: "button" });
   const repeat = h("button", { class: "btn ghost", type: "button", html: icon("repeat") + esc(LX("Повторить запись", "Жазбаны қайталау", "Kaydı tekrarla")) });
@@ -1808,7 +1810,7 @@ function lessonListening(samples, lessonWrap) {
     choice.onclick = () => {
       request++; playing = false; if (audioEl === panel) stopAudio(); setButton(); selected = i;
       for (const [j, button] of [...choices.children].entries()) button.setAttribute("aria-pressed", String(i === j));
-      text.textContent = sample.ar; label.textContent = sample.label;
+      text.textContent = sample.ar; label.replaceChildren(cap(sample));
       status.textContent = LX("Послушайте пример, затем повторите вслух.", "Мысалды тыңдап, дауыстап қайталаңыз.", "Örneği dinleyin, ardından sesli tekrar edin.");
     };
     choices.append(choice);
@@ -2833,9 +2835,7 @@ async function pageSura(v, n, hifz, goto) {
   }
   wrap.append(playBar, settings);
   if (!hifz && savedPlace?.s === n && savedPlace.a > 1 && suraBy(savedPlace.s)) {
-    const target = suraBy(savedPlace.s);
-    const caption = `${L(target.name)} · ${T("ayahN")} ${savedPlace.a}`;
-    wrap.insertBefore(h("div", { class: "reading-resume" }, h("div", {}, h("b", {}, T("contRead")), h("small", {}, caption)),
+    wrap.insertBefore(h("div", { class: "reading-resume" }, h("div", {}, h("b", {}, T("contRead")), h("small", {}, ayahRef(savedPlace.s, savedPlace.a))),
       h("button", { class: "btn", type: "button", onclick: () => { stopAll(); rangeFrom.value = savedPlace.a; if (+rangeTo.value < savedPlace.a) rangeTo.value = s.c; syncPlayer(); jumpTo(savedPlace.a); } }, LX("К аяту", "Аятқа", "Ayete git"))), settings);
   }
   if (!hifz && S.lang === "tr") settings.append(h("p", { class: "muted small reader-word-hint" }, T("tapWordWbw")));
@@ -5054,7 +5054,7 @@ async function pageReview(v) {
       appendAll(back, h("div", { class: "rv-ans" }, h("b", {}, L(r.short))), ex ? h("div", { class: "ex-ar ar", lang: "ar", html: spansHTML(ex.sp) }) : null, h("a", { class: "small", href: `#/ref/rule/${a}` }, LX("Правило подробно →", "Ереже толығырақ →", "Kural ayrıntılı →")));
     } else {
       const s = +a, n = +b, sd = await loadSura(s), ay = sd.ayat[n - 1], words = ay.sp.map(x => x[0]).join("").split(" ");
-      front.append(h("small", { class: "rv-k" }, `${LX("Сура", "Сүре", "Sure")} ${L(suraBy(s).name)} · ${LX("аят", "аят", "ayet")} ${n}`),
+      front.append(h("small", { class: "rv-k" }, ayahRef(s, n)),
         h("div", { class: "rv-ay ar", lang: "ar" }, words.slice(0, words.length > 3 ? 2 : 1).join(" ") + " …"), h("p", {}, LX("Прочитайте аят по памяти", "Аятты жатқа оқыңыз", "Ayeti ezberden okuyun")));
       const sb = h("button", { class: "listen-btn", html: icon("sound"), title: T("play") }); sb.onclick = () => playURL(ayahURL(s, n), sb);
       back.append(h("div", { class: "rv-ay ar full", lang: "ar", html: esc(words.join(" ")) + " " + ayahMark(n) }), h("div", { class: "rv-ans" }, sb));
@@ -5259,9 +5259,9 @@ function pageBookmarks(v) {
   if (!keys.length) { v.append(h("div", { class: "card stack empty-pic bm-empty" }, h("p", {}, LX("Пока пусто. Откройте суру и нажмите на значок закладки у аята.", "Әзірге бос. Сүрені ашып, аяттағы бетбелгі белгісін басыңыз.", "Henüz boş. Bir sure açın ve ayetin yanındaki yer imi simgesine dokunun.")), h("a", { class: "btn", href: "#/suras" }, T("surasT")))); return; }
   const list = h("div", { class: "stack bm-list" }); v.append(list);
   for (const k of keys) {
-    const [sn, an] = k.split(":").map(Number), su = suraBy(sn);
+    const [sn, an] = k.split(":").map(Number);
     const row = h("div", { class: "bm-row" });
-    const a = h("a", { class: "bm-a", href: `#/sura/${sn}/${an}` }, h("small", {}, `${L(su.name)}, ${an}`), h("p", { class: "ar", lang: "ar" }, skLine("72%")), h("p", { class: "bm-tl muted" }, skLine("54%")));
+    const a = h("a", { class: "bm-a", href: `#/sura/${sn}/${an}` }, h("small", {}, ayahRef(sn, an)), h("p", { class: "ar", lang: "ar" }, skLine("72%")), h("p", { class: "bm-tl muted" }, skLine("54%")));
     const del = h("button", { class: "iconbtn", type: "button", "aria-label": LX("Убрать закладку", "Бетбелгіні алу", "Yer imini kaldır"), html: icon("close") });
     del.onclick = () => { delete S.bm[k]; save(); row.remove(); const left = Object.keys(S.bm).length; if (!left) return route(); $(".kn-mine b", v).textContent = saved(left); };
     row.append(a, del); list.append(row);
@@ -6901,7 +6901,8 @@ async function pageLessonFlow(v, n, les, M) {
       }; pool.append(b); });
     const pb = h("button", { class: "btn ghost", type: "button", html: icon("sound") + esc(LX("Послушать аят", "Аятты тыңдау", "Ayeti dinle")) });
     pb.onclick = () => playURL(ayahURL(s, a), pb);
-    return h("div", {}, head(LX("Игра · собери аят", "Ойын · аятты құрастыр", "Oyun · ayeti kur"), LX(`${esc(L(suraBy(s).name))}, аят ${a}: нажимайте слова по порядку`, `${esc(L(suraBy(s).name))}, ${a}-аят: сөздерді ретімен басыңыз`, `${esc(L(suraBy(s).name))}, ${a}. ayet: kelimelere sırayla dokunun`)),
+    return h("div", {}, head(LX("Игра · собери аят", "Ойын · аятты құрастыр", "Oyun · ayeti kur"), LX("Нажимайте слова по порядку", "Сөздерді ретімен басыңыз", "Kelimelere sırayla dokunun")),
+      h("p", { class: "flow-sub fs-ref" }, ayahRef(s, a)),
       h("p", { class: "flow-sub tl" }, capFirst(TRL(ay.tr))), slots, pool, h("div", { class: "row", style: "justify-content:center;margin-top:14px" }, pb));
   } });
 

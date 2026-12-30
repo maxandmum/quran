@@ -1,4 +1,4 @@
-/* iqra-build:223 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:224 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -936,7 +936,8 @@ a{color:var(--primary)}
 .aod .an{display:inline-grid;place-items:center;width:34px;height:34px;position:relative;vertical-align:middle;font:700 11px var(--ui);margin-inline:4px}
 .aod .an svg{position:absolute;inset:0;width:100%;height:100%}
 .aod-end{white-space:nowrap}
-.aod-src>span{display:block;line-height:1.4} /* имя суры, под ним номер «55:13» */
+/* подпись аята в две строки: «Сура Ар-Рахман», под ней «55:13» (ayahRef) */
+.ayref{display:inline-block;line-height:1.4}.ayref>span{display:block}.ayref .nb{white-space:nowrap}
 /* знак конца аята в любом месте (дуа, Аят аль-Курси) — всегда маленький */
 .an{display:inline-grid;place-items:center;width:36px;height:36px;position:relative;vertical-align:middle;font:700 12px var(--ui);margin-inline:4px;color:var(--gold-t);direction:ltr}
 .an svg{position:absolute;inset:0;width:100%;height:100%}
@@ -4636,3 +4637,9 @@ body.has-lp footer.site{padding-bottom:134px}body.has-lp:not(.flow-on) main{padd
   .bm-empty::before{content:"";width:150px;height:150px;background:url(img/ui/pusto-moi-ayaty.webp) 50%/contain no-repeat}
   .bm-row{padding:20px 24px}.bm-a{align-content:space-between;align-self:stretch}.bm-a small{font-size:15px}.bm-a .ar{font-size:30px}.bm-tl{font-size:15.5px}
 }
+/* плитка «Коран» с подписью в две строки: высота плиток та же, что без неё */
+.home-quick .hq.hq-ref{padding-block:2px}.hq-ref .hq-t b{line-height:1.2}.home-quick .hq-ref .hq-t small{white-space:normal;overflow:visible;line-height:1.2}.hq-ref .ayref{display:block;line-height:inherit}.hq-ref .nb{white-space:normal}
+@media (max-width:1099px){.home-quick .hq-ref .hq-t small{font-size:11.5px;line-height:1.13}}
+@media (max-width:399px),(min-width:900px) and (max-width:1023px){.home-quick .hq.hq-ref{padding-right:5px}.home-quick .hq-ref .hq-t small{font-size:11px}.hq-ref .hq-t b{line-height:1.12}}
+.rv-k .ayref{text-transform:none;letter-spacing:0;margin-bottom:8px}
+.fs-ref{justify-content:center;text-align:center;font-weight:600}
