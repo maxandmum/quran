@@ -1,4 +1,4 @@
-/* iqra-build:232 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:233 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -531,7 +531,7 @@ function listenPlay(s, rec) {
   if ("mediaSession" in navigator) {
     const su = suraBy(s);
     navigator.mediaSession.metadata = new MediaMetadata({ title: `${s}. ${L(su.name)} — ${su.ar}`, artist: recName(S.listen.r), album: "Iqra",
-      artwork: [{ src: new URL("icon.svg", location.href).href, sizes: "any", type: "image/svg+xml" }] });
+      artwork: [{ src: new URL("iqra-512.png", location.href).href, sizes: "512x512", type: "image/png" }] });
     navigator.mediaSession.setActionHandler("previoustrack", () => S.listen.s > 1 && listenPlay(S.listen.s - 1));
     navigator.mediaSession.setActionHandler("nexttrack", () => S.listen.s < 114 && listenPlay(S.listen.s + 1));
     navigator.mediaSession.setActionHandler("play", () => LP.a.play());
@@ -663,8 +663,10 @@ function toastGo(t) {
 /* ═════════════ оболочка ═════════════ */
 const NAV = [["#/", "today", "navHome"], ["#/course", "learn", "navLearn"], ["#/suras", "suras", "navQuran"], ["#/namaz", "namaz", "navNamaz"], ["#/me", "me", "navUser"]];
 // знак Iqra: восьмиконечная звезда, внутри алиф с фатхой
-const MARK = `<svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="var(--primary)" stroke-width="6" stroke-linejoin="round"><rect x="20" y="20" width="80" height="80" rx="6"/><rect x="20" y="20" width="80" height="80" rx="6" transform="rotate(45 60 60)"/></g><rect x="56" y="47" width="8" height="30" rx="4" fill="var(--primary)"/><rect x="51.5" y="37.5" width="17" height="5" rx="2.5" fill="var(--brass)" transform="rotate(-18 60 40)"/></svg>`;
-const brandEl = () => h("a", { class: "brand", href: "#/", "aria-label": "Iqra — " + T("brandSub"), html: MARK + '<span class="wm">iqra<i>.</i></span>' });
+// знак и надпись — картинки: звезда своя для дневной и тёмной темы (--mk в app.css), надпись одна
+const BRAND = { light: "img/brand/star-light.webp", dark: "img/brand/star-dark.webp", word: "img/brand/iqra.webp" };
+const MARK = '<span class="mark" aria-hidden="true"></span>';
+const brandEl = () => h("a", { class: "brand", href: "#/", "aria-label": "Iqra — " + T("brandSub"), html: MARK + '<span class="wm" aria-hidden="true"></span>' });
 /* Project information, FAQ and source credits. RU / KK / TR. */
 const FT = values => LX(...values);
 const FAQ_ITEMS = [
@@ -5523,12 +5525,10 @@ function certLayout(d) {
   [d.v1, d.no, d.date].forEach((t, i) => put(t, CERT_COL[i], 1137, NUM, 31, INK, 236));
   return out;
 }
-const CERT_MARK = [[512, 193, 132, "#04442f", "#c4914e"], [511, 1332, 128, "#f4f1e8", "#e2b877"]]; // знак Iqra в арке и в печати: центр, размер, цвета
-const markSVG = (c, b) => MARK.replaceAll("var(--primary)", c).replaceAll("var(--brass)", b).replace(' class="mark"', "");
+const CERT_MARK = [[512, 193, 132, 132, BRAND.light], [511, 1332, 128, 128, BRAND.dark], [512, 304, 172, 86, BRAND.word]]; // знак в арке и в печати, надпись: центр, размер, картинка
 function certSVG(d) {
-  const mark = ([x, y, z, c, b]) => markSVG(c, b).replace("<svg ", `<svg x="${x - z / 2}" y="${y - z / 2}" width="${z}" height="${z}" `);
+  const mark = ([x, y, w, hh, src]) => `<image x="${x - w / 2}" y="${y - hh / 2}" width="${w}" height="${hh}" href="${src}"/>`;
   return `<svg viewBox="${CERT_BOX.join(" ")}" aria-hidden="true" text-anchor="middle">${CERT_MARK.map(mark).join("")}
-    <text x="512" y="322" font-family="Sora" font-weight="600" font-size="66" fill="#04442f">iqra<tspan fill="#c4914e">.</tspan></text>
     ${certLayout(d).map(l => `<text x="${l.x + l.sp / 2}" y="${l.y}" style='font:${l.font[0]} ${l.size}px ${l.font[1]};letter-spacing:${l.sp}px' fill="${l.color}">${esc(l.t)}</text>`).join("")}</svg>`;
 }
 function certCard(d) {
@@ -5558,16 +5558,16 @@ async function saveCertPicture(d) {
   const url = URL.createObjectURL(blob), a = h("a", { href: url, download: file.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("img " + src)); i.src = src; });
-const certFonts = d => Promise.all([["700 27px Spectral", d.kicker + d.mod], ["400 34px Spectral", d.text + d.mods], ["italic 500 82px Spectral", certName()], ["700 31px Commissioner", "0123456789-/%·."], ["600 66px Sora", "iqra."]]
+const certFonts = d => Promise.all([["700 27px Spectral", d.kicker + d.mod], ["400 34px Spectral", d.text + d.mods], ["italic 500 82px Spectral", certName()], ["700 31px Commissioner", "0123456789-/%·."]]
   .map(([f, t]) => document.fonts.load(f, t + t.toUpperCase()).catch(() => {})));
 const CERT_IMG = {};
 function certImgs() {
   const k = certSheet();
-  return CERT_IMG[k] = CERT_IMG[k] || Promise.all([loadImg(k), ...CERT_MARK.map(m => loadImg("data:image/svg+xml," + encodeURIComponent(markSVG(m[3], m[4]).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" ')))),
+  return CERT_IMG[k] = CERT_IMG[k] || Promise.all([loadImg(k), ...CERT_MARK.map(m => loadImg(m[4])),
     loadImg(/url\("(data:[^]*?)"\)/.exec(getComputedStyle(document.documentElement).getPropertyValue("--rz"))[1])]).catch(e => { delete CERT_IMG[k]; throw e; });
 }
 async function drawCert(d) {
-  const [[sheet, m1, m2, rz]] = await Promise.all([certImgs(), certFonts(d)]);
+  const [[sheet, m1, m2, m3, rz]] = await Promise.all([certImgs(), certFonts(d)]);
   const W = 1080, H = 1920, [bx, by, bw, bh] = CERT_BOX, w = 920, k = w / bw, hh = Math.round(bh * k), X = (W - w) / 2, Y = Math.round((H - hh) / 2), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const c = cv.getContext("2d");
   const g = c.createLinearGradient(0, 0, W * .5, H); g.addColorStop(0, "#0d3a2e"); g.addColorStop(.55, "#092820"); g.addColorStop(1, "#06190f"); c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -5576,11 +5576,10 @@ async function drawCert(d) {
   c.save(); c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 60; c.shadowOffsetY = 24; c.fillStyle = "#04442f"; c.fillRect(X, Y, w, hh); c.restore();
   c.imageSmoothingQuality = "high"; c.drawImage(sheet, X, Y, w, hh);
   c.translate(X - bx * k, Y - by * k); c.scale(k, k);
-  [m1, m2].forEach((im, i) => { const [x, y, z] = CERT_MARK[i]; c.drawImage(im, x - z / 2, y - z / 2, z, z); });
+  [m1, m2, m3].forEach((im, i) => { const [x, y, w, hh] = CERT_MARK[i]; c.drawImage(im, x - w / 2, y - hh / 2, w, hh); });
   // буквы вразрядку ставим по одной: letter-spacing у canvas умеют не все браузеры
   const line = (t, x, y, font, color, sp = 0) => { c.font = font; c.fillStyle = color; if (!sp) { c.textAlign = "center"; c.fillText(t, x, y); return; }
     c.textAlign = "left"; const cs = [...t], ws = cs.map(q => c.measureText(q).width); let q = x - (ws.reduce((a, b) => a + b, 0) + sp * (cs.length - 1)) / 2; cs.forEach((ch, i) => { c.fillText(ch, q, y); q += ws[i] + sp; }); };
-  c.font = "600 66px Sora"; const wi = c.measureText("iqra").width, wd = c.measureText(".").width; line("iqra", 512 - wd / 2, 322, "600 66px Sora", "#04442f"); line(".", 512 + wi / 2, 322, "600 66px Sora", "#c4914e");
   for (const l of certLayout(d)) line(l.t, l.x, l.y, `${l.font[0]} ${l.size}px ${l.font[1]}`, l.color, l.sp);
   return cv;
 }
@@ -6506,7 +6505,7 @@ async function pageMonthTable(v, arg) {
   if (!v.isConnected) return; loading.remove();
   const meta = tableMeta(y, m, rows), td = ymd(new Date());
   const sheet = h("div", { class: "mt-sheet" },
-    h("div", { class: "mt-top" }, h("div", { class: "mt-brand", html: MARK + '<span><span class="wm">iqra<i>.</i></span><small>' + esc(TXT_SLOGAN()) + "</small></span>" }),
+    h("div", { class: "mt-top" }, h("div", { class: "mt-brand", html: `<img class="mark" src="${BRAND.light}" alt=""><span><img class="wm" src="${BRAND.word}" alt="Iqra"><small>` + esc(TXT_SLOGAN()) + "</small></span>" }),
       h("div", { class: "mt-title" }, h("b", {}, meta.city + " · ", h("span", {}, meta.title)), h("small", {}, meta.hs))),
     h("table", { class: "mt" }, h("thead", {}, h("tr", {}, h("th", {}, LX("Дата", "Күн", "Tarih")), h("th", {}, LX("Хиджра", "Һижри", "Hicrî")), PT_KEYS.map(k => h("th", {}, ptName(k))))),
       h("tbody", {}, rows.map(([dt, t]) => { const p = hijriParts(dt), white = isWhiteDay(p), fr = dt.getDay() === 5;
@@ -6584,10 +6583,8 @@ async function drawTableCanvas(meta) {
   const fit = (t, x, y, max, w, px, min = px * .7) => { font(w, px); while (px > min && g.measureText(t).width > max) font(w, px -= .5); if (g.measureText(t).width > max) { while (t.length > 1 && g.measureText(t + "…").width > max) t = t.slice(0, -1); t = t.trimEnd() + "…"; } g.fillText(t, x, y); return g.measureText(t).width; };
   g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.textBaseline = "alphabetic";
   // значок и название
-  const box = (x, y, w, hh, r, turn, color, fill) => { g.save(); if (turn) { g.translate(60, turn[1]); g.rotate(turn[0] * Math.PI / 180); g.translate(-60, -turn[1]); } roundRect(g, x, y, w, hh, r); if (fill) { g.fillStyle = color; g.fill(); } else { g.strokeStyle = color; g.lineWidth = 6; g.stroke(); } g.restore(); };
-  g.save(); g.translate(L0 - 4, 76); g.scale(.64, .64); box(20, 20, 80, 80, 6, null, "#0f5a47"); box(20, 20, 80, 80, 6, [45, 60], "#0f5a47"); box(56, 47, 8, 30, 4, null, "#0f5a47", 1); box(51.5, 37.5, 17, 5, 2.5, [-18, 40], "#c4914e", 1); g.restore();
-  g.textAlign = "left"; g.fillStyle = "#0f5a47"; font(600, 40); g.fillText("iqra", L0 + 84, 118);
-  const iw = g.measureText("iqra").width; g.fillStyle = "#c4914e"; g.fillText(".", L0 + 84 + iw, 118);
+  const [star, word] = await Promise.all([BRAND.light, BRAND.word].map(s => loadImg(s).catch(() => null))), iw = 92; g.imageSmoothingQuality = "high";
+  if (star) g.drawImage(star, L0 - 2, 78, 74, 74); if (word) g.drawImage(word, L0 + 82, 77, iw, iw / 2); g.textAlign = "left";
   g.fillStyle = "#6b7c74"; font(500, 16); g.fillText(TXT_SLOGAN(), L0 + 84, 144);
   // город и месяц: в одну строку, а длинное название — в две
   const room = R0 - (L0 + 84 + Math.max(iw + 20, g.measureText(TXT_SLOGAN()).width)) - 40; font(700, 32);

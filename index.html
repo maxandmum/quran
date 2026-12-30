@@ -17,25 +17,25 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Iqra">
 <!-- адрес картинки поменять вместе с доменом -->
-<meta property="og:image" content="https://maxandmum.github.io/quran/og-ru4.jpg">
+<meta property="og:image" content="https://maxandmum.github.io/quran/og-ru5.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Iqra — чтение Корана с нуля">
+<meta property="og:image:alt" content="Iqra — научитесь читать Коран с первой буквы: раскрытый Коран, золотой узор и приложение на телефоне">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="og:locale:alternate" content="tr_TR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="iqra-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="iqra-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" sizes="180x180" href="iqra-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/iqra-quran.woff2" as="font" type="font/woff2" crossorigin>
 <style>/* Скелет: пока едут app.css и app.js, видны заготовки шапки, меню и карточек на тех же местах, что у готового экрана.
    Стили здесь, а не в app.css: их не нужно ждать. Размеры сняты с готовых экранов; app.js берёт отсюда заготовки для долгих переходов. */
-:root{--kf:linear-gradient(160deg,#eaf2ed,#dde9e1 60%,#d0e0d6);--kc:#fff;--kh:#cfdfd6;--kl:rgba(24,70,52,.11);--ks:rgba(255,255,255,.72);--kt:rgba(246,250,248,.94);--kd:rgba(255,255,255,.34);--kp:#0f5a47;--kb:#c4914e;--ki:#1b2a22;--kx:rgba(15,90,71,.42);--kj:rgba(255,255,255,.38)}
-:root[data-theme=dark]{--kf:linear-gradient(160deg,#0d3a2e,#092820 55%,#06190f);--kc:#123429;--kh:#1a4437;--kl:rgba(205,240,222,.11);--ks:rgba(205,255,230,.075);--kt:rgba(12,43,34,.94);--kd:rgba(3,18,13,.32);--kp:#8bdab8;--ki:#e6ede8;--kx:rgba(139,218,184,.5);--kj:rgba(205,255,230,.08)}
-@media(prefers-color-scheme:dark){:root[data-theme=system]{--kf:linear-gradient(160deg,#0d3a2e,#092820 55%,#06190f);--kc:#123429;--kh:#1a4437;--kl:rgba(205,240,222,.11);--ks:rgba(205,255,230,.075);--kt:rgba(12,43,34,.94);--kd:rgba(3,18,13,.32);--kp:#8bdab8;--ki:#e6ede8;--kx:rgba(139,218,184,.5);--kj:rgba(205,255,230,.08)}}
+:root{--km:url(img/brand/star-light.webp);--kf:linear-gradient(160deg,#eaf2ed,#dde9e1 60%,#d0e0d6);--kc:#fff;--kh:#cfdfd6;--kl:rgba(24,70,52,.11);--ks:rgba(255,255,255,.72);--kt:rgba(246,250,248,.94);--kd:rgba(255,255,255,.34);--kp:#0f5a47;--kb:#c4914e;--ki:#1b2a22;--kx:rgba(15,90,71,.42);--kj:rgba(255,255,255,.38)}
+:root[data-theme=dark]{--km:url(img/brand/star-dark.webp);--kf:linear-gradient(160deg,#0d3a2e,#092820 55%,#06190f);--kc:#123429;--kh:#1a4437;--kl:rgba(205,240,222,.11);--ks:rgba(205,255,230,.075);--kt:rgba(12,43,34,.94);--kd:rgba(3,18,13,.32);--kp:#8bdab8;--ki:#e6ede8;--kx:rgba(139,218,184,.5);--kj:rgba(205,255,230,.08)}
+@media(prefers-color-scheme:dark){:root[data-theme=system]{--km:url(img/brand/star-dark.webp);--kf:linear-gradient(160deg,#0d3a2e,#092820 55%,#06190f);--kc:#123429;--kh:#1a4437;--kl:rgba(205,240,222,.11);--ks:rgba(205,255,230,.075);--kt:rgba(12,43,34,.94);--kd:rgba(3,18,13,.32);--kp:#8bdab8;--ki:#e6ede8;--kx:rgba(139,218,184,.5);--kj:rgba(205,255,230,.08)}}
 html{background:var(--kf) fixed}body{margin:0}
 #sk{position:fixed;inset:0;overflow:hidden;box-sizing:border-box}
 .sk,.sk *{box-sizing:border-box}.sk i{display:block;font-style:normal;flex:none}
@@ -48,9 +48,9 @@ html{background:var(--kf) fixed}body{margin:0}
 .sk-v{animation:skIn .25s ease-out var(--sd,.15s) both}@keyframes skIn{from{opacity:0}}
 #sk .sk-v,.sk-side{display:none}[data-sk=home] #sk .sk-h,[data-sk=sura] #sk .sk-s,[data-sk=koran] #sk .sk-k,[data-sk=names] #sk .sk-n,[data-sk=page] #sk .sk-p{display:block}
 .sk-top{display:flex;align-items:center;gap:10px;height:58px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));background:var(--kt)}
-.sk svg{display:block;width:30px;height:30px;flex:none}.sk-top .l{width:51px;height:13px;border-radius:7px}
+.sk .mk{display:block;width:30px;height:30px;flex:none;background:var(--km) center/contain no-repeat}.sk-top .l{width:51px;height:13px;border-radius:7px}
 .sk-top>:nth-last-child(2){width:55px;height:34px;margin-left:auto}.sk-top>:last-child,.sk-top>:first-child{width:40px;height:40px}
-.sk-top>:first-child{display:none}:is([data-skf~=b1],[data-skf~=b2]) .sk-top>:first-child{display:block}[data-skf~=b2] .sk-top svg{display:none}[data-skf~=b2] .sk-top .l{width:118px}
+.sk-top>:first-child{display:none}:is([data-skf~=b1],[data-skf~=b2]) .sk-top>:first-child{display:block}[data-skf~=b2] .sk-top .mk{display:none}[data-skf~=b2] .sk-top .l{width:118px}
 .sk-tab{position:absolute;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:66px;padding:6px 8px;display:flex;border-radius:33px;background:var(--kc);box-shadow:0 12px 34px rgba(8,36,27,.16)}
 .sk-tab span{flex:1;display:grid;justify-items:center;align-content:center;gap:8px;border-radius:22px}.sk-tab .o{width:22px;height:22px;border-radius:8px}.sk-tab .l{width:38px;height:7px}
 [data-skf~=n0] .sk-tab span:nth-child(1),[data-skf~=n1] .sk-tab span:nth-child(2),[data-skf~=n2] .sk-tab span:nth-child(3),[data-skf~=n3] .sk-tab span:nth-child(4),[data-skf~=n4] .sk-tab span:nth-child(5){--kl:var(--kx)}
@@ -105,14 +105,14 @@ html{background:var(--kf) fixed}body{margin:0}
 @media(min-width:900px),(orientation:landscape) and (max-height:500px) and (max-width:1023px){
 .sk-top,.sk-tab{display:none}#sk{padding-left:236px}.sk-main{padding-top:32px}
 .sk-side{display:flex;flex-direction:column;gap:4px;position:absolute;left:0;top:0;bottom:0;width:236px;padding:24px 16px 16px;background:var(--kd);border-right:1px solid var(--kl)}
-.sk-side .br{display:flex;align-items:center;gap:10px;height:52px;padding:0 8px 18px;margin-bottom:2px}.sk-side svg{width:34px;height:34px}.sk-side .br .l{width:55px;height:14px;border-radius:7px}
+.sk-side .br{display:flex;align-items:center;gap:10px;height:52px;padding:0 8px 18px;margin-bottom:2px}.sk-side .mk{width:34px;height:34px}.sk-side .br .l{width:55px;height:14px;border-radius:7px}
 .sk-side .r{display:flex;align-items:center;gap:12px;height:47.6px;padding:0 14px;border-radius:14px}.sk-side .r .o{width:22px;height:22px;border-radius:7px}.sk-side .r .l{width:62px;height:11px}
 .sk-side .st{height:78px;border-radius:18px;margin-top:auto}.sk-side .lg{height:40px;margin-top:12px;border-radius:20px}
 [data-skf~=n0] .sk-side .r:nth-child(2),[data-skf~=n1] .sk-side .r:nth-child(3),[data-skf~=n2] .sk-side .r:nth-child(4),[data-skf~=n3] .sk-side .r:nth-child(5),[data-skf~=n4] .sk-side .r:nth-child(6){background:#0f5a47;--kl:rgba(255,255,255,.3)}
 .sk-n .hd{display:block;height:52px;padding-top:4px}.sk-n .sg{margin-top:22px}.sk-p .cs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:900px) and (min-height:501px),(min-width:1024px){
 .sk-side{left:calc(12px + env(safe-area-inset-left,0px));top:12px;bottom:12px;width:212px;padding:20px 12px 12px;gap:5px;border:0;box-shadow:inset 0 0 0 1px var(--kl);border-radius:26px;background:linear-gradient(165deg,var(--kj),transparent 45%)}.sk-side .c{background:var(--ks)}
-.sk-side .br{height:56px;padding:0 12px 20px;margin-bottom:1px}.sk-side .br svg{width:36px;height:36px}.sk-side .r{height:47px;gap:13px;border-radius:23.5px}.sk-side .r:nth-child(7){margin-top:23px}
+.sk-side .br{height:56px;padding:0 12px 20px;margin-bottom:1px}.sk-side .br .mk{width:36px;height:36px}.sk-side .r{height:47px;gap:13px;border-radius:23.5px}.sk-side .r:nth-child(7){margin-top:23px}
 .sk-side .st{height:74px;border-radius:17px}.sk-side .lg{margin-top:3px}
 [data-skf~=n0] .sk-side .r:nth-child(2),[data-skf~=n1] .sk-side .r:nth-child(3),[data-skf~=n2] .sk-side .r:nth-child(4),[data-skf~=n3] .sk-side .r:nth-child(5),[data-skf~=n4] .sk-side .r:nth-child(6){background:var(--ks);--kl:var(--kx)}
 .sk-h .hh{height:calc(24px + clamp(26px,3.2vw,36px)*1.15)}.sk-h .g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:20px}.sk-h .a,.sk-h .b{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -161,8 +161,8 @@ addEventListener("error",function(e){var g=e.target;if(d.getElementById("sk")&&(
 </head>
 <body>
 <div id="sk" class="sk" aria-hidden="true">
-<div class="sk-side"><div class="br"><svg viewBox="0 0 120 120"><g fill="none" stroke="var(--kp)" stroke-width="6" stroke-linejoin="round"><rect x="20" y="20" width="80" height="80" rx="6"/><rect x="20" y="20" width="80" height="80" rx="6" transform="rotate(45 60 60)"/></g><rect x="56" y="47" width="8" height="30" rx="4" fill="var(--kp)"/><rect x="51.5" y="37.5" width="17" height="5" rx="2.5" fill="var(--kb)" transform="rotate(-18 60 40)"/></svg><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="c st"></div><div class="c lg"></div></div>
-<div class="sk-top"><i class="o"></i><svg viewBox="0 0 120 120"><g fill="none" stroke="var(--kp)" stroke-width="6" stroke-linejoin="round"><rect x="20" y="20" width="80" height="80" rx="6"/><rect x="20" y="20" width="80" height="80" rx="6" transform="rotate(45 60 60)"/></g><rect x="56" y="47" width="8" height="30" rx="4" fill="var(--kp)"/><rect x="51.5" y="37.5" width="17" height="5" rx="2.5" fill="var(--kb)" transform="rotate(-18 60 40)"/></svg><i class="l"></i><i class="o"></i><i class="o"></i></div>
+<div class="sk-side"><div class="br"><b class="mk"></b><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="c st"></div><div class="c lg"></div></div>
+<div class="sk-top"><i class="o"></i><b class="mk"></b><i class="l"></i><i class="o"></i><i class="o"></i></div>
 <div class="sk-main">
 <div class="sk sk-v sk-h"><div class="hh"><i class="l"></i><i class="l"></i></div><div class="g"><div class="a"><div class="c he"><i class="l"></i><i class="l"></i><i class="l"></i><i class="o"></i><i class="gl"></i></div><div class="q"><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div></div><div class="c pa"><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i></div></div><div class="b"><div class="np"><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c"><i class="o" style="width:34px;height:34px"></i><i class="l" style="width:56px;height:9px"></i></div></div><div class="c ad"><i class="l"></i><i class="o"></i><div class="m"><i class="l"></i><i class="l"></i></div></div></div></div></div>
 <div class="sk sk-v sk-s"><div class="gd"><div class="sl"><div class="c"></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div><div class="c t"><i class="o"></i><span><i class="l"></i><i class="l"></i></span></div></div><div class="sk-r"><i class="l cr"></i><div class="sh"><i class="l"></i><i class="l"></i><i class="l"></i></div><div class="c pb"><i class="o"></i><i class="o"></i><i class="l"></i></div><div class="c rs"></div><div class="bi"><i class="l"></i></div><div class="c av"><i class="n"></i><i class="l x"></i><i class="l y"></i><i class="o"></i></div><div class="c av"><i class="n"></i><i class="l x"></i><i class="l y"></i><i class="o"></i></div><div class="c av"><i class="n"></i><i class="l x"></i><i class="l y"></i><i class="o"></i></div><div class="c av"><i class="n"></i><i class="l x"></i><i class="l y"></i><i class="o"></i></div><div class="c av"><i class="n"></i><i class="l x"></i><i class="l y"></i><i class="o"></i></div></div></div></div>
@@ -173,8 +173,8 @@ addEventListener("error",function(e){var g=e.target;if(d.getElementById("sk")&&(
 <div class="sk-tab"><span><i class="o"></i><i class="l"></i></span><span><i class="o"></i><i class="l"></i></span><span><i class="o"></i><i class="l"></i></span><span><i class="o"></i><i class="l"></i></span><span><i class="o"></i><i class="l"></i></span></div>
 </div>
 <!-- после скелета: стиль в начале страницы держал бы экран пустым, пока не доедет -->
-<link rel="stylesheet" href="app.css?v=232">
+<link rel="stylesheet" href="app.css?v=233">
 <noscript><style>#sk{display:none}</style>Бұл сайт JavaScript-ті қажет етеді. / Для работы сайта нужен JavaScript.</noscript>
-<script src="app.js?v=232" defer></script>
+<script src="app.js?v=233" defer></script>
 </body>
 </html>
