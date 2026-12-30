@@ -1,4 +1,4 @@
-/* iqra-build:226 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:227 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -1019,13 +1019,13 @@ const sbPill = (() => {
   const target = () => document.body.classList.contains("mw-on") ? nav.querySelector(".snav-more") : nav.querySelector('a[data-k][aria-current="page"]');
   function move(a, animate) {
     if (!nav || !MQ.matches) return;
-    nav.classList.add("has-pill");
+    nav.classList.add("has-pill"); nav.classList.toggle("sw-y", nav.parentElement.scrollHeight <= nav.parentElement.clientHeight + 2);
     if (!a) { if (cur) { pill.style.opacity = "0"; cur = null; } return; }
     const to = a.offsetTop, hgt = a.offsetHeight;
     if (cur === a && run?.to === to) return;
     const was = cur; cur = a; pill.style.height = hgt + "px";
     let x0 = to, v0 = 0;
-    if (was && run) { const p = run.an && run.an.playState === "running" ? at(run, (run.an.currentTime || 0) / 1000) : { x: run.to, v: 0 }; x0 = p.x; v0 = p.v; }
+    if (was && run) { const p = run.an && run.an.playState === "running" ? at(run, (run.an.currentTime || 0) / 1000) : { x: run.to, v: run.v1 || 0 }; x0 = p.x; v0 = p.v; }
     run?.an?.cancel();
     const r = run = { x0, v0, to, an: null };
     pill.style.transform = tf(to, 0); pill.style.opacity = "1";
@@ -1037,7 +1037,38 @@ const sbPill = (() => {
     r.an = pill.animate(kf, { duration: (kf.length - 1) * 1000 / 60, easing: "linear" });
     const an = r.an; nav.classList.add("run"); an.onfinish = an.oncancel = () => { if (run?.an === an || !run?.an) nav.classList.remove("run"); };
   }
-  const sync = animate => nav && move(target(), animate);
+  const light = a => { nav.classList.toggle("sw-live", !!a); [...nav.children].forEach(c => c.classList.toggle("sw-on", c === a)); };
+  const sync = animate => { if (!nav || d?.f || !MQ.matches) return; light(); move(target(), animate); };
+  /* палец (планшет лёжа): плашку можно вести вдоль разделов не отрывая. Мышью — как раньше, нажатием */
+  let d = null, mute = 0;
+  const quit = (e, cancel) => {
+    const { f, list } = d; if (!f) { d = null; return; }
+    if (!cancel) f.move(e.clientX, e.clientY); const r = f.stop(), now = target(), a = cancel ? now : list[r.i]; d = null; mute = performance.now();
+    if (!a) { light(); cur = {}; move(null); return; }
+    run = { to: r.g.y, v1: r.v.y, an: null }; cur = {}; move(a, true); light(a === now ? null : a);
+    if (a === now) return;
+    requestAnimationFrame(() => setTimeout(() => { if (a.hash) location.hash = a.hash; else a.click(); }));
+    setTimeout(() => { if (nav.classList.contains("sw-live") && !d?.f) sync(true); }, 1500);
+  };
+  function finger() {
+    nav.addEventListener("pointerdown", e => { if (d || e.pointerType === "mouse" || !nav.classList.contains("sw-y") || !MQ.matches) return; d = { id: e.pointerId, x: e.clientX, y: e.clientY, f: null, lit: -1 }; });
+    nav.addEventListener("pointermove", e => {
+      if (!d || e.pointerId !== d.id) return;
+      if (!d.f) {
+        const dx = Math.abs(e.clientX - d.x), dy = Math.abs(e.clientY - d.y); if (Math.max(dx, dy) < 6) return; if (dx >= dy) { d = null; return; }
+        d.list = [...nav.children].filter(c => c.tagName !== "I" && c.offsetWidth); const y = cur && run ? (run.an?.playState === "running" ? at(run, (run.an.currentTime || 0) / 1000).x : run.to) : null; run?.an?.cancel(); pill.style.opacity = "1";
+        d.f = GLIDE.follow(nav, d.list, y === null ? null : { x: 0, y, w: pill.offsetWidth, h: pill.offsetHeight }, e.clientX, e.clientY, true, (g, i) => { pill.style.height = g.h + "px"; pill.style.transform = tf(g.y, 0); if (d && d.lit !== i) { d.lit = i; light(d.list[i]); } });
+        try { nav.setPointerCapture(e.pointerId); } catch {}
+      }
+      d.f.move(e.clientX, e.clientY);
+    });
+    nav.addEventListener("pointerup", e => { if (e.pointerId === d?.id) quit(e, false); });
+    nav.addEventListener("pointercancel", e => { if (e.pointerId === d?.id) quit(e, true); });
+    nav.addEventListener("click", e => { if (e.detail > 0 && performance.now() - mute < 350) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  }
+  document.addEventListener("pointerdown", e => { if (d && e.pointerId !== d.id) quit(null, true); }, true);
+  const halt = () => { if (d) quit(null, true); };
+  addEventListener("blur", halt); document.addEventListener("visibilitychange", halt);
   /* преломление на краю стекла: карта смещений под размер панели, сама панель преломляет копию фона (.sg-l) */
   function lensMap(w, hh, r, bez) {
     const c = document.createElement("canvas"); c.width = w; c.height = hh; const x = c.getContext("2d"), im = x.createImageData(w, hh), d = im.data;
@@ -1071,7 +1102,7 @@ const sbPill = (() => {
     if (navigator.userAgentData) on(); else { clearTimeout(lensT); const im = new Image(), later = () => { lensT = setTimeout(on, 150); }; im.src = lensMapUrl; im.decode().then(later, later); }
   }
   function init(el) {
-    nav = el; cur = null; run = null; pill = h("i", { class: "sb-pill", "aria-hidden": "true" }); nav.prepend(pill); lens();
+    nav = el; cur = null; run = null; d = null; pill = h("i", { class: "sb-pill", "aria-hidden": "true" }); nav.prepend(pill); lens(); finger();
     // плашка трогается сразу по нажатию, а страница начинает собираться следующим кадром
     nav.addEventListener("click", e => {
       const a = e.target.closest("a[data-k]");
@@ -1080,138 +1111,214 @@ const sbPill = (() => {
       requestAnimationFrame(() => setTimeout(() => { location.hash = a.hash; }));
     });
   }
-  const place = () => { if (!nav) return; if (!MQ.matches) { nav.classList.remove("has-pill"); cur = null; run?.an?.cancel(); run = null; return; } lens(); if (!cur || cur.offsetTop !== run?.to) { cur = null; run?.an?.cancel(); run = null; sync(false); } };
+  const place = () => { if (!nav) return; if (d) quit(null, true); if (!MQ.matches) { if (cur) light(); nav.classList.remove("has-pill"); cur = null; run?.an?.cancel(); run = null; return; } lens(); if (!cur || cur.offsetTop !== run?.to) { cur = null; run?.an?.cancel(); run = null; sync(false); } };
   MQ.addEventListener("change", place); addEventListener("resize", place);
-  return { init, sync };
+  return { init, sync, on: () => !!nav && MQ.matches };
+})();
+/* Капля под выбранным пунктом: одно движение на нижнее меню и на все переключатели.
+   spring — пружина к выбранному пункту, заранее разложенная на кадры.
+   follow — палец ведёт каплю не отрываясь: её место считается заново на каждый кадр и всегда ровно под пальцем. Догоняющих
+   переходов нет, поэтому копиться нечему; дальше середины крайних пунктов капле идти некуда. */
+const GLIDE = (() => {
+  const RM = matchMedia("(prefers-reduced-motion: reduce)"), W = 12.5, Z = .74, wd = W * Math.sqrt(1 - Z * Z), K = ["x", "y", "w", "h"];
+  const at = (a, b, t, v = 0) => { const d = a - b, q = Z * W; return b + Math.exp(-q * t) * (d * Math.cos(wd * t) + (v + q * d) / wd * Math.sin(wd * t)); };
+  const LOW = matchMedia("(orientation:landscape) and (max-height:500px) and (max-width:1023px)"); // телефон лёжа: меню стоит столбиком слева
+  const geo = a => LOW.matches && a.parentElement?.matches(".tabbar,.snav") ? { x: a.offsetLeft + (a.offsetWidth - 48) / 2, y: a.offsetTop + (a.offsetHeight - 36) / 2, w: 48, h: 36 } // меню телефона лёжа: капля под значком
+    : { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight };
+  const mid = (v, a, b) => Math.min(b, Math.max(a, v));
+  const frame = (r, t) => { const g = {}; for (const k of K) g[k] = at(r.from[k], r.to[k], t, r.v[k] || 0);
+    g.x = mid(g.x, r.lim.x, r.lim.r - g.w); g.y = mid(g.y, r.lim.y, r.lim.b - g.h); return g; };
+  const limits = list => { const g = list.map(geo); return { x: Math.min(...g.map(q => q.x)), y: Math.min(...g.map(q => q.y)), r: Math.max(...g.map(q => q.x + q.w)), b: Math.max(...g.map(q => q.y + q.h)) }; };
+  // где капля стоит в эту минуту: на ходу, если пружина ещё идёт, иначе на месте
+  const where = r => r && (r.an?.playState === "running" ? frame(r, r.an.currentTime / 1000) : r.to);
+  function spring(el, from, to, lim, v, css) {
+    const r = { from, to, lim, v: v || {}, an: null };
+    if (RM.matches) { r.an = null; el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" }); return r; }
+    const kf = []; let p = from;
+    for (let t = 0; t < .95; t += 1 / 60) { const g = frame(r, t); kf.push(css(g, Math.min(.22, Math.abs(g.x - p.x) * .0132), Math.min(.22, Math.abs(g.y - p.y) * .0132), lim)); p = g; }
+    kf.push(css(to, 0, 0, lim)); r.an = el.animate(kf, { duration: 950, easing: "linear" });
+    return r;
+  }
+  function follow(box, list, from, X, Y, up, paint) { // up — пункты стоят столбиком
+    const g = list.map(geo), [k, s] = up ? ["y", "h"] : ["x", "w"], c = g.map(q => q[k] + q[s] / 2), n = c.length - 1, t0 = performance.now(), trail = [];
+    const local = (x, y) => { const r = box.getBoundingClientRect(), z = r.width / box.offsetWidth || 1;
+      return mid(up ? (y - r.top) / z - box.clientTop + box.scrollTop : (x - r.left) / z - box.clientLeft + box.scrollLeft, c[0], c[n]); };
+    let f = local(X, Y), raf = 0, out; const f0 = f, off = from && !RM.matches ? from[k] + from[s] / 2 - f : 0;
+    const put = () => {
+      const t = performance.now() - t0, q = t / 36, p = mid(f + off * (1 + q) * Math.exp(-q), c[0], c[n]); // первые мгновения капля плавно подходит под палец
+      let i = 0; while (i < n - 1 && c[i + 1] <= p) i++;
+      const m = n ? (p - c[i]) / (c[i + 1] - c[i]) : 0, G = {}; for (const w of K) G[w] = n ? g[i][w] + (g[i + 1][w] - g[i][w]) * m : g[0][w];
+      trail.push([t, p]); while (trail.length > 2 && t - trail[0][0] > 70) trail.shift();
+      out = { g: G, i: m < .5 ? i : i + 1 }; paint(G, out.i, 1 - Math.exp(-t / 60));
+    };
+    const loop = () => { raf = requestAnimationFrame(loop); put(); }; loop();
+    return { move(x, y) { f = local(x, y); }, stop() {
+      cancelAnimationFrame(raf); put(); const a = trail[0], b = trail[trail.length - 1], dt = b[0] - a[0];
+      let i = 0; c.forEach((q, j) => { if (Math.abs(q - f) < Math.abs(c[i] - f)) i = j; });
+      return { g: out.g, i, v: { [k]: dt > 8 ? mid((b[1] - a[1]) / dt * 1000, -1400, 1400) : 0 } };
+    } };
+  }
+  return { RM, LOW, geo, limits, where, spring, follow };
 })();
 /* Переключатели («Уроки / Повторить», тема, язык, вкладки «Корана»…): одна стеклянная капля на все пункты.
-   Она сама появляется в каждом таком блоке и переезжает к выбранному пункту той же пружиной, что и левое меню. */
+   Она сама появляется в каждом таком блоке и переезжает к выбранному пункту той же пружиной, что и левое меню.
+   Каплю можно вести пальцем не отрывая: пункт под ней светится, выбор делается один раз, когда палец отпустили. */
 const glDrop = (() => {
-  const SEL = ".subtabs,.kn-tabs,.seg,.lang,.n99-seg,.gseg,.zk-tabs,.duas-nav,.tabs,.hifz-guide,.reading-hide-levels", ON = ["page", "true"], ATTR = ["aria-current", "aria-pressed", "aria-selected"];
-  const RM = matchMedia("(prefers-reduced-motion: reduce)"), W = 12.5, Z = .74, wd = W * Math.sqrt(1 - Z * Z);
-  const at = (a, b, t) => { const d = a - b, q = Z * W; return b + Math.exp(-q * t) * (d * Math.cos(wd * t) + q * d / wd * Math.sin(wd * t)); };
+  const SEL = ".subtabs,.kn-tabs,.seg,.lang,.n99-seg,.gseg,.zk-tabs,.duas-nav,.tabs,.hifz-guide,.reading-hide-levels,.tabbar,.snav", NAV = ".tabbar,.snav", ON = ["page", "true"], ATTR = ["aria-current", "aria-pressed", "aria-selected"];
   const st = new WeakMap(), kinds = new Map(); // где капля стоит сейчас; последний блок каждого вида — новая страница или новое окно продолжают его движение
-  const items = n => [...n.children].filter(c => !c.classList.contains("gl-drop"));
-  const kind = n => [...n.classList].filter(c => c !== "gl-sw").join(".") + items(n).map(c => c.getAttribute("href") || "").join();
-  const css = (x, y) => `translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`;
-  function sync(n) {
+  const LOW = GLIDE.LOW;
+  const items = n => [...n.children].filter(c => c.tagName !== "I" && (!n.matches(NAV) || c.offsetWidth));
+  const isOn = c => ATTR.some(k => ON.includes(c.getAttribute(k)));
+  const kind = n => [...n.classList].filter(c => !/^(gl|sw|has|tb)-/.test(c)).join(".") + items(n).map(c => c.getAttribute("href") || "").join();
+  const px = v => v.toFixed(2) + "px", tf = (x, y) => `translate(${px(x)},${px(y)})`;
+  // на ходу капля чуть вытягивается, но за край дорожки не выходит
+  const css = (g, vx, vy, lim) => { const w = g.w * (1 + vx - vy * .18), hh = g.h * (1 + vy - vx * .18);
+    return { transform: tf(Math.min(lim.r - w, Math.max(lim.x, g.x - (w - g.w) / 2)), Math.min(lim.b - hh, Math.max(lim.y, g.y - (hh - g.h) / 2))), width: px(w), height: px(hh) }; };
+  // вести можно там, где пункты стоят в один ряд и видны все сразу; если ряд сам прокручивается вбок, палец его прокручивает
+  const oneRow = (n, list) => list.length > 1 && n.scrollWidth <= n.clientWidth + 2 && list.every((c, i) => !i || (Math.abs(c.offsetTop - list[0].offsetTop) < 6 && c.offsetLeft > list[i - 1].offsetLeft));
+  const light = (n, a) => { items(n).forEach(c => c.classList.toggle("sw-on", c === a)); n.classList.toggle("sw-live", !!a); };
+  function sync(n, go) { // go — палец отпустили: {i, g, v} пункт, место и скорость капли
     if (!n.isConnected || n.closest("main.v-next,main.v-old")) return;
-    const list = items(n), i = list.findIndex(c => ATTR.some(k => ON.includes(c.getAttribute(k)))), a = list[i];
+    const nav = n.matches(NAV);
+    if (nav && !LOW.matches) { if (n.classList.contains("gl-nav")) { st.get(n)?.p.remove(); st.delete(n); n.classList.remove("gl-sw", "gl-nav", "sw-y"); light(n); if (sbPill.on()) sbPill.sync(false); } return; }
+    if (nav) n.classList.add("gl-nav");
+    const list = items(n), i = go ? go.i : list.findIndex(isOn), a = list[i];
     let s = st.get(n), p = s?.p;
+    if (s?.live) return;
+    if (!go && n.classList.contains("sw-live")) light(n);
     if (!a) { if (p) p.style.opacity = "0"; if (s) s.i = -1; return; }
     if (!a.offsetWidth) { RO.observe(n); return; } // блок пока скрыт (меню ПК на телефоне): капля появится, когда его покажут
+    if (nav) n.classList.toggle("sw-y", n.scrollHeight <= n.clientHeight + 2); else n.classList.toggle("sw-x", oneRow(n, list));
     if (!p || p.parentNode !== n) {
       p = h("i", { class: "gl-drop", "aria-hidden": "true" }); n.prepend(p); n.classList.add("gl-sw");
       const k = kind(n), was = kinds.get(k); kinds.set(k, n);
-      s = { ...(was && was !== n && !was.isConnected && st.get(was) || { i: -1 }), p, an: null }; st.set(n, s); RO.observe(n);
+      s = { ...(was && was !== n && !was.isConnected && st.get(was) || { i: -1 }), p, live: false }; st.set(n, s); RO.observe(n);
     }
-    const g = { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight }, o = s.g, move = o && s.i >= 0 && s.i !== i && s.n === list.length;
-    if (o && s.i === i && o.x === g.x && o.y === g.y && o.w === g.w && o.h === g.h && p.style.width) return;
-    let from = o; if (move && s.an?.playState === "running") { const t = s.an.currentTime / 1000, f = s.from; from = { x: at(f.x, o.x, t), y: at(f.y, o.y, t), w: at(f.w, o.w, t), h: at(f.h, o.h, t) }; }
-    s.an?.cancel(); s.an = null; s.g = g; s.i = i; s.n = list.length; s.from = from;
-    p.style.cssText = `width:${g.w}px;height:${g.h}px;transform:${css(g.x, g.y)};border-radius:${getComputedStyle(a).borderTopLeftRadius}`;
-    if (!move) return;
-    if (RM.matches) { p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" }); return; }
-    // на ходу капля чуть вытягивается, но за край дорожки не выходит
-    const maxX = Math.max(...list.map(c => c.offsetLeft + c.offsetWidth)), minX = Math.min(...list.map(c => c.offsetLeft)), maxY = Math.max(...list.map(c => c.offsetTop + c.offsetHeight)), minY = Math.min(...list.map(c => c.offsetTop));
-    const kf = []; let px = from.x, py = from.y;
-    for (let t = 0; t < .95; t += 1 / 60) {
-      const w0 = at(from.w, g.w, t), h0 = at(from.h, g.h, t), x = at(from.x, g.x, t), y = at(from.y, g.y, t), vx = Math.min(.22, Math.abs(x - px) * .0132), vy = Math.min(.22, Math.abs(y - py) * .0132); px = x; py = y;
-      const w = w0 * (1 + vx - vy * .18), hh = h0 * (1 + vy - vx * .18), X = Math.min(maxX - w, Math.max(minX, x - (w - w0) / 2)), Y = Math.min(maxY - hh, Math.max(minY, y - (hh - h0) / 2));
-      kf.push({ transform: css(X, Y), width: w.toFixed(2) + "px", height: hh.toFixed(2) + "px" });
-    }
-    kf.push({ transform: css(g.x, g.y), width: g.w + "px", height: g.h + "px" });
-    s.an = p.animate(kf, { duration: 950, easing: "linear" });
+    const g = GLIDE.geo(a), o = s.run?.to, same = o && s.i === i && o.x === g.x && o.y === g.y && o.w === g.w && o.h === g.h, going = s.run?.an?.playState === "running";
+    if (!go && same && p.style.width) return;
+    const move = go || (o && s.i >= 0 && s.n === list.length && (s.i !== i || going)), from = go ? go.g : GLIDE.where(s.run);
+    const v = go ? go.v : null; s.run?.an?.cancel(); s.i = i; s.n = list.length; s.run = { to: g };
+    p.style.cssText = `width:${g.w}px;height:${g.h}px;transform:${tf(g.x, g.y)};border-radius:${nav ? "18px" : getComputedStyle(a).borderTopLeftRadius}`;
+    if (move) s.run = GLIDE.spring(p, from, g, GLIDE.limits(list), v, css);
   }
-  const scan = root => { if (root.matches?.(SEL)) sync(root); root.querySelectorAll?.(SEL).forEach(sync); };
+  const scan = root => { if (root.matches?.(SEL)) sync(root); root.querySelectorAll?.(SEL).forEach(n => sync(n)); };
   const RO = new ResizeObserver(es => es.forEach(e => { if (e.target.isConnected) sync(e.target); else RO.unobserve(e.target); }));
   new MutationObserver(ms => {
     const hit = new Set();
     for (const m of ms) if (m.type === "attributes") { const n = m.target.parentElement; if (n?.matches(SEL)) hit.add(n); }
       else for (const e of m.addedNodes) if (e.nodeType === 1 && !e.classList.contains("gl-drop")) { if (e.parentElement?.matches(SEL)) hit.add(e.parentElement); if (e.matches(SEL)) hit.add(e); if (e.firstElementChild) e.querySelectorAll(SEL).forEach(x => hit.add(x)); }
-    hit.forEach(sync);
+    hit.forEach(n => sync(n));
   }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ATTR });
+
+  /* палец */
+  let d = null, mute = 0, own = false;
+  const start = e => {
+    const { n } = d, s = st.get(n), list = items(n), off = list.find(c => !isOn(c));
+    const from = GLIDE.where(s.run); s.run?.an?.cancel(); s.live = true; const p = s.p;
+    n.style.setProperty("--sw-off", getComputedStyle(off || list[0]).color);
+    d.list = list; const up = n.matches(NAV), room = up ? 3 : Math.max(0, Math.min(1.5, list[0].offsetLeft - 1, list[0].offsetTop - 1)); d.f = GLIDE.follow(n, list, s.i < 0 ? null : from, e.clientX, e.clientY, up, (g, i, grow) => {
+      // под пальцем капля чуть приподнята, но дорожку не перерастает
+      const k = room * grow; p.style.width = px(g.w + 2 * k); p.style.height = px(g.h + 2 * k); p.style.transform = tf(g.x - k, g.y - k); p.style.opacity = "1";
+      if (d?.lit !== i) { d.lit = i; light(n, list[i]); }
+    });
+    try { e.target.setPointerCapture(e.pointerId); } catch {}
+  };
+  const end = (e, cancel) => {
+    const { n, f, list } = d; if (!f) { d = null; return; }
+    if (!cancel) f.move(e.clientX, e.clientY); const r = f.stop(), s = st.get(n); d = null; s.live = false; mute = performance.now();
+    if (!n.isConnected) return;
+    const cur = list.findIndex(isOn), to = cancel ? cur : r.i;
+    if (to < 0) { light(n); s.p.style.opacity = "0"; s.i = -1; return; }
+    light(n, to === cur ? null : list[to]); sync(n, { ...r, i: to });
+    if (to === cur) return;
+    // страница соберётся следующим кадром: капля успевает тронуться
+    requestAnimationFrame(() => setTimeout(() => { if (!list[to].isConnected) return; own = true; try { list[to].click(); } finally { own = false; } }));
+    setTimeout(() => { if (n.isConnected && n.classList.contains("sw-live") && !s.live) sync(n); }, 1500); // выбор не состоялся: капля возвращается
+  };
+  const stop = () => { if (d) end(null, true); };
+  document.addEventListener("pointerdown", e => {
+    if (d) { if (e.pointerId !== d.id) stop(); return; } // второй палец: ведение отменяется
+    const n = e.button > 0 || !e.isPrimary ? null : e.target.closest?.(".gl-sw.sw-x,.gl-sw.sw-y"); if (n && st.get(n)) d = { n, id: e.pointerId, x: e.clientX, y: e.clientY, f: null, lit: -1 };
+  }, true);
+  document.addEventListener("pointermove", e => {
+    if (!d || e.pointerId !== d.id) return;
+    if (!d.f) { const dx = Math.abs(e.clientX - d.x), dy = Math.abs(e.clientY - d.y); if (Math.max(dx, dy) < 6) return; if ((d.n.matches(NAV) ? dx >= dy : dy >= dx) || !d.n.isConnected) { d = null; return; } start(e); }
+    d.f.move(e.clientX, e.clientY);
+  }, true);
+  document.addEventListener("pointerup", e => { if (d && e.pointerId === d.id) end(e, false); }, true);
+  document.addEventListener("pointercancel", e => { if (d && e.pointerId === d.id) end(e, true); }, true);
+  addEventListener("blur", stop); document.addEventListener("visibilitychange", stop);
+  LOW.addEventListener("change", () => { stop(); document.querySelectorAll(NAV).forEach(n => sync(n)); });
+  document.addEventListener("dragstart", e => { if (e.target.closest?.(".sw-x,.sw-y")) e.preventDefault(); });
+  // выбор уже сделан отпусканием: нажатие, которое браузер присылает следом, второй раз его не делает
+  document.addEventListener("click", e => { if (!own && e.detail > 0 && performance.now() - mute < 350 && e.target.closest?.(".gl-sw")) { e.preventDefault(); e.stopPropagation(); } }, true);
   return { scan };
 })();
-/* Стеклянная «капля» под активной вкладкой: перетекает между вкладками, растёт при нажатии, ведётся пальцем */
+/* Стеклянная «капля» под активной вкладкой нижнего меню: переезжает между вкладками, растёт при нажатии, ведётся пальцем */
 const tbPill = (() => {
   const MQ = matchMedia("(max-width:899px) and (min-height:501px)");
-  const RM = matchMedia("(prefers-reduced-motion: reduce)");
-  let bar, pill, cur = null, drag = null, anim = null;
+  let bar, pill, run = null, drag = null, held = null; // held — вкладка, на которой отпустили палец, пока её страница открывается
   const tabs = () => bar ? [...bar.querySelectorAll("a[data-k]")] : [];
-  const geo = a => ({ x: a.offsetLeft, w: a.offsetWidth });
-  const place = (x, w) => { pill.style.transform = `translateX(${x}px)`; pill.style.width = w + "px"; };
+  const open = () => bar.querySelector('a[data-k][aria-current="page"]');
+  // только сдвиг и растяжение: их ведёт видеокарта, сборка страницы каплю не дёргает
+  const css = (g, vx, vy, lim) => { const s = Math.min(1 + vx * .7, (lim.r - lim.x) / g.w), e = g.w * (s - 1) / 2; return { translate: `${Math.min(lim.r - g.w - e, Math.max(lim.x + e, g.x)).toFixed(2)}px 0`, transform: `scaleX(${s.toFixed(4)})` }; };
+  // сдвиг отдельно от увеличения (scale в app.css): внутри transform увеличение умножало бы и сдвиг, и капля улетала за край меню
+  const put = g => { pill.style.translate = `${g.x.toFixed(2)}px 0`; pill.style.width = g.w.toFixed(2) + "px"; };
+  // зелёной горит одна вкладка: та, над которой капля
+  const light = a => { bar.classList.toggle("sw-live", !!a); tabs().forEach(t => t.classList.toggle("sw-on", t === a)); };
+  const settle = (from, a, v) => { const to = GLIDE.geo(a); run?.an?.cancel(); put(to); run = { to }; if (from && (Math.abs(from.x - to.x) > .5 || v)) run = GLIDE.spring(pill, from, to, GLIDE.limits(tabs()), v, css); };
+  const drop = () => { run?.an?.cancel(); run = null; held = null; light(); };
   function sync(animate) {
     if (!bar || drag) return;
     const on = MQ.matches; bar.classList.toggle("has-pill", on);
-    if (!on) return;
-    const a = bar.querySelector('a[data-k][aria-current="page"]');
-    if (!a) { pill.style.opacity = "0"; cur = null; return; }
-    const to = geo(a); pill.style.opacity = "1";
-    if (anim) { anim.cancel(); anim = null; }
-    if (animate && cur && cur.x !== to.x && !RM.matches) {
-      const L = Math.min(cur.x, to.x), R = Math.max(cur.x + cur.w, to.x + to.w);
-      anim = pill.animate([
-        { transform: `translateX(${cur.x}px)`, width: cur.w + "px" },
-        { transform: `translateX(${L}px)`, width: (R - L) + "px", offset: .45 },
-        { transform: `translateX(${to.x}px)`, width: to.w + "px" }
-      ], { duration: 420, easing: "cubic-bezier(.3,.7,.2,1.08)" });
-      anim.onfinish = () => { anim = null; };
-    }
-    place(to.x, to.w); cur = to;
+    if (!on) { drop(); return; }
+    const a = open(); held = null; light();
+    if (!a) { pill.style.opacity = "0"; run?.an?.cancel(); run = null; return; }
+    pill.style.opacity = "1"; const to = GLIDE.geo(a);
+    if (run && run.to.x === to.x && run.to.w === to.w) return; // уже стоит там или едет туда
+    settle(animate ? GLIDE.where(run) : null, a);
   }
-  function nearest(clientX) {
-    const r = bar.getBoundingClientRect(), x = clientX - r.left;
-    let best = null, bd = 1e9;
-    for (const a of tabs()) { const g = geo(a), d = Math.abs(g.x + g.w / 2 - x); if (d < bd) { bd = d; best = a; } }
-    return best;
-  }
-  function follow(clientX) {
-    const r = bar.getBoundingClientRect(), t = tabs(), w = cur ? cur.w : t[0].offsetWidth;
-    const min = t[0].offsetLeft, max = t[t.length - 1].offsetLeft;
-    const x = Math.max(min - 8, Math.min(max + 8, clientX - r.left - w / 2));
-    place(x, w); cur = { x, w };
-    const n = nearest(clientX); t.forEach(a => a.classList.toggle("tb-hover", a === n));
+  function end(e, cancel) {
+    const d = drag; if (!d) return; if (!cancel) d.f.move(e.clientX, e.clientY);
+    const r = d.f.stop(), now = open(), a = cancel ? now : d.list[r.i]; drag = null; bar.classList.remove("tb-press");
+    if (!a) { sync(false); return; }
+    settle(r.g, a, r.v);
+    if (cancel) { light(); return; }
+    bar.dataset.tbNav = "1"; held = a === now ? null : a; light(held);
+    const to = a.getAttribute("href").replace(/^#?/, "#");
+    if (routeHash() === to) window.scrollTo({ top: 0, behavior: "smooth" });
+    else if (to === "#/suras" && KN_PAGER?.alive()) KN_PAGER.go("read");
+    else requestAnimationFrame(() => setTimeout(() => { location.hash = to; })); // капля трогается сразу, страница собирается следующим кадром
+    if (held) setTimeout(() => { if (held === a) sync(true); }, 1500);
   }
   function init(nav) {
-    bar = nav; pill = h("i", { class: "tb-pill", "aria-hidden": "true" }); bar.prepend(pill);
+    bar = nav; run = drag = held = null; pill = h("i", { class: "tb-pill", "aria-hidden": "true" }); bar.prepend(pill);
     tabs().forEach(a => a.setAttribute("draggable", "false"));
     bar.addEventListener("dragstart", e => e.preventDefault());
     bar.addEventListener("pointerdown", e => {
-      if (!MQ.matches || e.button > 0 || !e.target.closest("a[data-k]")) return;
-      if (anim) { anim.cancel(); anim = null; }
-      drag = { x0: e.clientX, moved: false, id: e.pointerId };
-      pill.style.transition = "transform .3s cubic-bezier(.3,.7,.2,1.1), width .3s";
-      bar.classList.add("tb-press"); follow(e.clientX);
+      if (!MQ.matches || drag || e.button > 0 || !e.target.closest("a[data-k]")) return;
+      const list = tabs(), from = open() || held ? GLIDE.where(run) : null, W = bar.clientWidth; run?.an?.cancel(); held = null;
+      bar.classList.add("tb-press"); pill.style.opacity = "1";
+      drag = { id: e.pointerId, list, lit: -1 };
+      drag.f = GLIDE.follow(bar, list, from, e.clientX, e.clientY, false, (g, i, up) => {
+        const m = g.w * .07 * up + 2; put({ x: Math.min(W - g.w - m, Math.max(m, g.x)), w: g.w }); // под пальцем капля крупнее: у края меню она отступает внутрь на эту прибавку
+        if (drag && drag.lit !== i) { drag.lit = i; light(list[i]); }
+      });
       try { bar.setPointerCapture(e.pointerId); } catch {}
     });
-    bar.addEventListener("pointermove", e => {
-      if (!drag || e.pointerId !== drag.id) return;
-      if (Math.abs(e.clientX - drag.x0) > 6) { drag.moved = true; pill.style.transition = "transform .12s ease-out, width .12s"; }
-      follow(e.clientX);
-    });
-    const end = (e, cancel) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const target = cancel ? null : nearest(e.clientX);
-      drag = null; bar.classList.remove("tb-press"); tabs().forEach(a => a.classList.remove("tb-hover"));
-      if (target) {
-        const g = geo(target); pill.style.transition = "transform .32s cubic-bezier(.3,.7,.2,1.12), width .32s"; place(g.x, g.w); cur = g;
-        setTimeout(() => { pill.style.transition = ""; }, 340);
-        bar.dataset.tbNav = "1";
-        const to = target.getAttribute("href").replace(/^#?/, "#");
-        if (routeHash() === to) window.scrollTo({ top: 0, behavior: "smooth" });
-        else if (to === "#/suras" && KN_PAGER?.alive()) KN_PAGER.go("read");
-        else location.hash = to;
-      } else sync(false);
-    };
-    bar.addEventListener("pointerup", e => end(e, false));
-    bar.addEventListener("pointercancel", e => end(e, true));
+    bar.addEventListener("pointermove", e => { if (drag && e.pointerId === drag.id) drag.f.move(e.clientX, e.clientY); });
+    bar.addEventListener("pointerup", e => { if (e.pointerId === drag?.id) end(e, false); });
+    bar.addEventListener("pointercancel", e => { if (e.pointerId === drag?.id) end(e, true); });
     /* клик пальцем уже обработан выше; клавиатура (detail 0) работает как обычно */
     bar.addEventListener("click", e => { if (bar.dataset.tbNav && e.detail > 0 && e.target.closest("a[data-k]")) { e.preventDefault(); } delete bar.dataset.tbNav; }, true);
-    MQ.addEventListener("change", () => { cur = null; sync(false); });
-    addEventListener("resize", () => { cur = null; sync(false); });
     requestAnimationFrame(() => sync(false));
   }
+  // звонок, шторка, второй палец: капля возвращается к открытой странице
+  const stop = () => { if (drag) end(null, true); };
+  document.addEventListener("pointerdown", e => { if (drag && e.pointerId !== drag.id) stop(); }, true);
+  addEventListener("blur", stop); document.addEventListener("visibilitychange", stop);
+  const again = () => { if (!bar) return; stop(); run?.an?.cancel(); run = null; sync(false); };
+  MQ.addEventListener("change", again); addEventListener("resize", again);
   return { init, sync };
 })();
 const subTabs = (items, cur) => h("nav", { class: "subtabs" }, items.map(([href, label, k]) => h("a", { href, "aria-current": k === cur ? "page" : null }, label)));
@@ -3257,7 +3364,7 @@ function knPager(v, head, cur, fill) {
     if (s && drag) return; s = null; drag = false;
     if (e.touches.length !== 1 || document.documentElement.classList.contains("sheet-open")) return;
     const t = e.touches[0], el = e.target;
-    if (t.clientX < EDGE || t.clientX > innerWidth - EDGE || (el.closest(".kn-rail") && el.closest(".kn-rail").scrollWidth > el.closest(".kn-rail").clientWidth + 2) || el.closest("input[type=range]") || (el.matches("input,textarea") && el === document.activeElement)) return;
+    if (t.clientX < EDGE || t.clientX > innerWidth - EDGE || el.closest(".sw-x") || (el.closest(".kn-rail") && el.closest(".kn-rail").scrollWidth > el.closest(".kn-rail").clientWidth + 2) || el.closest("input[type=range]") || (el.matches("input,textarea") && el === document.activeElement)) return;
     s = { x: t.clientX, y0: t.clientY, dx: 0, lx: t.clientX, lt: e.timeStamp, v: 0, k: null, y: 0 };
   }, { passive: true });
   v.addEventListener("touchmove", e => {

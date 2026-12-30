@@ -1,4 +1,4 @@
-/* iqra-build:226 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:227 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -2854,7 +2854,7 @@ table.mt{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;fo
   .tabbar.has-pill{position:fixed;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .tabbar.has-pill .tb-pill{display:block;position:absolute;top:6px;left:0;height:52px;border-radius:22px;pointer-events:none;z-index:0;
     background:var(--gl-in);box-shadow:inset 0 1px 0 var(--gl-hi),inset 0 -1px 0 rgba(0,0,0,.08);
-    transition:opacity .2s,scale .28s cubic-bezier(.3,.7,.2,1.3),background-color .2s,box-shadow .2s;will-change:transform,width}
+    transition:opacity .2s,scale .22s cubic-bezier(.2,.7,.3,1),background-color .2s,box-shadow .2s;will-change:translate,transform}
   .tabbar.has-pill a{position:relative;z-index:1;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
   .tabbar.has-pill a[aria-current="page"]{background:transparent!important;box-shadow:none!important}
   .tabbar.has-pill a:active{background:transparent}
@@ -2863,8 +2863,8 @@ table.mt{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;fo
   .tabbar.tb-press .tb-pill{scale:1.14 1.2;background:color-mix(in srgb,var(--gl-in) 60%,rgba(255,255,255,.22));
     box-shadow:inset 0 1px 0 var(--gl-hi),inset 0 0 0 1px rgba(255,255,255,.14),0 10px 28px rgba(0,0,0,.28);
     -webkit-backdrop-filter:blur(6px) saturate(1.6);backdrop-filter:blur(6px) saturate(1.6)}
-  .tabbar.tb-press a.tb-hover svg{transform:scale(1.14)}
-  .tabbar.tb-press a.tb-hover{color:var(--primary)}
+  .tabbar.tb-press a.sw-on svg{transform:scale(1.14)}
+  .tabbar.sw-live a,.tabbar.sw-live a svg .fs{transition:none} /* цвет меняется сразу: иначе на быстром жесте светятся два-три пункта */
 }
 @media (prefers-reduced-motion:reduce){.tabbar.has-pill .tb-pill,.tabbar.has-pill a svg{transition:opacity .2s}}
 .no-glass .tabbar.tb-press .tb-pill{-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -2932,8 +2932,8 @@ table.mt{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;fo
 
 /* иконки меню (вариант B): открытый раздел залит, дверь, корешок и михраб вырезаны цветом фона */
 .tabbar a svg .fs,.snav a svg .fs{fill:none;transition:fill .15s}
-.tabbar a[aria-current="page"] svg .fs{fill:currentColor}
-.tabbar a[aria-current="page"] svg .ko{stroke:var(--surface)}
+.tabbar:not(.sw-live) a[aria-current="page"] svg .fs,.tabbar.sw-live a.sw-on svg .fs{fill:currentColor}
+.tabbar:not(.sw-live) a[aria-current="page"] svg .ko,.tabbar.sw-live a.sw-on svg .ko{stroke:var(--surface)}
 .snav a[aria-current="page"] svg .fs{fill:currentColor}
 .snav a[aria-current="page"] svg .ko{stroke:var(--hero)}
 
@@ -4195,6 +4195,11 @@ body.flow-on main{padding-bottom:0}
   .snav-more::before{content:"";position:absolute;left:14px;right:14px;top:-15px;height:1px;background:linear-gradient(90deg,transparent,var(--sg-line) 14%,var(--sg-line) 86%,transparent)}
   .sb-pill{display:block;position:absolute;z-index:0;left:0;right:0;top:0;height:47px;border-radius:23.5px;pointer-events:none;opacity:0;transition:opacity .18s;background:var(--sp-bg);box-shadow:var(--sp-sh)}
   .snav.run .sb-pill{will-change:transform}
+  /* плашку ведут пальцем: горит только раздел под ней */
+  .snav.sw-y{touch-action:pan-x pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .snav.sw-live>*{transition:none!important}.snav.sw-live svg *{transition:none!important}
+  .snav.sw-live>:is(a,button):is([aria-current="page"],.snav-more):not(.sw-on){color:var(--sg-ink)!important}.snav.sw-live a:not(.sw-on) svg .fs{fill-opacity:0!important}
+  .snav.sw-live>.sw-on{color:var(--sg-on)!important}.snav.sw-live>a.sw-on svg .fs{fill:currentColor!important;fill-opacity:1!important}.snav.sw-live>a.sw-on svg .ko{stroke:var(--sg-ko)!important}
   .side-streak,.side-streak.on{padding:12px 14px;border-radius:17px;background:var(--sg-in);box-shadow:inset 0 0 0 1px var(--sg-line)}
   .side-f{margin-top:2px}
   .side-f .lang,.side-f .iconbtn{background:var(--sg-in);box-shadow:inset 0 0 0 1px var(--sg-line)}
@@ -4246,14 +4251,16 @@ body.flow-on main{padding-bottom:0}
   .tabbar.glass-ui{background:var(--pg);-webkit-backdrop-filter:var(--pf);backdrop-filter:var(--pf);border-color:transparent;border-radius:33px;box-shadow:var(--pglow)}
   :root .tabbar.has-pill .tb-pill{background:var(--pill)!important;box-shadow:var(--pills)!important;border-radius:27px}
   .tabbar.glass-ui a{color:var(--ink)}
-  .tabbar.glass-ui a[aria-current="page"],.tabbar.tb-press a.tb-hover{color:var(--pon)}
+  .tabbar.glass-ui:not(.sw-live) a[aria-current="page"],.tabbar.glass-ui.sw-live a.sw-on{color:var(--pon)} /* горит одна вкладка: та, над которой капля */
 }
 
 /* телефон лёжа: то же меню полосой слева */
 @media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
   .tabbar.glass-ui{background:var(--pg);-webkit-backdrop-filter:none;backdrop-filter:none;border-right-color:var(--pinl)!important}
-  .tabbar.glass-ui a[aria-current="page"]{color:var(--pon)}
-  .tabbar.glass-ui a[aria-current="page"] svg{border-radius:18px;background:var(--pill);box-shadow:inset 0 0 0 1px var(--pr2),var(--pills)}
+  .tabbar.glass-ui a[aria-current="page"]{color:var(--pon)}.tabbar.glass-ui a[aria-current="page"] svg{background:none}
+  /* одна капля под значком открытого раздела; её можно вести пальцем вдоль полосы */
+  .gl-nav.sw-y{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.gl-nav.sw-y>*{-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
+  .tabbar.gl-nav{position:fixed}.tabbar.gl-nav a:active{background:none}.gl-nav .gl-drop{z-index:-1}
 }
 
 /* плеер */
@@ -4280,6 +4287,12 @@ body.flow-on main{padding-bottom:0}
 .gl-sw{position:relative;isolation:isolate}
 .gl-drop{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;background:var(--pill);box-shadow:var(--pills)}
 .gl-sw>:is([aria-current=page],[aria-pressed=true],[aria-selected=true]){background:none!important;color:var(--pon)!important;border-color:transparent!important}
+/* каплю ведут пальцем: вбок — она, вверх и вниз — страница; светится только пункт под каплей */
+.sw-x{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sw-x>*{touch-action:pan-y pinch-zoom;-webkit-user-drag:none}
+.gl-sw.sw-live>:is([aria-current=page],[aria-pressed=true],[aria-selected=true]):not(.sw-on){color:var(--sw-off)!important}
+.gl-sw.sw-live>.sw-on{color:var(--pon)!important}
+.gl-sw.sw-live>*{transition:none!important}
 /* на зелёной карточке намаза стекло одинаковое в обеих темах */
 .gseg:not(.light){--pr:rgba(255,255,255,.55);--pr2:rgba(255,255,255,.16);--pill:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.07) 45%,rgba(255,255,255,.13));--pills:0 5px 14px rgba(0,25,17,.22);--pon:#fff}
 /* шаги заучивания и уровни подсказок */
@@ -4697,8 +4710,8 @@ body.has-lp footer.site{padding-bottom:134px}body.has-lp:not(.flow-on) main{padd
   .hg-l,.hg-r{display:contents}
   @media (max-width:640px){.np-row .np-card{padding:8px;gap:6px}.np-row .np-ic.has-pic{width:30px;height:30px}.np-row .np-card .np-t small{font-size:11px;letter-spacing:-.01em}.np-row .ram-tile{width:78px}}
   /* меню сбоку на большом телефоне: открытый раздел выделен так же, как на телефонах поменьше, значок виден в обеих темах */
-  .snav a[aria-current="page"]{width:48px;height:36px;margin:4px auto;border-radius:18px;color:var(--pon);background:var(--pill);box-shadow:inset 0 0 0 1px var(--pr2),var(--pills)}
-  .snav a[aria-current="page"] svg .fs{fill:currentColor}.snav a[aria-current="page"] svg .ko{stroke:var(--surface)}
+  .snav a[aria-current="page"]{color:var(--pon);background:none}
+  .snav:not(.sw-live) a[aria-current="page"] svg .fs,.snav.sw-live a.sw-on svg .fs{fill:currentColor}.snav:not(.sw-live) a[aria-current="page"] svg .ko,.snav.sw-live a.sw-on svg .ko{stroke:var(--surface)}.snav.sw-live a:not(.sw-on) svg .fs{fill:none}
   /* «Календарь» и «Время намазов» от 900: колонки кончаются на одной линии */
   .cal{align-items:stretch}.cal-main{display:flex;flex-direction:column}.cal-grid{flex:1;grid-template-rows:auto;grid-auto-rows:1fr}
   /* «Профиль»: правая колонка доходит до низа левой */
