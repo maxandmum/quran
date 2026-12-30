@@ -1,4 +1,4 @@
-/* iqra-build:227 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:228 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -1124,7 +1124,12 @@ const GLIDE = (() => {
   const at = (a, b, t, v = 0) => { const d = a - b, q = Z * W; return b + Math.exp(-q * t) * (d * Math.cos(wd * t) + (v + q * d) / wd * Math.sin(wd * t)); };
   const LOW = matchMedia("(orientation:landscape) and (max-height:500px) and (max-width:1023px)"); // телефон лёжа: меню стоит столбиком слева
   const geo = a => LOW.matches && a.parentElement?.matches(".tabbar,.snav") ? { x: a.offsetLeft + (a.offsetWidth - 48) / 2, y: a.offsetTop + (a.offsetHeight - 36) / 2, w: 48, h: 36 } // меню телефона лёжа: капля под значком
-    : { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight };
+    : exact(a) || { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight };
+  // offset* округляет до целых точек, и зазор у одного края выходил на полточки шире, чем у другого: берём дробные размеры
+  const exact = a => { const n = a.offsetParent; if (!n || n !== a.parentElement) return null; const z = uiZ(), p = n.getBoundingClientRect(), q = a.getBoundingClientRect();
+    if (Math.abs(p.width / z - n.offsetWidth) > .51 || Math.abs(q.width / z - a.offsetWidth) > .51) return null; // окно ещё раскрывается: размеры временные
+    return { x: (q.left - p.left) / z - n.clientLeft + n.scrollLeft, y: (q.top - p.top) / z - n.clientTop + n.scrollTop, w: q.width / z, h: q.height / z }; };
+  const near = (a, b) => a && b && K.every(k => Math.abs(a[k] - b[k]) < .3);
   const mid = (v, a, b) => Math.min(b, Math.max(a, v));
   const frame = (r, t) => { const g = {}; for (const k of K) g[k] = at(r.from[k], r.to[k], t, r.v[k] || 0);
     g.x = mid(g.x, r.lim.x, r.lim.r - g.w); g.y = mid(g.y, r.lim.y, r.lim.b - g.h); return g; };
@@ -1158,7 +1163,7 @@ const GLIDE = (() => {
       return { g: out.g, i, v: { [k]: dt > 8 ? mid((b[1] - a[1]) / dt * 1000, -1400, 1400) : 0 } };
     } };
   }
-  return { RM, LOW, geo, limits, where, spring, follow };
+  return { RM, LOW, geo, near, limits, where, spring, follow };
 })();
 /* Переключатели («Уроки / Повторить», тема, язык, вкладки «Корана»…): одна стеклянная капля на все пункты.
    Она сама появляется в каждом таком блоке и переезжает к выбранному пункту той же пружиной, что и левое меню.
@@ -1194,7 +1199,7 @@ const glDrop = (() => {
       const k = kind(n), was = kinds.get(k); kinds.set(k, n);
       s = { ...(was && was !== n && !was.isConnected && st.get(was) || { i: -1 }), p, live: false }; st.set(n, s); RO.observe(n);
     }
-    const g = GLIDE.geo(a), o = s.run?.to, same = o && s.i === i && o.x === g.x && o.y === g.y && o.w === g.w && o.h === g.h, going = s.run?.an?.playState === "running";
+    const g = GLIDE.geo(a), o = s.run?.to, same = s.i === i && GLIDE.near(o, g), going = s.run?.an?.playState === "running";
     if (!go && same && p.style.width) return;
     const move = go || (o && s.i >= 0 && s.n === list.length && (s.i !== i || going)), from = go ? go.g : GLIDE.where(s.run);
     const v = go ? go.v : null; s.run?.an?.cancel(); s.i = i; s.n = list.length; s.run = { to: g };
@@ -1210,15 +1215,18 @@ const glDrop = (() => {
     hit.forEach(n => sync(n));
   }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ATTR });
 
+  // окно раскрылось: размеры теперь настоящие, капля встаёт точно
+  for (const k of ["transitionend", "animationend"]) document.addEventListener(k, e => { if (e.target.querySelector?.(".gl-sw")) scan(e.target); });
+
   /* палец */
   let d = null, mute = 0, own = false;
   const start = e => {
     const { n } = d, s = st.get(n), list = items(n), off = list.find(c => !isOn(c));
-    const from = GLIDE.where(s.run); s.run?.an?.cancel(); s.live = true; const p = s.p;
+    const from = GLIDE.where(s.run); s.run?.an?.cancel(); s.live = true; const p = s.p, rad = parseFloat(p.style.borderRadius) || 0;
     n.style.setProperty("--sw-off", getComputedStyle(off || list[0]).color);
     d.list = list; const up = n.matches(NAV), room = up ? 3 : Math.max(0, Math.min(1.5, list[0].offsetLeft - 1, list[0].offsetTop - 1)); d.f = GLIDE.follow(n, list, s.i < 0 ? null : from, e.clientX, e.clientY, up, (g, i, grow) => {
       // под пальцем капля чуть приподнята, но дорожку не перерастает
-      const k = room * grow; p.style.width = px(g.w + 2 * k); p.style.height = px(g.h + 2 * k); p.style.transform = tf(g.x - k, g.y - k); p.style.opacity = "1";
+      const k = room * grow; p.style.width = px(g.w + 2 * k); p.style.height = px(g.h + 2 * k); p.style.transform = tf(g.x - k, g.y - k); p.style.borderRadius = rad + k + "px"; p.style.opacity = "1"; // дуги остаются параллельны краю дорожки
       if (d?.lit !== i) { d.lit = i; light(n, list[i]); }
     });
     try { e.target.setPointerCapture(e.pointerId); } catch {}
@@ -1275,7 +1283,7 @@ const tbPill = (() => {
     const a = open(); held = null; light();
     if (!a) { pill.style.opacity = "0"; run?.an?.cancel(); run = null; return; }
     pill.style.opacity = "1"; const to = GLIDE.geo(a);
-    if (run && run.to.x === to.x && run.to.w === to.w) return; // уже стоит там или едет туда
+    if (run && GLIDE.near(run.to, to)) return; // уже стоит там или едет туда
     settle(animate ? GLIDE.where(run) : null, a);
   }
   function end(e, cancel) {
@@ -1297,11 +1305,12 @@ const tbPill = (() => {
     bar.addEventListener("dragstart", e => e.preventDefault());
     bar.addEventListener("pointerdown", e => {
       if (!MQ.matches || drag || e.button > 0 || !e.target.closest("a[data-k]")) return;
-      const list = tabs(), from = open() || held ? GLIDE.where(run) : null, W = bar.clientWidth; run?.an?.cancel(); held = null;
+      const list = tabs(), from = open() || held ? GLIDE.where(run) : null; run?.an?.cancel(); held = null;
+      pill.style.setProperty("--sx", 1 + 8 / GLIDE.geo(list[0]).w); // под пальцем капля больше на 4 точки с каждой стороны: у края меню зазор одинаковый сверху, снизу и сбоку
       bar.classList.add("tb-press"); pill.style.opacity = "1";
       drag = { id: e.pointerId, list, lit: -1 };
-      drag.f = GLIDE.follow(bar, list, from, e.clientX, e.clientY, false, (g, i, up) => {
-        const m = g.w * .07 * up + 2; put({ x: Math.min(W - g.w - m, Math.max(m, g.x)), w: g.w }); // под пальцем капля крупнее: у края меню она отступает внутрь на эту прибавку
+      drag.f = GLIDE.follow(bar, list, from, e.clientX, e.clientY, false, (g, i) => {
+        put(g);
         if (drag && drag.lit !== i) { drag.lit = i; light(list[i]); }
       });
       try { bar.setPointerCapture(e.pointerId); } catch {}

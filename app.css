@@ -1,4 +1,4 @@
-/* iqra-build:227 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:228 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -1202,7 +1202,7 @@ body[data-page="tasbih"] main{overflow-x:clip}
 @media (min-width:821px){.sheet-bg{place-items:center;padding:16px}.sheet{border-radius:26px}}
 .sh-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sh-h h2{font-size:21px}
-.pt-cc{flex-wrap:wrap}
+.pt-cc{flex-wrap:wrap;border-radius:22px}.pt-cc>button{flex:1 1 auto}
 .sheet .sbox{display:flex;align-items:center;gap:8px;padding:0 14px;height:48px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
 .sheet .sbox svg{width:18px;height:18px;color:var(--muted)}
 .sheet input{flex:1;border:none;background:none;font:inherit;color:var(--ink);outline:none;min-width:0}
@@ -2516,7 +2516,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 @media (max-width:899px) and (min-height:501px){.top.has-back ~ main .bhead > .back{display:none}}
 @media (max-width:899px) and (min-height:501px){
   .tabbar.glass-ui{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));border-radius:30px;border:1px solid var(--gl-line);
-    background:var(--gl-bar);box-shadow:inset 0 1px 0 var(--gl-hi),var(--gl-shadow);padding:6px 8px}
+    background:var(--gl-bar);box-shadow:inset 0 1px 0 var(--gl-hi),var(--gl-shadow);padding:6px}
   .tabbar.glass-ui a[aria-current="page"]{background:var(--gl-in);border-radius:22px;box-shadow:inset 0 1px 0 var(--gl-hi)}
   .tabbar.glass-ui a[aria-current="page"] svg{background:transparent}
   .tabbar.glass-ui a{height:52px}
@@ -2860,7 +2860,7 @@ table.mt{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;fo
   .tabbar.has-pill a:active{background:transparent}
   .tabbar.has-pill a svg{transition:transform .25s cubic-bezier(.3,.7,.2,1.3)}
   /* нажатие: капля приподнимается, становится светлее и больше — как линза */
-  .tabbar.tb-press .tb-pill{scale:1.14 1.2;background:color-mix(in srgb,var(--gl-in) 60%,rgba(255,255,255,.22));
+  .tabbar.tb-press .tb-pill{scale:var(--sx,1.11) 1.154;background:color-mix(in srgb,var(--gl-in) 60%,rgba(255,255,255,.22));
     box-shadow:inset 0 1px 0 var(--gl-hi),inset 0 0 0 1px rgba(255,255,255,.14),0 10px 28px rgba(0,0,0,.28);
     -webkit-backdrop-filter:blur(6px) saturate(1.6);backdrop-filter:blur(6px) saturate(1.6)}
   .tabbar.tb-press a.sw-on svg{transform:scale(1.14)}
@@ -4249,7 +4249,7 @@ body.flow-on main{padding-bottom:0}
 /* нижнее меню (телефон, планшет стоя) */
 @media (max-width:899px) and (min-height:501px){
   .tabbar.glass-ui{background:var(--pg);-webkit-backdrop-filter:var(--pf);backdrop-filter:var(--pf);border-color:transparent;border-radius:33px;box-shadow:var(--pglow)}
-  :root .tabbar.has-pill .tb-pill{background:var(--pill)!important;box-shadow:var(--pills)!important;border-radius:27px}
+  :root .tabbar.has-pill .tb-pill{background:var(--pill)!important;box-shadow:var(--pills)!important;border-radius:26px} /* 32 у рамки минус зазор 6: дуги параллельны */
   .tabbar.glass-ui a{color:var(--ink)}
   .tabbar.glass-ui:not(.sw-live) a[aria-current="page"],.tabbar.glass-ui.sw-live a.sw-on{color:var(--pon)} /* горит одна вкладка: та, над которой капля */
 }
