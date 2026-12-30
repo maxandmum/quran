@@ -1,4 +1,4 @@
-/* iqra-build:235 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:236 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4804,8 +4804,14 @@ body{padding-top:env(safe-area-inset-top,0px)}
 /* окно 900–1099: неделя под текстом, иначе текст «Викторины дня» сжимался в узкий столбик */
 @media (min-width:900px) and (max-width:1099px){.qz-hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t e" "w w"}.qz-emblem{width:128px;height:128px;margin:0 4px}.qz-emblem b{font-size:38px}}
 /* планшет: «Следующий намаз» и «через 4 ч 55 мин» помещаются целиком, без многоточия */
-@media (min-width:600px) and (max-width:900px) and (min-height:501px){
+@media (min-width:600px) and (max-width:1099px) and (min-height:501px){
   .nz-aside .np-row .np-card{padding:12px 10px;gap:8px}.nz-aside .np-row .np-ic.has-pic{width:36px;height:36px}
   .nz-aside .np-row .np-card .np-t b{font-size:16px}
   .nz-aside .np-row .np-card .np-t small,.nz-aside .np-row .np-card .np-t small:first-child{white-space:normal;overflow:visible;font-size:12px;line-height:1.3}
 }
+@media (min-width:741px) and (max-width:1099px) and (min-height:501px){.nzt-r{grid-template-columns:minmax(0,1fr) 50px 102px;gap:6px;padding-inline:10px}.nzt-r small{font-size:12px;white-space:nowrap}}
+@media (min-width:600px) and (max-width:740px) and (min-height:501px){.nzt-r{grid-template-columns:minmax(0,1fr) 50px minmax(0,1fr)}.nzt-t{font-size:16px}}
+@media (min-width:900px) and (max-width:979px) and (min-height:501px){.nz-aside .np-row .np-card{padding:12px 8px;gap:6px}.nz-aside .np-row .np-ic.has-pic{width:30px;height:30px}.nz-aside .np-row .np-card .np-t b{font-size:15px}.nz-aside .np-row .np-card .np-t small,.nz-aside .np-row .np-card .np-t small:first-child{font-size:11.5px}}
+/* «Омовение» на телефоне: карточки высокие, шаги за краем экрана не рисуются, тень одна вместо двух — листается легче */
+@media (max-width:599px){.wd-steps>li{content-visibility:auto;contain-intrinsic-size:1px auto 470px;box-shadow:0 10px 30px rgba(15,90,71,.09)}.wd-steps>li.wd-fard{box-shadow:inset 0 0 0 1.5px var(--gold-soft),0 10px 30px rgba(15,90,71,.09)}}
+@media (max-width:599px){[data-theme=dark] .wd-steps>li:not(.wd-fard){box-shadow:var(--shadow)}[data-theme=dark] .wd-steps>li.wd-fard{box-shadow:inset 0 0 0 1.5px var(--gold-soft),var(--shadow)}}
