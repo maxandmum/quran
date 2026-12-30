@@ -1,4 +1,4 @@
-/* iqra-build:224 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:225 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -938,6 +938,7 @@ a{color:var(--primary)}
 .aod-end{white-space:nowrap}
 /* подпись аята в две строки: «Сура Ар-Рахман», под ней «55:13» (ayahRef) */
 .ayref{display:inline-block;line-height:1.4}.ayref>span{display:block}.ayref .nb{white-space:nowrap}
+.bm-a .ayref>span,.reading-resume .ayref>span{display:inline}.ayref>.num{white-space:nowrap} /* «Мои аяты» и «Продолжить чтение»: номер справа от имени */
 /* знак конца аята в любом месте (дуа, Аят аль-Курси) — всегда маленький */
 .an{display:inline-grid;place-items:center;width:36px;height:36px;position:relative;vertical-align:middle;font:700 12px var(--ui);margin-inline:4px;color:var(--gold-t);direction:ltr}
 .an svg{position:absolute;inset:0;width:100%;height:100%}
