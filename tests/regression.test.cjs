@@ -1290,3 +1290,13 @@ test('sheets: only html is locked, so the sticky header stays while a sheet is o
   assert.match(css, /html\.sheet-open,html:has\(body\.zk-modal-open\)\{overflow:hidden\}/);
   assert.doesNotMatch(css, /html\.sheet-open body\{overflow/);
 });
+
+test('quran text: the verse of the day is the same as in the sura, spaces included, and no words are glued after tanwin or ta marbuta', () => {
+  const root = path.join(__dirname, '..'), read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')), aod = read('data/aod.json');
+  for (const [key, text] of Object.entries(aod)) { const [s, a] = key.split(':').map(Number);
+    assert.equal(text, read(`quran/${String(s).padStart(3, '0')}.json`).ayat[a - 1].sp.map(x => x[0]).join(''), key); }
+  const glued = /[\u064b-\u064d\u08f0-\u08f2][\u0651\u06d6-\u06ed]*[\u0621-\u0626\u0628-\u063a\u0641-\u0648\u064a\u0671]|\u0629[\u064b-\u065f\u0670\u06d6-\u06ed\u08f0-\u08f2]*[\u0621-\u063a\u0641-\u064a\u0671]/;
+  const files = [...fs.readdirSync(path.join(root, 'data')).filter(f => f.endsWith('.json')).map(f => 'data/' + f), ...fs.readdirSync(path.join(root, 'quran')).map(f => 'quran/' + f)];
+  const walk = (o, f) => { if (typeof o === 'string') assert.doesNotMatch(o, glued, f); else if (Array.isArray(o)) { if (o.length && o.every(x => Array.isArray(x) && typeof x[0] === 'string' && x.length < 3)) assert.doesNotMatch(o.map(x => x[0]).join(''), glued, f); o.forEach(x => walk(x, f)); } else if (o) Object.values(o).forEach(x => walk(x, f)); };
+  files.forEach(f => walk(read(f), f));
+});

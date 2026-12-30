@@ -1,4 +1,4 @@
-/* iqra-build:234 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:235 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -3586,7 +3586,7 @@ function nzToday(d) {
   box.append(head);
   const keys = ["fajr", "dhuhr", "asr", "maghrib", "isha"], fard = d.prayers.map(p => (p.r.find(([k]) => k === "f") || [0, 0])[1]);
   const rows = h("div", { class: "nzt-rows" }, keys.map((k, i) => h("a", { class: "nzt-r", href: "#/namaz/prayers", "data-k": k },
-    h("b", {}, ptName(k)), h("span", { class: "num nzt-t" }, "—"), h("small", {}, LX(`${fard[i]} ${plRu(fard[i], "ракаат", "ракаата", "ракаатов")} фард`, `${fard[i]} рәкағат парыз`, `${fard[i]} rekât farz`)))));
+    h("b", {}, ptName(k)), h("span", { class: "num nzt-t" }, "—"), h("small", {}, LX(`${fard[i]} ${plRu(fard[i], "ракаат", "ракаата", "ракаатов")} фарда`, `${fard[i]} рәкағат парыз`, `${fard[i]} rekât farz`)))));
   box.append(rows);
   if (S.city) {
     const now = cityNow(S.city);
