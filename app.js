@@ -1,4 +1,4 @@
-/* iqra-build:225 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:226 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -6530,29 +6530,30 @@ const MN_FB = { pfsave: "download", pfdel: "alert" }; // запасные зна
 const mic = k => MN_PIC[k] ? `<span class="mic has-pic" aria-hidden="true">${pic(MN_PIC[k])}<span class="pic-fb">${cic(MN_FB[k] || k)}</span></span>` : cic(MN_FB[k] || k);
 // арабское имя на маленькой карточке: уменьшаем шрифт, пока имя не влезет в ширину карточки
 function fitAr(el, max = 17) { requestAnimationFrame(() => { let f = max; el.style.fontSize = f + "px"; while (f > 9 && el.scrollWidth > el.clientWidth + 1) el.style.fontSize = (f -= 1) + "px"; }); }
-// от 900 px «Ещё» — большое окно посередине; телефон (и лёжа) и планшет — прежнее меню
-const MORE_WIDE = matchMedia("(min-width:900px)"), MORE_LOW = matchMedia("(orientation:landscape) and (max-height:500px)");
-const moreBig = () => MORE_WIDE.matches && !MORE_LOW.matches;
+// «Ещё» бывает трёх видов: от 900 px — большое окно посередине; телефон стоя и планшет — столбик («tall»);
+// низкий экран (телефон лёжа, невысокое окно, небольшая раскладушка) — в две колонки во всю ширину («low»), чтобы разделы были видны сразу
+const MORE_WIDE = matchMedia("(min-width:900px)"), MORE_LOW = matchMedia("(orientation:landscape) and (max-height:500px),(min-width:600px) and (max-width:899px) and (max-height:952px)");
+const moreKind = () => MORE_LOW.matches ? "low" : MORE_WIDE.matches ? "big" : "tall";
 async function openMore(instant = false) {
   if (MORE_CLOSE) { if (instant === true) return; MORE_CLOSE(); return; }
   markSeen("menu");
-  const big = moreBig();
-  const bg = h("div", { class: "more-bg" + (big ? " mw-bg" : "") }), card = h("div", { class: "more " + (big ? "mw" : "glass-ui"), role: "dialog", "aria-modal": "true", "aria-label": LX("Ещё", "Тағы", "Daha fazla") });
+  const kind = moreKind(), big = kind === "big", low = kind === "low";
+  const bg = h("div", { class: "more-bg" + (big ? " mw-bg" : low ? " ml-bg" : "") }), card = h("div", { class: "more " + (big ? "mw" : low ? "ml glass-ui" : "glass-ui"), role: "dialog", "aria-modal": "true", "aria-label": LX("Ещё", "Тағы", "Daha fazla") });
   const prevFocus = document.activeElement;
-  const close = now => { if (!bg.isConnected) return; MORE_CLOSE = null; document.removeEventListener("keydown", onKey); [MORE_WIDE, MORE_LOW].forEach(m => m.removeEventListener("change", onSize)); document.body.classList.remove("mw-on"); sbPill.sync(true); if (now === true) bg.remove(); else { bg.classList.remove("in"); bg.classList.add("out"); setTimeout(() => bg.remove(), 280); } try { prevFocus?.isConnected && prevFocus.focus({ preventScroll: true }); } catch (e) {} };
+  const close = now => { if (!bg.isConnected) return; MORE_CLOSE = null; document.removeEventListener("keydown", onKey); [MORE_WIDE, MORE_LOW].forEach(m => m.removeEventListener("change", onSize)); removeEventListener("resize", onSize); document.body.classList.remove("mw-on"); sbPill.sync(true); if (now === true) bg.remove(); else { bg.classList.remove("in"); bg.classList.add("out"); setTimeout(() => bg.remove(), 280); } try { prevFocus?.isConnected && prevFocus.focus({ preventScroll: true }); } catch (e) {} };
   const onKey = e => {
     if (e.key === "Escape") return close();
-    if (e.key !== "Tab" || !big) return; // в большом окне Tab ходит по кругу внутри окна
+    if (e.key !== "Tab" || kind === "tall") return; // в большом окне Tab ходит по кругу внутри окна
     const f = [...card.querySelectorAll("a[href],button")], a = document.activeElement, first = f[0], last = f[f.length - 1];
     if (!card.contains(a) || (e.shiftKey ? a === first || a === card : a === last)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
   };
-  // окно браузера стало уже или шире, планшет повернули: то же меню, но в подходящем виде
-  const onSize = () => { if (moreBig() !== big && MORE_CLOSE === close) { close(true); openMore(true); } };
+  // окно браузера стало уже или шире, телефон или планшет повернули: то же меню, но в подходящем виде
+  const onSize = () => { if (moreKind() !== kind && MORE_CLOSE === close) { close(true); openMore(true); } };
   MORE_CLOSE = close; document.addEventListener("keydown", onKey); onRouteLeave(close);
-  [MORE_WIDE, MORE_LOW].forEach(m => m.addEventListener("change", onSize));
+  [MORE_WIDE, MORE_LOW].forEach(m => m.addEventListener("change", onSize)); addEventListener("resize", onSize);
   bg.addEventListener("pointerdown", e => { if (e.target === bg) close(); });
   // страница под большим окном не прокручивается
-  if (big) ["wheel", "touchmove"].forEach(t => bg.addEventListener(t, e => { const b = e.target.closest?.(".mw-b"); if (!e.ctrlKey && !(b && b.scrollHeight > b.clientHeight + 1) && e.cancelable) e.preventDefault(); }, { passive: false }));
+  if (big || low) ["wheel", "touchmove"].forEach(t => bg.addEventListener(t, e => { const b = e.target.closest?.(".mw-b,.ml-b"); if (!e.ctrlKey && !(b && b.scrollHeight > b.clientHeight + 1) && e.cancelable) e.preventDefault(); }, { passive: false }));
   sheetSwipe(bg, card, close, () => matchMedia("(max-width:599px)").matches);
   const go = href => h("a", { href, onclick: () => close() });
   // календарь
@@ -6612,7 +6613,13 @@ async function openMore(instant = false) {
           line(mic("help"), LX("Частые вопросы", "Жиі қойылатын сұрақтар", "Sık sorulan sorular"), "", { href: "#/faq", onclick: () => close() }),
           line(mic("mail"), LX("Сообщить об ошибке", "Қате туралы хабарлау", "Hata bildir"), "", { href: helpMailto(), onclick: () => close() }),
           line(`<span class="mw-ig">${icon("insta")}</span>`, "Instagram", "iqra.quran.official", { href: INSTAGRAM, target: "_blank", rel: "noopener noreferrer" })))));
-  } else card.append(...[h("div", { class: "more-h" }, h("h2", {}, LX("Ещё", "Тағы", "Daha fazla")), x),
+  } else if (low) card.append(h("div", { class: "more-h" }, h("h2", {}, LX("Ещё", "Тағы", "Daha fazla")), x), h("div", { class: "ml-b" },
+    h("div", { class: "ml-c" }, calCard, h("div", { class: "ml-2" }, nameCard, quizCard)),
+    h("div", { class: "ml-c" }, h("div", { class: "more-tog" }, tTheme, tLang, tRem), h("nav", { class: "more-list" },
+      canOfferInstall() ? row("phone", LX("Установить на телефон", "Телефонға орнату", "Telefona yükle"), () => { close(); installApp(); }) : null,
+      row("share", LX("Поделиться Iqra", "Iqra-мен бөлісу", "Iqra'yı paylaş"), () => { shareIqra(); }), row("help", LX("Частые вопросы", "Жиі қойылатын сұрақтар", "Sık sorulan sorular"), null, "#/faq"), row("mail", LX("Сообщить об ошибке", "Қате туралы хабарлау", "Hata bildir"), null, helpMailto()),
+      h("a", { href: INSTAGRAM, target: "_blank", rel: "noopener noreferrer", html: `<span class="mw-ig">${icon("insta")}</span><span>Instagram</span>` })))));
+  else card.append(...[h("div", { class: "more-h" }, h("h2", {}, LX("Ещё", "Тағы", "Daha fazla")), x),
     h("div", { class: "more-bento" }, calCard, nameCard, quizCard),
     h("div", { class: "more-tog" }, tTheme, tLang, tRem),
     canOfferInstall() ? h("button", { class: "more-inst", type: "button", onclick: () => { close(); installApp(); } }, h("span", { class: "mi-ic ci", html: mic("phone") }), h("span", {}, h("b", {}, LX("Установить на телефон", "Телефонға орнату", "Telefona yükle")), h("small", {}, LX("Iqra на главном экране, как приложение", "Iqra басты экранда, қолданба сияқты", "Iqra ana ekranda, uygulama gibi")))) : null,
