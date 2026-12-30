@@ -1,4 +1,4 @@
-/* iqra-build:221 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:222 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -1460,6 +1460,29 @@ const firstAr = o => { const m = String(L(o)).match(AR_RUN); return m ? m[0] : "
 const heroGlyph = les => { const g = firstAr(les.title); return g && g.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\s]/g, "").length <= 3 ? g : "ا"; };
 let AOD = null;
 const loadAOD = () => AOD || (AOD = fetchJSON("data/aod.json").catch(e => { AOD = null; throw e; }));
+// компьютер: аят дня сам подбирает размер букв под высоту левой колонки, чтобы длинный аят не растягивал плитки и «Мой путь»
+const AOD_WIDE = "(min-width:900px) and (min-height:501px)";
+const aodRO = typeof ResizeObserver === "function" ? new ResizeObserver(es => es.forEach(e => fitAod(e.target))) : null;
+function fitAod(box, force) {
+  const grid = box.closest && box.closest(".home-grid"), l = grid && grid.querySelector(".hg-l"), r = grid && grid.querySelector(".hg-r");
+  if (!l || !r || !box.isConnected || !box.offsetWidth) return;
+  const size = () => box.offsetWidth + "x" + box.offsetHeight;
+  if (!force && box.fitted === size()) return;
+  ["--af", "--al", "--at"].forEach(k => box.style.removeProperty(k));
+  if (matchMedia(AOD_WIDE).matches) {
+    const arz = S.arz || 1, max = Math.round(parseFloat(getComputedStyle(box.querySelector(".aod-ar")).fontSize) / arz);
+    const min = Math.max(23 * Math.min(1, 1.15 / arz), 21 / arz); // при крупном арабском шрифте мельчаем чуть сильнее, но не меньше 21px на экране
+    const over = () => r.offsetHeight > l.offsetHeight;
+    grid.style.alignItems = "start";
+    for (let f = max - 1; over() && f >= min; f--) {
+      box.style.setProperty("--af", f + "px");
+      box.style.setProperty("--al", f < 30 ? "2.2" : "2.4");
+      box.style.setProperty("--at", Math.max(15, Math.min(17, Math.round(f * .35 + 4.6))) + "px");
+    }
+    grid.style.alignItems = "";
+  }
+  box.fitted = size();
+}
 function ayahOfDay() {
   const ru = S.lang === "ru";
   const [as, aa] = ayahDayRef();
@@ -1471,11 +1494,13 @@ function ayahOfDay() {
   const arEl = h("div", { class: "aod-ar", lang: "ar" }, skLine("78%")), tlEl = h("p", { class: "aod-tl" }, skLine("64%"));
   box.append(arEl, tlEl, h("a", { class: "aod-src", href: `#/sura/${as}/${aa}` }, `${LX("Сура", "Сүре", "Sure")} ${L(su.name)} · ${LX("аят", "аят", "ayet")} ${aa}`));
   // текст 100 аятов дня лежит в маленьком файле data/aod.json — не качаем ради одного аята всю суру (до 400 КБ)
-  const showAr = t => { box.classList.toggle("long", t.replace(/[^\u0621-\u064A\u0671]/g, "").length > 85); arEl.innerHTML = esc(t) + " " + ayahMark(aa); }; // длинный аят на компьютере набран чуть мельче
+  const showAr = t => { arEl.innerHTML = esc(t) + " " + ayahMark(aa); fitAod(box, true); };
   loadAOD().then(m => { const t = m[as + ":" + aa]; if (!t) throw 0; showAr(t); })
     .catch(() => loadSura(as).then(d => showAr(d.ayat[aa - 1].sp.map(x => x[0]).join(""))))
     .catch(() => { arEl.replaceChildren(skErr()); });
-  loadTl(as).then(t => { tlEl.textContent = t[aa - 1] || ""; }).catch(() => { tlEl.textContent = ""; });
+  loadTl(as).then(t => { tlEl.textContent = t[aa - 1] || ""; }).catch(() => { tlEl.textContent = ""; }).then(() => fitAod(box, true));
+  if (aodRO) aodRO.observe(box);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitAod(box, true));
   return box;
 }
 function nextPrayerTile() {

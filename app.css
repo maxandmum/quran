@@ -1,4 +1,4 @@
-/* iqra-build:221 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:222 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -3782,11 +3782,10 @@ html.route-wait::after{content:"";position:fixed;z-index:60;left:0;top:calc(56px
 @media(min-width:900px){.pt-l{display:grid;gap:12px}.pw{--free:760px}.pw-now b{font-size:32px}}
 /* v172: компьютер — колонки рядом заканчиваются на одной линии: длинный аят дня, узкое окно, короткий месяц не оставляют пустого места под соседней колонкой */
 @media (min-width:900px) and (min-height:501px){
-  .hg-quick,.hg-path{flex:1 0 auto;display:flex}
-  .hg-quick .home-quick{flex:1;grid-auto-rows:1fr}
+  .hg-quick{flex:none;display:block} /* v222: плитки всегда обычной высоты, под длину аята подбирается размер его букв (fitAod) */
+  .hg-quick .home-quick{grid-auto-rows:1fr}
+  .hg-path{flex:1 0 auto;display:flex}
   .hg-path .home-path{flex:1;align-content:space-between}
-  .hg-ayah .aod.long .aod-ar[lang="ar"]{font-size:calc(24px * var(--arz));line-height:2.15}
-  .hg-ayah .aod.long .aod-tl{font-size:15px;line-height:1.6}
   .nz-rlist{flex:1;display:flex;flex-direction:column}
   .nz-rlist a{flex:1}
   .cal{align-items:stretch}
@@ -4058,8 +4057,8 @@ body.flow-on main{padding-bottom:0}
 @media (min-width:900px) and (min-height:501px){
   .hg-ayah .aod{grid-template-rows:auto 1fr auto auto 1fr auto;align-content:stretch;row-gap:7px}
   .hg-ayah .aod>.aod-tl{grid-row:4}.hg-ayah .aod>.aod-src{grid-row:6}
-  .hg-ayah .aod .aod-ar[lang="ar"]{grid-row:3;font-size:calc(clamp(30px,2.7vw,38px)*var(--arz))}
-  .hg-ayah .aod .aod-tl{font-size:17px}
+  .hg-ayah .aod .aod-ar[lang="ar"]{grid-row:3;font-size:calc(var(--af,clamp(30px,2.7vw,38px))*var(--arz));line-height:var(--al,2.4)}
+  .hg-ayah .aod .aod-tl{font-size:var(--at,17px);line-height:1.6}
 }
 /* время намазов на узком ноутбуке и планшете лёжа: неделя целиком, без выхода за край */
 @media (min-width:900px) and (max-width:1179px){
@@ -4130,7 +4129,7 @@ body.flow-on main{padding-bottom:0}
   .home-hero{min-height:calc(200px + var(--sp));align-items:center}
   .hq{min-height:calc(74px + var(--sp)*.75);padding-inline:20px}.hq-ic.has-pic{width:60px!important;height:60px!important}.hq-t b{font-size:18px}.hq-t small{font-size:14px}
   .home-path{padding-block:calc(16px + var(--sp)*.2);gap:calc(10px + var(--sp)*.08);align-content:center}
-  .hg-ayah .aod .aod-ar[lang="ar"]{font-size:calc(40px*var(--arz))}.hg-ayah .aod .aod-tl{font-size:19px}
+  .hg-ayah .aod .aod-ar[lang="ar"]{font-size:calc(var(--af,40px)*var(--arz))}.hg-ayah .aod .aod-tl{font-size:var(--at,19px)}
 }
 @media screen and (min-width:1400px) and (min-height:2200px) and (orientation:portrait){.home-grid{--sp:clamp(0px,(100*var(--vh)/var(--z) - 1330px)/3,260px)}}
 /* «Слоги» в узкой плитке: три слога помещаются целиком */
