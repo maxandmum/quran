@@ -1,4 +1,4 @@
-/* iqra-build:218 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:219 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -5230,8 +5230,8 @@ function pageBookmarks(v) {
   v.append(h("div", { class: "kn-box" }, knTop("mine", h("div", { class: "kn-mine" }, h("b", {}, n ? saved(n) : knT.mine()),
     h("p", {}, LX("Здесь ваши сохранённые аяты. Нажмите значок закладки рядом с аятом, чтобы сохранить его.", "Сақталған аяттарыңыз осында. Аятты сақтау үшін жанындағы бетбелгіні басыңыз.", "Kaydettiğiniz ayetler burada. Kaydetmek için ayetin yanındaki yer imine dokunun."))))));
   const keys = Object.entries(S.bm || {}).sort((a, b) => b[1] - a[1]).map(x => x[0]);
-  if (!keys.length) { v.append(h("div", { class: "card stack empty-pic" }, h("p", {}, LX("Пока пусто. Откройте суру и нажмите на значок закладки у аята.", "Әзірге бос. Сүрені ашып, аяттағы бетбелгі белгісін басыңыз.", "Henüz boş. Bir sure açın ve ayetin yanındaki yer imi simgesine dokunun.")), h("a", { class: "btn", href: "#/suras" }, T("surasT")))); return; }
-  const list = h("div", { class: "stack" }); v.append(list);
+  if (!keys.length) { v.append(h("div", { class: "card stack empty-pic bm-empty" }, h("p", {}, LX("Пока пусто. Откройте суру и нажмите на значок закладки у аята.", "Әзірге бос. Сүрені ашып, аяттағы бетбелгі белгісін басыңыз.", "Henüz boş. Bir sure açın ve ayetin yanındaki yer imi simgesine dokunun.")), h("a", { class: "btn", href: "#/suras" }, T("surasT")))); return; }
+  const list = h("div", { class: "stack bm-list" }); v.append(list);
   for (const k of keys) {
     const [sn, an] = k.split(":").map(Number), su = suraBy(sn);
     const row = h("div", { class: "bm-row" });
@@ -5396,7 +5396,7 @@ function certCard(d) {
   return { card, paint };
 }
 function showCert(box, d, back) {
-  box.innerHTML = "";
+  box.innerHTML = ""; box.classList.add("cert-view");
   const { card, paint } = certCard(d);
   certImgs().catch(() => {}); // греем заранее: iPhone открывает «Поделиться» только сразу после нажатия
   const nm = h("input", { type: "text", value: S.certName || "", placeholder: LX("Имя и фамилия", "Аты-жөні", "Ad ve soyad"), "aria-label": LX("Имя и фамилия", "Аты-жөні", "Ad ve soyad"), autocomplete: "name", maxlength: "60" });
@@ -5446,6 +5446,7 @@ function pageCourseCert(v) {
   const got = courseExams().length, all = COURSE.modules.length, box = h("div", { class: "read exam" });
   v.append(backHead("#/course", LX("Сертификат за курс", "Курс сертификаты", "Kurs sertifikası"), LX("Все четыре модуля", "Барлық төрт модуль", "Dört modülün tamamı")), box);
   if (got >= all) return showCert(box, certData(null, courseExams()), "#/course");
+  box.classList.add("cert-list");
   box.append(h("section", { class: "card stack" }, h("p", {}, LX(`Сдайте экзамены всех четырёх модулей. Сейчас сдано: ${got} из ${all}.`, `Барлық төрт модульдің емтиханын тапсырыңыз. Қазір: ${all}-тен ${got}.`, `Dört modülün sınavlarını geçin. Şu an: ${got} / ${all}.`))), ...COURSE.modules.map(M => { const r = examRow(M); r.querySelector("b").textContent = `${T("module")} ${M.id}. ${L(M.title)}`; return r; }));
 }
 // строка в конце курса: общий сертификат; пока экзамены не сданы — сколько осталось

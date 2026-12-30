@@ -1,4 +1,4 @@
-/* iqra-build:218 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:219 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4573,3 +4573,65 @@ body.has-lp footer.site{padding-bottom:134px}body.has-lp:not(.flow-on) main{padd
   .pf-row .t b{font-size:17px}.pf-set .pf-row .t small{font-size:14.5px}
 }
 @media screen and (min-width:2400px) and (min-height:1160px){.pf-grid{min-height:min(100*var(--vh)/var(--z) - 270px,760px)}}
+
+/* ═════ короткие страницы на компьютере: «Сертификат», «Экзамен», «Входной тест», «Повторение», «Мои аяты» шириной с остальные
+   и по высоте окна. --fill — сколько места от шапки страницы до низа сайта ═════ */
+:root{--fill:min(100vh - 338px,640px)}
+@media screen and (min-width:2400px) and (min-height:1160px){:root{--fill:min(100*var(--vh)/var(--z) - 338px,740px)}}
+@media screen and (min-width:1200px) and (min-height:501px){
+  body:is([data-page="certificate"],[data-page="exam"],[data-page="placement"]) main:has(>.read.exam,>.session)>.bhead,.read.exam,body[data-page="placement"] .session{max-width:none}
+  .read.exam,body[data-page="placement"] .session{display:flex;flex-direction:column;min-height:var(--fill)}
+  .read.exam>:is(.card,.ex,.panel),body[data-page="placement"] .session>:is(.panel,.ex){flex:1;box-sizing:border-box;margin-top:0}
+  /* вступление: рисунок слева, слова справа */
+  .read.exam:not(.cert-list)>.card,.pl-intro{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px;padding:36px 48px 36px calc(42% + 24px)}
+  .read.exam:not(.cert-list)>.card>.zst,.pl-intro>.zst{position:absolute;left:44px;top:0;bottom:0;margin:auto 0;width:calc(42% - 64px);height:min(340px,80%)}
+  .read.exam:not(.cert-list)>.card>p,.pl-intro>p{font-size:19px;line-height:1.55;margin:0}
+  .read.exam>.card>p.small,.pl-intro>p.small{font-size:16px}
+  .read.exam>.card>.box{margin:0;font-size:17px;align-self:stretch}
+  .pl-intro>.pl-rules{font-size:16px;gap:9px}
+  .read.exam>.card .btn,.pl-intro .btn{min-height:52px;padding-inline:26px;font-size:17px}
+  /* вопрос: буква занимает свободное место */
+  .read.exam>.ex,body[data-page="placement"] .session>.ex{display:flex;flex-direction:column;padding:24px 28px}
+  .read.exam>.ex>.q,body[data-page="placement"] .session>.ex>.q{font-size:20px}
+  .read.exam>.ex>.prompt,body[data-page="placement"] .session>.ex>.prompt{flex:1;align-content:center;padding-block:14px}
+  .read.exam>.ex>.opts,body[data-page="placement"] .session>.ex>.opts{gap:12px}
+  .read.exam>.ex .opt,body[data-page="placement"] .session>.ex .opt{min-height:64px;font-size:18px}
+  .read.exam>.ex .opt.ar-o,body[data-page="placement"] .session>.ex .opt.ar-o{font-size:36px}
+  /* без буквы сверху место занимают сами ответы */
+  .read.exam>.ex:not(:has(>.prompt))>.opts,body[data-page="placement"] .session>.ex:not(:has(>.prompt))>.opts{flex:1;grid-auto-rows:minmax(64px,1fr)}
+  .read.exam>.ex:not(:has(>.prompt)) .opt,body[data-page="placement"] .session>.ex:not(:has(>.prompt)) .opt{font-size:21px}
+  .read.exam>.ex:not(:has(>.prompt)) .opt.ar-o,body[data-page="placement"] .session>.ex:not(:has(>.prompt)) .opt.ar-o{display:grid;place-items:center;font-size:46px;line-height:1.7}
+  .read.exam>.result{align-content:center;gap:16px;padding:24px}.read.exam>.result>.ex-miss{grid-template-columns:repeat(2,minmax(230px,1fr))}.result>.ex-miss>small{grid-column:1/-1;text-align:center}
+  /* сертификат: четыре части плитками */
+  .read.exam.cert-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr 1fr;gap:16px}
+  .cert-list>.card{grid-column:1/-1;padding:20px 26px}.cert-list>.card>p{font-size:18px;margin:0}
+  .cert-list>.exam-row{margin:0;padding:24px 28px;gap:24px;border-radius:26px}
+  .cert-list .ex-ic.ci{width:92px;height:92px}.cert-list .ex-t{gap:6px}.cert-list .ex-t b{font-size:22px;line-height:1.25}.cert-list .ex-t small{font-size:16px;line-height:1.4;text-wrap:balance}.cert-list .exam-row>svg{width:24px;height:24px}
+  /* готовый сертификат: лист слева целиком на экране, имя и кнопки справа */
+  .read.exam.cert-view{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:16px}
+  .cert-view>.cert{grid-area:1/1/5/2;height:clamp(560px,var(--fill) + 92px,842px);width:auto}
+  .cert-view::after{content:"";grid-area:1/2/5/3;border-radius:26px;background:var(--cg);box-shadow:var(--cs)}
+  .cert-view>:is(.c-input,.c-acts){position:relative;z-index:1}
+  .cert-view>.c-input{grid-area:2/2;max-width:none;margin:0;padding:0 48px;gap:8px}.cert-view>.c-input .small{font-size:15.5px}.cert-view>.c-input input{height:56px;font-size:19px;border-radius:16px}
+  .cert-view>.c-acts{grid-area:3/2;display:grid;grid-template-columns:auto minmax(0,1fr);margin:26px 0 0;padding:0 48px}.cert-view>.c-acts .btn{min-height:52px;font-size:16.5px;padding-inline:16px;justify-content:center;white-space:nowrap}.cert-view>.c-acts .btn:first-child{grid-column:1/-1}
+  /* итог входного теста: слева уровень и что делать, справа подробности */
+  .pl-res2{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:32px 36px;align-content:center}
+  .pl-res2>*{grid-column:1}.pl-res2>.pl-sk{grid-column:2;grid-row:1/span 3;align-self:stretch;align-content:space-evenly;padding:20px 22px}.pl-res2>.pl-note{grid-column:2;grid-row:4}.pl-res2>.box.tip{grid-column:2;grid-row:5;margin:0}
+  .pl-res2>.pl-mod{grid-row:4}.pl-res2>.row{grid-row:5;justify-content:flex-start!important;align-self:start}
+  .pl-res2>p:not(.small){font-size:19px;line-height:1.5}.pl-res2 .pl-skr{font-size:16px}
+  /* повторение */
+  .rv-box,.rv-top,.rv-box>.btn{max-width:none}
+  .rv-c{min-height:calc(var(--fill) - 120px)}.rv-k{font-size:14px}.rv-c p{font-size:18px}.rv-big{font-size:116px;line-height:1.35;padding-top:30px}.rv-c .rv-ay{font-size:38px}.rv-c h3{font-size:28px}
+  .rv-box>.btn,.rv-acts .btn{min-height:56px;font-size:17px}
+  body[data-page="review"] main>.rv-card{box-sizing:border-box;min-height:var(--fill);flex-direction:column;justify-content:center;text-align:center;gap:22px;padding:32px;margin:0;border-radius:26px}
+  body[data-page="review"] main>.rv-card>span:nth-child(2){flex:none;gap:10px;max-width:560px}
+  body[data-page="review"] main>.rv-card .rv-ic{width:148px;height:148px;border-radius:44px}body[data-page="review"] main>.rv-card .rv-ic:not(.ci) svg{width:72px;height:72px}
+  body[data-page="review"] main>.rv-card b{font-size:28px}body[data-page="review"] main>.rv-card small{font-size:18px;line-height:1.5;text-wrap:balance}
+  .rv-box>.result{box-sizing:border-box;min-height:var(--fill);align-content:center;gap:16px}
+  /* мои аяты */
+  .kn-pane.off{height:300px} /* соседние вкладки не удлиняют короткую страницу */
+  .bm-empty,.bm-list{min-height:calc(var(--fill) - 170px);box-sizing:border-box}
+  .bm-empty{align-content:center;gap:20px;border-radius:26px}.bm-empty>p{font-size:19px;margin:0}.bm-empty>.btn{min-height:52px;padding-inline:32px;font-size:17px}
+  .bm-empty::before{content:"";width:150px;height:150px;background:url(img/ui/pusto-moi-ayaty.webp) 50%/contain no-repeat}
+  .bm-row{padding:20px 24px}.bm-a{align-content:space-between;align-self:stretch}.bm-a small{font-size:15px}.bm-a .ar{font-size:30px}.bm-tl{font-size:15.5px}
+}
