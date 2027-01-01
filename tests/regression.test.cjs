@@ -966,16 +966,19 @@ test('names: a manual swipe follows the finger once per frame, throws the card o
   assert.match(src, /transform: pose\(x\)/); assert.doesNotMatch(src, /classList\.add\(d > 0 \? "in-r"/);
 });
 
-test('names: a swipe to the left opens the next name, to the right the previous one, and the right arrow leads on', () => {
+test('names: a swipe to the left opens the next name and the card leaves to the left, to the right the same card comes back from the left', () => {
   const src = section('async function pageNames(', '/* ───── исламский календарь');
-  assert.match(src, /deal\(dx < 0 \? 1 : -1, dx\)/); assert.match(src, /\(d > 0 \? -1 : 1\) \* W\(\)/);
+  assert.match(src, /deal\(dx < 0 \? 1 : -1, dx < 0 \? dx : backX\)/); assert.match(src, /const FAR = \(\) => W\(\) \* -1\.3/);
+  assert.match(src, /card\.animate\(\[\{ transform: pose\(x\), opacity: 1 \}, \{ opacity: 1, offset: 0\.78 \}, \{ transform: pose\(FAR\(\)\), opacity: 0 \}/, 'the card leaves to the left');
+  assert.match(src, /over\.animate\(\[\{ transform: pose\(x\), opacity: seen\(x\) \}[^\]]*transform: pose\(0\), opacity: 1/, 'the previous card lands on top');
+  assert.match(src, /d > 0 \? 0 : FAR\(\)/);
   assert.match(src, /"ArrowRight"\) go\(1\); else if \(e\.key === "ArrowLeft"\) go\(-1\)/);
   assert.match(src, /pointerType === "mouse"\) try \{ card\.setPointerCapture/, 'a fast mouse flick is not lost');
 });
 test('names: a stack shows under the card only while it is dragged or dealt, and the next card comes out of it', () => {
   const src = section('async function pageNames(', '/* ───── исламский календарь');
-  assert.match(src, /stage\.append\(u2, u1, card\); fill\(\); hideStack\(\)/);
-  assert.match(src, /setUnder\(\(N99_I \+ \(dx < 0 \? 1 : -1\) \+ 99\) % 99\)/);
+  assert.match(src, /stage\.append\(u2, u1, card, over\); fill\(\); hideStack\(\); hideOver\(\)/);
+  assert.match(src, /setUnder\(\(N99_I \+ 1\) % 99\)/); assert.match(src, /setOver\(\(N99_I \+ 98\) % 99\)/);
   assert.match(src, /stack\(1, ms\)/); assert.match(src, /swap\(d\); hideStack\(\)/);
   assert.match(src, /stack\(0, 260\)/);
 });

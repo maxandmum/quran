@@ -1,4 +1,4 @@
-/* iqra-build:242 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:243 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -3297,6 +3297,8 @@ body.flow-on .tabbar,body.flow-on footer.site{display:none!important}
 
 /* v138: 99 имён — стопка под верхней карточкой: видна, только пока карточку тянут или листают */
 .dk-under{position:absolute;inset:0;pointer-events:none;opacity:0;transform-origin:50% 100%;will-change:transform,opacity;border-radius:26px}
+/* предыдущая карточка: возвращается слева, куда уходила, и ложится сверху */
+.dk-over{position:absolute;inset:0;pointer-events:none;opacity:0;will-change:transform,opacity;border-radius:26px}
 
 /* ═════ викторина ═════ */
 .qz-hero{display:grid;grid-template-columns:1fr;gap:18px;padding:22px;border-radius:26px;color:#F4F1E8;background:radial-gradient(120% 140% at 10% 0%,#1E7A5E,#0F5A47 70%);box-shadow:0 18px 40px -22px rgba(15,90,71,.7);position:relative;overflow:hidden;isolation:isolate}
