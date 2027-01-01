@@ -1,4 +1,4 @@
-/* iqra-build:241 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:242 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -4468,8 +4468,20 @@ const placeCity = r => { const nm = { kk: r.kk, ru: r.ru, tr: r.tr }, x = r.x;
   return r.k === "il" ? ilceCity(r) : r.k === "kz" ? { id: x[0], title: r.kk, nm, lat: x[4], lng: x[5], tz: "5", src: "dumk" }
     : { id: "ru" + placeKey(r.ru) + x[4], title: r.ru, nm, ...(r.reg ? { sub: r.reg.ru, snm: r.reg } : { sub: "" }), lat: x[1].toFixed(4), lng: x[2].toFixed(4), tzName: "Etc/GMT-" + x[3], cc: "RU", src: "calc" }; };
 const kmBetween = (a, b, c, d) => { const r = Math.PI / 180; return 6371 * Math.acos(Math.min(1, Math.sin(a * r) * Math.sin(c * r) + Math.cos(a * r) * Math.cos(c * r) * Math.cos((b - d) * r))); };
+// провинция Турции по названию на любом языке: мировой справочник на русском сайте отвечает «Стамбул», а не «İstanbul»
+const provBy = (P, n) => { const k = placeKey(n || ""); return k ? P.tr.find(r => placeKeys(r).includes(k)) : null; };
+// место в Турции без номера Diyanet (выбрано из мирового справочника): ближайший район с официальным расписанием
+async function placeTR(c) {
+  const P = await placesLoad().catch(() => null); if (!P || !hasCityCoords(c)) return c;
+  const pv = provBy(P, c.sub) || provBy(P, c.title), far = (a, b) => kmBetween(+c.lat, +c.lng, a, b);
+  const ist = !pv || pv.x[0] === 539 ? [...IST_ILCE].sort((a, b) => far(a[3], a[4]) - far(b[3], b[4]))[0] : null;
+  if (pv && pv.x[0] === 539) return provBy(P, c.title) === pv ? { ...istCity([pv.kk, pv.ru, pv.tr, 41.0138, 28.9497]), sub: "", snm: null } : istCity(ist);
+  const d = P.il.filter(r => !pv || r.prov === pv).sort((a, b) => far(a.x[4], a.x[5]) - far(b.x[4], b.x[5]))[0];
+  return ist && (!d || far(ist[3], ist[4]) < far(d.x[4], d.x[5])) ? istCity(ist) : d ? ilceCity(d) : c;
+}
 // город, выбранный раньше или найденный по координатам, приходит с одним именем (ДУМК — казахским, Diyanet — турецким): добавляем остальные
 async function placeNamed(c) {
+  if (c && c.src === "calc" && c.cc === "TR") return placeTR(c);
   if (!c || c.nm || c.src !== "dumk" && !(c.src === "dy" && !istBy(c.title))) return c;
   const P = await placesLoad().catch(() => ({ kz: [], tr: [], il: [] }));
   if (c.src === "dy" && c.sub) { const d = P.il.find(x => placeKey(x.tr) === placeKey(c.title) && placeKey(x.prov.tr) === placeKey(c.sub)); return d ? { ...c, nm: ilceCity(d).nm, snm: ilceCity(d).snm } : c; }
@@ -4515,7 +4527,7 @@ function cityPicker(onPick) {
   // место из мирового справочника: Казахстан и Турция всё равно получают своё официальное расписание
   const omBtn = (c, world) => btn(c.name, [c.admin2, c.admin1, world ? c.country : null].filter((x, i, a) => x && x !== c.name && a.indexOf(x) === i).join(", "), async () => {
     const lat = +c.latitude, lng = +c.longitude, own = { id: "om" + c.id, title: c.name, sub: c.admin1 || "", lat: lat.toFixed(4), lng: lng.toFixed(4), tzName: c.timezone, cc: c.country_code, src: "calc" };
-    if (c.country_code === "TR") { const P = await placesLoad().catch(() => null), pr = P && P.tr.find(r => trNorm(r.tr) === trNorm(c.admin1 || "")); if (pr) return openProv(pr, c.name); }
+    if (c.country_code === "TR") { const P = await placesLoad().catch(() => null), pr = P && (provBy(P, c.admin1) || provBy(P, c.name)); if (pr) return openProv(pr, c.name); return choose(await placeTR(own)); }
     if (c.country_code !== "KZ") return choose(own);
     const d = await cityByCoords(lat, lng); choose(d.src === "dumk" ? { ...d, title: c.name, sub: d.title === c.name ? "" : d.title } : own); });
   const run = () => { clearTimeout(tmr); const my = ++turn, q = inp.value.trim(), k = cc;
@@ -4532,7 +4544,7 @@ function cityPicker(onPick) {
     }, () => { if (my === turn) { if (q.length > 1) far(q, k, [], 0, my); else res.replaceChildren(note(OFFLINE())); } }); };
   // сёла и мир — из сети, строками ниже того, что нашлось на устройстве
   async function far(q, k, hit, n, my) {
-    const near = c => hit.some(r => r.k !== "tr" && placeKeys(r).includes(placeKey(c.name)) && kmBetween(+c.latitude, +c.longitude, +r.x[r.k === "ru" ? 1 : 4], +r.x[r.k === "ru" ? 2 : 5]) < 15) || hit.some(r => r.k === "tr" && c.country_code === "TR" && trNorm(r.tr) === trNorm(c.name));
+    const near = c => hit.some(r => r.k !== "tr" && placeKeys(r).includes(placeKey(c.name)) && kmBetween(+c.latitude, +c.longitude, +r.x[r.k === "ru" ? 1 : 4], +r.x[r.k === "ru" ? 2 : 5]) < 15) || c.country_code === "TR" && (hit.some(r => r.k === "tr" && placeKeys(r).includes(placeKey(c.name))) || IST_ILCE.some(x => x.slice(0, 3).some(nm => placeKey(nm) === placeKey(c.name)) && kmBetween(+c.latitude, +c.longitude, x[3], x[4]) < 30));
     let add = [], bad = false;
     try {
       if (k === "kz") { const ids = new Set((await placesLoad()).kz.map(r => +r.x[0])), j = await fetchJSON(`${PT_API}/cities/?search=${encodeURIComponent(q)}`);
@@ -6556,7 +6568,8 @@ async function pageMonthTable(v, arg) {
   const SHEET_W = 900;
   const fit = () => { if (!wrap.isConnected) return; const W = wrap.clientWidth; const k = Math.min(1, W / SHEET_W);
     sheet.style.width = k < 1 ? SHEET_W + "px" : "100%"; sheet.style.transform = k < 1 ? `scale(${k})` : ""; wrap.style.height = k < 1 ? Math.ceil(sheet.offsetHeight * k) + "px" : "";
-    const small = k < 0.98; wrap.classList.toggle("zoomable", small); hint.hidden = !small; };
+    const small = k < 0.98; wrap.classList.toggle("zoomable", small); hint.hidden = !small;
+    if (small) { wrap.setAttribute("role", "button"); wrap.tabIndex = 0; } else { wrap.removeAttribute("role"); wrap.removeAttribute("tabindex"); } }; // и так во всю ширину — нажимать незачем
   fit(); addEventListener("resize", fit); onRouteLeave(() => removeEventListener("resize", fit));
   requestAnimationFrame(fit); setTimeout(fit, 300);
   let opening = false; // картинка рисуется с полсекунды: второе нажатие не должно открыть ещё одно окно поверх
@@ -6796,7 +6809,7 @@ function warmPics() {
   // данные разделов: чтобы первое открытие «Намаза», «Зикра», «99 имён», правил и своих сур не ждало сеть
   const data = () => { [loadNZ, loadZD, loadNames, loadAOD, loadTJ].forEach(f => f().catch(() => {}));
     [...new Set([S.last?.s, ...Object.keys(S.bm || {}).map(k => +k.split(":")[0])])].filter(Boolean).slice(0, 8).forEach(n => loadSura(n).catch(() => {})); };
-  idle(() => { placeNamed(S.city).then(c => { if (c && c !== S.city && c.id === S.city?.id) { S.city = c; save(); } }); cssPics(); data(); pwWarm().catch(() => {}); load(WARM_0()).then(() => { READERS.forEach(r => r.img && picDecode(r.img[0])); return load([...new Set(WARM_1)]); }).then(() => { if (!lite) idle(() => load(WARM_2())); }); });
+  idle(() => { const was = S.city; placeNamed(was).then(c => { if (c && c !== was && S.city === was) { S.city = c; save(); if (was.src !== c.src && /^#\/(namaz\/|calendar|$)/.test(location.hash || "#/")) route(); } }); cssPics(); data(); pwWarm().catch(() => {}); load(WARM_0()).then(() => { READERS.forEach(r => r.img && picDecode(r.img[0])); return load([...new Set(WARM_1)]); }).then(() => { if (!lite) idle(() => load(WARM_2())); }); });
 }
 /* Страница осталась открытой: пока её не было видно, мог наступить новый день или прогресс изменился в другой вкладке.
    Возвращаются к ней — показываем сегодняшнее; урок, экзамен, чтение и открытое окно не трогаем. */

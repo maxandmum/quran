@@ -1340,3 +1340,15 @@ test('v241: сайт живёт на quraniqra.com — старого адрес
   assert.ok(q.includes("'sha256-" + require('node:crypto').createHash('sha256').update(js).digest('base64') + "'"));
   const ics = new Function(/const icsEsc = [^\n]+/.exec(rd('app.js'))[0] + ';return icsEsc')(); assert.equal(ics('a;b,c\\d\ne'), 'a\\;b\\,c\\\\d\\ne');
 });
+test('v242: место в Турции из мирового справочника получает расписание Diyanet, на каком бы языке ни пришло название', async () => {
+  const src = fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8'), a = src.indexOf('const IST_ID ='), b = src.indexOf('let CITY_SHEET_CLOSE');
+  const places = fs.readFileSync(path.join(__dirname, '../data/places.json'), 'utf8');
+  const has = /const hasCityCoords = [^\n]+/.exec(src)[0];
+  const f = new Function('fetchJSON', 'S', 'L', 'LX', (src.slice(a, b).includes('const hasCityCoords') ? '' : has + ';') + src.slice(a, b) + ';return { placeNamed, placesLoad, provBy }')(async () => JSON.parse(places), { lang: 'ru' }, x => x.ru, x => x);
+  const c = (title, sub, lat, lng) => ({ id: 'om1', title, sub, lat, lng, tzName: 'Europe/Istanbul', cc: 'TR', src: 'calc' });
+  const ist = await f.placeNamed(c('Стамбул', 'Стамбул', '41.0138', '28.9497')); assert.equal(ist.src, 'dy'); assert.equal(ist.id, '9541');
+  const g = await f.placeNamed(c('Гёреме', 'Невшехир', '38.64', '34.83')); assert.equal(g.src, 'dy'); assert.match(g.nm.ru, /Невшехир/);
+  assert.equal((await f.placeNamed(c('X', '', '36.90', '30.70'))).src, 'dy');
+  const P = await f.placesLoad(); for (const n of ['Стамбул', 'İstanbul', 'Istanbul', 'Ыстанбұл']) assert.equal(f.provBy(P, n)?.x[0], 539, n);
+  const de = { ...c('Берлин', '', '52.5', '13.4'), cc: 'DE' }; assert.equal(await f.placeNamed(de), de);
+});
