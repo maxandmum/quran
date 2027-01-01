@@ -1,4 +1,4 @@
-/* iqra-build:240 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:241 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -873,7 +873,7 @@ function pagePrivacy(v) {
   const sec = (title, items) => h("section", { class: "info-section" }, h("h2", {}, FT(title)), h("ul", { class: "info-list" }, items.map(x => h("li", {}, FT(x)))));
   wrap.append(h("p", { class: "muted small" }, FT(["Действует с ", "Күшіне енген күні: ", "Yürürlük tarihi: "]) + FT(PRIVACY_DATE)),
     sec(["Кто отвечает за данные", "Деректерге кім жауап береді", "Verilerden kim sorumlu"], [
-      ["Проект Iqra — сайт maxandmum.github.io/quran и приложение Iqra. Связь: iqra.quran.help@gmail.com.", "Iqra жобасы — maxandmum.github.io/quran сайты және Iqra қосымшасы. Байланыс: iqra.quran.help@gmail.com.", "Iqra projesi — maxandmum.github.io/quran sitesi ve Iqra uygulaması. İletişim: iqra.quran.help@gmail.com."]]),
+      ["Проект Iqra — сайт quraniqra.com и приложение Iqra. Связь: iqra.quran.help@gmail.com.", "Iqra жобасы — quraniqra.com сайты және Iqra қосымшасы. Байланыс: iqra.quran.help@gmail.com.", "Iqra projesi — quraniqra.com sitesi ve Iqra uygulaması. İletişim: iqra.quran.help@gmail.com."]]),
     sec(["Ваши данные", "Деректеріңіз", "Verileriniz"], [
       ["Регистрации и входа на сайте нет. Прогресс, настройки, закладки, счётчики зикра и имя для сертификата хранятся только в памяти браузера на вашем устройстве и никуда не отправляются.", "Сайтта тіркелу де, кіру де жоқ. Прогресс, баптаулар, бетбелгілер, зікір санағыштары және сертификаттағы аты-жөніңіз тек құрылғыңыздағы браузер жадында сақталады және ешқайда жіберілмейді.", "Sitede kayıt ve giriş yoktur. İlerleme, ayarlar, yer imleri, zikir sayaçları ve sertifikadaki adınız yalnızca cihazınızdaki tarayıcı belleğinde saklanır ve hiçbir yere gönderilmez."],
       ["Мы не используем рекламу, рекламные или следящие куки и сервисы аналитики.", "Біз жарнаманы, жарнамалық не бақылайтын cookie файлдарын және аналитика қызметтерін қолданбаймыз.", "Reklam, reklam ya da izleme çerezleri ve analiz hizmetleri kullanmıyoruz."]]),
@@ -4798,7 +4798,7 @@ async function nzTimes(v) {
   await Promise.race([draw(), new Promise(r => setTimeout(r, 600))]);
 }
 /* ───── напоминания без сервера: файл календаря (.ics) — телефон сам напомнит в нужное время ───── */
-const icsEsc = s => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+const icsEsc = s => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
 const icsUTC = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 const icsLocal = (y, m, d, hh, mm) => `${y}${String(m).padStart(2, "0")}${String(d).padStart(2, "0")}T${String(hh).padStart(2, "0")}${String(mm).padStart(2, "0")}00`;
 function icsDownload(fname, events) {
@@ -4806,7 +4806,7 @@ function icsDownload(fname, events) {
   const stamp = icsUTC(new Date());
   for (const e of events) {
     L2.push("BEGIN:VEVENT", `UID:${e.uid}@iqra`, `DTSTAMP:${stamp}`, e.utc ? `DTSTART:${icsUTC(e.start)}` : `DTSTART:${e.local}`, `DURATION:PT${e.dur || 10}M`,
-      `SUMMARY:${icsEsc(e.title)}`, `DESCRIPTION:${icsEsc(e.desc || "")}`, "URL:https://maxandmum.github.io/quran/");
+      `SUMMARY:${icsEsc(e.title)}`, `DESCRIPTION:${icsEsc(e.desc || "")}`, "URL:https://quraniqra.com/");
     if (e.rrule) L2.push(`RRULE:${e.rrule}`);
     L2.push("BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(e.title)}`, `TRIGGER:-PT${e.before || 0}M`, "END:VALARM", "END:VEVENT");
   }
@@ -6122,7 +6122,7 @@ function maybeInstallStrip() {
 }
 
 /* ───── поделиться ───── */
-const SITE_URL = "https://maxandmum.github.io/quran/";
+const SITE_URL = "https://quraniqra.com/";
 async function shareIqra() {
   const text = LX("Iqra — учимся читать Коран с нуля", "Iqra — Құранды нөлден оқып үйрену", "Iqra — Kur'an okumayı sıfırdan öğreniyoruz");
   if (navigator.share) { try { await navigator.share({ title: "Iqra", text, url: SITE_URL }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
@@ -6542,7 +6542,7 @@ async function pageMonthTable(v, arg) {
           h("td", { class: "mt-h" + (white ? " white" : "") }, p ? `${p.d} ${hMonthGen(p.m)}` : "", p && p.d === 1 ? h("em", {}, TXT_MSTART()) : null),
           PT_KEYS.map(k => h("td", { class: "num" }, t[k] || "—"))); }))),
     h("div", { class: "mt-leg" }, h("span", {}, h("u", { class: "now" }), TXT_TODAY()), h("span", {}, h("u", { class: "fr" }), TXT_FRI()), meta.white ? h("span", {}, h("b", {}, meta.white), " ", meta.whiteT) : null),
-    h("div", { class: "mt-foot" }, h("span", {}, meta.srcNote), h("span", {}, h("b", {}, "maxandmum.github.io/quran"), h("br"), TXT_MADE())));
+    h("div", { class: "mt-foot" }, h("span", {}, meta.srcNote), h("span", {}, h("b", {}, "quraniqra.com"), h("br"), TXT_MADE())));
   const saveB = h("button", { class: "btn", type: "button", html: icon("download") + esc(LX("Сохранить", "Сақтау", "Kaydet")), onclick: () => saveTableImage(meta) });
   const pm = new Date(y, m - 1, 1), nm = new Date(y, m + 1, 1);
   const nav = h("div", { class: "mt-nav" },
@@ -6650,7 +6650,7 @@ async function drawTableCanvas(meta) {
   key("#0f5a47", "", TXT_TODAY()); key("#fbf1e1", "#e8cfa6", TXT_FRI());
   if (meta.white) { g.fillStyle = "#9a6a2c"; font(700, 15); g.fillText(meta.white, x, ly); x += g.measureText(meta.white + " ").width; g.fillStyle = "#4d5e56"; font(500, 15); g.fillText(meta.whiteT, x, ly); }
   const fy = ly + 34; g.fillStyle = "#6b7c74"; font(500, 14); wrapText(g, srcNote, L0, fy, 720, 20);
-  g.textAlign = "right"; g.fillStyle = "#0f5a47"; font(700, 15); g.fillText("maxandmum.github.io/quran", R0, fy);
+  g.textAlign = "right"; g.fillStyle = "#0f5a47"; font(700, 15); g.fillText("quraniqra.com", R0, fy);
   g.fillStyle = "#6b7c74"; font(500, 14); g.fillText(TXT_MADE(), R0, fy + 22);
   return c;
 }

@@ -1296,7 +1296,7 @@ test('quran text: the verse of the day is the same as in the sura, spaces includ
   for (const [key, text] of Object.entries(aod)) { const [s, a] = key.split(':').map(Number);
     assert.equal(text, read(`quran/${String(s).padStart(3, '0')}.json`).ayat[a - 1].sp.map(x => x[0]).join(''), key); }
   const glued = /[\u064b-\u064d\u08f0-\u08f2][\u0651\u06d6-\u06ed]*[\u0621-\u0626\u0628-\u063a\u0641-\u0648\u064a\u0671]|\u0629[\u064b-\u065f\u0670\u06d6-\u06ed\u08f0-\u08f2]*[\u0621-\u063a\u0641-\u064a\u0671]/;
-  const files = [...fs.readdirSync(path.join(root, 'data')).filter(f => f.endsWith('.json')).map(f => 'data/' + f), ...fs.readdirSync(path.join(root, 'quran')).map(f => 'quran/' + f)];
+  const files = [...fs.readdirSync(path.join(root, 'data')).filter(f => f.endsWith('.json')).map(f => 'data/' + f), ...fs.readdirSync(path.join(root, 'quran')).filter(f => f.endsWith('.json')).map(f => 'quran/' + f)];
   const walk = (o, f) => { if (typeof o === 'string') assert.doesNotMatch(o, glued, f); else if (Array.isArray(o)) { if (o.length && o.every(x => Array.isArray(x) && typeof x[0] === 'string' && x.length < 3)) assert.doesNotMatch(o.map(x => x[0]).join(''), glued, f); o.forEach(x => walk(x, f)); } else if (o) Object.values(o).forEach(x => walk(x, f)); };
   files.forEach(f => walk(read(f), f));
 });
@@ -1330,4 +1330,13 @@ test('v238: долгота в имени Аллаха выделена во вс
 test('v238: желательная сунна перед асром и иша не меняет счёт ракаатов', () => {
   const p = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/namaz.json'))).prayers;
   assert.deepEqual(p.map(x => x.m || 0), [0, 0, 4, 0, 4]); assert.equal(p.flatMap(x => x.r).reduce((s, [, n]) => s + n, 0), 32);
+});
+test('v241: сайт живёт на quraniqra.com — старого адреса нигде нет, страница «не найдено» ведёт от корня', () => {
+  const root = path.join(__dirname, '..'), rd = f => fs.readFileSync(path.join(root, f), 'utf8');
+  for (const f of ['app.js', 'index.html', 'app.css', 'sw.js', '404.html', 'manifest.webmanifest', 'README.md']) assert.ok(!/maxandmum\.github\.io/.test(rd(f)), f);
+  assert.equal(rd('CNAME').trim(), 'quraniqra.com');
+  const nf = rd('404.html'); assert.ok(!nf.includes('"/quran/')); for (const [, u] of nf.matchAll(/(?:src|href)="\/([^"]+)"/g)) assert.ok(fs.existsSync(path.join(root, u)), u);
+  const q = rd('quran/index.html'), js = /<script>([^<]+)<\/script>/.exec(q)[1];
+  assert.ok(q.includes("'sha256-" + require('node:crypto').createHash('sha256').update(js).digest('base64') + "'"));
+  const ics = new Function(/const icsEsc = [^\n]+/.exec(rd('app.js'))[0] + ';return icsEsc')(); assert.equal(ics('a;b,c\\d\ne'), 'a\\;b\\,c\\\\d\\ne');
 });
