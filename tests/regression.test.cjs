@@ -1318,3 +1318,16 @@ test('v237: поиск суры понимает турецкую ı', () => {
   const src = source.match(/const norm = x =>[^\n]*/)[0]; const c = load(src + '\nthis.norm = norm;', {});
   assert.equal(c.norm('Kıyâme').includes(c.norm('kiyame')), true);
 });
+
+test('v238: долгота в имени Аллаха выделена во всех аятах одинаково, похожие слова не тронуты', () => {
+  const strip = t => t.replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640\u08d3-\u08ff]/g, ''); let n = 0;
+  for (const f of fs.readdirSync(path.join(__dirname, '../quran')).filter(x => /^\d{3}\.json$/.test(x))) for (const a of JSON.parse(fs.readFileSync(path.join(__dirname, '../quran', f))).ayat) {
+    const words = a.sp.map(x => x[0]).join('').split(/\s+/).filter(w => /^.{0,4}?لله(م)?$/u.test(strip(w)) && /لَّه|لَّه/.test(w)).length, marks = a.sp.filter(x => x[0] === 'لَّ' && x[1] === 'madd2').length;
+    assert.equal(marks, words, f + ':' + a.n); n += marks; if (marks) assert.ok(a.r.includes('madd2'));
+  }
+  assert.equal(n, 2704);
+});
+test('v238: желательная сунна перед асром и иша не меняет счёт ракаатов', () => {
+  const p = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/namaz.json'))).prayers;
+  assert.deepEqual(p.map(x => x.m || 0), [0, 0, 4, 0, 4]); assert.equal(p.flatMap(x => x.r).reduce((s, [, n]) => s + n, 0), 32);
+});

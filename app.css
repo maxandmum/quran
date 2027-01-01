@@ -1,4 +1,4 @@
-/* iqra-build:237 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:238 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4820,3 +4820,5 @@ body{padding-top:env(safe-area-inset-top,0px)}
 @media (max-width:389px){.seg.pt-cc{display:grid;grid-template-columns:1fr 1fr}}
 @media (max-height:500px){.lost-im{background-size:cover;background-position:50% 72%}}
 @media (min-width:380px) and (max-width:599px){html:lang(tr) .zk-tabs{grid-template-columns:repeat(4,auto)}}
+.np-list .np-m{display:block;margin-top:2px;font-size:13px;line-height:1.25;color:var(--muted)}
+@container(min-width:620px){.np-list .np-m{grid-column:2;margin:-16px 0 0;font-size:15px}}

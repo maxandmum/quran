@@ -1,4 +1,4 @@
-/* iqra-build:237 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:238 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -3782,16 +3782,18 @@ function carousel(lis, box, key, word, mark) {
 const NP_SET = "pn-"; // окошки img/namaz/pn-*.webp; из тех же картинок сделано небо «Времени намазов» (nebo-*.webp)
 const NP_PIC = ["fadzhr", "zuhr", "asr", "magrib", "isha"].map(n => NP_SET + n);
 const npWord = k => LX(...{ s: ["сунна", "сүннет", "sünnet"], f: ["фард", "парыз", "farz"], w: ["витр", "үтір", "vitir"] }[k]);
-// строки и итоги считаются из data/namaz.json: r — части намаза по порядку [вид, ракааты]
+// строки и итоги считаются из data/namaz.json: r — части намаза по порядку [вид, ракааты];
+// m — желательные ракааты до фарда (гайр муаккада): показываем отдельной строкой, в итоги они не входят
 function npRows(d) {
-  const rows = d.prayers.map(p => { const [name, sub] = nrName(L(p.n)); return { name, sub, r: p.r, all: p.r.reduce((s, [, n]) => s + n, 0) }; });
+  const rows = d.prayers.map(p => { const [name, sub] = nrName(L(p.n)); return { name, sub, r: p.r, m: p.m || 0, all: p.r.reduce((s, [, n]) => s + n, 0) }; });
   const sum = { f: 0, s: 0, w: 0 }; rows.forEach(x => x.r.forEach(([k, n]) => sum[k] += n));
   return { rows, sum, all: sum.f + sum.s + sum.w };
 }
 function npExplain() {
   const T3 = [["f", LX("Фард — обязательная часть. Пропускать нельзя; пропущенный фард восполняют (каза).", "Парыз — міндетті бөлім. Қалдыруға болмайды; қалған парызды қаза етеді.", "Farz — zorunlu kısım. Terk edilmez; kaçırılan farz kaza edilir.")],
     ["s", LX("Сунна — то, что постоянно совершал Пророк ﷺ. За неё большая награда.", "Сүннет — Пайғамбар ﷺ үнемі орындаған намаз. Сауабы мол.", "Sünnet — Peygamber ﷺ'in devamlı kıldığı namaz. Sevabı büyüktür.")],
-    ["w", LX("Витр — ваджиб: 3 ракаата после ночного намаза, с дуа «Кунут».", "Үтір — уәжіп: құптаннан кейін 3 рәкағат, «Құнут» дұғасымен.", "Vitir — vâcip: yatsıdan sonra 3 rekât, Kunut duası ile.")]];
+    ["w", LX("Витр — ваджиб: 3 ракаата после ночного намаза, с дуа «Кунут».", "Үтір — уәжіп: құптаннан кейін 3 рәкағат, «Құнут» дұғасымен.", "Vitir — vâcip: yatsıdan sonra 3 rekât, Kunut duası ile.")],
+    ["m", LX("Желательная сунна — до фарда в аср и в иша, по 4 ракаата (гайр муаккада). За них есть награда, но пропустить их не грех. В общий счёт на этой странице они не входят.", "Бекітілмеген сүннет — екінті мен құптанда парыздан бұрынғы 4 рәкағат (ғайри муаккада). Оқығанға сауап бар, оқымаса күнә емес. Бұл беттегі жалпы санға кірмейді.", "Gayr-i müekked sünnet — farzdan önce, ikindide ve yatsıda 4'er rekât. Kılana sevap vardır, terk eden günahkâr olmaz. Bu sayfadaki toplama dahil değildir.")]];
   knSheet(LX("Фард, сунна и витр", "Парыз, сүннет және үтір", "Farz, sünnet ve vitir"), h("div", { class: "np-exp" },
     ...T3.map(([k, t]) => { const [a, b] = t.split(" — "); return h("section", {}, h("h3", { class: "np-" + k }, a), h("p", {}, capFirst(b))); }),
     h("p", { class: "np-ord" }, LX("Читаются по порядку слева направо: сначала сунна, затем фард, затем сунна после него.", "Солдан оңға қарай ретімен оқылады: алдымен сүннет, сосын парыз, одан кейін соңғы сүннет.", "Soldan sağa sırayla kılınır: önce sünnet, sonra farz, ardından son sünnet.")),
@@ -3803,7 +3805,7 @@ function nzPrayers(v, d) {
   v.append(backHead("#/namaz", LX("Пять намазов", "Бес уақыт намаз", "Beş vakit namaz")), h("div", { class: "np-page" },
     h("header", { class: "np-hd", html: `<b>${esc(LX(`${all} ${rak(all)} в день`, `Күніне ${all} рәкағат`, `Günde ${all} rekât`))}</b><span>${["f", "s", "w"].map(k => part(k, sum[k])).join("")}</span>` }),
     h("ol", { class: "np-list", html: rows.map((x, i) => `<li><span class="np-win" aria-hidden="true"><img src="img/namaz/${NP_PIC[i]}.webp" alt="" width="256" height="320" decoding="sync"></span>` +
-      `<div><h2>${esc(x.name)}${x.sub ? ` <small>${esc(x.sub)}</small>` : ""}</h2><p>${x.r.map(([k, n]) => part(k, n)).join("")}</p></div><em class="num" role="img" aria-label="${x.all} ${esc(rak(x.all))}">${x.all}</em></li>`).join("") }),
+      `<div><h2>${esc(x.name)}${x.sub ? ` <small>${esc(x.sub)}</small>` : ""}</h2><p>${x.r.map(([k, n]) => part(k, n)).join("")}</p>${x.m ? `<small class="np-m">${esc(LX(`до фарда желательны ещё ${x.m}`, `парыздан бұрын қосымша ${x.m} рәкағат`, `farzdan önce ${x.m} daha (gayr-i müekked)`))}</small>` : ""}</div><em class="num" role="img" aria-label="${x.all} ${esc(rak(x.all))}">${x.all}</em></li>`).join("") }),
     h("button", { class: "np-more", type: "button", "aria-haspopup": "dialog", onclick: npExplain, html: `<span>${esc(LX("Что такое фард, сунна и витр?", "Парыз, сүннет, үтір деген не?", "Farz, sünnet ve vitir nedir?"))}</span>${icon("chev")}` })));
 }
 const NR_PIC = "kr-namaz"; // картинка в шапке списка
