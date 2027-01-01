@@ -1,4 +1,4 @@
-/* iqra-build:236 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:237 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4815,3 +4815,8 @@ body{padding-top:env(safe-area-inset-top,0px)}
 /* «Омовение» на телефоне: карточки высокие, шаги за краем экрана не рисуются, тень одна вместо двух — листается легче */
 @media (max-width:599px){.wd-steps>li{content-visibility:auto;contain-intrinsic-size:1px auto 470px;box-shadow:0 10px 30px rgba(15,90,71,.09)}.wd-steps>li.wd-fard{box-shadow:inset 0 0 0 1.5px var(--gold-soft),0 10px 30px rgba(15,90,71,.09)}}
 @media (max-width:599px){[data-theme=dark] .wd-steps>li:not(.wd-fard){box-shadow:var(--shadow)}[data-theme=dark] .wd-steps>li.wd-fard{box-shadow:inset 0 0 0 1.5px var(--gold-soft),var(--shadow)}}
+/* v237 */
+.ordr-r{justify-content:center;margin-top:8px}
+@media (max-width:389px){.seg.pt-cc{display:grid;grid-template-columns:1fr 1fr}}
+@media (max-height:500px){.lost-im{background-size:cover;background-position:50% 72%}}
+@media (min-width:380px) and (max-width:599px){html:lang(tr) .zk-tabs{grid-template-columns:repeat(4,auto)}}

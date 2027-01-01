@@ -1300,3 +1300,21 @@ test('quran text: the verse of the day is the same as in the sura, spaces includ
   const walk = (o, f) => { if (typeof o === 'string') assert.doesNotMatch(o, glued, f); else if (Array.isArray(o)) { if (o.length && o.every(x => Array.isArray(x) && typeof x[0] === 'string' && x.length < 3)) assert.doesNotMatch(o.map(x => x[0]).join(''), glued, f); o.forEach(x => walk(x, f)); } else if (o) Object.values(o).forEach(x => walk(x, f)); };
   files.forEach(f => walk(read(f), f));
 });
+
+test('v237: прогресс из другой вкладки забирается на месте, ссылки на разделы сохраняются', () => {
+  const c = load(section('const isMap =', 'function takeSaved') + '\nthis.takeIn = takeIn; this.setS = x => { S = x; };', { S: {} });
+  const S = { hifz: { 112: { 1: true, 2: true }, 36: { 1: true } }, bm: { '2:255': 1, '94:5': 2 }, xp: 5, gone: 1 };
+  c.setS(S); const h112 = S.hifz[112], h36 = S.hifz[36];
+  c.takeIn(S, { hifz: { 112: { 2: true, 3: true } }, bm: { '2:255': 1 }, xp: 9 });
+  assert.equal(S.hifz[112], h112); assert.deepEqual(JSON.parse(JSON.stringify(h112)), { 2: true, 3: true });
+  assert.equal(S.hifz[36], h36); assert.deepEqual(Object.keys(h36), []);
+  assert.deepEqual(Object.keys(S.bm), ['2:255']); assert.equal(S.xp, 9); assert.equal('gone' in S, false);
+});
+test('v237: урок без сети не запоминается пустым', async () => {
+  let n = 0; const c = load('const LESSONS = {};\n' + section('async function loadModule', 'const letterBy') + '\nthis.loadModule = loadModule;', { fetchJSON: () => n++ ? Promise.resolve([{ n: 1 }]) : Promise.reject(new Error('offline')) });
+  await assert.rejects(Promise.resolve(c.loadModule(1))); assert.equal((await c.loadModule(1)).length, 1);
+});
+test('v237: поиск суры понимает турецкую ı', () => {
+  const src = source.match(/const norm = x =>[^\n]*/)[0]; const c = load(src + '\nthis.norm = norm;', {});
+  assert.equal(c.norm('Kıyâme').includes(c.norm('kiyame')), true);
+});

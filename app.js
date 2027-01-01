@@ -1,4 +1,4 @@
-/* iqra-build:236 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:237 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -11,12 +11,27 @@ const blank = () => ({ lang: null, theme: null, xp: 0, days: {}, lessons: {}, ex
   badges: {}, mistakes: {}, hifz: {}, hifzAwarded: {}, hifzBonus: {}, reciter: "Husary_Muallim_128kbps", goal: 30, tr: { n: 0, ok: 0 }, view: { color: true, tr: true, tl: true, hifzTr: true },
   last: null, listen: { r: "mishary-alafasy/r1", s: 1 }, tsb: { k: 0, day: "", d: {}, t: {}, vib: true }, nzg: "m", at: 0 });
 let S = blank();
-try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
+let SAVED = null; // SAVED — что лежит в памяти браузера по сведениям этой вкладки
+try { const raw = SAVED = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
 S.hifzAwarded = S.hifzAwarded || {};
 S.hifzBonus = S.hifzBonus || {};
 for (const [n, marks] of Object.entries(S.hifz || {})) for (const [a, marked] of Object.entries(marks)) if (marked) S.hifzAwarded[`${n}:${a}`] = true;
 S.view = Object.assign({ color: true, tr: true, tl: true, hifzTr: true }, S.view);
-const save = () => { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { S.at = Date.now(); try { const raw = JSON.stringify(S); localStorage.setItem(KEY, raw); SAVED = raw; } catch (e) {} };
+/* Сайт открыт в двух вкладках (или во вкладке и с главного экрана): у каждой своя копия прогресса, и раньше та, что записывала
+   последней, стирала сделанное в другой. Теперь вкладка забирает чужую запись себе. Меняем на месте, не подменяя объекты:
+   открытая страница держит ссылки на S.hifz[n], S.tsb и другие разделы. */
+const isMap = x => !!x && typeof x === "object" && !Array.isArray(x);
+function takeIn(cur, next) {
+  const keep = cur === S || cur === S.hifz;
+  for (const k of Object.keys(cur)) if (!(k in next)) { if (keep && isMap(cur[k])) takeIn(cur[k], {}); else delete cur[k]; }
+  for (const [k, x] of Object.entries(next)) if (isMap(cur[k]) && isMap(x)) takeIn(cur[k], x); else cur[k] = x;
+}
+function takeSaved(own = false) { // own — язык и тему оставить как в этой вкладке; возвращает null или что изменилось
+  let raw = null, next; try { raw = localStorage.getItem(KEY); if (!raw || raw === SAVED) return null; next = Object.assign(blank(), JSON.parse(raw)); } catch (e) { return null; }
+  SAVED = raw; const { lang, theme, langManual } = S; if (own) Object.assign(next, { lang, theme, langManual });
+  takeIn(S, next); return { lang: S.lang !== lang, theme: S.theme !== theme };
+}
 
 /* ═════════════ язык и тема ═════════════ */
 // язык: ссылка «?lang=tr» — всегда; иначе при первом заходе — языки телефона, затем страна по часовому поясу
@@ -290,7 +305,8 @@ let CORE = null, COURSE = null;
 const LESSONS = {};
 const fetchJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); }).catch(e => { e.net = true; throw e; });
 async function loadModule(m) {
-  if (!LESSONS[m]) LESSONS[m] = fetchJSON(`data/lessons-m${m}.json`).catch(() => []);
+  // без сети ошибку не запоминаем: иначе уроки модуля оставались «несуществующими» и после того, как интернет вернулся
+  if (!LESSONS[m]) LESSONS[m] = fetchJSON(`data/lessons-m${m}.json`).catch(e => { delete LESSONS[m]; throw e; });
   return LESSONS[m];
 }
 const letterBy = ar => CORE.letters.find(x => x.ar === ar);
@@ -332,7 +348,9 @@ async function offSave(n, onP) {
   };
   const q = [...urls]; await Promise.all([0, 1, 2, 3, 4].map(async () => { while (q.length) await one(q.shift()); }));
   if (bad > 0) throw new Error("net");
-  S.off = S.off || {}; S.off[n] = { rec, lang, complete: true }; save();
+  S.off = S.off || {}; const old = S.off[n]; S.off[n] = { rec, lang, complete: true }; save();
+  // скачали с другим чтецом или на другом языке: прежние записи больше не нужны, иначе они занимали бы место навсегда
+  if (old) { const now = new Set(urls); for (const u of offURLs(n, old.rec, old.lang)) if (!now.has(u)) await c.delete(u); }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
 // для сохранённой суры заранее готовим локальные ссылки на аудио — плеер берёт их без сети и без задержки (важно для iPhone)
@@ -1056,7 +1074,7 @@ const sbPill = (() => {
     setTimeout(() => { if (nav.classList.contains("sw-live") && !d?.f) sync(true); }, 1500);
   };
   function finger() {
-    nav.addEventListener("pointerdown", e => { if (d || e.pointerType === "mouse" || !nav.classList.contains("sw-y") || !MQ.matches) return; d = { id: e.pointerId, x: e.clientX, y: e.clientY, f: null, lit: -1 }; });
+    nav.addEventListener("pointerdown", e => { mute = 0; /* новое касание — это новый выбор, его не глотаем */ if (d || e.pointerType === "mouse" || !nav.classList.contains("sw-y") || !MQ.matches) return; d = { id: e.pointerId, x: e.clientX, y: e.clientY, f: null, lit: -1 }; });
     nav.addEventListener("pointermove", e => {
       if (!d || e.pointerId !== d.id) return;
       if (!d.f) {
@@ -1249,7 +1267,7 @@ const glDrop = (() => {
     setTimeout(() => { if (n.isConnected && n.classList.contains("sw-live") && !s.live) sync(n); }, 1500); // выбор не состоялся: капля возвращается
   };
   const stop = () => { if (d) end(null, true); };
-  document.addEventListener("pointerdown", e => {
+  document.addEventListener("pointerdown", e => { mute = 0;
     if (d) { if (e.pointerId !== d.id) stop(); return; } // второй палец: ведение отменяется
     const n = e.button > 0 || !e.isPrimary ? null : e.target.closest?.(".gl-sw.sw-x,.gl-sw.sw-y"); if (n && st.get(n)) d = { n, id: e.pointerId, x: e.clientX, y: e.clientY, f: null, lit: -1 };
   }, true);
@@ -1363,9 +1381,10 @@ async function ruleTip(k, at) {
   const below = b.bottom + 8 + el.offsetHeight < innerHeight / z - 90;
   el.style.top = (below ? b.bottom + 8 : Math.max(8, b.top - 8 - el.offsetHeight)) + window.scrollY / z + "px";
   requestAnimationFrame(() => el.classList.add("in"));
-  const close = () => { tipGo(el); if (RTIP && RTIP.el === el) RTIP = null; document.removeEventListener("pointerdown", out, true); };
+  const close = () => { tipGo(el); if (RTIP && RTIP.el === el) RTIP = null; document.removeEventListener("pointerdown", out, true); document.removeEventListener("keydown", esc); };
+  const esc = e => { if (e.key === "Escape") close(); };
   const out = e => { if (!el.contains(e.target) && e.target !== at) close(); };
-  setTimeout(() => document.addEventListener("pointerdown", out, true), 0);
+  setTimeout(() => document.addEventListener("pointerdown", out, true), 0); document.addEventListener("keydown", esc);
   RTIP = { k, el };
 }
 /* ═════════════ маршрутизация ═════════════ */
@@ -1714,7 +1733,7 @@ function homeQuick() {
   const HQ_PIC = { stand: "ic-koran", mat: "ic-namaz", beads: "ic-zikr", target: "ic-praktika" };
   const tile = (href, ic, t, sub, cls = "") => h("a", { class: "hq " + cls, href }, h("span", { class: "hq-ic has-pic", "aria-hidden": "true", html: pic(HQ_PIC[ic], ic) }), h("span", { class: "hq-t" }, h("b", {}, t), h("small", {}, sub)));
   const nz = tile("#/namaz", "mat", T("namaz"), LX("Как совершать", "Қалай оқылады", "Nasıl kılınır"), "hq-namaz");
-  if (S.city) nextPrayer(S.city).then(n => { nz.querySelector("small").textContent = `${ptName(n.k)} ${n.at}`; }).catch(() => {});
+  if (S.city) { const np = () => nextPrayer(S.city).then(n => { nz.querySelector("small").textContent = `${ptName(n.k)} ${n.at}`; }).catch(() => {}); np(); pwLive(() => nz.isConnected, np); }
   return h("nav", { class: "home-quick", "aria-label": T("menu") },
     tile("#/suras", "stand", LX("Коран", "Құран", "Kur'an"), ls ? ayahRef(ls.n, S.last.a) : LX("114 сур", "114 сүре", "114 sure"), ls ? "hq-ref" : ""),
     nz,
@@ -2534,21 +2553,22 @@ function exEl(b, key, ctx, opts = {}) {
       box.append(r);
     }
     const order = shuffle(b.pieces.map((p, i) => [p, i]));
-    const btns = [];
-    const reset = () => { built = []; slots.textContent = ""; btns.forEach(x => x.disabled = false); };
+    const btns = []; let auto = 0; // сброс после ошибки: нажали «Сбросить» раньше — второй раз набранное не стираем
+    const reset = () => { clearTimeout(auto); if (settled) return; built = []; slots.textContent = ""; btns.forEach(x => x.disabled = false); };
     order.forEach(([p, i]) => {
       const bt = h("button", { type: "button" }, p);
       bt.onclick = () => {
         if (settled) return; bt.disabled = true; built.push(i); slots.append(h("span", {}, p));
         if (built.length === b.pieces.length) {
           const ok = built.every((v, k) => b.pieces[v] === b.pieces[k]);
-          if (ok) { slots.textContent = b.answer; pin(slots); fb.className = "fb ok"; fb.textContent = T("right"); pieces.hidden = true; done(); }
-          else { wrong(); fb.className = "fb bad"; fb.textContent = T("wrongTry"); if (!opts.single) routeDelay(reset, 700); if (opts.single) fail(); }
+          if (ok) { slots.textContent = b.answer; pin(slots); fb.className = "fb ok"; fb.textContent = T("right"); pieces.hidden = resetRow.hidden = true; done(); }
+          else { wrong(); fb.className = "fb bad"; fb.textContent = T("wrongTry"); if (!opts.single) auto = routeDelay(reset, 700); if (opts.single) { fail(); resetB.disabled = true; } }
         }
       };
       btns.push(bt); pieces.append(bt);
     });
-    box.append(slots, pieces, h("div", { class: "row", style: "justify-content:center;margin-top:8px" }, h("button", { class: "btn ghost", style: "min-height:38px", onclick: reset }, T("reset"))));
+    const resetB = h("button", { class: "btn ghost", type: "button", style: "min-height:38px", onclick: reset }, T("reset")), resetRow = h("div", { class: "row ordr-r" }, resetB);
+    box.append(slots, pieces, resetRow);
     el.append(h("p", { class: "muted small", style: "margin-top:6px" }, T("orderHint")), box, fb);
   }
   return el;
@@ -2784,15 +2804,17 @@ function suraItem(s, href) {
   const st = S.hifz[s.n] || {}; const m = Object.keys(st).length;
   return h("a", { class: "sitem", href: href || `#/sura/${s.n}`, html: `${rosette(s.n, suraMemorized(s.n) ? "done" : "")}<div class="si-t"><b>${esc(L(s.name))}</b><small>${esc(ayatN(s.c))} · ${esc(T(s.p === "m" ? "mecca" : "medina"))}${m ? ` · ${m} ✓` : ""}${isOff(s.n) ? ` · <span class="si-off">${icon("download")}${esc(LX("офлайн", "офлайн", "çevrimdışı"))}</span>` : ""}</small></div><span class="ar" lang="ar">${s.ar}</span>` });
 }
-const norm = x => String(x).toLowerCase().replace(/ё/g, "е").replace(/[әғқңөұүһі]/g, c => ({ ә: "а", ғ: "г", қ: "к", ң: "н", ө: "о", ұ: "у", ү: "у", һ: "х", і: "и" }[c])).replace(/^(аль|ал|ан|ар|ас|аш|ат|ад|аз|әл)[-\s]/, "").replace(/[^a-zа-я0-9ء-ي]/g, "");
+const norm = x => String(x).toLowerCase().replace(/ё/g, "е").replace(/[ıâîûçğöşü]/g, c => ({ ı: "i", â: "a", î: "i", û: "u", ç: "c", ğ: "g", ö: "o", ş: "s", ü: "u" }[c])).replace(/[әғқңөұүһі]/g, c => ({ ә: "а", ғ: "г", қ: "к", ң: "н", ө: "о", ұ: "у", ү: "у", һ: "х", і: "и" }[c])).replace(/^(аль|ал|ан|ар|ас|аш|ат|ад|аз|әл)[-\s]/, "").replace(/[^a-zа-я0-9ء-ي]/g, "");
+// одно имя пишут по-разному: Ихлас и Ихляс, Фаляк и Фалак, Мульк и Мулк — при поиске это одно и то же
+const fold = x => norm(x).replace(/[яюы]/g, c => ({ я: "а", ю: "у", ы: "и" }[c])).replace(/[ьъ]/g, "").replace(/(.)\1+/g, "$1");
 function suraFilter(listEl, q, mode, hrefOf, row) {
-  const nq = norm(q);
+  const nq = fold(q);
   const items = CORE.suras.filter(s => {
     if (mode === "j30" && !(s.n === 1 || s.n >= 78)) return false;
     if (mode === "off" && !isOff(s.n)) return false;
     if (mode === "st" && !(S.hifz[s.n] && Object.keys(S.hifz[s.n]).length) && !(S.last && S.last.s === s.n)) return false;
     if (!nq) return true;
-    return String(s.n) === q.trim() || norm(s.name.kk).includes(nq) || norm(s.name.ru).includes(nq) || norm(String(s.name.tr || "").normalize("NFD").replace(/[\u0300-\u036f']/g, "")).includes(norm(q.trim().normalize("NFD").replace(/[\u0300-\u036f']/g, ""))) || s.ar.includes(q.trim());
+    return String(s.n) === q.trim() || fold(s.name.kk).includes(nq) || fold(s.name.ru).includes(nq) || fold(s.name.tr || "").includes(nq) || s.ar.includes(q.trim());
   });
   listEl.innerHTML = "";
   if (!items.length) listEl.append(h("p", { class: "muted" }, T("nothing")));
@@ -3589,9 +3611,9 @@ function nzToday(d) {
     h("b", {}, ptName(k)), h("span", { class: "num nzt-t" }, "—"), h("small", {}, LX(`${fard[i]} ${plRu(fard[i], "ракаат", "ракаата", "ракаатов")} фарда`, `${fard[i]} рәкағат парыз`, `${fard[i]} rekât farz`)))));
   box.append(rows);
   if (S.city) {
-    const now = cityNow(S.city);
-    timesFor(S.city, now).then(t => { rows.querySelectorAll(".nzt-r").forEach(r => { r.querySelector(".nzt-t").textContent = t[r.dataset.k] || "—"; }); return nextPrayer(S.city); })
-      .then(n => { if (n && n.today) rows.querySelector(`[data-k="${n.k}"]`)?.classList.add("on"); }).catch(() => {});
+    const paint = () => timesFor(S.city, cityNow(S.city)).then(t => { rows.querySelectorAll(".nzt-r").forEach(r => { r.querySelector(".nzt-t").textContent = t[r.dataset.k] || "—"; }); return nextPrayer(S.city); })
+      .then(n => rows.querySelectorAll(".nzt-r").forEach(r => r.classList.toggle("on", !!(n && n.today && n.k === r.dataset.k)))).catch(() => {});
+    paint(); pwLive(() => box.isConnected, paint); // следующий намаз подсвечивается по часам, пока экран открыт
   }
   return box;
 }
@@ -4357,8 +4379,9 @@ function nextPrayerCard(cls = "") {
   const a = h("a", { class: "np-card " + cls, href: "#/namaz/times" }), narrow = cls.includes("np-narrow");
   if (!S.city) { a.innerHTML = `<span class="np-ic has-pic">${pic("ic-vremya-namazov", "clock")}</span><span class="np-t"><b>${esc(LX("Время намазов", "Намаз уақыттары", "Namaz vakitleri"))}</b><small>${esc(narrow ? LX("Выберите город", "Қаланы таңдаңыз", "Şehir seçin") : LX("Выберите город — покажем расписание и киблу", "Қаланы таңдаңыз — кесте мен құбыла бағыты", "Şehir seçin — vakitleri ve kıbleyi gösterelim"))}</small></span>${icon("chev")}`; return a; }
   a.innerHTML = `<span class="np-ic has-pic">${pic("ic-vremya-namazov", "clock")}</span><span class="np-t"><small>${esc(cityT(S.city))}</small><b>…</b></span>${icon("chev")}`;
-  nextPrayer(S.city).then(n => { a.querySelector(".np-t").innerHTML = `<small>${esc(LX("Следующий намаз", "Келесі намаз", "Sonraki namaz"))}${narrow ? "" : " · " + esc(cityT(S.city))}</small><b>${esc(ptName(n.k))} <span class="num">${esc(n.at)}</span></b><small class="np-left">${esc(fmtLeft(n.left))}</small>`; })
-    .catch(() => { a.querySelector(".np-t b").textContent = LX("Нет связи с расписанием", "Кестеге қосылу мүмкін болмады", "Vakitlere bağlanılamadı"); });
+  const paint = () => nextPrayer(S.city).then(n => { const t = a.querySelector(".np-t"), s = `<small>${esc(LX("Следующий намаз", "Келесі намаз", "Sonraki namaz"))}${narrow ? "" : " · " + esc(cityT(S.city))}</small><b>${esc(ptName(n.k))} <span class="num">${esc(n.at)}</span></b><small class="np-left">${esc(fmtLeft(n.left))}</small>`; if (a.npS !== s) t.innerHTML = a.npS = s; })
+    .catch(() => { a.npS = null; a.querySelector(".np-t b").textContent = LX("Нет связи с расписанием", "Кестеге қосылу мүмкін болмады", "Vakitlere bağlanılamadı"); });
+  paint(); pwLive(() => a.isConnected, paint); // «через N мин» идёт вместе с часами, а не застывает на минуте, когда открыли экран
   return a;
 }
 // окно выбора места: Казахстан — справочник ДУМК, Россия, Турция и весь мир — поиск Open-Meteo, время считается на устройстве
@@ -5174,7 +5197,8 @@ async function pageReview(v) {
       front.append(h("small", { class: "rv-k" }, LX("Правило таджвида", "Тәжуид ережесі", "Tecvid kuralı")), h("h3", {}, L(r.name)), h("p", {}, LX("Когда оно применяется и как читать?", "Қашан қолданылады және қалай оқылады?", "Ne zaman uygulanır ve nasıl okunur?")));
       appendAll(back, h("div", { class: "rv-ans" }, h("b", {}, L(r.short))), ex ? h("div", { class: "ex-ar ar", lang: "ar", html: spansHTML(ex.sp) }) : null, h("a", { class: "small", href: `#/ref/rule/${a}` }, LX("Правило подробно →", "Ереже толығырақ →", "Kural ayrıntılı →")));
     } else {
-      const s = +a, n = +b, sd = await loadSura(s), ay = sd.ayat[n - 1], words = ay.sp.map(x => x[0]).join("").split(" ");
+      const s = +a, n = +b; let sd; try { sd = await loadSura(s); } catch (e) { if (v.isConnected) box.append(loadFail(LX("Не удалось загрузить аят. Проверьте интернет.", "Аят жүктелмеді. Интернетті тексеріңіз.", "Ayet yüklenemedi. İnterneti kontrol edin."), show)); return; }
+      const ay = sd.ayat[n - 1], words = ay.sp.map(x => x[0]).join("").split(" ");
       front.append(h("small", { class: "rv-k" }, ayahRef(s, n)),
         h("div", { class: "rv-ay ar", lang: "ar" }, words.slice(0, words.length > 3 ? 2 : 1).join(" ") + " …"), h("p", {}, LX("Прочитайте аят по памяти", "Аятты жатқа оқыңыз", "Ayeti ezberden okuyun")));
       const sb = h("button", { class: "listen-btn", html: icon("sound"), title: T("play") }); sb.onclick = () => playURL(ayahURL(s, n), sb);
@@ -5952,7 +5976,7 @@ function pageMe(v) {
   // удаление: окно само и есть подтверждение, без второго нажатия ничего не стирается; язык, вид, напоминание и город остаются
   const delSheet = () => { const shut = openSheet(LX("Удаление прогресса", "Прогресті өшіру", "İlerlemeyi sil"), h("div", { class: "stack" }, h("p", { class: "pf-del-ask" }, T("resetAsk")),
     h("div", { class: "pf-del-b" }, h("button", { class: "btn ghost", type: "button", onclick: () => shut() }, T("cancel")),
-      h("button", { class: "btn danger", type: "button", onclick: () => { const keep = { lang: S.lang, langManual: S.langManual, theme: S.theme, arz: S.arz, remT: S.remT, seen: S.seen, city: S.city, ptc: S.ptc, nzg: S.nzg }; S = Object.assign(blank(), keep); save(); toast(T("resetDone")); shell(); route(); } }, T("yesReset"))))); };
+      h("button", { class: "btn danger", type: "button", onclick: () => { const keep = { lang: S.lang, langManual: S.langManual, theme: S.theme, arz: S.arz, remT: S.remT, seen: S.seen, city: S.city, ptc: S.ptc, nzg: S.nzg, off: S.off, reciter: S.reciter, installed: S.installed, instOffer: S.instOffer }; S = Object.assign(blank(), keep); save(); toast(T("resetDone")); shell(); route(); } }, T("yesReset"))))); };
   const sets = h("div", { class: "pf-sec pf-set" }, h("h3", { class: "pf-st" }, LX("Цель и прогресс", "Мақсат пен прогресс", "Hedef ve ilerleme")), h("div", { class: "pf-list" },
     row("target", T("dailyGoal"), `${goalName} · ${S.goal}`, goalSheet),
     row("pfsave", LX("Сохранение прогресса", "Прогресті сақтау", "İlerlemeyi yedekle"), h("span", { class: "pf-w" }, LX("Файл для переноса", "Басқа құрылғыға файл", "Başka cihaz için dosya")), saveSheet),
@@ -6533,12 +6557,13 @@ async function pageMonthTable(v, arg) {
     const small = k < 0.98; wrap.classList.toggle("zoomable", small); hint.hidden = !small; };
   fit(); addEventListener("resize", fit); onRouteLeave(() => removeEventListener("resize", fit));
   requestAnimationFrame(fit); setTimeout(fit, 300);
-  const open = () => { if (wrap.classList.contains("zoomable")) openTableZoom(meta); };
+  let opening = false; // картинка рисуется с полсекунды: второе нажатие не должно открыть ещё одно окно поверх
+  const open = async () => { if (opening || !wrap.classList.contains("zoomable")) return; opening = true; try { await openTableZoom(meta, () => wrap.isConnected); } finally { opening = false; } };
   wrap.onclick = open; wrap.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
 }
 // крупный просмотр: картинка таблицы, увеличение двумя пальцами, двойное касание, перетаскивание
-async function openTableZoom(meta) {
-  const c = await drawTableCanvas(meta);
+async function openTableZoom(meta, alive) {
+  const c = await drawTableCanvas(meta); if (!alive()) return; // пока рисовали, ушли на другой экран
   const img = h("img", { src: c.toDataURL("image/png"), alt: LX("Таблица намазов", "Намаз кестесі", "Namaz vakitleri tablosu"), draggable: "false" });
   const stage = h("div", { class: "zv-stage" }, img);
   const x = h("button", { class: "zv-x", type: "button", "aria-label": LX("Закрыть", "Жабу", "Kapat"), html: icon("close") });
@@ -6555,6 +6580,8 @@ async function openTableZoom(meta) {
     tx = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, tx)); ty = hh <= H ? Math.max(0, (H - hh) / 2) : Math.min(0, Math.max(H - hh, ty)); };
   const init = () => { base = stage.clientWidth / img.naturalWidth; s = 1; tx = 0; ty = 0; clamp(); apply(); };
   if (img.complete) init(); else img.onload = init;
+  // телефон повернули: таблица снова ложится по ширине экрана
+  const ro = new ResizeObserver(() => { if (!ov.isConnected) { ro.disconnect(); return; } if (img.naturalWidth) init(); }); ro.observe(stage);
   const pts = new Map(); let last = null, lastTap = 0;
   stage.addEventListener("pointerdown", e => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX / uiZ(), y: e.clientY / uiZ() }); last = null;
     if (pts.size === 1) { const t = Date.now(); if (t - lastTap < 300) { const r = rectOf(stage), px = e.clientX / uiZ() - r.left, py = e.clientY / uiZ() - r.top, ns = s > 1.2 ? 1 : 2.5;
@@ -6625,7 +6652,9 @@ async function drawTableCanvas(meta) {
   g.fillStyle = "#6b7c74"; font(500, 14); g.fillText(TXT_MADE(), R0, fy + 22);
   return c;
 }
-async function saveTableImage(meta) {
+let TABLE_BUSY = false;
+async function saveTableImage(meta) { if (TABLE_BUSY) return; TABLE_BUSY = true; try { await saveTable(meta); } finally { TABLE_BUSY = false; } }
+async function saveTable(meta) {
   const c = await drawTableCanvas(meta);
   const name = `iqra-namaz-${meta.y}-${String(meta.m + 1).padStart(2, "0")}.png`;
   const blob = await new Promise(r => c.toBlob(r, "image/png"));
@@ -6767,6 +6796,31 @@ function warmPics() {
     [...new Set([S.last?.s, ...Object.keys(S.bm || {}).map(k => +k.split(":")[0])])].filter(Boolean).slice(0, 8).forEach(n => loadSura(n).catch(() => {})); };
   idle(() => { placeNamed(S.city).then(c => { if (c && c !== S.city && c.id === S.city?.id) { S.city = c; save(); } }); cssPics(); data(); pwWarm().catch(() => {}); load(WARM_0()).then(() => { READERS.forEach(r => r.img && picDecode(r.img[0])); return load([...new Set(WARM_1)]); }).then(() => { if (!lite) idle(() => load(WARM_2())); }); });
 }
+/* Страница осталась открытой: пока её не было видно, мог наступить новый день или прогресс изменился в другой вкладке.
+   Возвращаются к ней — показываем сегодняшнее; урок, экзамен, чтение и открытое окно не трогаем. */
+let DAY = today(), HIDDEN = 0, CHANGED = false, REDRAW = false;
+const DAY_PAGES = /^#\/(?:$|me$|course|practice$|quiz$|calendar|names$|zikr|namaz(?:$|\/ramadan))|^#?$/, DATA_PAGES = /^#\/(?:$|me$|course|practice$|quiz$|zikr(?!\/c))|^#?$/;
+const midTask = () => !!(document.documentElement.classList.contains("sheet-open") || ASK_DISMISS || MORE_CLOSE || CITY_SHEET_CLOSE || !Audio1.paused || document.body.classList.contains("flow-on") || document.activeElement?.matches?.("input,textarea,select"));
+function wakeUp() {
+  if (document.visibilityState === "hidden" || !CORE || !COURSE) return;
+  const busy = midTask(), got = takeSaved(busy), day = today() !== DAY, hash = routeHash(), away = HIDDEN ? Date.now() - HIDDEN : 0; HIDDEN = 0;
+  if (got || day) renderTopStats();
+  if (got) { CHANGED = true; if (got.theme) applyTheme(); }
+  if (busy) return;
+  if (REDRAW || got && (got.lang || got.theme)) { DAY = today(); CHANGED = REDRAW = false; applyTheme(); return rerender(); }
+  // счётчик зикра в полночь не обнуляем под рукой: новый день он покажет, если телефон отложили хотя бы на полчаса
+  const go = day && DAY_PAGES.test(hash) && !(/^#\/zikr\/c/.test(hash) && away < 18e5) || CHANGED && DATA_PAGES.test(hash);
+  if (!go && /^#\/zikr\/c/.test(hash)) return;
+  DAY = today(); CHANGED = false; if (go) route();
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") HIDDEN = Date.now(); else wakeUp(); });
+addEventListener("pageshow", e => { if (e.persisted) wakeUp(); });
+addEventListener("storage", e => { // другая вкладка записала прогресс: забираем сразу, а экран обновим, когда к нему вернутся
+  if (e.key !== KEY || !CORE || !COURSE) return;
+  const got = takeSaved(document.visibilityState !== "hidden" || midTask()); if (!got) return;
+  CHANGED = true; if (got.lang || got.theme) REDRAW = true; renderTopStats();
+});
+(function midnight() { const d = new Date(); d.setHours(24, 0, 2, 0); setTimeout(() => { wakeUp(); midnight(); }, Math.min(d - Date.now(), 36e5)); })();
 async function boot() {
   // защита от «кликджекинга»: сайт не работает внутри чужой рамки (iframe) — GitHub Pages не умеет запрещать это заголовком
   if (window.top !== window.self) { try { window.top.location.replace(window.self.location.href); } catch (e) { document.body.textContent = ""; } return; }
@@ -6882,7 +6936,7 @@ async function pageLessonFlow(v, n, les, M) {
   const add = c => cards.push(c);
   // c: { make(el) → элемент, gate: ждать действия, goLabel, skippable, cls }
   const render = () => {
-    const c = cards[idx];
+    const c = cards[idx]; go.onclick = next; // у итога своя кнопка: «Карта курса»
     bar.style.width = `${Math.round(idx / cards.length * 100)}%`;
     foot.className = "flow-foot"; msg.innerHTML = ""; skip.hidden = !c.skippable;
     go.disabled = !!c.gate; go.innerHTML = esc(c.goLabel || LX("Дальше", "Келесі", "Devam")) + icon("arrow");
@@ -6894,8 +6948,13 @@ async function pageLessonFlow(v, n, les, M) {
     stage.append(el); stopAudio();
     window.scrollTo({ top: 0, behavior: "instant" }); el.focus({ preventScroll: true });
   };
-  const next = () => { if (go.disabled) return; if (idx < cards.length - 1) { idx++; render(); } };
-  go.onclick = next; skip.onclick = () => { go.disabled = false; next(); };
+  // owed — вернулись с итога к пропущенным заданиям: после каждого сразу следующее пропущенное, затем снова итог
+  let owed = false;
+  const unsolved = () => cards.findIndex((c, k) => c.need && !ctx.solved.has(c.need) && k !== idx);
+  const next = () => { if (go.disabled) return;
+    if (owed) { const k = unsolved(); owed = k >= 0; idx = k >= 0 ? k : cards.length - 1; render(); }
+    else if (idx < cards.length - 1) { idx++; render(); } };
+  skip.onclick = () => { if (owed) { owed = false; idx = cards.length - 1; render(); return; } go.disabled = false; next(); };
   const onKey = e => { if (e.key === "Enter" && !e.target.closest("button,a,input,select")) next(); };
   document.addEventListener("keydown", onKey); onRouteLeave(() => document.removeEventListener("keydown", onKey));
 
@@ -6919,7 +6978,7 @@ async function pageLessonFlow(v, n, les, M) {
   } });
   const mixQuiz = o => { const order = shuffle(o.options.map((_, i) => i)); return quiz({ ...o, options: order.map(i => o.options[i]), answer: order.indexOf(o.answer) }); };
   // задание курса (с теми же ключами прогресса), ошибки ловим по классам
-  const exCard = (b, i) => ({ gate: !S.ex["e" + n + "." + i], cls: "fc-ex", make() {
+  const exCard = (b, i) => ({ need: "e" + n + "." + i, gate: !S.ex["e" + n + "." + i], cls: "fc-ex", make() {
     let first = true;
     const node = exEl(b, `${n}.${i}`, ctx, { noTag: true, onDone: ok => { if (ok) { if (first) hit(); first = false; feel(true, b.explain ? praise() + " " + mdInline(b.explain) : praise()); unlockCur(); } } });
     const seen = new WeakSet();
@@ -7133,12 +7192,12 @@ async function pageLessonFlow(v, n, les, M) {
           h("div", { class: "box warn" }, h("h4", { html: icon("alert") + "<span>" + esc(LX("Частая ошибка", "Жиі қате", "Sık hata")) + "</span>" }), h("p", {}, L(Lt.err))),
           h("div", { class: "box tip" }, h("h4", { html: icon("bulb") + "<span>" + esc(LX("Как правильно", "Қалай дұрыс", "Doğrusu")) + "</span>" }), h("p", {}, L(Lt.fix)))) });
       } else if (b.type === "trace") {
-        step({ gate: !S.ex["t" + n + "." + i], skippable: true, cls: "fc-trace", make: () => {
+        step({ need: "t" + n + "." + i, gate: !S.ex["t" + n + "." + i], skippable: true, cls: "fc-trace", make: () => {
           const node = traceEl(b.ar, `${n}.${i}`, { onSolve: (k, el, xp) => { ctx.onSolve(k, el, xp); hit(); feel(true, LX("Красиво написано!", "Әдемі жаздыңыз!", "Güzel yazdınız!")); unlockCur(); } });
           return h("div", {}, head(LX("Практика: письмо пальцем", "Тәжірибе: саусақпен жазу", "Pratik: parmakla yazma"), LX("Обведите букву справа налево, затем нажмите «Проверить»", "Әріпті оңнан солға айналдырып, «Тексеру» басыңыз", "Harfi sağdan sola çizin, sonra «Kontrol»e basın") + ` <span class="ar">${esc(b.ar)}</span>`), node);
         } });
       } else if (b.type === "test") {
-        step({ gate: !S.ex["test" + n + "." + i], cls: "fc-test", make: () => {
+        step({ need: "test" + n + "." + i, gate: !S.ex["test" + n + "." + i], cls: "fc-test", make: () => {
           const node = testEl(b, `${n}.${i}`, { n, onSolve: (k, el, xp) => { ctx.onSolve(k, el, xp); feel(true, LX("Контрольная сдана!", "Бақылау тапсырылды!", "Sınav geçildi!"), false); fxTone("win"); unlockCur(); } });
           const fin = n === 110, pass = Math.max(b.pass || 0, fin ? 85 : 80), cnt = Math.max(b.items.length, Math.min(fin ? 30 : 20, b.items.length + (b.bank || []).length));
           return h("div", {}, head(fin ? LX("Итоговый экзамен", "Қорытынды емтихан", "Final sınavı") : LX("Контрольная", "Бақылау", "Sınav"), LX(`${cnt} вопросов, чтобы сдать — ${pass}%`, `${cnt} сұрақ, өту шегі ${pass}%`, `${cnt} soru, geçme notu %${pass}`)), node);
@@ -7244,7 +7303,7 @@ async function pageLessonFlow(v, n, les, M) {
     fxTone(missing.length ? "ok" : "win");
     go.onclick = () => { location.hash = "#/course"; };
     const nextL = COURSE.lessons[n];
-    const firstMissing = () => { const k = cards.findIndex(c => ["fc-trace", "fc-ex", "fc-test"].includes(c.cls) && c.gate); idx = Math.max(0, k); render(); };
+    const firstMissing = () => { const k = unsolved(); if (k < 0) return; owed = true; idx = k; render(); };
     return h("div", { class: "flow-final" },
       h("div", { class: "flow-stars", "aria-label": LX(`${stars} из 3 звёзд`, `3 жұлдыздың ${stars}`, `3 yıldızdan ${stars}`) }, [0, 1, 2].map(k => h("span", { class: k < stars ? "on" : "", style: `animation-delay:${.15 + k * .18}s`, html: icon("star") }))),
       h("h2", {}, missing.length ? LX("Почти готово", "Аз қалды", "Neredeyse bitti") : LX("Урок пройден!", "Сабақ өтілді!", "Ders tamamlandı!")),
