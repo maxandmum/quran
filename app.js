@@ -1,4 +1,4 @@
-/* iqra-build:246 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:247 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -3843,7 +3843,7 @@ function nzPrayers(v, d) {
   v.append(backHead("#/namaz", LX("Пять намазов", "Бес уақыт намаз", "Beş vakit namaz")), h("div", { class: "np-page" },
     h("header", { class: "np-hd", html: `<b>${esc(LX(`${all} ${rak(all)} в день`, `Күніне ${all} рәкағат`, `Günde ${all} rekât`))}</b><span>${["f", "s", "w"].map(k => part(k, sum[k])).join("")}</span>` }),
     h("ol", { class: "np-list", html: rows.map((x, i) => `<li><span class="np-win" aria-hidden="true"><img src="img/namaz/${NP_PIC[i]}.webp" alt="" width="256" height="320" decoding="sync"></span>` +
-      `<div><h2>${esc(x.name)}${x.sub ? ` <small>${esc(x.sub)}</small>` : ""}</h2><p>${x.r.map(([k, n]) => part(k, n)).join("")}</p>${x.m ? `<small class="np-m">${esc(LX(`до фарда желательны ещё ${x.m}`, `парыздан бұрын қосымша ${x.m} рәкағат`, `farzdan önce ${x.m} daha (gayr-i müekked)`))}</small>` : ""}</div><em class="num" role="img" aria-label="${x.all} ${esc(rak(x.all))}">${x.all}</em></li>`).join("") }),
+      `<div><h2>${esc(x.name)}${x.sub ? ` <small>${esc(x.sub)}</small>` : ""}</h2><p>${x.r.map(([k, n]) => part(k, n)).join("")}</p>${x.m ? `<small class="np-m">${esc(LX(`${x.m} сунна гайр муаккада`, `${x.m} бекітілмеген сүннет`, `${x.m} gayr-i müekked sünnet`))}</small>` : ""}</div><em class="num" role="img" aria-label="${x.all} ${esc(rak(x.all))}">${x.all}</em></li>`).join("") }),
     h("button", { class: "np-more", type: "button", "aria-haspopup": "dialog", onclick: npExplain, html: `<span>${esc(LX("Что такое фард, сунна и витр?", "Парыз, сүннет, үтір деген не?", "Farz, sünnet ve vitir nedir?"))}</span>${icon("chev")}` })));
 }
 const NR_PIC = "kr-namaz"; // картинка в шапке списка
