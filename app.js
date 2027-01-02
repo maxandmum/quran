@@ -1,4 +1,4 @@
-/* iqra-build:243 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:244 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -867,7 +867,7 @@ function pageFAQ(v) {
     infoLink(helpMailto(), FT(["Написать на почту", "Поштаға жазу", "E-posta gönder"]), "btn ghost")));
 }
 // политика конфиденциальности (нужна и для App Store / Google Play)
-const PRIVACY_DATE = ["26 декабря 2026 г.", "2026 жылғы 26 желтоқсан", "26 Aralık 2026"];
+const PRIVACY_DATE = ["2 января 2027 г.", "2027 жылғы 2 қаңтар", "2 Ocak 2027"];
 function pagePrivacy(v) {
   const wrap = infoHead(v, ["Политика конфиденциальности", "Құпиялылық саясаты", "Gizlilik politikası"], ["Коротко: мы собираем минимум и ничего не продаём.", "Қысқасы: біз ең азын жинаймыз және ештеңе сатпаймыз.", "Kısaca: en az veriyi topluyoruz ve hiçbir şey satmıyoruz."]);
   const sec = (title, items) => h("section", { class: "info-section" }, h("h2", {}, FT(title)), h("ul", { class: "info-list" }, items.map(x => h("li", {}, FT(x)))));
@@ -876,7 +876,11 @@ function pagePrivacy(v) {
       ["Проект Iqra — сайт quraniqra.com и приложение Iqra. Связь: iqra.quran.help@gmail.com.", "Iqra жобасы — quraniqra.com сайты және Iqra қосымшасы. Байланыс: iqra.quran.help@gmail.com.", "Iqra projesi — quraniqra.com sitesi ve Iqra uygulaması. İletişim: iqra.quran.help@gmail.com."]]),
     sec(["Ваши данные", "Деректеріңіз", "Verileriniz"], [
       ["Регистрации и входа на сайте нет. Прогресс, настройки, закладки, счётчики зикра и имя для сертификата хранятся только в памяти браузера на вашем устройстве и никуда не отправляются.", "Сайтта тіркелу де, кіру де жоқ. Прогресс, баптаулар, бетбелгілер, зікір санағыштары және сертификаттағы аты-жөніңіз тек құрылғыңыздағы браузер жадында сақталады және ешқайда жіберілмейді.", "Sitede kayıt ve giriş yoktur. İlerleme, ayarlar, yer imleri, zikir sayaçları ve sertifikadaki adınız yalnızca cihazınızdaki tarayıcı belleğinde saklanır ve hiçbir yere gönderilmez."],
-      ["Мы не используем рекламу, рекламные или следящие куки и сервисы аналитики.", "Біз жарнаманы, жарнамалық не бақылайтын cookie файлдарын және аналитика қызметтерін қолданбаймыз.", "Reklam, reklam ya da izleme çerezleri ve analiz hizmetleri kullanmıyoruz."]]),
+      ["Мы не используем рекламу, рекламные или следящие куки.", "Біз жарнаманы, жарнамалық не бақылайтын cookie файлдарын қолданбаймыз.", "Reklam, reklam ya da izleme çerezleri kullanmıyoruz."]]),
+    sec(["Счёт посещений", "Келушілерді санау", "Ziyaret sayımı"], [
+      ["Чтобы знать, сколько людей заходит на сайт и какие разделы им нужны, мы пользуемся счётчиком GoatCounter (серверы в Финляндии и Германии). Он не ставит куки и ничего не сохраняет в вашем браузере. В приложении Iqra счётчика нет.", "Сайтқа қанша адам кіретінін және қай бөлімдер керек екенін білу үшін GoatCounter санағышын қолданамыз (серверлері Финляндия мен Германияда). Ол cookie қоймайды және браузеріңізде ештеңе сақтамайды. Iqra қосымшасында санағыш жоқ.", "Siteye kaç kişinin girdiğini ve hangi bölümlere ihtiyaç duyulduğunu bilmek için GoatCounter sayacını kullanıyoruz (sunucuları Finlandiya ve Almanya'da). Çerez koymaz ve tarayıcınızda hiçbir şey saklamaz. Iqra uygulamasında sayaç yoktur."],
+      ["Счётчик получает название раздела, сайт, с которого вы пришли, ширину экрана, язык и вид браузера и устройства. Страну он определяет по IP-адресу. Имя, город, номер урока, суру и прогресс мы ему не передаём.", "Санағыш бөлімнің атауын, қай сайттан келгеніңізді, экранның енін, браузердің тілі мен түрін және құрылғы түрін алады. Елді IP мекенжайы бойынша анықтайды. Атыңызды, қалаңызды, сабақ нөмірін, сүрені және прогресті оған бермейміз.", "Sayaç; bölümün adını, hangi siteden geldiğinizi, ekran genişliğini, tarayıcının dilini ve türünü, cihaz türünü alır. Ülkeyi IP adresinden belirler. Adınızı, şehrinizi, ders numarasını, sureyi ve ilerlemenizi ona iletmiyoruz."],
+      ["По описанию GoatCounter, IP-адрес в базу не записывается: он до 8 часов держится в памяти сервера, чтобы не посчитать одного человека дважды. Мы видим только общие числа и не можем узнать по ним отдельного человека.", "GoatCounter сипаттамасы бойынша IP мекенжайы базаға жазылмайды: бір адамды екі рет санамау үшін ол сервер жадында 8 сағатқа дейін тұрады. Біз тек жалпы сандарды көреміз және олар арқылы жеке адамды тани алмаймыз.", "GoatCounter'ın açıklamasına göre IP adresi veritabanına yazılmaz: aynı kişiyi iki kez saymamak için sunucu belleğinde en fazla 8 saat tutulur. Biz yalnızca toplam sayıları görürüz ve bunlardan tek bir kişiyi tanıyamayız."]]),
     sec(["Старые аккаунты", "Ескі аккаунттар", "Eski hesaplar"], [
       ["С 26 декабря 2026 г. входа и аккаунтов на сайте больше нет. Уроки, которые вы прошли на этом устройстве, остались на нём.", "2026 жылғы 26 желтоқсаннан бастап сайтта кіру де, аккаунттар да жоқ. Осы құрылғыда өткен сабақтарыңыз сонда қалды.", "26 Aralık 2026'dan itibaren sitede giriş ve hesap yoktur. Bu cihazda tamamladığınız dersler cihazınızda kaldı."],
       ["У тех, кто раньше создал аккаунт, в облаке Google Firebase (дата-центры в Европе) пока хранятся адрес почты, имя, если оно было указано, и старая копия прогресса. Сайт к ним больше не обращается и ничего нового туда не записывает. Эти данные будут удалены: дату мы сообщим на этой странице.", "Бұрын аккаунт ашқандардың пошта мекенжайы, көрсетілген болса аты және прогрестің ескі көшірмесі әзірге Google Firebase бұлтында (Еуропадағы дата-орталықтар) сақтаулы. Сайт оларға енді жүгінбейді және жаңа ештеңе жазбайды. Бұл деректер жойылады: күнін осы бетте хабарлаймыз.", "Daha önce hesap açanların e-posta adresi, belirtilmişse adı ve ilerlemesinin eski kopyası şimdilik Google Firebase bulutunda (Avrupa'daki veri merkezleri) duruyor. Site artık bunlara erişmiyor ve oraya yeni bir şey yazmıyor. Bu veriler silinecek: tarihini bu sayfada duyuracağız."],
@@ -1387,6 +1391,34 @@ async function ruleTip(k, at) {
   setTimeout(() => document.addEventListener("pointerdown", out, true), 0); document.addEventListener("keydown", esc);
   RTIP = { k, el };
 }
+/* ═════════════ счётчик посещений (GoatCounter) ═════════════
+   Только на quraniqra.com: в приложении и на копиях молчит. Чужого кода и куки нет, сайт сам шлёт один короткий запрос.
+   Уходит название раздела из списка HIT_NAMES, сайт, с которого пришли, и ширина экрана. Остального адреса (номер урока, буква,
+   сура, зикр, месяц) счётчик не видит: берём только известные имена разделов. Не отправилось — страница этого не заметит. */
+const COUNTER = "quraniqra", HIT_GAP = 18e5; // имя в адресе ….goatcounter.com; пусто — счётчик выключен. Повтор того же раздела раньше чем через полчаса не шлём
+const HIT_NAMES = { "": "Главная", course: "Уроки: список", lesson: "Урок", exam: "Экзамен", placement: "Входной тест", certificate: "Сертификат", practice: "Практика", review: "Повторение", mistakes: "Работа над ошибками",
+  ref: "Буквы и правила", suras: "Коран: читать", "suras/hifz": "Коран: учить наизусть", sura: "Сура", listen: "Коран: слушать", bookmarks: "Коран: мои аяты",
+  namaz: "Намаз", "namaz/how": "Намаз: как совершать", "namaz/wudu": "Намаз: омовение", "namaz/prayers": "Намаз: пять намазов", "namaz/read": "Намаз: что читать", "namaz/after": "Намаз: после намаза", "namaz/witr": "Намаз: витр", "namaz/times": "Намаз: время", "namaz/duas": "Намаз: дуа", "namaz/ramadan": "Намаз: Рамадан",
+  zikr: "Зикр", calendar: "Календарь", names: "99 имён", quiz: "Викторина", me: "Профиль", about: "Об Iqra", faq: "Частые вопросы", sources: "Источники", privacy: "Конфиденциальность" };
+const HIT_SAME = { reader: "listen", consent: "privacy" };
+const HIT = { key: null, sent: null, at: 0, from: true };
+const hitKey = (p0 = "", p1 = "") => { const a = HIT_SAME[p0] || p0, has = k => Object.hasOwn(HIT_NAMES, k); return has(a + "/" + p1) ? a + "/" + p1 : has(a) ? a : null; };
+// откуда пришли: только имя чужого сайта, без страницы и запроса
+const hitFrom = () => { try { const u = new URL(document.referrer); return /^https?:$/.test(u.protocol) && u.hostname !== location.hostname ? u.origin : ""; } catch (e) { return ""; } };
+function countHit(key = HIT.key) {
+  try {
+    HIT.key = key;
+    if (!COUNTER || key == null || location.hostname !== "quraniqra.com" || navigator.webdriver || document.visibilityState === "hidden") return;
+    if (HIT.sent === key && Date.now() - HIT.at < HIT_GAP) return;
+    const q = new URLSearchParams({ p: "/" + key, t: HIT_NAMES[key], s: String(screen.width || ""), rnd: Math.random().toString(36).slice(2, 7) }), r = HIT.from ? hitFrom() : "";
+    if (r) q.set("r", r);
+    HIT.sent = key; HIT.at = Date.now(); HIT.from = false;
+    fetch(`https://${COUNTER}.goatcounter.com/count?${q}`, { mode: "no-cors", credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", keepalive: true }).catch(() => {});
+  } catch (e) {}
+}
+// сайт остался открытым, и к нему вернулись через полчаса и позже: это новое посещение
+document.addEventListener("visibilitychange", () => { if (HIT.key != null) countHit(); });
+
 /* ═════════════ маршрутизация ═════════════ */
 let ROUTE_HASH = null;
 const routeHash = () => location.hash || "#/";
@@ -1515,10 +1547,10 @@ async function route() {
   const late = () => { if (seq !== ROUTE_SEQ) return; if (ASK_DISMISS) slower = setTimeout(late, 400); else skelWait(view); };
   let slower = setTimeout(late, 400);
   onRouteLeave(() => clearTimeout(slower));
-  let p0 = "";
+  let p0 = "", hit = null;
   try {
   const parts = (location.hash.replace(/^#\/?/, "").split("#")[0].split("?")[0] || "").split("/").map(decodeURIComponent); // «#/course#m1» → course
-  const [, p1, p2] = parts; p0 = parts[0];
+  const [, p1, p2] = parts; p0 = parts[0]; hit = hitKey(p0, p1);
   view.innerHTML = "";
     if (!p0) { markNav("today"); await pageHome(view); }
     else if (p0 === "course") { markNav("learn"); pageCourse(view); }
@@ -1567,6 +1599,7 @@ async function route() {
   view.focus({ preventScroll: true });
   if (!p0 && SK) skRemember();
   if (nav.reopenMore) openMore(true);
+  countHit(hit);
   setTimeout(() => { if (seq === ROUTE_SEQ) maybeInstallStrip(); }, 1200);
 }
 function notFound(v) {
@@ -3333,7 +3366,7 @@ function knPager(v, head, cur, fill) {
   v.append(head, track);
   { const p = pane(cur); p.classList.remove("off"); p.classList.add("on"); p.inert = false; }
   let anim = null, popping = false; // anim — вкладка доезжает; popping — ждём, пока браузер вернётся на шаг назад
-  const mark = k => $$("a", head).forEach(a => a.dataset.t === k ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  const mark = k => { $$("a", head).forEach(a => a.dataset.t === k ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); countHit(hitKey(...KN_HREF[k].slice(2).split("/"))); }; // вкладка сменилась без route(): для счётчика это новый раздел
   // выше этой прокрутки шапка со вкладками ещё видна; если пролистали дальше, новая вкладка начинается сразу под ней
   const tabsY = () => { const bar = $(".top"), inset = bar && getComputedStyle(bar).display !== "none" ? bar.getBoundingClientRect().bottom : 0; return Math.max(0, Math.round(head.querySelector(".kn-tabs").getBoundingClientRect().top + scrollY - Math.max(0, inset))); };
   const step = () => track.clientWidth + 32; // с полями по бокам

@@ -522,7 +522,7 @@ test('router: late asynchronous rendering cannot append to the current page', as
   current = main(); mains.push(current);
   const location = { hash: '#/ref' };
   const context = load(section('let ROUTE_SEQ =', '\nfunction notFound('), {
-    h, location, rectOf: el => el.getBoundingClientRect(), BACK_FROM: null, KN_PAGER: null, NECK: null, rememberRouteOrigin: () => ({}), picsReady: () => null, syncTopBack() {}, maybeInstallStrip() {}, SK: null, skelWait() {}, glDrop: { scan() {} },
+    h, location, rectOf: el => el.getBoundingClientRect(), BACK_FROM: null, hitKey: () => null, countHit() {}, KN_PAGER: null, NECK: null, rememberRouteOrigin: () => ({}), picsReady: () => null, syncTopBack() {}, maybeInstallStrip() {}, SK: null, skelWait() {}, glDrop: { scan() {} },
     document: { documentElement: { classList: { add() {}, remove() {} } }, querySelectorAll: q => q === 'main.v-old' ? mains.filter(m => m.classList.contains('v-old')) : [], body: { dataset: {} } },
     $: () => current, window: { scrollTo() {} }, ASK_DISMISS: null, RTIP: null, stopAudio() {}, onListenChange: null,
     markNav() {}, pageRef: async view => { await new Promise(resolve => { release = resolve; }); view.append('old page'); },
@@ -1354,4 +1354,41 @@ test('v242: место в Турции из мирового справочни�
   assert.equal((await f.placeNamed(c('X', '', '36.90', '30.70'))).src, 'dy');
   const P = await f.placesLoad(); for (const n of ['Стамбул', 'İstanbul', 'Istanbul', 'Ыстанбұл']) assert.equal(f.provBy(P, n)?.x[0], 539, n);
   const de = { ...c('Берлин', '', '52.5', '13.4'), cc: 'DE' }; assert.equal(await f.placeNamed(de), de);
+});
+
+function counterHarness(over = {}) {
+  const sent = [], seen = {}, doc = { referrer: '', visibilityState: 'visible', addEventListener: (k, f) => { seen[k] = f; }, ...over.document };
+  const clock = { t: 1e12 };
+  const c = load(section('const COUNTER =', 'let ROUTE_HASH =') + ';globalThis.api = { hitKey, countHit, HIT_NAMES, COUNTER };', {
+    URL, URLSearchParams, Date: { now: () => clock.t }, document: doc, screen: { width: 390 }, navigator: over.navigator || {}, location: { hostname: over.host || 'quraniqra.com' },
+    fetch: over.fetch || ((u, o) => { sent.push([new URL(u), o]); return Promise.resolve(); }) });
+  return { ...c.api, sent, seen, doc, clock };
+}
+test('v244: в счётчик уходит только название раздела, без номеров, имён и прогресса', () => {
+  const c = counterHarness({ document: { referrer: 'https://www.google.com/search?q=secret' } });
+  for (const [a, b, want] of [['', undefined, ''], ['lesson', '17', 'lesson'], ['sura', '36', 'sura'], ['ref', 'letter', 'ref'], ['zikr', 'c', 'zikr'], ['calendar', 'table', 'calendar'], ['namaz', 'times', 'namaz/times'], ['namaz', 'Иван', 'namaz'], ['suras', 'hifz', 'suras/hifz'], ['reader', 'x', 'listen'], ['mistakes', 'explain', 'mistakes'], ['Иван', 'Алматы', null], ['constructor', '', null]]) assert.equal(c.hitKey(a, b), want, a + '/' + b);
+  c.countHit(c.hitKey('lesson', '17')); c.countHit(c.hitKey('namaz', 'times')); c.countHit(c.hitKey('Иван'));
+  assert.equal(c.sent.length, 2); const [u, o] = c.sent[0], u2 = c.sent[1][0];
+  assert.equal(u.origin + u.pathname, 'https://quraniqra.goatcounter.com/count'); assert.deepEqual([...u.searchParams.keys()].sort(), ['p', 'r', 'rnd', 's', 't']);
+  assert.equal(u.searchParams.get('p'), '/lesson'); assert.equal(u.searchParams.get('r'), 'https://www.google.com'); assert.equal(u2.searchParams.get('r'), null);
+  assert.equal(o.credentials, 'omit'); assert.equal(o.referrerPolicy, 'no-referrer'); assert.equal(o.mode, 'no-cors');
+});
+test('v244: у каждого раздела сайта есть имя для счётчика', () => {
+  const c = counterHarness(), r = section('if (!p0) { markNav("today")', 'else notFound(view);');
+  for (const [, k] of r.matchAll(/p0 === "(\w+)"/g)) if (k !== 'tasbih') assert.notEqual(c.hitKey(k), null, k);
+  for (const [, k] of section('async function pageNamaz', 'v.append(namazHeading').matchAll(/sub === "(\w+)"/g)) if (k !== 'azkar') assert.equal(c.hitKey('namaz', k), 'namaz/' + k);
+});
+test('v244: повторная отрисовка не считается, возвращение через полчаса считается, скрытая вкладка ждёт', () => {
+  const c = counterHarness(); c.countHit('names'); c.countHit('names'); c.seen.visibilitychange(); assert.equal(c.sent.length, 1);
+  c.clock.t += 31 * 6e4; c.doc.visibilityState = 'hidden'; c.seen.visibilitychange(); assert.equal(c.sent.length, 1);
+  c.doc.visibilityState = 'visible'; c.seen.visibilitychange(); assert.equal(c.sent.length, 2);
+  const h = counterHarness({ document: { visibilityState: 'hidden' } }); h.countHit(''); assert.equal(h.sent.length, 0); h.doc.visibilityState = 'visible'; h.seen.visibilitychange(); assert.equal(h.sent.length, 1);
+});
+test('v244: приложение, копии сайта и автоматические браузеры не считаются, сбой счётчика не виден сайту', async () => {
+  for (const o of [{ host: 'localhost' }, { host: '127.0.0.1' }, { navigator: { webdriver: true } }]) { const c = counterHarness(o); c.countHit(''); assert.equal(c.sent.length, 0); }
+  counterHarness({ fetch: () => { throw Error('blocked'); } }).countHit(''); counterHarness({ fetch: () => Promise.reject(Error('offline')) }).countHit(''); await new Promise(r => setTimeout(r, 5));
+});
+test('v244: политика честно говорит о счётчике на трёх языках', () => {
+  const p = section('function pagePrivacy', 'function pageAbout'); assert.ok(!/сервисы аналитики|аналитика қызмет|analiz hizmet/.test(p));
+  assert.equal(p.match(/GoatCounter/g).length >= 6, true); for (const w of ['Счёт посещений', 'Келушілерді санау', 'Ziyaret sayımı']) assert.ok(p.includes(w));
 });
