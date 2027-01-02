@@ -1,4 +1,4 @@
-/* iqra-build:244 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:245 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -4825,3 +4825,24 @@ body{padding-top:env(safe-area-inset-top,0px)}
 .np-list .np-m{display:block;margin-top:2px;font-size:13px;line-height:1.25;color:var(--muted)}
 @container(min-width:620px){.np-list .np-m{grid-column:2;margin:-16px 0 0;font-size:15px}}
 .md li:has(>.ar){line-height:2}
+/* плашка «Уже занимались?»: то же стекло, что у нижнего меню. Выезжает от его верхнего края; обрезка (overflow, не clip-path: с ним стекло
+   не видит фона) не даёт пройти сквозь меню. --mv-sp — мягкая пружина */
+:root{--mv-sp:cubic-bezier(.22,1.12,.36,1)}
+@supports(transition-timing-function:linear(0,1)){:root{--mv-sp:linear(0,0.0422,0.1426,0.2707,0.4059,0.5349,0.65,0.7476,0.827,0.889,0.9355,0.969,0.9919,1.0065,1.015,1.019,1.0199,1.019,1.0169,1.0143,1.0116,1.0091,1.0068,1.0049,1.0033,1.0021,1)}}
+:root{--mv-bg:linear-gradient(168deg,rgba(255,255,255,.72),rgba(255,255,255,.24) 45%,rgba(255,255,255,.5)),rgba(220,237,228,.72);--mv-sh:inset 0 0 16px rgba(255,255,255,.6),0 0 0 .5px rgba(15,70,52,.14),0 12px 30px rgba(16,60,45,.24)}:root[data-theme=dark]{--mv-bg:var(--pg4);--mv-sh:var(--pglow)}@media(prefers-color-scheme:dark){:root[data-theme=system]{--mv-bg:var(--pg4);--mv-sh:var(--pglow)}}:root.no-glass{--mv-bg:var(--surface)}@media(prefers-reduced-transparency:reduce){:root:root{--mv-bg:var(--surface)}}
+.mv-strip{position:fixed;z-index:39;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom,0px));padding:44px 14px 10px;overflow:hidden;pointer-events:none}
+.mv-in{position:relative;display:flex;align-items:center;gap:10px;padding:12px 6px 12px 18px;border-radius:30px;background:var(--mv-bg);-webkit-backdrop-filter:var(--pf4);backdrop-filter:var(--pf4);box-shadow:var(--mv-sh);transform:translateY(calc(100% + 22px));visibility:hidden;transition:transform .5s cubic-bezier(.45,0,.3,1),visibility 0s .5s}
+.mv-in::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(155deg,var(--pr),var(--pr2) 30%,var(--pr2) 72%,var(--pr));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.mv-in b{flex:1;min-width:0;font-size:15.5px;line-height:1.22;font-weight:650}.mv-ic{display:none}
+.mv-go{flex:none;white-space:nowrap;border:0;border-radius:999px;padding:12px 16px;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 60%),var(--primary);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 5px 14px rgba(8,60,44,.24);color:var(--primary-ink);font:inherit;font-size:15px;font-weight:700;line-height:1.2}
+.mv-x{position:relative;flex:none;width:44px;height:44px;margin-left:-6px;border:0;background:none;color:var(--ink);display:grid;place-items:center}.mv-x::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--pin);box-shadow:inset 0 0 0 1px var(--pinl)}.mv-x svg{position:relative;width:17px;height:17px}
+.mv-in button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .6s var(--mv-sp),filter .3s}
+.mv-in .mv-go.press{transform:scale(.94);filter:brightness(1.07)}.mv-in .mv-x.press{transform:scale(.84)}.mv-in button.press{transition:transform .16s cubic-bezier(.3,0,.3,1),filter .16s}
+body.has-mv:not(.has-lp):not(:is([data-page=lesson],[data-page=sura],[data-page=exam],[data-page=placement],[data-page=review],[data-page=mistakes],[data-page=practice],[data-page=quiz],[data-page=ref])) .mv-in{transform:none;visibility:visible;pointer-events:auto;transition:transform .9s var(--mv-sp)}
+body.has-mv{padding-bottom:84px}
+@media(max-width:389px){.mv-in{gap:8px;padding:8px 2px 8px 16px;border-radius:26px}.mv-in b{font-size:15px}.mv-go{white-space:normal;max-width:124px;padding:8px 14px;border-radius:18px;font-size:14px;line-height:1.18}body.has-mv{padding-bottom:104px}}
+@media(min-width:600px){.mv-strip{left:50%;right:auto;width:600px;margin-left:-300px;padding-inline:40px}.mv-in{gap:14px;padding:12px 10px 12px 14px;border-radius:34px}.mv-in b{font-size:17px}.mv-ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--pin);box-shadow:inset 0 0 0 1px var(--pinl);color:var(--pon)}.mv-ic svg{width:21px;height:21px}}
+@media(min-width:900px){.mv-strip{bottom:0;left:calc(50% + 118px);padding-bottom:24px}}
+@media(orientation:landscape) and (max-height:500px) and (max-width:1023px){.mv-strip{bottom:env(safe-area-inset-bottom,0px);left:calc(50% + 34px + env(safe-area-inset-left,0px)/2);padding-bottom:12px}}
+@media(prefers-reduced-motion:reduce){.mv-in{transform:none!important;opacity:0;transition:opacity .2s,visibility 0s .2s!important}body.has-mv .mv-in.mv-in{opacity:1;transition:opacity .2s!important}.mv-in button{transition:none!important;transform:none!important}}
+@media print{.mv-strip{display:none}}

@@ -1,4 +1,4 @@
-/* iqra-build:244 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:245 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -876,6 +876,7 @@ function pagePrivacy(v) {
       ["Проект Iqra — сайт quraniqra.com и приложение Iqra. Связь: iqra.quran.help@gmail.com.", "Iqra жобасы — quraniqra.com сайты және Iqra қосымшасы. Байланыс: iqra.quran.help@gmail.com.", "Iqra projesi — quraniqra.com sitesi ve Iqra uygulaması. İletişim: iqra.quran.help@gmail.com."]]),
     sec(["Ваши данные", "Деректеріңіз", "Verileriniz"], [
       ["Регистрации и входа на сайте нет. Прогресс, настройки, закладки, счётчики зикра и имя для сертификата хранятся только в памяти браузера на вашем устройстве и никуда не отправляются.", "Сайтта тіркелу де, кіру де жоқ. Прогресс, баптаулар, бетбелгілер, зікір санағыштары және сертификаттағы аты-жөніңіз тек құрылғыңыздағы браузер жадында сақталады және ешқайда жіберілмейді.", "Sitede kayıt ve giriş yoktur. İlerleme, ayarlar, yer imleri, zikir sayaçları ve sertifikadaki adınız yalnızca cihazınızdaki tarayıcı belleğinde saklanır ve hiçbir yere gönderilmez."],
+      ["Раньше сайт жил по другому адресу. Если нажать «Перенести прогресс», браузер сам перенесёт прогресс со старого адреса на новый на том же устройстве: в зашифрованном виде, на сервер он не уходит.", "Бұрын сайттың мекенжайы басқа болған. «Прогресті көшіру» батырмасын бассаңыз, браузер прогресті сол құрылғының өзінде ескі мекенжайдан жаңасына шифрланған күйде көшіреді, ол серверге жіберілмейді.", "Site daha önce başka bir adresteydi. «İlerlemeyi taşı» düğmesine basarsanız tarayıcınız ilerlemenizi aynı cihazda eski adresten yenisine şifreli olarak taşır; ilerleme sunucuya gönderilmez."],
       ["Мы не используем рекламу, рекламные или следящие куки.", "Біз жарнаманы, жарнамалық не бақылайтын cookie файлдарын қолданбаймыз.", "Reklam, reklam ya da izleme çerezleri kullanmıyoruz."]]),
     sec(["Счёт посещений", "Келушілерді санау", "Ziyaret sayımı"], [
       ["Чтобы знать, сколько людей заходит на сайт и какие разделы им нужны, мы пользуемся счётчиком GoatCounter (серверы в Финляндии и Германии). Он не ставит куки и ничего не сохраняет в вашем браузере. В приложении Iqra счётчика нет.", "Сайтқа қанша адам кіретінін және қай бөлімдер керек екенін білу үшін GoatCounter санағышын қолданамыз (серверлері Финляндия мен Германияда). Ол cookie қоймайды және браузеріңізде ештеңе сақтамайды. Iqra қосымшасында санағыш жоқ.", "Siteye kaç kişinin girdiğini ve hangi bölümlere ihtiyaç duyulduğunu bilmek için GoatCounter sayacını kullanıyoruz (sunucuları Finlandiya ve Almanya'da). Çerez koymaz ve tarayıcınızda hiçbir şey saklamaz. Iqra uygulamasında sayaç yoktur."],
@@ -956,7 +957,7 @@ const skRemember = () => { const e = $("#view .home-hero"); if (e) try { localSt
 
 function shell() {
   SKEL = SKEL || $("#sk"); NECK?.destroy();
-  [...document.body.childNodes].forEach(n => { if (n.nodeName !== "LINK") n.remove(); }); // app.css подключён в теле страницы, после скелета: его не трогаем
+  [...document.body.childNodes].forEach(n => { if (n.nodeName !== "LINK" && n.id !== "mvw") n.remove(); }); // app.css подключён в теле страницы, после скелета: его не трогаем; экран переноса тоже
   const langSeg = h("div", { class: "lang", role: "group", "aria-label": T("language") },
     ["kk", "ru", "tr"].map(l => h("button", { "aria-pressed": String(S.lang === l), onclick: () => setLang(l) }, { kk: "ҚАЗ", ru: "РУС", tr: "TÜR" }[l])));
   const side = h("aside", { class: "side" }, brandEl(),
@@ -1575,6 +1576,7 @@ async function route() {
     else if (p0 === "consent") { markNav(""); pagePrivacy(view); } // страницы согласия больше нет, старая ссылка ведёт сюда
     else if (p0 === "faq") { markNav(""); pageFAQ(view); }
     else if (p0 === "sources") { markNav(""); pageSources(view, p1); }
+    else if (p0 === "perenos") { markNav("me"); await pageMove(view, p1 || "net"); }
     else if (p0 === "me") { markNav("me"); pageMe(view); }
     else if (p0 === "calendar") { markNav(""); await pageCalendar(view, p1, p2); }
     else if (p0 === "names") { markNav(""); await pageNames(view); }
@@ -1597,6 +1599,8 @@ async function route() {
   syncTopBack(view);
   window.scrollTo(0, nav.y > 0 ? nav.y : ROUTE_Y || 0); ROUTE_Y = null; NECK?.reset();
   view.focus({ preventScroll: true });
+  if (document.documentElement.classList.contains("mv-veil")) requestAnimationFrame(() => setTimeout(() => moveVeil(false), 60));
+  if (p0 !== "perenos") moveStrip();
   if (!p0 && SK) skRemember();
   if (nav.reopenMore) openMore(true);
   countHit(hit);
@@ -1805,6 +1809,7 @@ async function pageHome(v) {
   const d = homeLearningState(), lesson = COURSE.lessons[d.n - 1], rev = reviewInfo();
   v.append(h("header", { class: "home-head" }, h("span", { class: "atelier-kicker" }, "IQRA · " + LX("учиться каждый день", "күн сайын үйрену", "her gün öğren")),
     h("h1", {}, LX("Ассаляму алейкум", "Ассаламу ғалейкум", "Esselâmü aleyküm"))));
+  moveSay();
   const glyph = h("span", { class: "lesson-glyph", lang: "ar", "aria-hidden": "true" });
   paintGlyph(glyph, heroGlyph(lesson));
   // курс пройден: вторая кнопка ведёт в Коран, на место, где остановились; карточки для повторения ждут в «Практике»
@@ -5798,6 +5803,82 @@ function restoreProgressBackup(storage, current, progress) {
   storage.setItem(KEY, JSON.stringify(next));
   return next;
 }
+/* Перенос прогресса со старого адреса (maxandmum.github.io). Память браузера у каждого адреса своя, поэтому идём на страницу
+   старого адреса и обратно. Она шифрует прогресс одноразовым ключом отсюда: в адресной строке его не прочитать. */
+const MOVE_FROM = "https://maxandmum.github.io/perenos/", MOVE_KEY = "iqra.move";
+const b64u = b => { let s = ""; new Uint8Array(b).forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const moveSay = () => { try { const say = sessionStorage.getItem("iqra.say"); if (say) { sessionStorage.removeItem("iqra.say"); setTimeout(() => toast(say), 1100); } } catch (e) {} };
+const moveVeil = on => { const r = document.documentElement; if (on) r.style.setProperty("--mvt", -(Date.now() % 900) + "ms"); r.classList.toggle("mv-veil", on); if (!on) try { sessionStorage.removeItem("iqra.veil"); } catch (e) {} };
+addEventListener("pageshow", e => { if (e.persisted) moveVeil(false); }); // вернулись кнопкой «назад» посреди переноса
+// нажатие видно и при коротком касании: кнопка успевает мягко сжаться и отпружинить
+function pressy(b) {
+  let t = 0; const up = () => { const d = Math.max(0, 150 - (performance.now() - t)); setTimeout(() => b.classList.remove("press"), d); };
+  b.addEventListener("pointerdown", () => { t = performance.now(); b.classList.add("press"); }); for (const k of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(k, up);
+  return b;
+}
+const moveGo = () => moveStart().catch(() => { moveVeil(false); toast(LX("Перенести не получилось. Попробуйте ещё раз.", "Көшіру мүмкін болмады. Қайталап көріңіз.", "Taşınamadı. Yeniden deneyin.")); });
+// плашка снизу: всплывает при входе тем, у кого здесь пусто, и стоит, пока её не закроют; крестик убирает её навсегда,
+// кнопка остаётся в «Сохранении прогресса». На экранах уроков, чтения и за плеером она прячется сама (app.css)
+function moveStrip() {
+  if ($(".mv-strip") || S.moved || S.mvNo || !(S.mvAsk || !S.xp && !Object.keys(S.lessons).length) || !window.crypto?.subtle) return;
+  S.mvAsk = true; save();
+  const no = LX("Закрыть, я здесь впервые", "Жабу, мен мұнда алғаш рет", "Kapat, burada yeniyim"), ask = LX("Уже занимались?", "Бұрын оқыдыңыз ба?", "Daha önce çalıştınız mı?");
+  const box = h("section", { class: "mv-strip", "aria-label": ask }, h("div", { class: "mv-in" },
+    h("span", { class: "mv-ic", html: icon("repeat") }), h("b", {}, ask),
+    pressy(h("button", { class: "mv-go", type: "button", onclick: moveGo }, LX("Перенести прогресс", "Прогресті көшіру", "İlerlemeyi taşı"))),
+    pressy(h("button", { class: "mv-x", type: "button", "aria-label": no, title: no, html: icon("close"), onclick: () => { S.mvNo = true; delete S.mvAsk; save(); document.body.classList.remove("has-mv"); setTimeout(() => box.remove(), 560); } }))));
+  document.body.append(box); box.offsetWidth; // начальное место нужно до показа, иначе плашка появится без движения
+  setTimeout(() => document.body.classList.add("has-mv"), 500);
+}
+async function moveStart() {
+  const calm = new Promise(r => setTimeout(r, 900)); setTimeout(() => moveVeil(true), 130);
+  const k = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveKey"]);
+  sessionStorage.setItem("iqra.back", location.hash.startsWith("#/me") ? "#/me" : "#/"); sessionStorage.setItem(MOVE_KEY, JSON.stringify(await crypto.subtle.exportKey("jwk", k.privateKey)));
+  const pub = b64u(await crypto.subtle.exportKey("raw", k.publicKey)); await calm; // экран переноса успевает лечь спокойно
+  location.href = MOVE_FROM + "#" + [pub, matchMedia("(prefers-color-scheme:dark)").matches && S.theme === "system" || S.theme === "dark" ? "d" : "l", S.lang].join(".");
+}
+async function moveOpen(pack) {
+  const jwk = JSON.parse(sessionStorage.getItem(MOVE_KEY) || "null"); sessionStorage.removeItem(MOVE_KEY); if (!jwk) backupError();
+  const [gz, pub, iv, box] = pack.split("."), A = { name: "ECDH", namedCurve: "P-256" };
+  const key = await crypto.subtle.deriveKey({ name: "ECDH", public: await crypto.subtle.importKey("raw", unb64u(pub), A, false, []) }, await crypto.subtle.importKey("jwk", jwk, A, false, ["deriveKey"]), { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  let body = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64u(iv) }, key, unb64u(box));
+  if (gz === "1") body = await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  const old = JSON.parse(new TextDecoder().decode(body)); return { old, progress: makeProgressBackup(old).progress };
+}
+// сделанное на новом адресе остаётся: из старого добавляем то, чего здесь нет, а где есть и там и там — берём больше
+function moveMerge(cur, old) {
+  const out = { ...cur };
+  for (const [k, x] of Object.entries(old)) {
+    const c = cur[k];
+    if (k === "xp") out.xp = (c || 0) + x;
+    else if (k === "days") { out.days = { ...c }; for (const [d, n] of Object.entries(x)) out.days[d] = Math.max(n, c?.[d] || 0); }
+    else if (k === "lessons") { out.lessons = { ...x }; for (const [n, l] of Object.entries(c || {})) if (l.done || !x[n]?.done) out.lessons[n] = l; }
+    else if (k === "hifz" || k === "qz") { out[k] = { ...x }; for (const [n, m] of Object.entries(c || {})) out[k][n] = { ...x[n], ...m }; }
+    else if (k === "exams") { out.exams = { ...x }; for (const [n, e] of Object.entries(c || {})) if (!x[n] || e.passed && !x[n].passed || e.passed === x[n].passed && e.best > x[n].best) out.exams[n] = e; }
+    else if (k === "tr") out.tr = { n: (c?.n || 0) + x.n, ok: (c?.ok || 0) + x.ok };
+    else if (Array.isArray(x)) out[k] = [...new Set([...(c || []), ...x])];
+    else if (isMap(x) && !["last", "tsb", "azk", "place", "city"].includes(k)) out[k] = { ...x, ...c };
+    else if (c == null || c === "" || c === 0 || k === "tsb" && !Object.keys(c.t || {}).length || ["goal", "placeFrom"].includes(k) && !cur.moved && c === blank()[k]) out[k] = x;
+  }
+  return out;
+}
+async function pageMove(v, pack) {
+  const home = sessionStorage.getItem("iqra.back") !== "#/me"; history.replaceState(history.state, "", home ? "#/" : "#/me"); // зашифрованную посылку из адреса убираем сразу
+  let msg = LX("На старом адресе в этом браузере прогресса нет.", "Бұл браузерде ескі мекенжайда прогресс жоқ.", "Bu tarayıcıda eski adreste ilerleme yok.");
+  if (pack === "net") { S.mvNo = true; delete S.mvAsk; save(); } // искать больше нечего: плашку убираем
+  else try {
+    if (S.moved) throw 0;
+    const { old, progress } = await moveOpen(pack), fresh = !S.xp && !Object.keys(S.lessons).length;
+    localStorage.setItem(BACKUP_PREVIOUS_KEY, JSON.stringify(makeProgressBackup(S)));
+    const next = moveMerge(S, progress); if (fresh) for (const k of ["lang", "langManual", "theme", "view", "reciter", "listen", "nzg"]) if (old[k] != null) next[k] = old[k];
+    Object.assign(S, next, { moved: today() }); delete S.mvAsk; save();
+    msg = LX("Прогресс перенесён.", "Прогресс көшірілді.", "İlerleme taşındı.");
+    try { sessionStorage.setItem("iqra.say", msg); sessionStorage.setItem("iqra.veil", "1"); } catch (e) {}
+    setTimeout(() => location.reload(), 350); return new Promise(() => {}); // язык, тема и все разделы собираются заново уже с прежним прогрессом
+  } catch (e) { msg = S.moved ? LX("Прогресс уже перенесён.", "Прогресс көшірілген.", "İlerleme zaten taşındı.") : LX("Перенести не получилось. Попробуйте ещё раз.", "Көшіру мүмкін болмады. Қайталап көріңіз.", "Taşınamadı. Yeniden deneyin."); }
+  toast(msg); return home ? (markNav("home"), pageHome(v)) : pageMe(v);
+}
 function backupSummary(progress) {
   return { lessons: COURSE.lessons.filter(l => progress.lessons[l.n]?.done).length,
     bookmarks: Object.keys(progress.bm || {}).length, exams: Object.values(progress.exams || {}).filter(e => e.passed).length, mistakes: Object.keys(progress.mistakes || {}).length, xp: progress.xp };
@@ -5820,6 +5901,7 @@ function profileLearningSummary() {
 function progressBackupCard() {
   const card = h("section", { class: "card progress-backup" }, h("h2", {}, LX("Сохранение прогресса", "Прогресті сақтау", "İlerlemeyi yedekle")),
     h("p", { class: "muted small" }, LX("Скачайте копию и перенесите обучение на другой телефон или компьютер.", "Көшірмені жүктеп алып, оқуыңызды басқа телефонға не компьютерге көшіріңіз.", "Bir kopya indirip başka telefon veya bilgisayarda öğrenmeye devam edin.")));
+  if (!S.moved && window.crypto?.subtle) card.append(h("button", { class: "btn ghost backup-move", type: "button", onclick: moveGo }, LX("Перенести со старого адреса", "Ескі мекенжайдан көшіру", "Eski adresten taşı")));
   const status = h("p", { class: "backup-status small", role: "status", "aria-live": "polite" });
   const preview = h("div", { class: "backup-preview", hidden: "", tabindex: "-1", role: "region", "aria-label": LX("Просмотр резервной копии", "Сақтық көшірмені қарау", "Yedek önizlemesi") });
   let pending = null, request = 0;
@@ -5970,6 +6052,7 @@ function profileName(top, info) {
   show();
 }
 function pageMe(v) {
+  moveSay();
   const lv = levelOf(S.xp), [lo, hi] = levelBounds(lv);
   const pct = ((S.xp - lo) / (hi - lo) * 100).toFixed(0);
   const wrap = h("div", { class: "read pf" });
@@ -6023,7 +6106,7 @@ function pageMe(v) {
   // удаление: окно само и есть подтверждение, без второго нажатия ничего не стирается; язык, вид, напоминание и город остаются
   const delSheet = () => { const shut = openSheet(LX("Удаление прогресса", "Прогресті өшіру", "İlerlemeyi sil"), h("div", { class: "stack" }, h("p", { class: "pf-del-ask" }, T("resetAsk")),
     h("div", { class: "pf-del-b" }, h("button", { class: "btn ghost", type: "button", onclick: () => shut() }, T("cancel")),
-      h("button", { class: "btn danger", type: "button", onclick: () => { const keep = { lang: S.lang, langManual: S.langManual, theme: S.theme, arz: S.arz, remT: S.remT, seen: S.seen, city: S.city, ptc: S.ptc, nzg: S.nzg, off: S.off, reciter: S.reciter, installed: S.installed, instOffer: S.instOffer }; S = Object.assign(blank(), keep); save(); toast(T("resetDone")); shell(); route(); } }, T("yesReset"))))); };
+      h("button", { class: "btn danger", type: "button", onclick: () => { const keep = { mvNo: S.mvNo || S.moved ? true : undefined, lang: S.lang, langManual: S.langManual, theme: S.theme, arz: S.arz, remT: S.remT, seen: S.seen, city: S.city, ptc: S.ptc, nzg: S.nzg, off: S.off, reciter: S.reciter, installed: S.installed, instOffer: S.instOffer }; S = Object.assign(blank(), keep); save(); toast(T("resetDone")); shell(); route(); } }, T("yesReset"))))); };
   const sets = h("div", { class: "pf-sec pf-set" }, h("h3", { class: "pf-st" }, LX("Цель и прогресс", "Мақсат пен прогресс", "Hedef ve ilerleme")), h("div", { class: "pf-list" },
     row("target", T("dailyGoal"), `${goalName} · ${S.goal}`, goalSheet),
     row("pfsave", LX("Сохранение прогресса", "Прогресті сақтау", "İlerlemeyi yedekle"), h("span", { class: "pf-w" }, LX("Файл для переноса", "Басқа құрылғыға файл", "Başka cihaz için dosya")), saveSheet),
@@ -6152,7 +6235,7 @@ async function installApp() {
 }
 // полоска один раз после первого пройденного урока — только на телефоне и планшете
 function maybeInstallStrip() {
-  if (S.instOffer || !canOfferInstall() || $(".inst-strip")) return;
+  if (S.instOffer || !canOfferInstall() || $(".inst-strip, .mv-strip")) return;
   if (!Object.values(S.lessons || {}).some(x => x && x.done)) return;
   S.instOffer = today(); save();
   const strip = h("div", { class: "inst-strip glass-ui", role: "dialog", "aria-label": LX("Установить Iqra", "Iqra орнату", "Iqra'yı yükle") });

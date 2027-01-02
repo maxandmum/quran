@@ -216,9 +216,9 @@ const h = (...args) => new Element(...args);
 const L = value => typeof value === 'string' ? value : value?.ru || '';
 const ui = { h, L, LX: r => r, kkN: n => n + '', T: key => key, icon: () => '', pic: () => '', cic: () => '', esc: String, mdEl: x => h('p', {}, L(x)), mdInline: L, md: L };
 
-function backupHarness() {
+function backupHarness(over = {}) {
   return load(section('const BACKUP_FORMAT =', 'function profileLearningSummary('), {
-    KEY: 'test.progress', TextEncoder,
+    KEY: 'test.progress', TextEncoder, TextDecoder, addEventListener() {}, isMap: v => !!v && typeof v === 'object' && !Array.isArray(v), crypto: globalThis.crypto, atob, btoa, Blob, Response, DecompressionStream, sessionStorage: over.session, LX: r => r, ...over,
     CORE: JSON.parse(fs.readFileSync(path.join(__dirname, '../data/core.json'))),
     COURSE: JSON.parse(fs.readFileSync(path.join(__dirname, '../data/course.json'))),
     BADGES: ['first', 'm1', 'm2', 'm3', 'm4', 's3', 's7', 's30', 't100', 'perfect', 'fatiha', 'hifz5'].map(k => [k])
@@ -523,7 +523,7 @@ test('router: late asynchronous rendering cannot append to the current page', as
   const location = { hash: '#/ref' };
   const context = load(section('let ROUTE_SEQ =', '\nfunction notFound('), {
     h, location, rectOf: el => el.getBoundingClientRect(), BACK_FROM: null, hitKey: () => null, countHit() {}, KN_PAGER: null, NECK: null, rememberRouteOrigin: () => ({}), picsReady: () => null, syncTopBack() {}, maybeInstallStrip() {}, SK: null, skelWait() {}, glDrop: { scan() {} },
-    document: { documentElement: { classList: { add() {}, remove() {} } }, querySelectorAll: q => q === 'main.v-old' ? mains.filter(m => m.classList.contains('v-old')) : [], body: { dataset: {} } },
+    moveStrip() {}, document: { documentElement: { classList: { add() {}, remove() {}, contains: () => false } }, querySelectorAll: q => q === 'main.v-old' ? mains.filter(m => m.classList.contains('v-old')) : [], body: { dataset: {} } },
     $: () => current, window: { scrollTo() {} }, ASK_DISMISS: null, RTIP: null, stopAudio() {}, onListenChange: null,
     markNav() {}, pageRef: async view => { await new Promise(resolve => { release = resolve; }); view.append('old page'); },
     pageMe: view => view.append('current page'), notFound: () => assert.fail('unexpected route failure'),
@@ -686,7 +686,7 @@ test('design: home preserves next lesson and progress with open destinations', a
       ...ui, S: { lang: 'ru', lessons: {} }, COURSE: { lessons: Array.from({ length: 110 }, (_, i) => ({ n: i + 1, title: `Lesson ${i + 1}` })), modules: [{ id: 1, title: 'Alphabet', from: 1, to: 30 }] },
       homeLearningState: () => ({ n, completed, allDone, started: completed > 0, total: 110, points: 12, goal: 30, percent: 0, module: { id: 1 } }),
       rvDue: () => [], mistakeEntries: () => Array(7), heroGlyph: () => 'ا', fetchJSON: () => new Promise(() => {}), AR_RUN: /[\u0600-\u06FF]+/, suraBy: () => null, nextPrayer: () => new Promise(() => {}), ramadanDays: () => [], nextPrayerCard: () => h('a', { class: 'np-card' }), today: () => '2026-11-28', fmtN: String, plRu: (n, a) => a,
-      reviewInfo: () => null, prayerRow: () => h('div', { class: 'np-row' }), ayahOfDay: () => h('div', {}, 'Daily ayah'),
+      moveSay() {}, reviewInfo: () => null, prayerRow: () => h('div', { class: 'np-row' }), ayahOfDay: () => h('div', {}, 'Daily ayah'),
       homeQuick: () => h('nav', { class: 'home-quick' }, ['#/suras', '#/namaz', '#/zikr', '#/practice'].map(href => h('a', { href }))),
       homePath: d => h('section', {}, h('progress', { max: d.total, value: d.completed }))
     });
@@ -1336,7 +1336,7 @@ test('v238: желательная сунна перед асром и иша н
 });
 test('v241: сайт живёт на quraniqra.com — старого адреса нигде нет, страница «не найдено» ведёт от корня', () => {
   const root = path.join(__dirname, '..'), rd = f => fs.readFileSync(path.join(root, f), 'utf8');
-  for (const f of ['app.js', 'index.html', 'app.css', 'sw.js', '404.html', 'manifest.webmanifest', 'README.md']) assert.ok(!/maxandmum\.github\.io/.test(rd(f)), f);
+  for (const f of ['app.js', 'index.html', 'app.css', 'sw.js', '404.html', 'manifest.webmanifest', 'README.md']) assert.ok(!/maxandmum\.github\.io/.test(rd(f).replace(/^\/\* Перенос прогресса.*$|^const MOVE_FROM = .*$/gm, '')), f); // страница переноса стоит на старом адресе нарочно
   assert.equal(rd('CNAME').trim(), 'quraniqra.com');
   const nf = rd('404.html'); assert.ok(!nf.includes('"/quran/')); for (const [, u] of nf.matchAll(/(?:src|href)="\/([^"]+)"/g)) assert.ok(fs.existsSync(path.join(root, u)), u);
   const q = rd('quran/index.html'), js = /<script>([^<]+)<\/script>/.exec(q)[1];
@@ -1375,7 +1375,7 @@ test('v244: в счётчик уходит только название раз�
 });
 test('v244: у каждого раздела сайта есть имя для счётчика', () => {
   const c = counterHarness(), r = section('if (!p0) { markNav("today")', 'else notFound(view);');
-  for (const [, k] of r.matchAll(/p0 === "(\w+)"/g)) if (k !== 'tasbih') assert.notEqual(c.hitKey(k), null, k);
+  for (const [, k] of r.matchAll(/p0 === "(\w+)"/g)) if (k === 'perenos') assert.equal(c.hitKey(k, '1.abc.def'), null, 'посылка с прогрессом в счётчик не уходит'); else if (k !== 'tasbih') assert.notEqual(c.hitKey(k), null, k);
   for (const [, k] of section('async function pageNamaz', 'v.append(namazHeading').matchAll(/sub === "(\w+)"/g)) if (k !== 'azkar') assert.equal(c.hitKey('namaz', k), 'namaz/' + k);
 });
 test('v244: повторная отрисовка не считается, возвращение через полчаса считается, скрытая вкладка ждёт', () => {
@@ -1391,4 +1391,25 @@ test('v244: приложение, копии сайта и автоматиче�
 test('v244: политика честно говорит о счётчике на трёх языках', () => {
   const p = section('function pagePrivacy', 'function pageAbout'); assert.ok(!/сервисы аналитики|аналитика қызмет|analiz hizmet/.test(p));
   assert.equal(p.match(/GoatCounter/g).length >= 6, true); for (const w of ['Счёт посещений', 'Келушілерді санау', 'Ziyaret sayımı']) assert.ok(p.includes(w));
+});
+
+test('v245: перенос прогресса — сделанное на новом адресе не затирается, недостающее добавляется', () => {
+  const c = backupHarness(), m = c.moveMerge({ xp: 10, days: { '2027-01-01': 10 }, lessons: { 1: { done: true, at: '2027-01-01' } }, bm: {}, goal: 30, exams: {}, hifz: { 1: { 2: 'n' } } },
+    { xp: 47, days: { '2027-01-01': 5, '2026-12-31': 42 }, lessons: { 1: { done: true, at: '2026-11-05' }, 2: { done: true, at: '2026-11-06' } }, bm: { '2:255': 1 }, hifz: { 1: { 1: 'o', 2: 'o' } } });
+  assert.equal(m.xp, 57); assert.equal(m.days['2027-01-01'], 10); assert.equal(m.days['2026-12-31'], 42);
+  assert.equal(m.lessons[1].at, '2027-01-01'); assert.equal(m.lessons[2].at, '2026-11-06'); assert.equal(m.bm['2:255'], 1); assert.equal(m.hifz[1][1], 'o'); assert.equal(m.hifz[1][2], 'n');
+});
+test('v245: посылка со старого адреса открывается только своим ключом и один раз', async () => {
+  const A = { name: 'ECDH', namedCurve: 'P-256' }, s = crypto.subtle, b64 = b => Buffer.from(b).toString('base64url');
+  const mine = await s.generateKey(A, true, ['deriveKey']), other = await s.generateKey(A, true, ['deriveKey']), old = await s.generateKey(A, true, ['deriveKey']);
+  const key = await s.deriveKey({ name: 'ECDH', public: mine.publicKey }, old.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']), iv = crypto.getRandomValues(new Uint8Array(12));
+  const pack = ['0', b64(await s.exportKey('raw', old.publicKey)), b64(iv), b64(await s.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(backupFixture()))))].join('.');
+  const box = async k => { const st = { 'iqra.move': JSON.stringify(await s.exportKey('jwk', k.privateKey)) }; return { getItem: x => st[x] ?? null, setItem: (x, v) => { st[x] = v; }, removeItem: x => { delete st[x]; } }; };
+  const c = backupHarness({ session: await box(mine) }); const r = await c.moveOpen(pack); assert.equal(r.progress.xp, 47);
+  await assert.rejects(c.moveOpen(pack)); await assert.rejects(backupHarness({ session: await box(other) }).moveOpen(pack));
+});
+test('v245: плашка переноса — условия показа, закрытие навсегда, тексты на трёх языках, политика говорит о переносе', () => {
+  const s = section('function moveStrip()', 'async function moveStart()'); assert.match(s, /S\.moved \|\| S\.mvNo/); assert.match(s, /S\.mvNo = true; delete S\.mvAsk; save\(\)/);
+  for (const w of ['Перенести прогресс', 'Прогресті көшіру', 'İlerlemeyi taşı']) { assert.ok(s.includes(w)); assert.ok(section('function pagePrivacy', 'function pageAbout').includes(w)); }
+  const css = fs.readFileSync(path.join(__dirname, '../app.css'), 'utf8'), a = css.indexOf('.mv-strip{'), one = css.slice(a, css.indexOf('}', a)); assert.match(one, /overflow:hidden/); assert.ok(!one.includes('clip-path')); // clip-path отключает стекло
 });

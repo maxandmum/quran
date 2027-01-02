@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uI7dKnpwPmJctTz2Iokh3fMUKBU0ZuldhqSRBZ8iU4A='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https:; frame-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2HL2OZNhcm4UXmmb41Uh2lgvPxHM7lwXDUydKQDLEtg='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https:; frame-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Iqra — чтение Корана с нуля</title>
@@ -139,6 +139,12 @@ html{background:var(--kf) fixed}body{margin:0}
 @media(min-width:900px){#sk-n{bottom:28px}}
 @media(prefers-reduced-motion:reduce){.sk .c::after{display:none}.sk-v{animation:none}}
 @media print{#sk,#sk-n{display:none}}
+/* «Переносим прогресс…»: сначала ложится фон, потом надпись, уходит в обратном порядке; экраны не просвечивают друг сквозь друга */
+#mvw{position:fixed;inset:0;z-index:400;display:grid;place-content:center;justify-items:center;gap:20px;background:#e8efe9;color:#14302a;font:600 19px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;opacity:0;visibility:hidden;transition:opacity .55s ease .2s,visibility 0s .75s}
+#mvw i{width:44px;height:44px;border-radius:50%;box-sizing:border-box;border:4px solid #c4d8cd;border-top-color:#0f5a47;animation:mvk .9s linear infinite paused;animation-delay:var(--mvt,0s)}#mvw :is(i,span){opacity:0;transition:opacity .2s}@keyframes mvk{to{transform:rotate(1turn)}}
+#mvw span::after{content:"Переносим прогресс…"}[lang=kk] #mvw span::after{content:"Прогресті көшіріп жатырмыз…"}[lang=tr] #mvw span::after{content:"İlerleme taşınıyor…"}
+.mv-veil #mvw{opacity:1;visibility:visible;transition:opacity .34s ease}.mv-veil #mvw :is(i,span){opacity:1;transition:opacity .26s ease .3s}.mv-veil #mvw i{animation-play-state:running}
+[data-theme=dark] #mvw{background:#0d1f19;color:#e6efec}[data-theme=dark] #mvw i{border-color:#1d3a31;border-top-color:#8bdab8}@media(prefers-color-scheme:dark){[data-theme=system] #mvw{background:#0d1f19;color:#e6efec}[data-theme=system] #mvw i{border-color:#1d3a31;border-top-color:#8bdab8}}
 </style>
 <script>(function(w,d){var r=d.documentElement,D=r.dataset,s={},q,t,n,K;try{s=JSON.parse(localStorage.getItem("qoqu.v1"))||{}}catch(e){}
 if(s.theme)D.theme=s.theme;if(s.theme=="dark"||s.theme=="system"&&matchMedia("(prefers-color-scheme:dark)").matches)d.querySelector("meta[name=theme-color]").content="#0b2820";
@@ -159,9 +165,11 @@ start:function(){clearTimeout(t);t=setTimeout(function(){if(!K.bad)box(["Инт�
 done:function(){clearTimeout(t);if(n&&!K.bad)n.remove()},
 fail:function(){if(K.bad)return;K.bad=1;clearTimeout(t);r.classList.add("sk-bad");box(["Не удалось загрузить сайт. Проверьте интернет и обновите страницу.","Сайт жүктелмеді. Интернетті тексеріп, бетті жаңартыңыз.","Site yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin."],1)}};
 K.route(location.hash);K.start();
+try{if(sessionStorage.getItem("iqra.veil")||/^#\/perenos\/./.test(location.hash)){r.classList.add("mv-veil");r.style.setProperty("--mvt",-(Date.now()%900)+"ms")}}catch(e){}
 addEventListener("error",function(e){var g=e.target;if(d.getElementById("sk")&&(g&&(g.nodeName=="SCRIPT"||g.rel=="stylesheet")||/\/app\.js/.test(e.filename||"")))K.fail()},true)})(window,document)</script>
 </head>
 <body>
+<div id="mvw" role="status"><i></i><span></span></div>
 <div id="sk" class="sk" aria-hidden="true">
 <div class="sk-side"><div class="br"><b class="mk"></b><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="r"><i class="o"></i><i class="l"></i></div><div class="c st"></div><div class="c lg"></div></div>
 <div class="sk-top"><i class="o"></i><b class="mk"></b><i class="l"></i><i class="o"></i><i class="o"></i></div>
@@ -175,8 +183,8 @@ addEventListener("error",function(e){var g=e.target;if(d.getElementById("sk")&&(
 <div class="sk-tab"><span><i class="o"></i><i class="l"></i></span><span><i class="o"></i><i class="l"></i></span><span><i class="o"></i><i class="l"></i></span><span><i class="o"></i><i class="l"></i></span><span><i class="o"></i><i class="l"></i></span></div>
 </div>
 <!-- после скелета: стиль в начале страницы держал бы экран пустым, пока не доедет -->
-<link rel="stylesheet" href="app.css?v=244">
+<link rel="stylesheet" href="app.css?v=245">
 <noscript><style>#sk{display:none}</style>Бұл сайт JavaScript-ті қажет етеді. / Для работы сайта нужен JavaScript.</noscript>
-<script src="app.js?v=244" defer></script>
+<script src="app.js?v=245" defer></script>
 </body>
 </html>
