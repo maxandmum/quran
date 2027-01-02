@@ -1413,3 +1413,12 @@ test('v245: плашка переноса — условия показа, за�
   for (const w of ['Перенести прогресс', 'Прогресті көшіру', 'İlerlemeyi taşı']) { assert.ok(s.includes(w)); assert.ok(section('function pagePrivacy', 'function pageAbout').includes(w)); }
   const css = fs.readFileSync(path.join(__dirname, '../app.css'), 'utf8'), a = css.indexOf('.mv-strip{'), one = css.slice(a, css.indexOf('}', a)); assert.match(one, /overflow:hidden/); assert.ok(!one.includes('clip-path')); // clip-path отключает стекло
 });
+test('v246: перенос не перебивает язык и настройки, выбранные на новом адресе вручную', () => {
+  const blank = vm.runInNewContext(`${section('const blank = ', 'let S = blank')}; blank`), c = backupHarness({ blank }), old = { lang: 'ru', langManual: true, theme: 'dark', reciter: 'Old_Reader' };
+  const a = { ...blank(), lang: 'tr', langManual: true, theme: 'light' }; c.moveTaste(a, old); assert.equal(a.lang, 'tr'); assert.equal(a.theme, 'light'); assert.equal(a.reciter, 'Old_Reader');
+  const b = { ...blank(), lang: 'kk', langManual: false }; c.moveTaste(b, old); assert.equal(b.lang, 'ru'); assert.equal(b.langManual, true); assert.equal(b.theme, 'dark');
+});
+test('v246: значков «Новое» на сайте нет', () => {
+  const js = fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8'), css = fs.readFileSync(path.join(__dirname, '../app.css'), 'utf8');
+  assert.ok(!/new-tag|data-new|НОВОЕ|YENİ"/.test(js)); assert.ok(!css.includes('new-tag'));
+});

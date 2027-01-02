@@ -1,4 +1,4 @@
-/* iqra-build:245 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
+/* iqra-build:246 · Iqra — онлайн-курс чтения Корана. Клиентская часть без зависимостей. */
 (() => {
 "use strict";
 // Safari до 15.4 и Chrome до 93 не знают Object.hasOwn: без замены там не открывались «Ошибки» и перенос прогресса
@@ -962,21 +962,21 @@ function shell() {
     ["kk", "ru", "tr"].map(l => h("button", { "aria-pressed": String(S.lang === l), onclick: () => setLang(l) }, { kk: "ҚАЗ", ru: "РУС", tr: "TÜR" }[l])));
   const side = h("aside", { class: "side" }, brandEl(),
     h("nav", { class: "snav", "aria-label": T("menu") }, NAV.map(([href, k, ic]) => h("a", { href, "data-k": k, html: icon(ic) + `<span>${esc(T(k))}</span>` })),
-      h("button", { type: "button", class: "snav-more", "data-new": "menu", onclick: () => openMore(), html: icon("menu") + `<span>${esc(LX("Ещё", "Тағы", "Daha fazla"))}</span>` })),
+      h("button", { type: "button", class: "snav-more", onclick: () => openMore(), html: icon("menu") + `<span>${esc(LX("Ещё", "Тағы", "Daha fazla"))}</span>` })),
     h("a", { class: "side-streak", href: "#/me", id: "sidestreak" }),
     h("div", { class: "side-f" }, langSeg, h("button", { class: "iconbtn", "data-theme-btn": "", title: T("theme"), "aria-label": T("theme"), html: icon(isDark() ? "sun" : "moon"), onclick: toggleTheme })));
   const top = h("header", { class: "top glass-ui" }, brandEl(), h("a", { class: "top-back iconbtn", href: "#/", "aria-label": T("prev"), html: icon("back") }), h("b", { class: "top-title" }),
     h("a", { class: "chip", href: "#/me", id: "topstats", "aria-label": T("streak") }),
-    h("button", { class: "top-more", type: "button", "data-new": "menu", "aria-label": LX("Ещё", "Тағы", "Daha fazla"), onclick: () => openMore(), html: icon("menu") }));
+    h("button", { class: "top-more", type: "button", "aria-label": LX("Ещё", "Тағы", "Daha fazla"), onclick: () => openMore(), html: icon("menu") }));
   const tabbar = h("nav", { class: "tabbar glass-ui", "aria-label": T("menu") }, NAV.map(([href, k, ic]) => h("a", { href, "data-k": k, "aria-label": T(k), html: icon(ic) + `<span>${esc(T(k))}</span>` })),
-    h("button", { class: "tab-more", type: "button", "data-new": "menu", "aria-label": LX("Ещё", "Тағы", "Daha fazla"), onclick: () => openMore(), html: icon("menu") }));
+    h("button", { class: "tab-more", type: "button", "aria-label": LX("Ещё", "Тағы", "Daha fazla"), onclick: () => openMore(), html: icon("menu") }));
   const main = h("main", { id: "view", tabindex: "-1" });
   const foot = siteFooter();
   document.body.append(h("div", { class: "side-gl", "aria-hidden": "true" }, h("div", { class: "sg-l" }, h("i"))), side, top, main, foot, tabbar, toasts);
   NECK = neckInit(foot);
   document.documentElement.lang = LX("ru", "kk", "tr");
   document.title = LX("Iqra — учимся читать Коран с нуля", "Iqra — Құранды нөлден оқып үйрену", "Iqra — Kur'an okumayı sıfırdan öğreniyoruz");
-  renderTopStats(); lpRender(); syncNewBadges(); tbPill.init(tabbar); sbPill.init(side.querySelector(".snav"));
+  renderTopStats(); lpRender(); tbPill.init(tabbar); sbPill.init(side.querySelector(".snav"));
 }
 // шапка на телефоне и планшете: на внутренних страницах вместо логотипа — кнопка «назад» и название страницы
 // На экранах без своей шапки (сура, правило, буква, тренажёр, викторина, справка…) раньше слева был только логотип,
@@ -5863,6 +5863,12 @@ function moveMerge(cur, old) {
   }
   return out;
 }
+// новичок на новом адресе: возвращаем прежние язык, тему и чтеца, кроме того, что он уже выбрал здесь сам
+function moveTaste(next, old) {
+  const def = blank();
+  if (!next.langManual && old.lang) { next.lang = old.lang; next.langManual = !!old.langManual; }
+  for (const k of ["theme", "view", "reciter", "listen", "nzg"]) if (old[k] != null && JSON.stringify(next[k] ?? null) === JSON.stringify(def[k])) next[k] = old[k];
+}
 async function pageMove(v, pack) {
   const home = sessionStorage.getItem("iqra.back") !== "#/me"; history.replaceState(history.state, "", home ? "#/" : "#/me"); // зашифрованную посылку из адреса убираем сразу
   let msg = LX("На старом адресе в этом браузере прогресса нет.", "Бұл браузерде ескі мекенжайда прогресс жоқ.", "Bu tarayıcıda eski adreste ilerleme yok.");
@@ -5871,7 +5877,7 @@ async function pageMove(v, pack) {
     if (S.moved) throw 0;
     const { old, progress } = await moveOpen(pack), fresh = !S.xp && !Object.keys(S.lessons).length;
     localStorage.setItem(BACKUP_PREVIOUS_KEY, JSON.stringify(makeProgressBackup(S)));
-    const next = moveMerge(S, progress); if (fresh) for (const k of ["lang", "langManual", "theme", "view", "reciter", "listen", "nzg"]) if (old[k] != null) next[k] = old[k];
+    const next = moveMerge(S, progress); if (fresh) moveTaste(next, old);
     Object.assign(S, next, { moved: today() }); delete S.mvAsk; save();
     msg = LX("Прогресс перенесён.", "Прогресс көшірілді.", "İlerleme taşındı.");
     try { sessionStorage.setItem("iqra.say", msg); sessionStorage.setItem("iqra.veil", "1"); } catch (e) {}
@@ -6106,7 +6112,7 @@ function pageMe(v) {
   // удаление: окно само и есть подтверждение, без второго нажатия ничего не стирается; язык, вид, напоминание и город остаются
   const delSheet = () => { const shut = openSheet(LX("Удаление прогресса", "Прогресті өшіру", "İlerlemeyi sil"), h("div", { class: "stack" }, h("p", { class: "pf-del-ask" }, T("resetAsk")),
     h("div", { class: "pf-del-b" }, h("button", { class: "btn ghost", type: "button", onclick: () => shut() }, T("cancel")),
-      h("button", { class: "btn danger", type: "button", onclick: () => { const keep = { mvNo: S.mvNo || S.moved ? true : undefined, lang: S.lang, langManual: S.langManual, theme: S.theme, arz: S.arz, remT: S.remT, seen: S.seen, city: S.city, ptc: S.ptc, nzg: S.nzg, off: S.off, reciter: S.reciter, installed: S.installed, instOffer: S.instOffer }; S = Object.assign(blank(), keep); save(); toast(T("resetDone")); shell(); route(); } }, T("yesReset"))))); };
+      h("button", { class: "btn danger", type: "button", onclick: () => { const keep = { mvNo: S.mvNo || S.moved ? true : undefined, lang: S.lang, langManual: S.langManual, theme: S.theme, arz: S.arz, remT: S.remT, city: S.city, ptc: S.ptc, nzg: S.nzg, off: S.off, reciter: S.reciter, installed: S.installed, instOffer: S.instOffer }; S = Object.assign(blank(), keep); save(); toast(T("resetDone")); shell(); route(); } }, T("yesReset"))))); };
   const sets = h("div", { class: "pf-sec pf-set" }, h("h3", { class: "pf-st" }, LX("Цель и прогресс", "Мақсат пен прогресс", "Hedef ve ilerleme")), h("div", { class: "pf-list" },
     row("target", T("dailyGoal"), `${goalName} · ${S.goal}`, goalSheet),
     row("pfsave", LX("Сохранение прогресса", "Прогресті сақтау", "İlerlemeyi yedekle"), h("span", { class: "pf-w" }, LX("Файл для переноса", "Басқа құрылғыға файл", "Başka cihaz için dosya")), saveSheet),
@@ -6204,14 +6210,6 @@ function openSheet(title, body, instant = false) {
 
 /* ═════════════ запуск ═════════════ */
 /* ═════════════ v117: меню «Ещё», календарь, таблица намазов, 99 имён, установка ═════════════ */
-// плашка «НОВОЕ»: висит, пока человек не откроет раздел
-const isNew = k => !(S.seen && S.seen[k]);
-function markSeen(k) { S.seen = S.seen || {}; if (S.seen[k]) return; S.seen[k] = today(); save(); syncNewBadges(); }
-const newTag = () => h("span", { class: "new-tag" }, LX("НОВОЕ", "ЖАҢА", "YENİ"));
-function syncNewBadges() {
-  $$("[data-new]").forEach(el => { el.querySelector(":scope > .new-tag")?.remove(); if (isNew(el.dataset.new)) el.append(newTag()); });
-}
-
 /* ───── установка на телефон ───── */
 let BIP = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); BIP = e; });
@@ -6267,7 +6265,6 @@ const nameTl = n => LX(n[1], n[2], n[3]), nameMean = n => LX(n[4], n[5], n[6]);
 const arLen = s => s.length > 20 ? " ar-l" : s.length > 15 ? " ar-m" : "";
 let N99_MODE = null, N99_I = null;
 async function pageNames(v) {
-  markSeen("names");
   const info = h("button", { class: "iconbtn n99-info", type: "button", "aria-label": LX("Об этом списке", "Бұл тізім туралы", "Bu liste hakkında"), html: icon("help"),
     onclick: () => openSheet(LX("Об этом списке", "Бұл тізім туралы", "Bu liste hakkında"), h("p", {}, LX("Список — самый распространённый, по хадису ат-Тирмизи (3507); сам перечень многие учёные считают слабым по цепочке, хотя имена взяты из Корана и Сунны. Значения переданы кратко — для глубокого понимания обращайтесь к толкованиям учёных.", "Тізім — ең кең тараған, ат-Тирмизи хадисі бойынша (3507); ғалымдардың көбі бұл тізімнің тізбегін әлсіз санайды, бірақ есімдер Құран мен Сүннеттен алынған. Мағыналары қысқаша — терең түсіну үшін ғалымдардың түсіндірмелеріне жүгініңіз.", "Liste en yaygın olan Tirmizî rivayetidir (3507); âlimlerin çoğu bu sayımın senedini zayıf sayar, ancak isimler Kur'an ve Sünnet'te geçer. Anlamlar kısaca verilmiştir; ayrıntı için âlimlerin şerhlerine başvurun."))) });
   v.append(backHead("#/", LX("99 имён Аллаха", "Алланың 99 есімі", "Esmâ-ül Hüsnâ"), LX("Аль-асма аль-хусна — прекраснейшие имена", "Әл-Асмаул-хусна — ең көркем есімдер", "Allah'ın en güzel isimleri"), info));
@@ -6572,7 +6569,6 @@ function fastSheet(kind, d) {
       h("p", { class: "muted small" }, white ? LX("Ат-Тирмизи (761).", "Әт-Тирмизи (761).", "Tirmizî (761).") : LX("Ат-Тирмизи (747).", "Әт-Тирмизи (747).", "Tirmizî (747)."))));
 }
 async function pageCalendar(v, sub, arg) {
-  markSeen("cal");
   if (sub === "table") return pageMonthTable(v, arg);
   v.classList.add("v-cal");
   const now = dayNoon(new Date());
@@ -6841,7 +6837,6 @@ const MORE_WIDE = matchMedia("(min-width:900px)"), MORE_LOW = matchMedia("(orien
 const moreKind = () => MORE_LOW.matches ? "low" : MORE_WIDE.matches ? "big" : "tall";
 async function openMore(instant = false) {
   if (MORE_CLOSE) { if (instant === true) return; MORE_CLOSE(); return; }
-  markSeen("menu");
   const kind = moreKind(), big = kind === "big", low = kind === "low";
   const bg = h("div", { class: "more-bg" + (big ? " mw-bg" : low ? " ml-bg" : "") }), card = h("div", { class: "more " + (big ? "mw" : low ? "ml glass-ui" : "glass-ui"), role: "dialog", "aria-modal": "true", "aria-label": LX("Ещё", "Тағы", "Daha fazla") });
   const prevFocus = document.activeElement;
@@ -6863,18 +6858,18 @@ async function openMore(instant = false) {
   const go = href => h("a", { href, onclick: () => close() });
   // календарь
   const nx = nextHoli(), i = { ru: 0, kk: 1, tr: 2 }[S.lang];
-  const calCard = h("a", { class: "mc mc-cal", href: "#/calendar", "data-new": "cal", onclick: () => close() },
+  const calCard = h("a", { class: "mc mc-cal", href: "#/calendar", onclick: () => close() },
     h("span", { class: "mc-k" }, h("span", { class: "mc-ic ci mc-pic", html: mic("calendar") }), h("b", {}, LX("Календарь", "Күнтізбе", "Takvim")), h("i", { class: "mc-go", html: icon("chev") })),
     calWeekStrip(), nx ? h("span", { class: "mc-ev" }, h("span", {}, `${nx.e.t[i]} · ${dateLong(nx.date)}`), h("span", {}, fmtDays(daysUntil(nx.date)))) : null);
   // 99 имён: имя дня
-  const nameCard = h("a", { class: "mc mc-name", href: "#/names", "data-new": "names", onclick: () => close() },
+  const nameCard = h("a", { class: "mc mc-name", href: "#/names", onclick: () => close() },
     h("span", { class: "mc-k" }, h("span", { class: "mc-ic ci mc-pic", html: mic("star") }), h("b", {}, LX("99 имён", "99 есім", "99 İsim")), h("i", { class: "mc-go", html: icon("chev") })),
     h("span", { class: "mc-n99", "aria-hidden": "true" }, h("i", { class: "mc-n99-back" }), h("span", { class: "mc-n99-card" }, h("span", { class: "mc-ar", lang: "ar" }, ""))),
     h("span", { class: "mc-pill mc-n99-pill" }, LX("99 имён", "99 есім", "99 isim")), h("small", {}, LX("Имя дня", "Күннің есімі", "Günün ismi")));
   // карточка имени дня: тот же номер, что и в разделе «99 имён»; меняется в полночь по времени устройства
   loadNames().then(list => { const i = nameIdxOfDay(), n = list[i]; nameCard.querySelector(".mc-ar").textContent = n[0]; nameCard.querySelector(".mc-n99-pill").textContent = nameTl(n); fitAr(nameCard.querySelector(".mc-ar")); nameCard.querySelector(".mc-name>small").textContent = LX("Имя дня", "Күннің есімі", "Günün ismi") + ` · ${i + 1} / 99`; }).catch(() => {});
   const qd = S.qz?.d?.[today()];
-  const quizCard = h("a", { class: "mc mc-quiz", href: "#/quiz", "data-new": "quiz", onclick: () => close() },
+  const quizCard = h("a", { class: "mc mc-quiz", href: "#/quiz", onclick: () => close() },
     h("span", { class: "mc-k" }, h("span", { class: "mc-ic ci mc-pic", html: mic("quiz") }), h("b", {}, LX("Викторина", "Викторина", "Bilgi yarışması")), h("i", { class: "mc-go", html: icon("chev") })),
     h("span", { class: "mc-soon mc-qz-pic", html: `<img src="img/quiz/menu.webp" alt="" decoding="sync" draggable="false">` }), h("span", { class: "mc-pill" + (qd != null ? " done" : "") }, qd != null ? `${qd} / 10` : LX("Вопросы дня", "Күн сұрақтары", "Günün soruları")),
     h("small", {}, qd != null ? LX("Завтра — новые вопросы", "Ертең — жаңа сұрақтар", "Yarın yeni sorular") : LX("Вопросы о религии", "Дін туралы сұрақтар", "Din üzerine sorular")));
@@ -6896,12 +6891,12 @@ async function openMore(instant = false) {
   if (big) {
     document.body.classList.add("mw-on"); sbPill.sync(true);
     const top = (ic, t) => h("span", { class: "mw-k", html: mic(ic) + `<b>${esc(t)}</b><i>${icon("chev")}</i>` });
-    const cal = h("a", { class: "mw-c mw-cal", href: "#/calendar", "data-new": "cal", onclick: () => close() }, top("calendar", LX("Календарь", "Күнтізбе", "Takvim")), calWeekStrip(),
+    const cal = h("a", { class: "mw-c mw-cal", href: "#/calendar", onclick: () => close() }, top("calendar", LX("Календарь", "Күнтізбе", "Takvim")), calWeekStrip(),
       nx ? h("span", { class: "mw-ev" }, h("span", {}, h("b", {}, nx.e.t[i]), h("small", {}, holiWhen(nx)), h("em", {}, fmtDays(daysUntil(nx.date)))), HOLI_PIC.has(nx.e.id) ? h("span", { html: holiImg(nx.e.id) }) : null) : null);
     const ar = h("span", { class: "mw-ar", lang: "ar" }), nm = h("b", {}, LX("99 имён", "99 есім", "99 isim")), nd = h("small", {}, LX("Имя дня", "Күннің есімі", "Günün ismi"));
-    const names = h("a", { class: "mw-c mw-t", href: "#/names", "data-new": "names", onclick: () => close() }, top("star", LX("99 имён", "99 есім", "99 İsim")), h("span", { class: "mw-pic", "aria-hidden": "true" }, h("span", { class: "mw-n" }, h("i"), h("span", {}, ar))), nm, nd);
+    const names = h("a", { class: "mw-c mw-t", href: "#/names", onclick: () => close() }, top("star", LX("99 имён", "99 есім", "99 İsim")), h("span", { class: "mw-pic", "aria-hidden": "true" }, h("span", { class: "mw-n" }, h("i"), h("span", {}, ar))), nm, nd);
     loadNames().then(list => { const k = nameIdxOfDay(), n = list[k]; ar.textContent = n[0]; nm.textContent = nameTl(n); nd.textContent += ` · ${k + 1} / 99`; const two = n[0].includes(" "); ar.classList.toggle("two", two); fitAr(ar, two ? 26 : 31); }).catch(() => {});
-    const quiz = h("a", { class: "mw-c mw-t", href: "#/quiz", "data-new": "quiz", onclick: () => close() }, top("quiz", LX("Викторина", "Викторина", "Bilgi yarışması")), h("span", { class: "mw-pic", html: `<img src="img/quiz/header.webp" alt="" decoding="sync" draggable="false">` }),
+    const quiz = h("a", { class: "mw-c mw-t", href: "#/quiz", onclick: () => close() }, top("quiz", LX("Викторина", "Викторина", "Bilgi yarışması")), h("span", { class: "mw-pic", html: `<img src="img/quiz/header.webp" alt="" decoding="sync" draggable="false">` }),
       h("b", {}, qd != null ? `${qd} / 10` : LX("Вопросы дня", "Күн сұрақтары", "Günün soruları")), h("small", {}, qd != null ? LX("Завтра — новые вопросы", "Ертең — жаңа сұрақтар", "Yarın yeni sorular") : LX("10 вопросов о религии", "Дін туралы 10 сұрақ", "Din üzerine 10 soru")));
     const line = (pic, t, sub, at) => h(at.href ? "a" : "button", { class: "mw-r", ...(at.href ? {} : { type: "button" }), ...at, html: pic + `<span><b>${esc(t)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>` + icon("chev") });
     const part = (t, cls, ...rows) => [h("h3", {}, t), h("div", { class: "mw-list " + cls }, ...rows.filter(Boolean))];
@@ -6933,7 +6928,6 @@ async function openMore(instant = false) {
   // уход по ссылке меню запоминаем: стрелка «назад» (и жест «назад») вернёт сюда с открытым меню
   card.addEventListener("click", e => { const a = e.target.closest("a[href^='#/']"); if (a && a.getAttribute("href") !== routeHash()) MORE_FROM = routeHash(); }, true);
   bg.append(card); document.body.append(bg);
-  syncNewBadges();
   if (instant === true) { bg.classList.add("in", "now"); setTimeout(() => bg.classList.remove("now"), 60); }
   else requestAnimationFrame(() => bg.classList.add("in"));
   setTimeout(() => focusSheet(card), 60);
@@ -7655,7 +7649,6 @@ async function qzShareCard(ok, n, log, stars) {
 }
 
 async function pageQuiz(v, mode) {
-  markSeen("quiz");
   if (mode) return qzPlay(v, mode);
   const st = qzStore(), dayScore = st.d[qzDay()], streak = qzStreak();
   // верх: заголовок, короткое описание в две строки и картинка; низ карточек на картинке вровень с последней строкой текста

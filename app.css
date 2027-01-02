@@ -1,4 +1,4 @@
-/* iqra-build:245 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
+/* iqra-build:246 · номер тот же, что в ?v= (index.html, sw.js) и в app.js */
 /* Арабский шрифт: Amiri Quran (OFL) с выровненными вертикальными метриками — буквы стоят по центру строки
    и не налезают на соседние строки. Исходник: fonts/OFL-AmiriQuran.txt */
 @font-face{font-family:"Iqra SAW";src:url("fonts/iqra-naskh.woff2") format("woff2");unicode-range:U+FDFA;font-weight:100 900;font-style:normal;size-adjust:135%;font-display:swap}
@@ -2527,13 +2527,9 @@ html.sheet-open,html:has(body.zk-modal-open){overflow:hidden}
 @media (min-width:600px) and (max-width:899px) and (min-height:501px){.tabbar.glass-ui{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 40px))}}
 .lp{background:var(--gl-pop)}
 
-/* плашка «НОВОЕ» */
-.new-tag{display:inline-block;padding:2px 7px;border-radius:999px;background:var(--brass);color:#2a1d02;font-size:9.5px;font-weight:800;letter-spacing:.06em;line-height:1.4;white-space:nowrap;pointer-events:none}
-.top-more .new-tag{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-size:8.5px;padding:1px 5px}
 .snav-more{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;color:var(--ink);font:inherit;font-weight:550;opacity:.85;background:none;border:0;cursor:pointer;text-align:left;width:100%}
 .snav-more:hover{background:var(--surface);opacity:1}
 .snav-more svg{width:20px;height:20px;flex:none}
-.snav-more .new-tag{margin-left:auto}
 
 /* всплывающие окна и уведомления — стекло; на компьютере — по центру области содержимого */
 .as-card{background:var(--gl-pop);border:1px solid var(--gl-line);box-shadow:inset 0 1px 0 var(--gl-hi),var(--gl-shadow)}
@@ -2570,7 +2566,6 @@ html.sheet-open,html:has(body.zk-modal-open){overflow:hidden}
 .mw-b{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 24px 24px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}
 .mw-l,.mw-s{display:flex;flex-direction:column;gap:14px;min-width:0}
 .mw-c{position:relative;display:flex;flex-direction:column;border-radius:24px;padding:18px 20px;background:var(--surface);box-shadow:var(--shadow);color:var(--ink);text-decoration:none;min-width:0}
-.mw-c>.new-tag{position:absolute;top:-7px;right:20px;z-index:1}
 .mw-k{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;line-height:1.2}.mw-k .mic{width:40px;height:40px;flex:none}.mw-k b{min-width:0}
 .mw-k i{margin-left:auto;color:var(--muted);display:flex;flex:none}.mw-k i svg{width:20px;height:20px}
 .mw-cal{color:#F4F1E8;background:radial-gradient(130% 150% at 0% 0%,#1E7A5E,#0F5A47 60%,#0B4537)}
@@ -2627,7 +2622,6 @@ body.mw-on .snav a[aria-current="page"] svg .fs{fill:none}body.mw-on .snav a[ari
 .mc-ic{width:32px;height:32px;border-radius:10px;background:var(--gold-soft);color:var(--gold);display:grid;place-items:center;flex:none}
 .mc-ic svg{width:17px;height:17px}
 .mc-go{margin-left:auto;color:var(--muted);display:flex}.mc-go svg{width:16px;height:16px}
-.mc>.new-tag{position:absolute;top:-7px;right:14px}
 .wk7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
 .wk7 span{text-align:center;border-radius:10px;background:var(--gl-in);padding:5px 0;font-weight:800;font-size:14px;position:relative}
 .wk7 span i{display:block;font-style:normal;font-size:9px;color:var(--muted);font-weight:700;text-transform:lowercase}
@@ -2758,7 +2752,6 @@ table.mt{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;fo
 @media (orientation:landscape) and (max-height:500px) and (max-width:1023px){
   .tabbar .tab-more{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;height:48px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:12px}
   .tabbar .tab-more svg{width:24px;height:24px}
-  .tab-more .new-tag{position:absolute;bottom:-4px;font-size:7.5px;padding:1px 4px}
 }
 
 /* ═════════════ v119 ═════════════ */
@@ -4193,7 +4186,6 @@ body.flow-on main{padding-bottom:0}
   body.mw-on .snav a[aria-current="page"]{color:var(--sg-ink);opacity:1;font-weight:560}
   body.mw-on .snav a[aria-current="page"] svg .fs{fill:currentColor;fill-opacity:0}
   .snav-more{margin-top:23px}
-  .snav-more .new-tag{margin-right:-7px}
   .snav-more::before{content:"";position:absolute;left:14px;right:14px;top:-15px;height:1px;background:linear-gradient(90deg,transparent,var(--sg-line) 14%,var(--sg-line) 86%,transparent)}
   .sb-pill{display:block;position:absolute;z-index:0;left:0;right:0;top:0;height:47px;border-radius:23.5px;pointer-events:none;opacity:0;transition:opacity .18s;background:var(--sp-bg);box-shadow:var(--sp-sh)}
   .snav.run .sb-pill{will-change:transform}
